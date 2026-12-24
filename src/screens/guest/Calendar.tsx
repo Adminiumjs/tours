@@ -44,7 +44,7 @@ export function TimeRow({ d, picked, onPick, small = false }: { d: Departure; pi
 /** "11–24 Jun", in the page's language. */
 const spanText = (locale: string, from: string, days: number): string => {
   const part = new Intl.DateTimeFormat(locale.startsWith("ar") ? "ar-u-nu-latn-ca-gregory" : locale === "en-US" ? "en-GB" : locale, { day: "numeric", month: "short", timeZone: "UTC" });
-  return part.formatRange(new Date(`${from}T12:00:00Z`), new Date(`${addDays(from, days - 1)}T12:00:00Z`));
+  return part.formatRange(new Date(`${from}T12:00:00Z`), new Date(`${addDays(from, days - 1)}T12:00:00Z`)).replace(/(\d)[\s\u2009]*–[\s\u2009]*(?=\d)/, "$1–");
 };
 
 export interface CalendarProps {

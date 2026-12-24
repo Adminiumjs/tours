@@ -71,13 +71,13 @@ export const seatsOf = (b: Booking): number => num(b.row["seats"]) ?? 0;
 export const paidOf = (b: Booking): number => (num(b.row["paid"]) ?? 0) - (num(b.row["refunded"]) ?? 0);
 
 /** The sky of a booking: its tour and day, and under the line who comes and what was paid. */
-export function OwnSky({ own, chip, title, off = false, bare = false, level = 1 }: { own: Own; chip?: ReactNode; title?: ReactNode; off?: boolean; bare?: boolean; level?: 1 | 2 }) {
+export function OwnSky({ own, chip, title, off = false, bare = false, dayOnly = false, level = 1 }: { own: Own; chip?: ReactNode; title?: ReactNode; off?: boolean; bare?: boolean; /** The title says already which tour it is. */ dayOnly?: boolean; level?: 1 | 2 }) {
   const { t, comma } = useI18n();
   const f = useFormat();
   const party = useParty();
   const { b } = own;
   return (
-    <Sky level={level} title={title ?? own.title} sub={title === undefined ? undefined : <>{own.title}{comma}<span className="d">{f.day(own.starts)}</span></>} day={own.starts} chip={chip} from={own.starts} to={own.ends} where={own.point?.name} off={off}>
+    <Sky level={level} title={title ?? own.title} sub={title === undefined || dayOnly ? undefined : <>{own.title}{comma}<span className="d">{f.day(own.starts)}</span></>} day={own.starts} chip={chip} from={own.starts} to={own.ends} where={own.point?.name} off={off}>
       {bare ? undefined : <p>{party(b)}{comma}{t("g.paid", { m: f.money(paidOf(b)) })}</p>}
     </Sky>
   );

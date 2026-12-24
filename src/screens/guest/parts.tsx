@@ -1,7 +1,7 @@
 /** What the guests' screens are laid out with: the page itself, the head of a tour, a section, a row that leads on, and the small helpers they share. */
 import "./pages.css";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { guestHref } from "../../app/address.ts";
 import type { IconName } from "../../components/icons.ts";
@@ -57,7 +57,7 @@ export function Page({ head, top, children, side, foot, back, className }: PageP
   }, []);
   const two = head !== undefined || side !== undefined;
   return (
-    <main ref={main} id="main" tabIndex={-1} className={classes("g-main gp", two && "gp-two", foot !== undefined && "gp-foot", className)}>
+    <main ref={main} id="main" tabIndex={-1} className={classes("g-main gp", two && "gp-cols", foot !== undefined && "gp-foot", className)}>
       {back !== undefined && inPage ? <p className="gp-back"><Btn kind="quiet" icon="arrow-left" onClick={back.go}>{back.label}</Btn></p> : null}
       {top === undefined ? null : <div className="gp-top">{top}</div>}
       {head === undefined ? null : <div className="gp-head">{head}</div>}
@@ -136,10 +136,18 @@ export function useNow(port: PublicPort, every = 5_000): number {
   }, [port, every]);
   return now;
 }
-/** "3 hours", "2.5 hours", "45 minutes". */
+/** Whether two columns stand side by side: a page whose columns are each longer or shorter than the other is laid out as two. */
+const DESK = "(min-width: 1000px)";
+const onDesk = (go: () => void) => {
+  const m = window.matchMedia(DESK);
+  m.addEventListener("change", go);
+  return () => m.removeEventListener("change", go);
+};
+export const useDesk = (): boolean => useSyncExternalStore(onDesk, () => window.matchMedia(DESK).matches, () => false);
+/** "3 hours", "2½ hours", "45 minutes". */
 export function useHours(): (minutes: number) => string {
   const { t } = useI18n();
-  return (minutes) => (minutes >= 60 && minutes % 30 === 0 ? t("g.hours", { n: minutes / 60 }) : minutes < 60 ? t("g.minutes", { n: minutes }) : t("g.hoursMinutes", { h: Math.floor(minutes / 60), m: minutes % 60 }));
+  return (minutes) => (minutes >= 60 && minutes % 30 === 0 ? t("g.hours", { n: minutes / 60 }).replace(/(\d)[.,]5/, "$1½") : minutes < 60 ? t("g.minutes", { n: minutes }) : t("g.hoursMinutes", { h: Math.floor(minutes / 60), m: minutes % 60 }));
 }
 /** "German", in the reader's own language. */
 export function useLanguageName(): (tag: string) => string {

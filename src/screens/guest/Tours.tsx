@@ -99,7 +99,7 @@ function List({ port, title, tours, next, today }: { port: PublicPort; title: st
           {kinds.map((k) => <Btn key={k} className={classes("pill", kind === k && "on")} aria-pressed={kind === k} onClick={() => setKind(k)}>{t(`g.kinds.${k as "walk"}`)}</Btn>)}
         </div>
       ) : null}
-      {on !== null && on.list.length === 0 ? <p className="gp-near" role="status">{rich("g.tours.notOn", { d: f.day(on.day) })} {near.status === "ready" && near.value.length > 0 ? t("g.tours.nearest") : null}</p> : null}
+      {on !== null && on.list.length === 0 ? <p className="gp-near" role="status">{rich("g.tours.notOn", { d: <b className="d">{f.day(on.day)}</b> })} {near.status === "ready" && near.value.length > 0 ? t("g.tours.nearest") : null}</p> : null}
       <ul className="rule rows gp-rows">{shown.map(({ tour, d }, i) => <Row key={`${tour.id}-${String(i)}`} tour={tour} d={d} today={today} />)}</ul>
       {on !== null && on.list.length > 0 ? <p className="li gp-count" role="status">{t("g.tours.onDay", { n: rows.length })}</p> : null}
       {more > 1 ? <div className="li gp-count"><Btn wide icon="chevron-down" onClick={() => setAll(true)}>{t("g.tours.more", { n: more })}</Btn></div> : null}

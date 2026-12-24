@@ -175,7 +175,7 @@ function Off({ own }: { own: Own }) {
   const f = useFormat();
   return (
     <Page back={useBackToList()} head={<OwnSky own={own} title={t("g.off.title")} bare off chip={<StateChip of="departures" state="called_off" />} />}>
-      <p className="gp-strong">{rich("g.off.choose", { m: <b className="m">{f.money(paidOf(own.b))}</b> })}</p>
+      <p className="gp-strong">{rich("g.off.choose", { m: <b className="d">{f.money(paidOf(own.b))}</b> })}</p>
       <Btn kind="main" size="big" wide onClick={() => goCustomer("choose")}>{t("g.off.do")}</Btn>
     </Page>
   );
@@ -422,15 +422,15 @@ function Ended({ port, own }: { port: PublicPort; own: Own }) {
   const kept = num(b.row["kept_total"]) ?? 0;
   const when = str(b.row["cancelled_at"]);
   let main: ReactNode;
-  if (state === "to_choose") main = <><p className="gp-strong">{rich("g.off.choose", { m: <b className="m">{f.money(paidOf(b))}</b> })}</p><Btn kind="main" size="big" wide onClick={() => goCustomer("choose")}>{t("g.off.do")}</Btn></>;
+  if (state === "to_choose") main = <><p className="gp-strong">{rich("g.off.choose", { m: <b className="d">{f.money(paidOf(b))}</b> })}</p><Btn kind="main" size="big" wide onClick={() => goCustomer("choose")}>{t("g.off.do")}</Btn></>;
   else if (state === "voucher_wanted" || state === "voucher") main = <Say tone="info" icon="tag" title={t(state === "voucher" ? "g.end.voucher" : "g.end.voucherSoon")}>{t("g.end.voucherSub")}</Say>;
   else
     main = (
       <>
         {when === null ? null : <p>{rich(state === "cancelled_by_us" ? "g.end.byUs" : "g.end.byYou", { a: <span className="d">{f.when(when)}</span> })}</p>}
         {stuck ? <Say tone="warn" icon="landmark" title={t("g.end.stuck")}>{t("g.end.stuckSub")}</Say>
-          : sent > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.onWay", { m: f.money(sent) })}>{t("g.end.onWaySub")}</Say>
-          : back > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.comes", { m: f.money(back) })}>{t("g.end.comesSub")}</Say> : null}
+          : sent > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.onWay", { m: <span className="d">{f.money(sent)}</span> })}>{t("g.end.onWaySub")}</Say>
+          : back > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.comes", { m: <span className="d">{f.money(back)}</span> })}>{t("g.end.comesSub")}</Say> : null}
         {kept > 0 ? <p>{t("g.cancel.kept", { m: f.money(kept) })}</p> : null}
       </>
     );

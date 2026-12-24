@@ -167,7 +167,9 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
       const all = asPublic(() => reduced(entry, checked(entry, values, children), children));
       return asPublic(() => {
         if (expect !== undefined && Number(world.dryRun(ADMINIUM, entry.table, all, children).row["total"]) !== Number(expect)) no(409, "PUBLIC_PRICE_CHANGED", "The price is another one now.");
-        const row = world.save(ADMINIUM, entry.table, { ...all, customer_id: guestOf(values)["id"] }, children, clientKey);
+        // The same press again, after a line that broke: the row it made is given once more.
+        const again = clientKey === undefined ? undefined : table(entry.table).find((r) => r["client_key"] === clientKey);
+        const row = again ?? world.save(ADMINIUM, entry.table, { ...all, customer_id: guestOf(values)["id"], ...(clientKey === undefined ? {} : { client_key: clientKey }) }, children);
         const key = (Object.keys(LINKED) as Exclude<KeyName, "customer">[]).find((k) => LINKED[k] === entry.table);
         if (key === "link") claimed.set("link", String(row["id"]));
         return { row: shown(entry, row), token: key === "link" ? str(row["link_token"]) : null };

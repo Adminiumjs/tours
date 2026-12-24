@@ -8,9 +8,11 @@
 .ln.customer[dir="rtl"] .g-bar {
   padding: 0 16px 0 4px;
 }
-.ln.customer .g-bar:has(> .btn),
-.ln.customer[dir="rtl"] .g-bar:has(> .btn) {
-  padding-inline: 4px;
+@media (max-width: 999px) {
+  .ln.customer .g-bar:has(> .btn),
+  .ln.customer[dir="rtl"] .g-bar:has(> .btn) {
+    padding-inline: 4px;
+  }
 }
 .ln .g-brand {
   font: 800 20px/1.1 var(--font-display, var(--font-heading));
@@ -44,7 +46,7 @@
   padding-inline: 8px;
   border-radius: var(--radius-control);
   color: var(--accent);
-  font: 600 15px/1 var(--font-text);
+  font: 600 16px/1 var(--font-text);
 }
 .ln .g-tongue select {
   position: absolute;

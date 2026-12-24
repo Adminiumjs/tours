@@ -73,7 +73,7 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
           </li>
         ))}
       </ul>
-      {step.kept === 0 ? null : <p>{t("g.cancel.lower")} {mail === null ? t("g.cancel.tellUs") : <a href={`mailto:${mail}?subject=${encodeURIComponent(str(b.row["ref"]) ?? "")}`}>{t("g.cancel.write")}</a>}</p>}
+      {step.kept === 0 ? null : <p>{t("g.cancel.lower")} {mail === null ? t("g.cancel.tellUs") : <a href={`mailto:${mail}?subject=${encodeURIComponent(str(b.row["ref"]) ?? "")}`}>{t("g.cancel.write")}</a>}{mail === null ? null : "."}</p>}
       <Failed saving={saving} onRetry={go}>{isRefusal(saving.error) && saving.error.status !== 401 ? t("g.cancel.refused") : undefined}</Failed>
       <div className="col gp-gap">
         <Btn kind="main" size="big" wide busy={saving.busy} onClick={go}>{t("g.cancel.do")}</Btn>

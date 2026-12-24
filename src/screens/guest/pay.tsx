@@ -2,7 +2,7 @@
 import { type ReactNode } from "react";
 
 import { Know, Sum, Time, type SumRow } from "../../components/tour.tsx";
-import { Btn, Say, Tick } from "../../components/ui.tsx";
+import { Btn, Icon, Say, Tick } from "../../components/ui.tsx";
 import type { Cuts } from "../../data/public/booking.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { num, wordsIn, yes } from "../../data/rows.ts";
@@ -30,8 +30,8 @@ export function CutText({ cuts, now }: { cuts: Cuts; now: number }) {
   const when = (at: number) => <b className="d">{f.when(new Date(at).toISOString())}</b>;
   const { free, part, partKeep, lateKeep } = cuts;
   if (free !== null && now < free)
-    return <>{rich("know.freeUntil", { when: when(free) })} {part === null ? t("g.cut.after", { x: kept(lateKeep) }) : <>{t("g.cut.then", { x: kept(partKeep) })} {rich("g.cut.from", { b: <span className="d">{f.when(new Date(part).toISOString())}</span>, x: kept(lateKeep) })}</>}</>;
-  if (part !== null && now < part) return <>{t("g.cut.notFree")} {rich("g.cut.until", { b: when(part), x: kept(partKeep) })} {t("g.cut.after", { x: kept(lateKeep) })}</>;
+    return <>{rich("know.freeUntil", { when: when(free) })} {part === null ? t("g.cut.after", { x: kept(lateKeep) }) : <>{t("g.cut.then", { x: kept(partKeep) })} {rich("g.cut.from", { b: <span className="d">{f.when(new Date(part).toISOString())}</span>, x: <>{kept(lateKeep)}</> })}</>}</>;
+  if (part !== null && now < part) return <>{t("g.cut.notFree")} {rich("g.cut.until", { b: when(part), x: <>{kept(partKeep)}</> })} {t("g.cut.after", { x: kept(lateKeep) })}</>;
   return <>{t("g.cut.notFree")} {t("g.cut.now", { x: kept(lateKeep) })}</>;
 }
 /** Open, right above the button, never behind a link: what a cancel costs, too few guests, no withdrawal, what is paid on the day. */
@@ -58,18 +58,19 @@ export function Acknowledge({ port, on, onChange, wrong = false }: { port: Publi
   return (
     <div className={wrong ? "gp-tick bad-tick" : "gp-tick"}>
       <Tick on={on} onChange={onChange} label={t("g.ack", { text: words })} />
-      {wrong ? <p className="bad" role="alert">{t("g.ack.missing")}</p> : null}
+      {wrong ? <p className="bad" role="alert"><Icon name="circle-alert" size={18} />{t("g.ack.missing")}</p> : null}
     </div>
   );
 }
 /** The last thing on the page: the sum on the button, and who is paid under it. */
-export function PayButton({ port, sum, busy, disabled = false, onPay }: { port: PublicPort; sum: number; busy: boolean; disabled?: boolean; onPay: () => void }) {
+export function PayButton({ port, sum, busy, disabled = false, onPay, children }: { port: PublicPort; sum: number; busy: boolean; disabled?: boolean; onPay: () => void; children?: ReactNode }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const company = <bdi>{companyName(port)}</bdi>;
   return (
     <div className="col gp-pay">
       <Btn kind="main" size="big" wide busy={busy} disabled={disabled} onClick={onPay}>{busy ? t(sum > 0 ? "g.pay.opening" : "g.pay.booking") : sum > 0 ? t("g.pay.go", { m: f.money(sum) }) : t("g.pay.free")}</Btn>
+      {children}
       <p className="sm">{rich(sum > 0 ? "g.pay.who" : "g.pay.nothing", { company })} {rich("g.pay.terms", { terms: <To view="legal" rest="terms">{t("legal.terms")}</To> })}</p>
     </div>
   );

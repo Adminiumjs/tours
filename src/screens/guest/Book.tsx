@@ -4,7 +4,6 @@
  */
 import { useEffect, useRef, useState } from "react";
 
-
 import type { GuestProps } from "../../app/guestScreens.ts";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
@@ -143,7 +142,7 @@ function Steps(props: StepProps) {
     const ready = bad === null && !full;
     return (
       <Page
-        head={head} side={sum} back={back}
+        head={head} side={sum} back={back} className="gp-party"
         foot={
           <>
             <div className="grow">
@@ -220,7 +219,7 @@ function Steps(props: StepProps) {
   return (
     <Page head={head} back={back} side={<div className="gp-sums">{sum}<Codes bad={codeBad} onType={() => setCodeBad(null)} /></div>} className="gp-who">
       <div ref={main} className="gp-stack">
-        {price === null ? null : <Say tone="warn" icon="info" title={t("g.price.changed")}>{rich("g.price.changedSub", { a: f.money(price.was), b: <b className="m">{f.money(price.now)}</b> })}</Say>}
+        {price === null ? null : <Say tone="warn" icon="info" title={t("g.price.changed")}>{rich("g.price.changedSub", { a: <span className="d">{f.money(price.was)}</span>, b: <b className="d">{f.money(price.now)}</b> })}</Say>}
         <form className="gp-form" noValidate onSubmit={(e) => { e.preventDefault(); press(); }}>
           <h2 tabIndex={-1}>{t("g.who.title")}</h2>
           <TextField label={t("g.who.name")} autoComplete="name" required value={who.name} onChange={(e) => type({ name: e.target.value })} error={wrong("name") ? t("g.who.nameMissing") : wrong("digits") ? t("g.who.noDigits") : undefined} />

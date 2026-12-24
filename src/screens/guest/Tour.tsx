@@ -15,8 +15,8 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Calendar } from "./Calendar.tsx";
-import { Bullets, CallUs, LinkBtn, Page, Picture, Sect, To, useHours, useLanguageName, useNow } from "./parts.tsx";
+import { Calendar, useTimeWord } from "./Calendar.tsx";
+import { Bullets, CallUs, LinkBtn, Page, Picture, Sect, To, useDesk, useHours, useLanguageName, useNow } from "./parts.tsx";
 import { begin, trip } from "./trip.ts";
 
 export default function TourPage({ port, rest }: GuestProps) {
@@ -45,6 +45,8 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
   const f = useFormat();
   const hours = useHours();
   const language = useLanguageName();
+  const word = useTimeWord();
+  const desk = useDesk();
   const now = useNow(port, 20_000);
   const [day, setDay] = useState<{ day: string; on: Departure[] } | null>(null);
   const [dep, setDep] = useState<Departure | null>(null);
@@ -77,7 +79,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
           </div>
         ) : null}
         {closed.length > 0 && closed[0]!.closesAt !== null ? <Say tone="warn" icon="clock" title={rich("g.trip.closed", { t: <Time>{f.time(closed[0]!.starts)}</Time> })} act={<CallUs port={port} />}>{t("g.trip.closedSub", { t: f.time(closed[0]!.closesAt) })}</Say> : null}
-        {other === undefined || dep === null ? null : <Say tone="info" icon="languages">{t("g.trip.guided", { l: language(dep.language), o: language(other.language), t: f.time(other.starts) })}</Say>}
+        {other === undefined || dep === null ? null : <Say tone="info" icon="languages">{t("g.trip.guided", { l: language(dep.language), o: language(other.language), t: f.time(other.starts), w: word(other) })}</Say>}
       </div>
     );
   };
@@ -112,7 +114,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
   const middle = tour.partHours !== null && tour.partHours < tour.freeHours;
   const weather = wordsIn(port.company()["weather_text"], useI18n().locale);
   const included = (
-    <>
+    <div className="gp-more1">
       {tour.long === "" ? null : <p className="gp-long">{tour.long}</p>}
       {tour.included.length === 0 && tour.notIncluded.length === 0 ? null : (
         <Sect title={t("g.trip.inPrice")}>
@@ -131,10 +133,10 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
           </div>
         </Sect>
       )}
-    </>
+    </div>
   );
   const asks = (
-    <>
+    <div className="gp-more2">
       <Sect title={t("g.trip.who")}>
         <p className="gp-pad">{tour.ageFrom === null ? t("g.trip.everyone") : t("g.trip.fromAge", { n: tour.ageFrom })} {t("g.trip.noChildAlone")}</p>
         {tour.served === "" ? null : <p className="li gp-pad row"><Icon name="info" size={21} /><b className="grow">{tour.served}</b></p>}
@@ -154,28 +156,31 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
         </dl>
       </Sect>
       {tour.privateOk ? <p>{t("g.trip.alone")} <To view="request" rest={tour.slug}>{t("g.ask.title")}</To></p> : null}
-    </>
+    </div>
   );
-  const chosen = dep === null ? null : (
-    <>
-      <div className="grow"><b>{f.day(dep.starts)}{comma}{f.time(dep.starts)}</b><br /><span className="sm">{language(dep.language)}</span></div>
-      <Btn kind="main" onClick={go}>{t("g.trip.choose")}</Btn>
-    </>
+  const begins = dep === null ? null : <b>{f.day(dep.starts)}{comma}{f.time(dep.starts)}</b>;
+  const cover = <div className="gp-cover"><Picture src={tour.photo} kind={tour.kind} /></div>;
+  const intro = (
+    <div className="gp-intro">
+      <h1>{tour.name}</h1>
+      {tour.short === "" ? null : <p>{tour.short}</p>}
+      {facts}
+    </div>
+  );
+  const choice = (
+    <div className="gp-pick">
+      {calendar}
+      {dep === null ? null : (
+        <div className="gp-chosen" role="group" aria-label={t("g.trip.chosen")}>
+          <p>{begins}<br />{hours(tour.minutes)}{comma}{t("g.trip.in", { l: language(dep.language) })}</p>
+          <Btn kind="main" size="big" wide onClick={go}>{t("g.trip.choose")}</Btn>
+        </div>
+      )}
+    </div>
   );
   return (
-    <Page back={back} className="gp-trip" foot={chosen ?? undefined}>
-      <div className="gp-cover"><Picture src={tour.photo} kind={tour.kind} /></div>
-      <div className="gp-intro">
-        <h1>{tour.name}</h1>
-        {tour.short === "" ? null : <p>{tour.short}</p>}
-        {facts}
-      </div>
-      <div className="gp-pick">
-        {calendar}
-        {chosen === null ? null : <div className="gp-chosen" role="group" aria-label={t("g.trip.chosen")}>{chosen}</div>}
-      </div>
-      <div className="gp-more1">{included}</div>
-      <div className="gp-more2">{asks}</div>
+    <Page back={back} className="gp-trip" foot={dep === null ? undefined : <><div className="grow">{begins}<br /><span className="sm">{language(dep.language)}</span></div><Btn kind="main" onClick={go}>{t("g.trip.choose")}</Btn></>}>
+      {desk ? <><div className="gp-left">{cover}{intro}{included}</div><div className="gp-right">{choice}{asks}</div></> : <>{cover}{intro}{choice}{included}{asks}</>}
       {tell === null ? null : <TellMe port={port} d={tell} tour={tour} onClose={() => setTell(null)} />}
     </Page>
   );
