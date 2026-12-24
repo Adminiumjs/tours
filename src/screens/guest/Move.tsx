@@ -66,7 +66,7 @@ function Days({ port, own }: { port: PublicPort; own: Own }) {
       <Page className="gp-slim" back={{ label: t("g.back.booking"), go: () => goCustomer("booking") }}>
         <h1 className="gp-mid">{t("g.act.move")}</h1>
         <Say tone="info" icon="info" title={t("g.move.unfinished")}>{t("g.move.halfway")}</Say>
-        <Strip on label={t("g.move.new")} starts={own.starts} ends={own.ends} />
+        <Strip on label={t("g.move.yours")} starts={own.starts} ends={own.ends} />
         <Failed saving={saving} onRetry={finish} />
         <Btn kind="main" size="big" wide busy={saving.busy} onClick={finish}>{t("g.move.take")}</Btn>
       </Page>

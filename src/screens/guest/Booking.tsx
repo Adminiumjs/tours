@@ -10,6 +10,7 @@ import { Failed, useSaving } from "../../components/saving.tsx";
 import { Past, StateChip, type Event } from "../../components/tour.tsx";
 import { Btn, Chip, Icon, IconBtn, Say, TextField } from "../../components/ui.tsx";
 import { at, calledOff, cutsIn, freeUntil, moveUntil, standingOf, stateOf, stepNow, wantsNames, type Standing } from "../../data/public/booking.ts";
+import { framed, frameLink, outside } from "../../data/public/frame.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { labelIn, readDeparture } from "../../data/public/tours.ts";
 import { idOf, num, str, yes } from "../../data/rows.ts";
@@ -186,7 +187,7 @@ function Stands({ port, own }: { port: PublicPort; own: Own }) {
   const { t } = useI18n();
   const now = useNow(port);
   const fresh = justMade();
-  const [first, setFirst] = useState(fresh?.id === own.b.id);
+  const [first, setFirst] = useState(framed() || fresh?.id === own.b.id);
   const [scan, setScan] = useState(false);
   const [open, setOpen] = useState<"name" | "invoice" | null>(null);
   const [kept, setKept] = useState(false);
@@ -194,7 +195,9 @@ function Stands({ port, own }: { port: PublicPort; own: Own }) {
   const code = str(row["code"]);
   // It is booked: the party that was put together is done with.
   useEffect(() => {
-    if (trip.get().held === own.b.id) forget();
+    // In a frame it stands on the page it was made on, for as long as nobody goes on.
+    if (framed()) frameLink()?.done();
+    else if (trip.get().held === own.b.id) forget();
     checkout.set({ away: false, link: null, out: false });
   }, [own.b.id]);
   const back = useBackToList();
@@ -262,7 +265,7 @@ function Fresh({ port, own, mail, code, onSee, onInvoice }: { port: PublicPort; 
         <>
           {mail === "" ? null : <p className="gp-mail"><Icon name="mail-check" size={22} /><span className="grow">{rich("g.done.mail", { a: <bdi dir="ltr" className="d">{mail}</bdi> })}</span></p>}
           <InvoiceRow onOpen={onInvoice} />
-          <p><button type="button" className="bare gp-link" onClick={onSee}>{t("g.done.see")}</button></p>
+          {framed() ? <><p><a className="gp-link" {...outside("mine")}>{t("g.done.see")}</a></p><Btn wide onClick={() => { forget(); made(null); goCustomer("tours"); }}>{t("g.back.seeAll")}</Btn></> : <p><button type="button" className="bare gp-link" onClick={onSee}>{t("g.done.see")}</button></p>}
         </>
       }
     >

@@ -10,6 +10,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { PartyCount, Time } from "../../components/tour.tsx";
 import { Btn, Icon, Say, TextField, Tick } from "../../components/ui.tsx";
 import { BY_LINK, cutsOf, exact, faultOf, faultsOf, hold, peopleOf, placesOf, priceOf, type Order, type PartyFault, type WhoFault } from "../../data/public/booking.ts";
+import { framed } from "../../data/public/frame.ts";
 import { isOtherPrice, isRefusal, isSoldOut, type PublicPort } from "../../data/public/port.ts";
 import { labelIn, readDeparture, readShelf, type Departure, type Tour } from "../../data/public/tours.ts";
 import { num, type Row } from "../../data/rows.ts";
@@ -17,6 +18,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import BookingPage from "./Booking.tsx";
 import { toPay } from "./checkout.ts";
 import { Ask, CallUs, companyName, masked, Page, Sky, To, useNow } from "./parts.tsx";
 import { Acknowledge, amount, GoodToKnow, Money, PayButton, vatFree } from "./pay.tsx";
@@ -25,6 +27,11 @@ import { anew, begin, made, pick, trip, useTrip } from "./trip.ts";
 import { ackText } from "./words.ts";
 
 export default function Book({ port, rest }: GuestProps) {
+  const held = useTrip((s) => (s.held !== null && s.departure === rest ? s.held : null));
+  // In a frame the booking that was made is paid and shown right here: its own page is never framed.
+  return framed() && held !== null ? <BookingPage port={port} rest={null} /> : <Party port={port} rest={rest} />;
+}
+function Party({ port, rest }: GuestProps) {
   const { t, locale } = useI18n();
   const read = useKept(
     useAsync(async () => {
@@ -37,7 +44,7 @@ export default function Book({ port, rest }: GuestProps) {
   useEvery(45_000, read.reload);
   // Come back to a party whose places are held already: that booking has its own page, with the clock and the way to pay.
   useEffect(() => {
-    if (trip.get().held !== null && trip.get().departure === rest) goCustomer("booking");
+    if (!framed() && trip.get().held !== null && trip.get().departure === rest) goCustomer("booking");
   }, [rest]);
   const back = { label: t("g.back.day"), go: () => goCustomer(read.status === "ready" && read.value.tour !== null ? "tour" : "tours", read.status === "ready" ? (read.value.tour?.slug ?? null) : null) };
   if (read.status === "loading") return <Page back={back}><h1>{t("guest.book")}</h1><Loading /></Page>;

@@ -9,7 +9,7 @@ const LAST = ["Winter", "Kruse", "Voss", "Polat", "Sahin", "Ahlers", "Thiel", "D
 /** The tours whose guests a story writes itself; nobody else is on them. */
 const TOLD = ["fjord:2027-06-13", "fjord:2027-06-10", "harbour:2027-06-11:10:00"];
 /** The fjord trips that fill up first: so many places are taken, by families, two clubs and an office party. */
-const NEARLY_FULL: Record<string, number> = { "2027-06-17": 43, "2027-06-19": 40, "2027-06-20": 45 };
+const NEARLY_FULL: Record<string, number> = { "2027-06-17": 41, "2027-06-19": 40, "2027-06-20": 45 };
 const nameAt = (n: number) => `${FIRST[n % FIRST.length]!} ${LAST[(n * 3 + Math.floor(n / FIRST.length)) % LAST.length]!}`;
 
 /** What the tours' own pages say beyond a name and a price. */

@@ -322,7 +322,7 @@
     "other": "We could not take {n} places. Your old day is still yours."
   },
   "g.move.unfinished": "You were not finished.",
-  "g.move.halfway": "We already keep the new day for you. If you do nothing, it becomes yours in a few minutes.",
+  "g.move.halfway": "This is the day we keep for you now. If you do nothing, it is booked by itself in a few minutes.",
   "g.move.goOn": "Go on",
   "g.move.late": "The free time ended {a}.",
   "g.move.not": "This booking can't be moved here.",
