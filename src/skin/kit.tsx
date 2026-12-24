@@ -39,7 +39,9 @@ export const makeSkinBoot = (more: Pick<SkinBootOptions, "loadOptions" | "log" |
     follow: followRoute,
     ...more,
   });
-export const SKIN: SkinBoot = makeSkinBoot();
+/** Skins are served under `_skin/`; the sample's come from the repository's own folder. */
+const fromFolder: typeof fetch = (url, init) => fetch(String(url).replace("/_skin/", "/skins/"), { ...init, headers: { accept: "text/css,*/*" } });
+export const SKIN: SkinBoot = makeSkinBoot(SAMPLE ? { loadOptions: { fetchImpl: fromFolder } } : {});
 
 const useT = (): T => useI18n().t as T;
 const useDrawing = <K extends SlotId>(id: K): ComponentType<SlotProps[K]> => OWN[id] as unknown as ComponentType<SlotProps[K]>;
@@ -48,9 +50,9 @@ export const Slot = makeSlot<SlotProps, T>({ className: "g-slot", words: WORDS, 
 
 /** `?look=poster` shows another of the company's looks, on the sample alone. */
 const asked = SAMPLE && typeof location !== "undefined" ? new URLSearchParams(location.search).get("look") : null;
-/** `?wear=/skins/harbour/` puts the example skin on the sample. */
+/** `?wear=harbour` puts the example skin of this repository on the sample. */
 const worn = SAMPLE && typeof location !== "undefined" ? new URLSearchParams(location.search).get("wear") : null;
-if (SAMPLE && worn !== null && /^\/[\w/-]+\/$/.test(worn)) void import("./sample.ts").then(({ wearSample }) => wearSample(worn)).catch((error: unknown) => console.error(error));
+if (SAMPLE && worn !== null && /^[\w-]+$/.test(worn)) void import("./sample.ts").then(({ wearSample }) => wearSample(worn)).catch((error: unknown) => console.error(error));
 /** Gives every slot below the loaded skin, for this screen. */
 export function CustomerSkin({ view, boot, children }: { view: CustomerView; boot?: SkinBoot; children: ReactNode }) {
   const { t, locale } = useI18n();
@@ -67,6 +69,11 @@ export function CustomerSkin({ view, boot, children }: { view: CustomerView; boo
     else page.dataset["look"] = look;
     return () => void delete page.dataset["look"];
   }, [look, dressed]);
+  // A skin's dark colours hang on the page's own theme, which a frame's website or a guest's device picks.
+  const theme = useCustomer((s) => s.theme);
+  useLayoutEffect(() => {
+    document.documentElement.dataset["theme"] = theme;
+  }, [theme]);
   return <Provider view={view} language={locale} words={words}>{children}</Provider>;
 }
 /** Whether a screen's content keeps the page's own faces under a skin. */

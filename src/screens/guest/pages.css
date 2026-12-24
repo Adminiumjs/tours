@@ -485,6 +485,11 @@
   align-items: start;
   gap: 12px;
 }
+@media (max-width: 359px) {
+  .ln .gp-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .ln .gp-pair input[type="date"] {
   padding-inline: 10px;
 }
@@ -570,14 +575,31 @@
   max-width: 100%;
   flex-shrink: 0;
 }
+/* On a phone what can be done about it stands under the words, not beside them. */
+@media (max-width: 599px) {
+  .ln .gp .say:has(> .btn) {
+    flex-wrap: wrap;
+  }
+  .ln .gp .say:has(> .btn) > .grow {
+    flex-basis: calc(100% - 32px);
+  }
+  .ln .gp .say > .btn {
+    margin-inline-start: 32px;
+  }
+}
 .ln .gp-meetbox {
   display: grid;
   gap: 10px;
 }
 .ln .gp-two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+@media (max-width: 359px) {
+  .ln .gp-two {
+    grid-template-columns: 1fr;
+  }
 }
 .ln .gp-two > :only-child {
   grid-column: 1 / -1;

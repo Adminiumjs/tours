@@ -74,7 +74,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
       <div className="gp-under">
         {full.length > 0 ? (
           <div className="gp-full">
-            <p>{full.length === on.length ? rich("g.trip.full", { d: f.day(on[0]!.starts) }) : rich("g.trip.fullAt", { t: <Time>{f.time(full[0]!.starts)}</Time> })} {t("g.trip.weWrite")}</p>
+            <p>{full.length === on.length ? rich("g.trip.full", { d: <span className="d">{f.day(on[0]!.starts)}</span> }) : rich("g.trip.fullAt", { t: <Time>{f.time(full[0]!.starts)}</Time> })} {t("g.trip.weWrite")}</p>
             <Btn icon="bell" onClick={() => setTell(full[0]!)}>{t("g.trip.tell")}</Btn>
           </div>
         ) : null}

@@ -16,6 +16,8 @@ import { goCustomer, useCustomer } from "../../state/customer.ts";
 import type { CustomerView } from "../../surface-nav.ts";
 
 let landed: string | null = null;
+/** Somebody has just gone somewhere: its heading is still to be read out, also when what was loading is drawn anew. */
+let calls = false;
 export interface PageProps {
   /** The sky of the tour this is about: over everything on a phone, beside it on a desk. */
   head?: ReactNode;
@@ -33,21 +35,20 @@ export interface PageProps {
 export function Page({ head, top, children, side, foot, back, className }: PageProps) {
   const at = useCustomer((s) => `${s.view}/${s.rest ?? ""}`);
   const main = useRef<HTMLElement>(null);
-  const mine = useRef(false);
   const inPage = useBack(back?.label ?? null, () => back?.go());
   // After every drawing: while a page is read its heading is another one than when it is there.
   useEffect(() => {
     const h1 = main.current?.querySelector<HTMLElement>("h1");
     if (h1 == null) return;
     h1.tabIndex = -1;
-    if (landed !== null && landed !== at) mine.current = true;
+    if (landed !== null && landed !== at) calls = true;
     landed = at;
     const active = document.activeElement;
-    if (mine.current && (active === null || active === document.body || !main.current!.contains(active))) h1.focus({ preventScroll: true });
+    if (calls && (active === null || active === document.body || !main.current!.contains(active))) h1.focus({ preventScroll: true });
   }, [at, head, children]);
   // Whoever has begun to do something is not called back to the heading.
   useEffect(() => {
-    const done = () => void (mine.current = false);
+    const done = () => void (calls = false);
     document.addEventListener("keydown", done);
     document.addEventListener("pointerdown", done);
     return () => {
