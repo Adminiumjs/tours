@@ -82,6 +82,8 @@ const meets = (row: Row, w: Where): boolean => {
 };
 const iso = (at: number): string => new Date(at).toISOString();
 
+interface InStep { slots: Record<string, string>; time: Record<string, string>; carries: Carry[]; person: Record<string, string>; state: { column: string; open: string }; held: string[] }
+
 export class World {
   readonly rows: Rows;
   readonly zone: string;
@@ -186,12 +188,17 @@ export class World {
   }
 
   // ── a save ──
+  /** A weekly departure or a closed day moves the tours to come: seen by the next look, as Adminium does it right after the save. */
+  private plans(ref: string): void {
+    if (ref === "departure_slots" || ref === "closures") this.ticked = 0;
+  }
   save(who: Who, ref: string, values: Row, children: Children = {}, clientKey?: string): Row {
     if (clientKey !== undefined && !table(ref).columns.some((c) => c.rules?.["retryKey"] === true)) throw new Error("This table keeps no retry key.");
     if (clientKey !== undefined && this.keys.has(`${ref}/${clientKey}`)) return { ...this.one(ref, this.keys.get(`${ref}/${clientKey}`)!) };
     return this.whole((before) => {
       const row = this.insert(who, ref, values, children);
       this.after(before);
+      this.plans(ref);
       if (clientKey !== undefined) this.keys.set(`${ref}/${clientKey}`, String(row["id"]));
       return { ...row };
     });
@@ -219,6 +226,7 @@ export class World {
       this.change(who, table(ref), row, patch, from);
       this.agreed(table(ref), row);
       this.after(kept);
+      this.plans(ref);
       return { ...row };
     });
   }
@@ -621,11 +629,46 @@ export class World {
       if (!moved) return;
     }
   }
+  /** A weekly one that changed takes its tours along: those with guests keep their day and time, and what was set by hand stays. */
+  private inStep(t: Table, { slots, time, carries, person, state, held }: InStep): void {
+    for (const row of [...this.rows.get(t.ref)!]) {
+      if (empty(row[slots["link"]!]) || row[state.column] !== state.open || Date.parse(String(row[time["start"]!])) <= this.now()) continue;
+      const slot = this.rows.get(slots["table"]!)!.find((s) => alike(s["id"], row[slots["link"]!]));
+      if (slot === undefined) continue;
+      const stands = String(row[slots["day"]!]).slice(0, 10);
+      const day = addDays(stands, (DAYS.indexOf(String(slot[slots["weekday"]!])) + 6) % 7 - ((new Date(`${stands}T12:00:00Z`).getUTCDay() + 6) % 7));
+      const runs = yes(slot[slots["active"]!]) && String(slot[slots["from"]!] ?? "") <= day && (empty(slot[slots["until"]!]) || day <= String(slot[slots["until"]!]));
+      const booked = held.some((c) => Number(row[c] ?? 0) > 0);
+      if (!runs) {
+        if (!booked) this.dropped(t.ref, row);
+        continue;
+      }
+      const next: Row = {};
+      const start = instantIn(day, String(slot[slots["starts"]!]).slice(0, 5), this.zone);
+      if (!booked && !yes(row[time["byHand"]!]) && Date.parse(start) > this.now()) Object.assign(next, { [slots["day"]!]: day, [time["start"]!]: start, [time["end"]!]: iso(Date.parse(start) + Number(slot[slots["minutes"]!]) * 60_000) });
+      for (const group of carries) if (!yes(row[group.byHand])) for (const { column, from } of group.columns) next[column] = slot[from] ?? null;
+      const theirs = slot[person["from"]!] ?? null;
+      next[person["usual"]!] = theirs;
+      if (alike(row[person["column"]!] ?? null, row[person["usual"]!] ?? null)) next[person["column"]!] = theirs;
+      const moved = Object.fromEntries(Object.entries(next).filter(([c, v]) => (c.endsWith("_at") ? Date.parse(String(v)) !== Date.parse(String(row[c])) : String(v ?? "") !== String(row[c] ?? ""))));
+      if (Object.keys(moved).length > 0) this.tryTo(() => this.change(ADMINIUM, t, row, moved, undefined, true));
+    }
+  }
+  /** A tour nobody is on, taken away with what hangs off it. */
+  private dropped(ref: string, row: Row): void {
+    for (const t of TABLES) for (const c of t.columns) if (c.references === ref) for (const below of [...this.rows.get(t.ref)!]) if (alike(below[c.ref], row["id"])) {
+      if (c.nullable === true) below[c.ref] = null;
+      else this.dropped(t.ref, below);
+    }
+    const list = this.rows.get(ref)!;
+    list.splice(list.indexOf(row), 1);
+  }
   /** The dated rows of each weekly one, as many weeks ahead as the settings say. */
   private fillWeeks(): void {
     const today = dayIn(iso(this.now()), this.zone);
     for (const t of TABLES.filter((x) => x.timetable !== undefined)) {
       const { slots, time, carries, person, ahead, state } = t.timetable as unknown as { slots: Record<string, string>; time: Record<string, string>; carries: Carry[]; person: Record<string, string>; ahead: { table: string; column: string }; state: { column: string; open: string } };
+      this.inStep(t, t.timetable as unknown as InStep);
       const weeks = Number(this.rows.get(ahead.table)![0]?.[ahead.column] ?? 0);
       const shut = (day: string) => this.rows.get("closures")!.some((c) => yes(c["active"]) && String(c["from_on"]) <= day && day <= String(c["to_on"]));
       const made = new Set(this.rows.get(t.ref)!.map((r) => `${String(r[slots["link"]!])}/${String(r[slots["day"]!])}`));

@@ -8,7 +8,7 @@ import { sessionOf } from "../screens/guide/phone.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, type StaffPort } from "../staff/port.ts";
 import { answerAsk, answerHelp, bringTo, countIn, guestList, myDays, myPay, noteOnce, notesOf, ticketOf, whoseIs } from "../staff/ports/guide.ts";
-import { newPayee, readToday } from "../staff/ports/office.ts";
+import { payees, readToday } from "../staff/ports/office.ts";
 import { companyOn, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -193,7 +193,8 @@ for (const [engine, there] of ENGINES)
       const [office, owner] = [await portOf("office"), await portOf("owner")];
       expect((await readToday(office)).unpaid.map((d) => [String(d["id"]), String(d["guide_id"])])).toEqual([[String(bare["id"]), String(mira["id"])]]);
       expect((await office.row("departures", String(bare["id"])))!).not.toHaveProperty("code_now");
-      const payee = await newPayee(owner, String(mira["id"]), "Mira Tests");
+      await co.make("earnings/payees", { name: "Mira Tests", kind: "other", code: "MIRA" });
+      const payee = (await payees(owner))!.find((p) => p["code"] === "MIRA")!;
       await owner.update("guides", String(mira["id"]), { payee_id: String(payee["id"]), payee_code: payee["code"] });
       await co.until(async () => ((await co.row("departures", bare["id"]))["late_code"] === payee["code"] ? true : undefined), "the pay to go out", 200_000, 1_000);
       expect((await paid()).length).toBe(1);

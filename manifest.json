@@ -15556,8 +15556,7 @@
           "addOn": "earnings",
           "table": "payees",
           "actions": [
-            "read",
-            "create"
+            "read"
           ]
         },
         {
@@ -16634,8 +16633,7 @@
           "addOn": "earnings",
           "table": "payees",
           "actions": [
-            "read",
-            "create"
+            "read"
           ]
         },
         {

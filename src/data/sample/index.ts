@@ -15,7 +15,7 @@ import type { Row } from "../rows.ts";
 import { fillsGap, type Rows } from "../worked.ts";
 import { World } from "../world.ts";
 import { calloffRows } from "./calloff.ts";
-import { companyRows } from "./company.ts";
+import { companyRows, tour } from "./company.ts";
 import { figuresRows } from "./figures.ts";
 import { guestRows } from "./guest.ts";
 import { guideRows } from "./guide.ts";
@@ -39,9 +39,26 @@ const ORDER = [
 export function sampleRows(): Sample {
   const s = new Sample();
   for (const part of [companyRows, moneyRows, guestRows, officeRows, guideRows, calloffRows, figuresRows]) part(s);
+  countHeads(s);
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
   return s;
 }
+/** A supplier was asked for as many as are booked, unless a story says otherwise; who said yes said it to that number. */
+function countHeads(s: Sample): void {
+  const heads = new Map<string, number>();
+  for (const { row } of s.tables.get("bookings") ?? []) if (row["departure_id"] instanceof Link && row["state"] === "booked") heads.set(row["departure_id"].to, (heads.get(row["departure_id"].to) ?? 0) + Number(row["seats"]));
+  for (const { row } of s.tables.get("departure_parts") ?? []) {
+    if (row["state"] === "to_ask") continue;
+    row["people"] ??= heads.get((row["departure_id"] as Link).to) ?? 0;
+    if (row["state"] === "confirmed") Object.assign(row, { yes_people: row["people"], yes_supplier_id: row["supplier_id"], yes_at: row["answered_at"] });
+  }
+}
+/**
+ * What only the company in memory has, for looking at it: a link to a supplier's page that stays the same, and the guides'
+ * codes in Earnings. A company that adds the file has its own of both.
+ */
+export const SUPPLIER_LINK = "ASKEDFRSAMPLE234";
+const IN_MEMORY: Record<string, Row> = { [`part:${tour("fjord", "2027-06-13", "11:00").to}:rolls`]: { link_token: SUPPLIER_LINK }, ...Object.fromEntries(["jule", "tarek", "birte", "sven"].map((who) => [`guide:${who}`, { payee_code: who.toUpperCase() }])) };
 const isBoth = (v: Value, json: boolean): v is readonly [string, string] => !json && Array.isArray(v) && v.length === 2 && typeof v[0] === "string";
 const columnOf = (ref: string, column: string) => {
   const found = TABLES.find((t) => t.ref === ref)?.columns.find((c) => c.ref === column);
@@ -73,7 +90,7 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day): Rows {
         else if (isBoth(v, c.type === "json")) made[key] = v[locale.startsWith("de") ? 1 : 0];
         else made[key] = c.type === "timestamptz" ? instant(String(v)) : c.type === "date" ? on(String(v)) : v;
       }
-      return made;
+      return Object.assign(made, IN_MEMORY[label]);
     }));
   }
   return out;

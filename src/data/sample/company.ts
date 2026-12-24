@@ -83,11 +83,14 @@ export function companyRows(s: Sample): void {
         const guide = link(`guide:${guideOf(p, weekdayOf(day), starts)}`);
         const state = ends > CLOCK ? (day === TODAY ? "going" : "planned") : day >= addDays(TODAY, -1) ? "done" : "settled";
         const label = `tour:${key}:${day}:${starts}`;
+        const past = (moment: string) => (moment <= CLOCK ? moment : null);
         s.add("departures", {
           slot_id: link(`slot:${key}:${weekdayOf(day)}:${starts}`), slot_on: day, program_id: link(`program:${key}`), title: p.name, starts_at: at, ends_at: ends, language: p.language, meeting_point_id: link(`point:${p.point}`), guide_id: guide, usual_guide_id: guide,
           vehicle_id: p.vehicle === null ? null : link(`vehicle:${p.vehicle}`), places: p.places, minimum: p.minimum, kept_back: 0, state,
+          // Made three weeks ahead, in the night; decided two days before, where there is something to decide; closed a day after.
+          created_at: later(`${day} 02:00`, -21 * 1440), going_at: state === "planned" ? null : later(at, -2 * 1440), going_by: state === "planned" || p.minimum === null ? null : "Ole Brandt", settled_at: state === "settled" ? later(ends, 1440) : null,
         }, label);
-        p.cost.forEach((c, i) => s.add("departure_parts", { departure_id: link(label), position: i, kind: c.kind, title: c.title, source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true, state: "confirmed", asked_at: later(at, -7 * 1440), answered_at: later(at, -6 * 1440) }, `part:${label}:${c.key}`));
+        p.cost.forEach((c, i) => s.add("departure_parts", { departure_id: link(label), position: i, kind: c.kind, title: c.title, source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true, state: past(later(at, -6 * 1440)) !== null ? "confirmed" : past(later(at, -7 * 1440)) !== null ? "asked" : "to_ask", asked_at: past(later(at, -7 * 1440)), answered_at: past(later(at, -6 * 1440)) }, `part:${label}:${c.key}`));
       }
 }
 const guideOf = (p: Program, weekday: string, starts: string): string => p.guides[(WEEKDAYS.indexOf(weekday) + (starts >= "12:00" ? 1 : 0)) % p.guides.length]!;

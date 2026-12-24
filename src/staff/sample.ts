@@ -36,7 +36,7 @@ function heldNow(person: SamplePerson): SamplePerson {
 }
 /** What the sample says where Adminium is asked beyond rows: by method and the start of the path (`POST /api/v1/payments/`). */
 export type SampleCall = (at: { path: string; body: unknown; world: World; person: SamplePerson }) => unknown;
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["earnings"] as readonly string[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
   const files = new Map<string, string>();
   let currency = "EUR";
   const person = heldNow(someone);
@@ -46,10 +46,20 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
     await Promise.resolve();
     return run();
   };
+  /** What Earnings would hold: a payee for each guide with a code, and the pay of each tour that was closed. A guide reads their own. */
+  const beside = (table: string): Row[] => {
+    const guides = world.rows.get("guides")!;
+    const all = person.roles.some((r) => r === "owner" || r === "money");
+    if (table === "earnings/payees") return all ? guides.filter((g) => typeof g["payee_code"] === "string").map((g) => ({ id: `payee-${String(g["id"])}`, name: g["name"], kind: "other", code: g["payee_code"] })) : [];
+    if (table !== "earnings/lines") return [];
+    const mine = new Set(guides.filter((g) => all || g["user_id"] === person.id).map((g) => String(g["id"])));
+    return world.rows.get("departures")!.filter((d) => d["state"] === "settled" && mine.has(String(d["guide_id"])) && Number(d["pay"]) > 0 && (d["payee_code"] ?? d["late_code"] ?? null) !== null)
+      .map((d) => ({ id: `line-${String(d["id"])}`, on: d["starts_at"], amount: d["pay"], label: d["title"], kind: "share", why: null, source_row: d["id"] }));
+  };
   const rows = (table: string, query: RowsQuery = {}) =>
     later(() => {
       const [column = "id", way = "asc"] = (query.order ?? "id.asc").split(",")[0]!.split(".");
-      const found = (table.includes("/") ? [] : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
+      const found = (table.includes("/") ? beside(table) : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
       return query.limit === undefined ? found : found.slice(0, query.limit);
     });
   return {

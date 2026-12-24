@@ -16,6 +16,9 @@ export function officeRows(s: Sample): void {
   s.change(`part:${tour("fjord", "2027-06-13", "11:00").to}:boat`, { people: 6 });
   s.change(`part:${tour("fjord", "2027-06-19", "11:00").to}:rolls`, { state: "confirmed", people: 6, asked_at: "2027-06-08 09:30", answered_at: "2027-06-08 14:20" });
   s.add("departure_notes", { departure_id: tour("fjord", "2027-06-13", "11:00"), text: "Janssen wants us on board at 10:45.", made_by: "Ole Brandt", created_at: "2027-06-08 14:05" });
+  s.change(`part:${tour("fjord", "2027-06-19", "11:00").to}:boat`, { state: "confirmed", people: 6, asked_at: "2027-06-08 09:30", answered_at: "2027-06-08 10:05" });
+  // Sven is asked before a tour is his, and has not said yes yet.
+  s.change(tour("fjord", "2027-06-17", "11:00").to, { guide_id: link("guide:sven"), lead_state: "asked" });
   // Jule leads the walk at ten and was put down as a helper on the fjord at eleven.
   s.add("departure_guides", { departure_id: tour("fjord", "2027-06-19", "11:00"), guide_id: link("guide:jule"), role: "helper", state: "planned" });
   // A week off for Tarek, not handed over yet.

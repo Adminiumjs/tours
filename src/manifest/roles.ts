@@ -177,7 +177,8 @@ const MONEY_LIMITS: Record<string, Limit> = {
   refunds: BACK_BY_HAND,
 };
 const EARNINGS_WHOLE = [
-  { addOn: EARNINGS, table: "payees", actions: ["read", "create"] },
+  // Earnings lets no app put somebody on file: that is done on its own pages.
+  { addOn: EARNINGS, table: "payees", actions: ["read"] },
   { addOn: EARNINGS, table: "lines", actions: ["read"] },
 ];
 

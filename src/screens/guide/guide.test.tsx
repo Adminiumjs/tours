@@ -119,7 +119,7 @@ describe("the guest list", () => {
 describe("my tours", () => {
   it("have the next one on top with the way to its list, and only their own", async () => {
     const { page } = await openStaff("mytours", { as: "jule" });
-    expect(textOf(page.querySelector(".g-next"))).toContain("7 people, 3 parties, German");
+    expect(textOf(page.querySelector(".g-next"))).toContain("10 people, 4 parties, German");
     expect(textOf(page)).toContain("Ready without a signal, 09:40.");
     await press(control(page, "Guest list"));
     expect(staff.get()).toMatchObject({ view: "guestlist", rest: "29" });

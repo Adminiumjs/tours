@@ -9,7 +9,7 @@ import { answersOf, callOff, goAhead, toDecide } from "./calloff.ts";
 import { leftOver, stepsDone } from "./figures.ts";
 import { countIn, guestList, myTours, takeBack } from "./guide.ts";
 import { confirm, holdAtDesk, takeAtTill } from "./money.ts";
-import { fillParts, giveTo, lackingIn, moveBooking, putOnSale, saveDeparture, saveProgram, toursBetween } from "./office.ts";
+import { changeWeekly, fillParts, giveTo, lackingIn, moveBooking, putOnSale, saveDeparture, saveProgram, toursBetween } from "./office.ts";
 
 const open = () => {
   const world = sampleWorld();
@@ -37,6 +37,20 @@ describe("the office", () => {
     const [morning] = await toursBetween(port, "2027-06-15", "2027-06-15");
     const same = await saveDeparture(port, { program, day: "2027-06-15", starts: "10:30", language: "en-US" });
     expect(await why(giveTo(port, String(same["id"]), String(morning!["guide_id"])))).toBe("BOOKING_TAKEN");
+  });
+  it("takes the tours along when a weekly departure changes, and leaves those with guests at their hour", async () => {
+    const port = open().as("ole");
+    const of = async (slot: unknown) => (await port.rows("departures", { where: [{ column: "slot_id", op: "eq", value: slot }, { column: "state", op: "eq", value: "planned" }], order: "starts_at.asc" })).map((d) => [String(d["starts_at"]).slice(5, 13), num(d["places"])]);
+    const harbour = (await port.rows("programs", { where: [{ column: "slug", op: "eq", value: "harbour-walk" }] }))[0]!;
+    const empty = await port.save("departure_slots", { program_id: harbour["id"], weekday: "tue", starts: "17:00", minutes: 90, places: 10, language: "de-DE", from_on: "2027-06-11", active: true });
+    expect(await of(empty["id"])).toEqual([["06-15T15", 10], ["06-22T15", 10], ["06-29T15", 10]]);
+    await changeWeekly(port, empty, "2027-06-11", { starts: "18:00", places: 12 });
+    expect(await of(empty["id"])).toEqual([["06-15T16", 12], ["06-22T16", 12], ["06-29T16", 12]]);
+    const [booked] = await port.rows("departure_slots", { where: [{ column: "weekday", op: "eq", value: "tue" }, { column: "starts", op: "eq", value: "14:00" }] });
+    await changeWeekly(port, booked!, "2027-06-11", { starts: "15:00", places: 12 });
+    expect(await of(booked!["id"])).toEqual([["06-15T12", 12], ["06-22T12", 12], ["06-29T12", 12]]);
+    for (const slot of [empty, booked!]) await port.update("departure_slots", String(slot["id"]), { active: false });
+    expect([(await of(empty["id"])).length, (await of(booked!["id"])).length]).toEqual([0, 3]);
   });
   it("moves a party to another day, and leaves it where it was when that one is full", async () => {
     const { world, as } = open();

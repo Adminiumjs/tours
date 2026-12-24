@@ -224,8 +224,6 @@ export const payees = async (port: StaffPort): Promise<Row[] | null> => {
   const { roles } = port.me();
   return port.addOns().includes("earnings") && (roles.includes("owner") || roles.includes("money")) ? port.rows("earnings/payees", { order: "name.asc" }) : null;
 };
-/** Puts a guide on file in Earnings, under a code that is theirs alone. */
-export const newPayee = (port: StaffPort, guide: string, name: string): Promise<Row> => port.save("earnings/payees", { name, kind: "other", code: `GUIDE-${guide}` });
 
 // ── one departure ──
 export interface TourPage {
