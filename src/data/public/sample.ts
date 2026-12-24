@@ -10,6 +10,10 @@ import { TABLES } from "../../manifest/tables.ts";
 import { idOf, str, type Row } from "../rows.ts";
 import { ADMINIUM, type World } from "../world.ts";
 import { LEGAL } from "../sample/legal.ts";
+import fjord from "./pics/fjord.svg";
+import pier from "./pics/pier.svg";
+import quay from "./pics/quay.svg";
+import tabletop from "./pics/table.svg";
 import { Refused, type Door, type DoorQuery, type KeyName, type PublicPort, type Room } from "./port.ts";
 
 interface Filter { column: string; op: string; value?: unknown }
@@ -42,7 +46,11 @@ const DOORS: Record<Exclude<Door, "room">, Entry> = {
 };
 /** What each private link opens: the one row that carries it. */
 const LINKED: Record<Exclude<KeyName, "customer">, string> = { link: "bookings", supplier: "departure_parts", waiting: "waitlist" };
+/** The made-up company has drawings where a real one has photographs, by a tour's address and a meeting point's name. */
+const DRAWN: Record<string, string> = { "harbour-walk": quay, "fjord-trip": fjord, "cheese-and-cider": tabletop, "Seegarten, at the clock": quay, "Seegarten pier 2": pier };
 const OPEN_TO_ALL: readonly Door[] = ["settings", "programs", "texts", "prices", "places", "departures"];
+/** One voucher the made-up company gave out; every other code is none. */
+export const SAMPLE_VOUCHER = { code: "TOUREN150", worth: 150 };
 const HELD = TABLES.find((t) => t.ref === "bookings")!.capacity as { countWhere: { values: string[] } };
 
 export function samplePublic(world: World, { signedIn = null as string | null } = {}): PublicPort {
@@ -89,12 +97,13 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
     found.sort((a, b) => (way === "desc" ? -1 : 1) * String(a[column] ?? "").localeCompare(String(b[column] ?? ""), "en", { numeric: true }));
     return found.slice(0, limit ?? found.length).map((r) => shown(DOORS[door], r));
   };
-  const checked = (entry: Entry, values: Row, children: Record<string, readonly Row[]> = {}): Row => {
+  const checked = (entry: Entry, values: Row, children: Record<string, readonly Row[]> = {}, quote = false): Row => {
     for (const [column, v] of Object.entries(values)) {
       if (!(entry.writable ?? []).includes(column)) no(400, "PUBLIC_WRITE_REFUSED", `"${column}" is not written here`);
       if (entry.writableValues?.[column]?.includes(v) === false && v !== null) no(400, "PUBLIC_WRITE_REFUSED", `"${column}" is not written so`);
     }
-    if (entry.methods.includes("POST")) for (const column of entry.requires ?? []) if ((values[column] ?? "") === "") no(400, "PUBLIC_WRITE_REFUSED", `"${column}" is missing`);
+    // What a price does not hang on may still be missing while it is only asked for.
+    if (entry.methods.includes("POST") && !quote) for (const column of entry.requires ?? []) if ((values[column] ?? "") === "") no(400, "PUBLIC_WRITE_REFUSED", `"${column}" is missing`);
     for (const [ref, list] of Object.entries(children)) {
       const rule = entry.children?.[ref];
       if (rule === undefined || list.some((r) => Object.keys(r).some((c) => !rule.writable.includes(c))) || list.length > (rule.max ?? Infinity)) no(400, "PUBLIC_WRITE_REFUSED", `"${ref}" is not written so`);
@@ -112,6 +121,14 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
       throw error;
     }
   };
+  /** What a code takes off, as the add-on for offers would: a voucher pays what it is worth, and a code that is none is refused. */
+  const reduced = (entry: Entry, values: Row, children: Record<string, readonly Row[]>): Row => {
+    const codes = (children["booking_codes"] ?? []).map((c) => String(c["typed"]).trim().toUpperCase());
+    if (codes.length === 0) return values;
+    if (codes.some((c) => c !== SAMPLE_VOUCHER.code)) no(400, "PUBLIC_WRITE_REFUSED", "This is not a valid code.");
+    const { subtotal } = world.dryRun(ADMINIUM, entry.table, { ...values, departure_id: null }, children).row;
+    return { ...values, discount: Math.min(Number(subtotal ?? 0), SAMPLE_VOUCHER.worth) };
+  };
   /** The guest a new row belongs to: known by the address, or new. */
   const guestOf = (values: Row): Row => {
     const email = String(values["email"] ?? "").trim().toLowerCase();
@@ -126,11 +143,11 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
     company: () => shown(DOORS.settings, table("settings")[0] ?? {}),
     rows,
     row: async (door, id) => (await rows(door)).find((r) => String(r["id"]) === id) ?? null,
-    picture: (_door, row, column) => (str(row[column]) === null ? null : `${import.meta.env.BASE_URL}${String(row[column])}`),
+    picture: (_door, row, column) => (str(row[column]) !== null ? `${import.meta.env.BASE_URL}${String(row[column])}` : column === "photo" ? (DRAWN[String(row["slug"] ?? row["name"])] ?? null) : null),
     quote: async (door, values, children = {}) => {
       await Promise.resolve();
       const entry = DOORS[door as "book"];
-      const checkedValues = checked(entry, values, children);
+      const checkedValues = asPublic(() => reduced(entry, checked(entry, values, children, true), children));
       let room = true;
       const dry = (more: Row) => world.dryRun(ADMINIUM, entry.table, { ...checkedValues, ...more }, children);
       const got = asPublic(() => {
@@ -147,7 +164,7 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
     make: async (door, values, { children = {}, expect, clientKey } = {}) => {
       await Promise.resolve();
       const entry = DOORS[door as "book"];
-      const all = checked(entry, values, children);
+      const all = asPublic(() => reduced(entry, checked(entry, values, children), children));
       return asPublic(() => {
         if (expect !== undefined && Number(world.dryRun(ADMINIUM, entry.table, all, children).row["total"]) !== Number(expect)) no(409, "PUBLIC_PRICE_CHANGED", "The price is another one now.");
         const row = world.save(ADMINIUM, entry.table, { ...all, customer_id: guestOf(values)["id"] }, children, clientKey);

@@ -6,7 +6,7 @@ import { frameStore } from "@adminiumjs/public-client/frame";
 import { APP_KEY } from "../../surface-nav.ts";
 import { idOf, str, type Row } from "../rows.ts";
 import { keyOf, refOf } from "./doors.ts";
-import { LEGAL_KINDS, Refused, type Door, type DoorQuery, type KeyName, type PublicPort, type Room } from "./port.ts";
+import { LEGAL_KINDS, Refused, SIGNED_OUT, type Door, type DoorQuery, type KeyName, type PublicPort, type Room } from "./port.ts";
 
 /** The most rows a door gives at once. */
 const PAGE = 100;
@@ -38,7 +38,6 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
   const site = await client("customer").config();
   configs.set("customer", site);
   const offset = site.now === undefined ? 0 : Date.parse(site.now) - Date.now();
-  const at = (door: Door) => client(keyOf(door));
 
   const open = async (key: KeyName, token: string): Promise<boolean> => {
     // A sign-in link by mail is one thing, the link a row carries another.
@@ -51,14 +50,26 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     configs.set(key, await client(key).config().catch(said));
     return true;
   };
-  /** A link opens its row for half an hour. A page left open longer opens it once more by itself, and asks again. */
+  const over = (error: unknown): boolean => error instanceof PublicApiError && error.code === "PUBLIC_REF_NOT_FOUND";
+  /**
+   * What somebody opened lasts half an hour. A page left open longer opens its private link once more by itself, and asks
+   * again. Signing in by mail is not repeated for anybody: what is theirs is said to be over, and the shop window is read
+   * once more as a stranger reads it.
+   */
   const still = async <T>(door: Door, run: (at: PublicClient) => Promise<T>): Promise<T> => {
     const key = keyOf(door);
     try {
       return await run(client(key));
     } catch (error) {
-      const token = key === "customer" ? null : store.get(kept(key));
-      if (!(error instanceof PublicApiError) || error.code !== "PUBLIC_REF_NOT_FOUND" || token === null || !(await open(key, token))) return said(error);
+      if (!over(error)) return said(error);
+      if (key === "customer") {
+        if (!client(key).isClaimed()) return said(error);
+        await client(key).signOut().catch(() => undefined);
+        if (door === "me" || door.startsWith("my_")) throw new Refused(401, SIGNED_OUT, "Signed out after half an hour.");
+      } else {
+        const token = store.get(kept(key));
+        if (token === null || !(await open(key, token))) return said(error);
+      }
       return run(client(key)).catch(said);
     }
   };
@@ -97,18 +108,18 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
       return said === undefined || id === null ? null : pictureUrl(config.baseUrl, said, refOf(door), id, column, row[column]);
     },
     quote: async (door, values, children) => {
-      const got = await at(door).quote<Row>(refOf(door), { values, ...(children === undefined ? {} : { children: below(children)! }) }).catch(said);
+      const got = await still(door, (at) => at.quote<Row>(refOf(door), { values, ...(children === undefined ? {} : { children: below(children)! }) }));
       return { row: keyed(got.data), children: Object.fromEntries(Object.entries(got.children).map(([ref, list]) => [ref, list.map((r) => keyed(r as unknown as Row))])), room: got.capacity.every((c) => c.state === "available") };
     },
     make: async (door, values, { children, expect, clientKey } = {}) => {
       const all = clientKey === undefined ? values : { ...values, client_key: clientKey };
-      const made = await at(door).createTree<Row>(refOf(door), { values: all, ...(children === undefined ? {} : { children: below(children)! }), ...(expect === undefined ? {} : { expect: { total: expect } }) }).catch(said);
+      const made = await still(door, (at) => at.createTree<Row>(refOf(door), { values: all, ...(children === undefined ? {} : { children: below(children)! }), ...(expect === undefined ? {} : { expect: { total: expect } }) }));
       if (made.link !== null && made.link.key !== "customer") await open(made.link.key as KeyName, made.link.token);
       return { row: keyed(made.data), token: made.link?.token ?? null };
     },
     change: async (door, id, patch) => keyed(await still(door, (at) => at.update<Row>(refOf(door), id, patch))),
     room: async (programs) => {
-      const all = await Promise.all(programs.map((under) => at("room").parentAvailability(refOf("room"), { under }).catch(said)));
+      const all = await Promise.all(programs.map((under) => still("room", (at) => at.parentAvailability(refOf("room"), { under }))));
       return new Map(all.flat().map((r): [string, Room] => [String(r.id), { state: r.state, left: r.left ?? null }]));
     },
     open,
@@ -120,12 +131,12 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
       await client("customer").signOut().catch(said);
       for (const key of ["link", "supplier", "waiting"] as const) store.remove(kept(key));
     },
-    newLink: (booking) => client("customer").newLink(refOf("my_bookings"), booking).catch(said),
+    newLink: (booking) => still("my_bookings", (at) => at.newLink(refOf("my_bookings"), booking)),
     canPay: async () => (await client(clients.has("link") ? "link" : "customer").payments.available().catch(() => ({ online: false }))).online,
     pay: async (door, id) => (await still(door, (at) => at.payments.start(refOf(door), id))).payUrl,
     payment: async (door, id) => (await still(door, (at) => at.payments.state(refOf(door), id))).state,
-    myData: async () => (await client("customer").downloadMyData().catch(said)).blob,
-    forgetMe: async () => void (await client("customer").forgetMe().catch(said)),
+    myData: async () => (await still("me", (at) => at.downloadMyData())).blob,
+    forgetMe: async () => void (await still("me", (at) => at.forgetMe())),
     legal: async () => {
       const { version, publishedAt, texts } = await client("customer").legal().catch(said);
       return { version, publishedAt, texts: Object.fromEntries(LEGAL_KINDS.flatMap((kind) => (texts[kind] === undefined ? [] : [[kind, { body: texts[kind].body, language: texts[kind].language ?? null }]]))) };

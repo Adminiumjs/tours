@@ -15,8 +15,9 @@ export interface Legal {
   texts: Partial<Record<LegalKind, { body: string; language: string | null }>>;
 }
 /** The company's own looks for this page, picked in its settings (`page_look`). */
-export const LOOKS = ["line"] as const;
+export const LOOKS = ["line", "soft", "poster"] as const;
 export type Look = (typeof LOOKS)[number];
+export const lookOf = (v: unknown): Look => LOOKS.find((l) => l === v) ?? "line";
 
 export interface DoorQuery {
   where?: readonly { column: string; op: "eq" | "in" | "gte" | "lte" | "gt" | "lt"; value: unknown }[];
@@ -99,6 +100,11 @@ export class Refused extends Error {
     this.details = details;
   }
 }
+/** Whoever signed in by mail has been here for half an hour: they sign in once more. */
+export const SIGNED_OUT = "PUBLIC_SIGNED_OUT";
+export const isSignedOut = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === SIGNED_OUT;
+/** Adminium answered, and said no: anything else is a line that broke. */
+export const isRefusal = (error: unknown): error is Refused => typeof (error as { status?: unknown } | null)?.status === "number";
 /** The places went while somebody was typing. */
 export const isSoldOut = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === "PUBLIC_SOLD_OUT";
 /** The price on the button is not the price any more. */
