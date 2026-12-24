@@ -101,6 +101,14 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
           text: <><bdi>{str(n.request["tour"])}</bdi>{str(n.request["note"]) === null ? null : <>. <bdi>{str(n.request["note"])}</bdi></>}</>,
           acts: [{ label: t("today.open"), press: () => goStaff("requests", String(n.request["id"])) }],
         };
+      case "unpaid": {
+        const who = guideName(w, n.guide);
+        const may = port.me().roles.some((r) => r === "owner" || r === "money");
+        return {
+          key: `unpaid/${n.guide}`, at: n.at, title: t("today.unpaid", { who }), text: <>{t("today.unpaidSub", { n: n.tours })} {t(may ? "today.unpaidDo" : "today.unpaidAsk")}</>,
+          acts: [{ label: t(may ? "today.unpaidGo" : "today.open"), press: () => goStaff("guides", may ? `edit-${n.guide}` : n.guide) }],
+        };
+      }
       case "notMade":
         return {
           key: `not/${String(n.refusal["id"])}`, at: n.at, red: true, title: t("today.notMade"), text: <>{day(n.refusal["slot_on"])}. {t(`plan.because.${String(n.refusal["reason"])}` as "plan.because.other")} <bdi>{n.title}</bdi></>,

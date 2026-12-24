@@ -126,17 +126,19 @@ function ByUs({ port, page, onClose }: Props) {
   const f = useFormat();
   const { booking: b, reseller } = page;
   const [text, setText] = useState("0");
+  const [why, setWhy] = useState("");
   const share = whole(text, 0, 100);
   const kept = Math.round((num(b["total"]) ?? 0) * (share ?? 0)) / 100;
   const back = Math.max(0, paidOf(b) - kept);
   const theirs = b["collects"] === "them";
   return (
-    <Frame title={t("found.weCancel")} label={back > 0 ? t("found.weCancelBack", { m: f.money(back) }) : t("found.cancelDo")} can={share !== null} said={t("found.cancelledNow")} onClose={onClose} run={() => cancelByUs(port, b, share ?? 0)}>
+    <Frame title={t("found.weCancel")} label={back > 0 ? t("found.weCancelBack", { m: f.money(back) }) : t("found.cancelDo")} can={share !== null} said={t("found.cancelledNow")} onClose={onClose} run={() => cancelByUs(port, b, share ?? 0, why)}>
       <p>{t("found.weCancelSub")}</p>
       {theirs ? <Say tone="info" icon="handshake">{t("found.theyPayBack", { who: str(reseller?.["name"]) ?? t("bookedBy.reseller") })}</Say> : null}
       <Num label={t("found.weKeep")} before={t("found.weKeep")} value={text} onChange={setText} after={t("found.ofSum", { m: f.money(num(b["total"]) ?? 0) })} bad={share === null} />
       <Figures rows={[[t("found.paidWord"), f.money(paidOf(b))], [t("found.isKept"), f.money(Math.min(kept, paidOf(b)))], [t("found.goesBackWord"), f.money(back)]]} />
       {back === 0 ? null : <p className="mut">{t("found.byHand")}</p>}
+      <TextArea label={t("found.why")} hint={t("found.whyHint")} rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} />
     </Frame>
   );
 }

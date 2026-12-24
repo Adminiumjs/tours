@@ -175,26 +175,29 @@ export interface Waiting {
   parts: Row[];
   /** Messages about a call-off or a change that did not go out. */
   unsent: Row[];
+  /** Closed tours whose guide has no code in Earnings: their pay waits. */
+  unpaid: Row[];
 }
 const WEEK_MS = 7 * 86_400_000;
 export async function readToday(port: StaffPort): Promise<Waiting> {
   const day = today(port);
   const plan = await readPlan(port, day, addDays(day, 14));
   const now = port.now();
-  const [open, choosing, waitlist, requests, parts, unsent] = await Promise.all([
+  const [open, choosing, waitlist, requests, parts, unsent, unpaid] = await Promise.all([
     port.rows("departures", { where: [among("state", ["planned", "to_decide"]), eq("enough", 0), { column: "decide_at", op: "lte", value: new Date(now + 86_400_000).toISOString() }, { column: "starts_at", op: "gt", value: new Date(now).toISOString() }], order: "starts_at.asc" }),
     readable(port, "bookings", { where: [eq("state", "to_choose")] }),
     readable(port, "waitlist", { where: [eq("state", "waiting")], order: "id.asc" }),
     readable(port, "requests", { where: [eq("state", "new")], order: "id.asc" }),
     readable(port, "departure_parts", { where: [among("state", ["asked", "declined"]), among("departure_state", RUNNING)], order: "starts_at.asc" }),
     readable(port, "messages", { where: [eq("state", "failed"), { column: "created_at", op: "gte", value: new Date(now - WEEK_MS).toISOString() }] }),
+    port.addOns().includes("earnings") && port.me().can("guides", "read") ? port.rows("departures", { where: [eq("pay_waits", 1)], order: "settled_at.asc" }) : [],
   ]);
   const off = idsOf(choosing, "departure_id");
   const [offTours, parties] = off.length === 0 ? [[], []] : await Promise.all([port.rows("departures", { where: [among("id", off)] }), port.rows("bookings", { where: [among("departure_id", off), among("state", ["to_choose", "voucher_wanted", "voucher", "money_back"])] })]);
   // Whoever has a place on a tour that lies further ahead is on the list too.
   const waitedFor = idsOf(waitlist, "departure_id").filter((id) => !plan.tours.some((t) => t["id"] === id));
   const later = waitedFor.length === 0 ? [] : await port.rows("departures", { where: [among("id", waitedFor)] });
-  return { plan, few: open, choosing, asked: new Map([...groupBy(parties, "departure_id")].map(([id, list]) => [id, list.length])), offTours: [...offTours, ...later], waitlist, requests, parts, unsent: unsent.filter((m) => /^(called_off|changed)/.test(String(m["kind"]))) };
+  return { plan, few: open, choosing, asked: new Map([...groupBy(parties, "departure_id")].map(([id, list]) => [id, list.length])), offTours: [...offTours, ...later], waitlist, requests, parts, unpaid, unsent: unsent.filter((m) => /^(called_off|changed)/.test(String(m["kind"]))) };
 }
 /**
  * The parts of the tours a supplier must be asked about soon, for those made from a weekly departure that nobody has opened
@@ -215,6 +218,14 @@ export async function fillAhead(port: StaffPort, tours: readonly Row[]): Promise
   }
   return filled;
 }
+
+/** Who is on file in Earnings, for whoever may read that; null where there is no Earnings, or not for them. */
+export const payees = async (port: StaffPort): Promise<Row[] | null> => {
+  const { roles } = port.me();
+  return port.addOns().includes("earnings") && (roles.includes("owner") || roles.includes("money")) ? port.rows("earnings/payees", { order: "name.asc" }) : null;
+};
+/** Puts a guide on file in Earnings, under a code that is theirs alone. */
+export const newPayee = (port: StaffPort, guide: string, name: string): Promise<Row> => port.save("earnings/payees", { name, kind: "other", code: `GUIDE-${guide}` });
 
 // ── one departure ──
 export interface TourPage {
@@ -552,7 +563,9 @@ export const mayMove = (booking: Row, now: number): boolean => {
 };
 export const cancelBooking = (port: StaffPort, booking: Row, step: CancelStep): Promise<Row> => port.update("bookings", String(booking["id"]), { state: step.state, cancelled_by: "office" }, undefined, { state: booking["state"] });
 /** The company cancels one party itself, and says what it keeps. */
-export const cancelByUs = (port: StaffPort, booking: Row, keep: number): Promise<Row> => port.update("bookings", String(booking["id"]), { state: "cancelled_by_us", cancelled_by: "office", keep_typed: keep }, undefined, { state: booking["state"] });
+/** The company's own cancel of one party: the share it keeps, and what the guest reads of why. */
+export const cancelByUs = (port: StaffPort, booking: Row, keep: number, text = ""): Promise<Row> =>
+  port.update("bookings", String(booking["id"]), { state: "cancelled_by_us", cancelled_by: "office", keep_typed: keep, ...(text.trim() === "" ? {} : { cancelled_text: text.trim() }) }, undefined, { state: booking["state"] });
 export const letMoveUntil = (port: StaffPort, booking: string, until: string): Promise<Row> => port.update("bookings", booking, { move_until: until });
 export const linkAgain = (port: StaffPort, booking: string): Promise<Row> => port.update("bookings", booking, { link_again_at: new Date(port.now()).toISOString() });
 /** Everybody of a tour that was called off, with what they chose. */

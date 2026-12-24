@@ -93,6 +93,14 @@
   "today.notMade": "A weekly tour was not made",
   "today.seeWeek": "See the week",
   "today.allRight": "All right",
+  "today.unpaid": "{who} has no code in Earnings",
+  "today.unpaidSub": {
+    "one": "The pay for {n} tour waits.",
+    "other": "The pay for {n} tours waits."
+  },
+  "today.unpaidDo": "Once it is there, the pay goes out by itself.",
+  "today.unpaidAsk": "The owner or whoever looks after the money adds it.",
+  "today.unpaidGo": "Add the code",
   "today.startsIn": {
     "one": "Starts in one minute",
     "other": "Starts in {n} minutes"
@@ -284,6 +292,8 @@
   "past.off": "Called off",
   "past.started": "Started",
   "past.over": "Over",
+  "past.going": "Goes ahead",
+  "past.settled": "The list was closed",
   "write.to": {
     "one": "To one party, by mail. Only this tour.",
     "other": "To {n} parties, by mail. Only this tour."
@@ -844,6 +854,10 @@
   "guides.worksHere": "Works here",
   "guides.worksHereSub": "Without the tick they get no new tours. The old ones stay as they are.",
   "guides.paySub": "What you type here counts for each new tour they get.",
+  "guides.payee": "Paid through Earnings as",
+  "guides.payeeHint": "Their pay goes there when a tour is closed. Tours that were closed before catch up.",
+  "guides.payeeNone": "not yet",
+  "guides.payeeNew": "Put them on file now",
   "guides.accountsHidden": "Adminium does not say here who can sign in.",
   "guides.signIn": "Sign-in",
   "guides.signInHint": "With it they see their own tours, their guest lists and their pay.",
@@ -1037,6 +1051,8 @@
   "found.weCancelSub": "For this one party. The tour itself goes ahead.",
   "found.weCancelBack": "Cancel, and {m} goes back",
   "found.weKeep": "We keep",
+  "found.why": "Why?",
+  "found.whyHint": "The guest reads this.",
   "found.ofSum": "per cent of {m}",
   "found.theyPayBack": "{who} pays the guest back.",
   "found.give": "Give them the time",

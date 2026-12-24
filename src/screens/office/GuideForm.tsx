@@ -8,7 +8,7 @@ import { typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { lastToLead, setLeads, tieSignIn, type Plan } from "../../staff/ports/office.ts";
+import { lastToLead, newPayee, payees, setLeads, tieSignIn, type Plan } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Num, SaveRow, useTyped } from "./fields.tsx";
@@ -17,6 +17,8 @@ import { amountTyped, dayPart, firstName, languagesOf, mayLead } from "./plan.ts
 import { GUIDED } from "./Program.tsx";
 
 const PAYS = [["pay_tour", "guides.aTour"], ["pay_hour", "guides.anHour"], ["pay_guest", "guides.aGuest"]] as const;
+/** Whoever is not on file in Earnings yet is put there with the save. */
+const NEW = "new";
 const orNull = (v: string): string | null => (v.trim() === "" ? null : v.trim());
 
 export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; guide: Row | null }) {
@@ -29,13 +31,15 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
   const person = me.can("guides", "create");
   const pay = guide === null ? owner : guide["pay_tour"] !== undefined && (owner || me.roles.includes("money"));
   const accounts = useAsync(() => (owner ? port.signIns() : Promise.resolve(null)), [port, owner]);
+  const filed = useAsync(() => (pay ? payees(port) : Promise.resolve(null)), [port, pay]);
+  const onFile = filed.status === "ready" ? filed.value ?? [] : [];
   const programs = plan.programs.filter((p) => p["state"] !== "ended");
   const company = useAsync(async () => yes((await port.rows("settings", { limit: 1 }))[0]?.["guides_accept"]), [port]);
   const [v, set] = useTyped({
     name: str(guide?.["name"]) ?? "", email: str(guide?.["email"]) ?? "", phone: str(guide?.["phone"]) ?? "", languages: languagesOf(guide ?? undefined),
     leads: programs.filter((p) => mayLead(guide?.["id"] ?? null, p["id"], plan.leads)).map((p) => String(p["id"])),
     no: str(guide?.["licence_no"]) ?? "", by: str(guide?.["licence_by"]) ?? "", until: dayPart(guide?.["licence_until"]),
-    asks: guide === null ? null as boolean | null : yes(guide["asks"]), freelance: yes(guide?.["freelance"]), active: guide === null || yes(guide["active"]), account: str(guide?.["user_id"]) ?? "",
+    asks: guide === null ? null as boolean | null : yes(guide["asks"]), freelance: yes(guide?.["freelance"]), active: guide === null || yes(guide["active"]), account: str(guide?.["user_id"]) ?? "", payee: str(guide?.["payee_code"]) ?? "",
     pay_tour: typed(num(guide?.["pay_tour"]) ?? 0, locale), pay_hour: typed(num(guide?.["pay_hour"]) ?? 0, locale), pay_guest: typed(num(guide?.["pay_guest"]) ?? 0, locale),
   });
   const [tried, setTried] = useState(false);
@@ -59,6 +63,10 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
       const row = made === null ? await port.save("guides", values) : await port.update("guides", made, values);
       const id = String(row["id"]);
       setMade(id);
+      if (pay && v.payee !== (str(guide?.["payee_code"]) ?? "")) {
+        const one = v.payee === NEW ? await newPayee(port, id, v.name.trim()) : onFile.find((x) => x["code"] === v.payee);
+        await port.update("guides", id, { payee_id: one === undefined ? null : String(one["id"]), payee_code: one === undefined ? null : one["code"] });
+      }
       if (person) await setLeads(port, id, v.leads, all);
       if (owner && v.account !== (str(guide?.["user_id"]) ?? "")) await tieSignIn(port, id, v.account === "" ? null : v.account);
       tell(t(guide === null ? "guides.added" : "programs.saved", { who: firstName(v.name.trim()) }));
@@ -92,6 +100,10 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
       {pay ? (
         <fieldset><legend className="lbl">{t("guides.pay")}</legend><div className="row wrap o-gap">{PAYS.map(([c, w]) => <Num key={c} wide label={`${t("guides.pay")}: ${t(w)}`} value={v[c]} onChange={(x) => set({ [c]: x })} after={`${f.money(0).replace(/[\d.,\s]/g, "")} ${t(w)}`} bad={amountTyped(v[c]) === null} />)}</div><p className="mut sm">{t("guides.paySub")}</p></fieldset>
       ) : null}
+      {filed.status !== "ready" || filed.value === null ? null : (
+        <SelectField label={t("guides.payee")} hint={t("guides.payeeHint")} value={v.payee} onChange={(e) => set({ payee: e.target.value })}
+          options={[{ value: "", label: t("guides.payeeNone") }, ...onFile.map((x) => ({ value: String(x["code"]), label: str(x["name"]) ?? String(x["code"]) })), ...(guide !== null && onFile.some((x) => x["code"] === `GUIDE-${String(guide["id"])}`) ? [] : [{ value: NEW, label: t("guides.payeeNew") }])]} />
+      )}
       {!person ? null : owner ? (
         list === null ? (accounts.status === "loading" ? null : <p className="mut">{t("guides.accountsHidden")}</p>) : <SelectField label={t("guides.signIn")} hint={t("guides.signInHint")} value={v.account} onChange={(e) => set({ account: e.target.value })} options={[{ value: "", label: t("guides.noAccount") }, ...list.filter((a) => !taken.has(a.id)).map((a) => ({ value: a.id, label: a.name }))]} />
       ) : <p className="mut">{t("guides.ownerTies")}</p>}

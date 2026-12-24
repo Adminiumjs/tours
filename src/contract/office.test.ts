@@ -209,13 +209,11 @@ for (const [engine, there] of ENGINES)
         expect(Number(part!["people"])).toBe(6);
         for (const column of ["cost", "departure_id", "supplier_id", "supplier_email"]) expect(part, column).not.toHaveProperty(column);
         for (const door of ["own_booking", "my_bookings"] as const) expect(await page.rows(door).catch(() => []), door).toEqual([]);
-        // A number of their own as long as this one is more digits than the page may take: it says so before it sends.
-        expect(await refusal(page.change("part", id(part), { state: "confirmed", reference: "RE 2027 0412" }))).not.toBe("taken");
-        await page.change("part", id(part), { state: "confirmed", confirmed_cost: "2.60", confirmed_basis: "person", reference: "F-12", supplier_note: "At the back door." });
+        await page.change("part", id(part), { state: "confirmed", confirmed_cost: "2.60", confirmed_basis: "person", reference: "RE 2027 0412", supplier_note: "At the back door." });
         expect(await refusal(page.change("part", id(part), { state: "declined" }))).not.toBe("taken");
       });
       const said = await fresh("departure_parts", made.rolls);
-      expect([said["state"], Number(said["confirmed_cost"]), said["reference"], said["supplier_note"]]).toEqual(["confirmed", 2.6, "F-12", "At the back door."]);
+      expect([said["state"], Number(said["confirmed_cost"]), said["reference"], said["supplier_note"]]).toEqual(["confirmed", 2.6, "RE 2027 0412", "At the back door."]);
       // Two more guests: asked anew, and the link of before opens nothing.
       made.rolls = await askAgain(ports.office, said, 8);
       expect(await refusal(askAgain(ports.owner, said, 9))).toBe("ROW_CHANGED");
@@ -283,8 +281,10 @@ for (const [engine, there] of ENGINES)
       expect([gone["state"], gone["cancelled_by"], Number(gone["kept_total"]), Number(gone["give_back"])]).toEqual(["cancelled", "office", 0, 98]);
       expect(await refusal(cancelBooking(ports.office, held, step))).toBe("ROW_CHANGED");
       const party = await co.booked(await co.departure(5 * 24), { adults: 2 });
-      const ours = await cancelByUs(ports.office, (await ports.office.row("bookings", id(party)))!, 50);
+      const ours = await cancelByUs(ports.office, (await ports.office.row("bookings", id(party)))!, 50, "The boat is too small for your chair.");
       expect([ours["state"], Number(ours["kept_total"]), Number(ours["give_back"])]).toEqual(["cancelled_by_us", 38, 38]);
+      const told = await co.until(async () => (await co.mails(String(ours["email"]))).find((m) => m.text.includes("The boat is too small for your chair.")), "the mail with the reason", 120_000, 1_000);
+      expect(told.text).toContain(String(ours["ref"]));
     });
 
     it("a wrong address is put right: the next mail goes to the new one, and the old one opens nothing more", async () => {

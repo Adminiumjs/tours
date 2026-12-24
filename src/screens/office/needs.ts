@@ -12,6 +12,7 @@ export type Need =
   | { kind: "guide"; at: number; tour: Row; trouble: Trouble }
   | { kind: "silent" | "declined"; at: number; part: Row; tour: Row | null; supplier: string; phone: string | null }
   | { kind: "request"; at: number; request: Row }
+  | { kind: "unpaid"; at: number; guide: string; tours: number }
   | { kind: "notMade"; at: number; refusal: Row; title: string };
 const at = (v: unknown): number => Date.parse(String(v));
 
@@ -52,6 +53,7 @@ export function needsOf(port: StaffPort, w: Waiting, suppliers: readonly Row[]):
     out.push({ kind: no ? "declined" : "silent", at: at(part["starts_at"]), part, tour: tours.get(String(part["departure_id"])) ?? null, supplier: str(part["supplier_name"]) ?? str(supplier?.["name"]) ?? "", phone: str(supplier?.["phone"]) });
   }
   for (const request of w.requests) out.push({ kind: "request", at: at(instantIn(dayPart(request["wish_on"]), "00:00", zone)), request });
+  for (const [guide, closed] of groupBy(w.unpaid, "guide_id")) out.push({ kind: "unpaid", at: at(closed[0]!["settled_at"]), guide, tours: closed.length });
   if (me.can("slot_refusals", "update")) for (const refusal of plan.refusals) if (!yes(refusal["seen"])) out.push({ kind: "notMade", at: at(instantIn(dayPart(refusal["slot_on"]), "00:00", zone)), refusal, title: str(refusal["detail"]) ?? "" });
   return out.sort((a, b) => a.at - b.at);
 }

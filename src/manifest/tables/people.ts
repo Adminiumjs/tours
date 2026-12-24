@@ -26,7 +26,7 @@ export const GUIDES: Table = table(
     money("pay_hour", "Pay for an hour", RATE),
     money("pay_guest", "Pay for a guest", RATE),
     addOnLink("payee_id", EARNINGS, "payees", "In Earnings"),
-    text("payee_code", 40, "Code in Earnings", opt),
+    text("payee_code", 40, "Code in Earnings", { ...opt, rules: { personal: false } }),
     bool("active", "Works here", true),
   ],
   { keyField: "name", belongs: [{ column: "user_id" }] },

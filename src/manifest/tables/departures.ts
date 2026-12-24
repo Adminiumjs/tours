@@ -140,7 +140,12 @@ export const DEPARTURES: Table = table(
     money("pay_tour", "Pay for a tour", { ...opt, rules: taken("guide_id", "pay_tour") }),
     money("pay_hour", "Pay for an hour", { ...opt, rules: taken("guide_id", "pay_hour") }),
     money("pay_guest", "Pay for a guest", { ...opt, rules: taken("guide_id", "pay_guest") }),
-    text("payee_code", 40, "Code in Earnings", { ...opt, rules: taken("guide_id", "payee_code") }),
+    text("payee_code", 40, "Code in Earnings", { ...opt, rules: { personal: false, ...taken("guide_id", "payee_code") } }),
+    // The code came after the tour was closed: the pay goes out then, once. `code_now` keeps in step with the guide's own row.
+    text("code_now", 40, "The guide's code by now", { ...opt, rules: { personal: false, ...followed("guide_id", "payee_code") } }),
+    text("late_code", 40, "Paid later to", { ...opt, rules: { personal: false, changes: [{ while: { column: "state", in: ["settled"] } }] } }),
+    int("pay_waits", "The guide's pay waits for a code", { default: 0, rules: { formula: { if: [{ and: [eq("state", "settled"), { isNull: "payee_code" }, { isNull: "late_code" }] }, { if: [{ isNull: "guide_id" }, 0, 1] }, 0] } } }),
+    int("code_due", "The code is there now", { default: 0, rules: { formula: { if: [{ and: [eq("state", "settled"), { isNull: "payee_code" }, { isNull: "late_code" }] }, { if: [{ isNull: "code_now" }, 0, 1] }, 0] } } }),
     bool("ask_lead", "The guide is asked first", null, { nullable: true, rules: taken("guide_id", "asks") }),
     decimal("hours", "Hours", 2, { ...opt, rules: { formula: { hoursBetween: ["starts_at", "ends_at"] } } }),
     worked("pay", "The guide's pay", { add: [zero("pay_tour"), { mul: [zero("pay_hour"), zero("hours")] }, { mul: [zero("pay_guest"), zero("came")] }] }),
@@ -158,9 +163,12 @@ export const DEPARTURES: Table = table(
       { column: "guide_id", person: "user_id" },
       { through: { table: "departure_guides", link: "departure_id", on: "id", user: "user_id", while: { column: "state", in: ["planned", "asked", "accepted", "worked"] } } },
     ],
-    // Once, when the guest list is closed: the phone's arrivals are in by then. A guide without a code in Earnings is paid
-    // some other way, and their tour closes all the same: the page of the guides and a notice say so.
-    postings: [{ id: "tour-pay", into: { addOn: EARNINGS, ledger: "earnings", action: "credit" }, needs: PAY, only: { column: "payee_code", set: true }, post: { on: { to: ["settled"] } }, map: { code: "payee_code", amount: "pay", on: "starts_at", kind: { value: "tour" }, label: "title" } }],
+    // Once, when the guest list is closed: the phone's arrivals are in by then. The tour of a guide without a code in Earnings
+    // closes all the same: the first page names the guide, and their pay goes out when the code is typed.
+    postings: [
+      { id: "tour-pay", into: { addOn: EARNINGS, ledger: "earnings", action: "credit" }, needs: PAY, only: { column: "payee_code", set: true }, post: { on: { to: ["settled"] } }, map: { code: "payee_code", amount: "pay", on: "starts_at", kind: { value: "tour" }, label: "title" } },
+      { id: "tour-pay-late", into: { addOn: EARNINGS, ledger: "earnings", action: "credit" }, needs: PAY, post: { on: { column: "late_code", set: true } }, map: { code: "late_code", amount: "pay", on: "starts_at", kind: { value: "tour" }, label: "title" } },
+    ],
   },
 );
 

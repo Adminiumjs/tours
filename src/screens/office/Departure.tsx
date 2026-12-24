@@ -148,8 +148,10 @@ function useHistory(page: TourPage, now: number): Event[] {
   for (const b of broadcasts) add(b["created_at"], t(b["kind"] === "change" ? "past.change" : "past.wrote", { who: firstName(str(b["made_by"])) }), str(b["body"]));
   add(tour["called_off_at"], t("past.off"), str(tour["off_cause"]) === null ? "" : t(`offCause.${String(tour["off_cause"])}` as "offCause.other"));
   if (tour["state"] !== "called_off") {
+    add(tour["going_at"], t("past.going"), str(tour["going_by"]) ?? "");
     add(tour["starts_at"], t("past.started"));
     if (["done", "settled"].includes(String(tour["state"]))) add(tour["ends_at"], t("past.over"));
+    add(tour["settled_at"], t("past.settled"));
   }
   return out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }

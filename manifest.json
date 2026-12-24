@@ -2585,7 +2585,10 @@
             "label": {
               "en-US": "Code in Earnings"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
           },
           {
             "ref": "active",
@@ -4331,10 +4334,131 @@
             },
             "nullable": true,
             "rules": {
+              "personal": false,
               "copy": {
                 "via": "guide_id",
                 "from": "payee_code",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "code_now",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "The guide's code by now"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "guide_id",
+                "from": "payee_code",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "late_code",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Paid later to"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "changes": [
+                {
+                  "while": {
+                    "column": "state",
+                    "in": [
+                      "settled"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "ref": "pay_waits",
+            "type": "int",
+            "label": {
+              "en-US": "The guide's pay waits for a code"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "settled"
+                        ]
+                      },
+                      {
+                        "isNull": "payee_code"
+                      },
+                      {
+                        "isNull": "late_code"
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "guide_id"
+                      },
+                      0,
+                      1
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "code_due",
+            "type": "int",
+            "label": {
+              "en-US": "The code is there now"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "settled"
+                        ]
+                      },
+                      {
+                        "isNull": "payee_code"
+                      },
+                      {
+                        "isNull": "late_code"
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "code_now"
+                      },
+                      0,
+                      1
+                    ]
+                  },
+                  0
+                ]
               }
             }
           },
@@ -4728,6 +4852,30 @@
             },
             "map": {
               "code": "payee_code",
+              "amount": "pay",
+              "on": "starts_at",
+              "kind": {
+                "value": "tour"
+              },
+              "label": "title"
+            }
+          },
+          {
+            "id": "tour-pay-late",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "credit"
+            },
+            "needs": "pay",
+            "post": {
+              "on": {
+                "column": "late_code",
+                "set": true
+              }
+            },
+            "map": {
+              "code": "late_code",
               "amount": "pay",
               "on": "starts_at",
               "kind": {
@@ -13538,6 +13686,8 @@
             "may_be_off",
             "keeps",
             "kept_as",
+            "pay_waits",
+            "code_due",
             "ask_lead",
             "hours"
           ]
@@ -14442,6 +14592,8 @@
             "sales",
             "commissions",
             "parts_cost",
+            "pay_waits",
+            "code_due",
             "ask_lead",
             "hours"
           ],
@@ -14469,7 +14621,8 @@
             "was_starts_at",
             "was_point_id",
             "changed_at",
-            "state"
+            "state",
+            "late_code"
           ],
           "creatable": [
             "program_id",
@@ -14495,7 +14648,8 @@
             "was_starts_at",
             "was_point_id",
             "changed_at",
-            "state"
+            "state",
+            "late_code"
           ]
         },
         "departure_guides": {
@@ -15248,7 +15402,6 @@
             "state",
             "cancelled_by",
             "cancelled_text",
-            "leave_reason",
             "cancelled_at",
             "voucher_at",
             "choose_until",
@@ -16147,6 +16300,7 @@
             "was_point_id",
             "changed_at",
             "state",
+            "late_code",
             "helpers_pay"
           ],
           "writable": [
@@ -16174,6 +16328,7 @@
             "was_point_id",
             "changed_at",
             "state",
+            "late_code",
             "helpers_pay"
           ]
         },
@@ -20558,6 +20713,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "{{booking.cancelled_text}}"
+                ],
+                "onlyWith": "booking.cancelled_text"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -22043,6 +22208,58 @@
               "kind": "record.update",
               "values": {
                 "heads": "{{record.booked}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "pay-late",
+      "name": {
+        "en-US": "A guide's code came after the tour was closed"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "departures",
+          "where": [
+            {
+              "left": {
+                "field": "code_due"
+              },
+              "op": "is",
+              "right": 1
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A guide's code came after the tour was closed"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Pay the guide"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "late_code": "{{record.code_now}}"
               }
             }
           }

@@ -46,6 +46,8 @@ export const AUTOMATIONS = [
   rule("ask-guide-new", "The guide of a new tour is asked first", created("departures", is("ask_lead", "true")), "Ask the guide", set({ lead_state: "asked" })),
   // ── the parts of a tour count with who is booked, until a supplier is asked ──
   rule("count-heads", "The parts of a tour count with the guests booked", updated("departures", "booked_now"), "Pass the number on", set({ heads: "{{record.booked}}" })),
+  // ── a guide's code in Earnings came after their tour was closed: the pay goes out now ──
+  rule("pay-late", "A guide's code came after the tour was closed", every("5", "departures", false, is("code_due", 1)), "Pay the guide", set({ late_code: "{{record.code_now}}" })),
   // ── a guest is on file, whoever wrote the booking (`issues.ts` puts them there) ──
   ...(["on_file_id", "by_phone_id"] as const).flatMap((found) => [
     rule(`guest-known-${found === "on_file_id" ? "mail" : "phone"}`, "A booking for somebody on file is tied to them", created("bookings", empty("customer_id"), filled(found)), "Tie the booking to them", set({ customer_id: `{{record.${found}}}` })),

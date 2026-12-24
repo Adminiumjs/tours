@@ -63,7 +63,7 @@ const paidBy = (...method: string[]): Limit => ({ creatable: typed("payments", [
 const BACK_BY_HAND: Limit = { creatable: ["payment_id", "amount", "method", "reason"] };
 
 // ── desk ─────────────────────────────────────────────────────────────────────
-const DEPARTURE_MONEY = ["sales", "commissions", "parts_cost", "pay_tour", "pay_hour", "pay_guest", "payee_code", "pay", "helpers_pay", "profit"];
+const DEPARTURE_MONEY = ["sales", "commissions", "parts_cost", "pay_tour", "pay_hour", "pay_guest", "payee_code", "code_now", "late_code", "pay", "helpers_pay", "profit"];
 /** A cancel of the company's own: the share it keeps, and why. */
 const OURS = ["keep_typed", "cancelled_text"];
 /** The steps of a cancel, and never a share typed or a cancel of the company's own. */
@@ -147,7 +147,7 @@ const OFFICE_PERMISSIONS = [
 ];
 const OFFICE_LIMITS: Record<string, Limit> = {
   guides: { readable: allBut("guides", GUIDE_MONEY), writable: typed("guides", [...GUIDE_MONEY, "user_id"]), creatable: typed("guides", [...GUIDE_MONEY, "user_id"]) },
-  departures: { readable: allBut("departures", ["pay_tour", "pay_hour", "pay_guest", "payee_code", "pay", "helpers_pay", "profit"]), writable: typed("departures", ["helpers_pay"]), creatable: typed("departures", ["helpers_pay"]) },
+  departures: { readable: allBut("departures", ["pay_tour", "pay_hour", "pay_guest", "payee_code", "code_now", "late_code", "pay", "helpers_pay", "profit"]), writable: typed("departures", ["helpers_pay"]), creatable: typed("departures", ["helpers_pay"]) },
   departure_guides: { readable: allBut("departure_guides", ["pay"]), writable: typed("departure_guides", ["pay"]), creatable: typed("departure_guides", ["pay"]) },
   payments: paidBy("till", "voucher", "bank"),
   refunds: BACK_BY_HAND,
@@ -168,7 +168,7 @@ const MONEY_PERMISSIONS = [
 ];
 const MONEY_LIMITS: Record<string, Limit> = {
   // A guest's own words and number are no part of the books.
-  bookings: { readable: allBut("bookings", ["note", "phone", "link_token", "code"]) },
+  bookings: { readable: allBut("bookings", ["note", "leave_reason", "phone", "link_token", "code"]) },
   customers: { readable: ["id", "name", "email"] },
   guides: { writable: GUIDE_MONEY },
   departure_guides: { writable: ["pay"] },

@@ -33,7 +33,7 @@ function useStory({ booking, payments, refunds }: BookingPage): { what: ReactNod
     ...(online ? [] : payments.filter((p) => !yes(p["voided"])).map((p) => ({ what: t("found.paidOf", { m: f.money(num(p["amount"]) ?? 0) }), at: at(p, "paid_at") ?? at(p, "created_at"), who: t(`found.by.${String(p["method"])}` as "found.by.till") }))),
     ...refunds.map((r) => ({ what: t(r["refund_state"] === "not-sent" ? "found.refused" : r["refund_state"] === "done" || r["method"] === "bank" ? "found.sentBack" : "found.goesBack", { m: f.money(num(r["amount"]) ?? 0) }), at: at(r, "created_at"), who: str(r["reason"]) })),
     { what: t("found.wasOff"), at: at(booking, "called_off_at"), who: str(booking["off_text"]) },
-    { what: t(booking["cancelled_by"] === "guest" ? "found.byGuest" : "found.byUs"), at: at(booking, "cancelled_at"), who: kept === 0 ? t("found.keptNone") : t("found.keptShare", { n: kept }) },
+    { what: t(booking["cancelled_by"] === "guest" ? "found.byGuest" : "found.byUs"), at: at(booking, "cancelled_at"), who: [kept === 0 ? t("found.keptNone") : t("found.keptShare", { n: kept }), at(booking, booking["cancelled_by"] === "guest" ? "leave_reason" : "cancelled_text")].filter((x) => x !== null).join(" · ") },
     { what: t("found.voucherOut"), at: at(booking, "voucher_at"), who: null },
   ];
   return list.flatMap((e) => (e.at === null ? [] : [{ ...e, at: e.at }])).sort((a, b) => b.at.localeCompare(a.at));

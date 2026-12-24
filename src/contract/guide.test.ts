@@ -8,6 +8,7 @@ import { sessionOf } from "../screens/guide/phone.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, type StaffPort } from "../staff/port.ts";
 import { answerAsk, answerHelp, bringTo, countIn, guestList, myDays, myPay, noteOnce, notesOf, ticketOf, whoseIs } from "../staff/ports/guide.ts";
+import { newPayee, readToday } from "../staff/ports/office.ts";
 import { companyOn, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -165,5 +166,39 @@ for (const [engine, there] of ENGINES)
       expect(pay?.lines.map((l) => [l.kind, l.amount, String(l.tour?.["id"])])).toEqual([["share", 60, String(tour["id"])]]);
       expect((await myPay(tarek, String(co.at.tarek["id"]), since))?.lines).toEqual([]);
       expect(await guestList(jule, String(tour["id"]))).toEqual([]);
+    });
+    it("adds, changes and takes back no tick once the tour is closed", async () => {
+      const one = (await co.rows("arrivals")).find((a) => String(a["departure_id"]) === String(tour["id"]) && !yes(a["taken_back"]));
+      const before = await came();
+      expect(one).toBeDefined();
+      const tries = [
+        () => jule.update("arrivals", String(one!["id"]), { taken_back: true }), () => tarek.update("arrivals", String(one!["id"]), { taken_back: true }), () => jule.update("arrivals", String(one!["id"]), { people: 9 }),
+        () => countIn(jule, id(), 1, newKey()), () => countIn(tarek, id(), 1, newKey()), () => jule.save("arrivals", { booking_id: id(), departure_id: tour["id"], people: 1, client_key: newKey() }),
+      ];
+      for (const [n, attempt] of tries.entries()) expect(await refusal(attempt()), String(n)).not.toBe("taken");
+      expect(await came()).toBe(before);
+      expect(await co.row("arrivals", one!["id"])).toMatchObject({ people: one!["people"], taken_back: one!["taken_back"] });
+    });
+    it("a tour whose guide has no code in Earnings closes all the same, and the pay goes out once the code is there", async () => {
+      const mira = await co.make("guides", { name: "Mira Tests", languages: ["en"], pay_tour: "45.00" });
+      const bare = await co.departure(6, { guide_id: mira["id"] });
+      await co.booked(bare, { adults: 2 });
+      await co.later(Date.parse(String(bare["ends_at"])) + 25 * HOUR);
+      const closed = await co.until(async () => { const now = await co.row("departures", bare["id"]); return now["state"] === "settled" ? now : undefined; }, "the tour to be closed", 200_000, 1_000);
+      expect([num(closed["pay_waits"]), num(closed["code_due"]), num(closed["pay"])]).toEqual([1, 0, 45]);
+      const paid = async () => (await co.rows("earnings/lines")).filter((l) => num(l["amount"]) === 45);
+      expect(await paid()).toEqual([]);
+      // The office is told whose code is missing, and reads no code.
+      for (const who of ["office", "owner"] as const) await co.again(who);
+      const [office, owner] = [await portOf("office"), await portOf("owner")];
+      expect((await readToday(office)).unpaid.map((d) => [String(d["id"]), String(d["guide_id"])])).toEqual([[String(bare["id"]), String(mira["id"])]]);
+      expect((await office.row("departures", String(bare["id"])))!).not.toHaveProperty("code_now");
+      const payee = await newPayee(owner, String(mira["id"]), "Mira Tests");
+      await owner.update("guides", String(mira["id"]), { payee_id: String(payee["id"]), payee_code: payee["code"] });
+      await co.until(async () => ((await co.row("departures", bare["id"]))["late_code"] === payee["code"] ? true : undefined), "the pay to go out", 200_000, 1_000);
+      expect((await paid()).length).toBe(1);
+      await co.later(co.now() + HOUR);
+      expect((await paid()).length).toBe(1);
+      expect((await readToday(office)).unpaid).toEqual([]);
     });
   });

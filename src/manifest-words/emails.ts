@@ -75,7 +75,7 @@ export const LAYOUTS: Record<string, Layout> = {
   called_off: { marks: { ...OF_BOOKING, "{UNTIL}": day("booking.choose_until") }, facts: BOOKED, more: why, link: own("choose") },
   choose_reminder: { marks: { ...OF_BOOKING, "{UNTIL}": day("booking.choose_until") }, facts: [...BOOKED, ["until", "{UNTIL}"]], link: own("choose") },
   moved: { ...ON_TOUR, more: meeting },
-  cancelled: { marks: OF_BOOKING, facts: [...BOOKED, ["paid", "{{booking.paid.money}}"], ["kept", "{{booking.kept_total.money}}"], ["back", "{{booking.give_back.money}}"]], link: own() },
+  cancelled: { marks: OF_BOOKING, facts: [...BOOKED, ["paid", "{{booking.paid.money}}"], ["kept", "{{booking.kept_total.money}}"], ["back", "{{booking.give_back.money}}"]], more: () => [text("words", "{{booking.cancelled_text}}", "booking.cancelled_text")], link: own() },
   money_back: { marks: { "{N}": "{{refund.booking_ref}}", "{AMOUNT}": "{{refund.amount.money}}" }, facts: [["booking", "{N}"], ["amount", "{AMOUNT}"]] },
   waitlist_joined: { marks: { "{TOUR}": "{{waiting.tour}}", "{WHEN}": day("waiting.starts_at"), "{SEATS}": "{{waiting.seats}}" }, facts: [["tour", "{TOUR}"], ["when", "{WHEN}"], ["seats", "{SEATS}"]], link: { url: "{{booking_url}}waiting#{{waiting.link_token}}", label: "leave" } },
   request_received: { marks: { "{TOUR}": "{{request.tour}}", "{SEATS}": "{{request.people}}" }, facts: [["tour", "{TOUR}"], ["people", "{SEATS}"]] },
