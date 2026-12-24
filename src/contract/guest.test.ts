@@ -4,12 +4,12 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { BY_LINK, calledOff, cancel, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, type Booking, type Order } from "../data/public/booking.ts";
+import { BY_LINK, calledOff, cancel, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, wantsNames, type Booking, type Order } from "../data/public/booking.ts";
 import { refOf } from "../data/public/doors.ts";
 import { livePublic } from "../data/public/live.ts";
 import { isSignedOut, isSoldOut, type PublicPort } from "../data/public/port.ts";
-import { readDeparture, readDepartures, readNext, readShelf, type Tour } from "../data/public/tours.ts";
-import { num } from "../data/rows.ts";
+import { labelIn, readDeparture, readDepartures, readNext, readShelf, type Tour } from "../data/public/tours.ts";
+import { num, yes } from "../data/rows.ts";
 import { newKey } from "../staff/port.ts";
 import { dayIn } from "../i18n/format.ts";
 import { companyOn, ok, why, type Row } from "../testing/company.ts";
@@ -70,6 +70,7 @@ for (const [engine, there] of ENGINES)
         const order = await orderOf(page, day, 2, 1);
         const quote = await priceOf(page, order);
         expect([num(quote.row["total"]), quote.room]).toEqual([95, true]);
+        expect(quote.children["booking_lines"]!.map((l) => [labelIn(l, "en-US"), num(l["qty"]), num(l["amount"])])).toEqual([["Adult", 2, 76], ["Child", 1, 19]]);
         const lee = who("Lee Tan", "lee");
         expect(await refused(hold(page, order, lee, { expect: "94.00", key: newKey(), terms: null }))).toMatchObject({ code: "PUBLIC_PRICE_CHANGED" });
 
@@ -194,6 +195,37 @@ for (const [engine, there] of ENGINES)
         await page.change(asked.doors.booking, asked.id, { state: "money_back" });
         const after = await mine(page);
         expect([stateOf(after), num(after.row["give_back"])]).toEqual(["money_back", 38]);
+      });
+    });
+
+    it("writes the names of the party, an address for the invoice, a wish for a tour of their own and a place on the list", async () => {
+      const day = await co.departure(330);
+      await co.set("programs", co.at.harbour["id"], { names_wanted: true });
+      await co.inBrowser(async (page) => {
+        const order = await orderOf(page, day, 2, 1);
+        expect((await tourOf(page)).names).toBe(true);
+        await hold(page, { ...order, names: true }, who("Ida Many", "ida"), { expect: "95.00", key: newKey(), terms: null });
+        const b = await mine(page);
+        expect([wantsNames(b.row), b.names.map((n) => yes(n["child"])).sort()]).toEqual([true, [false, false, true]]);
+        await page.change(b.doors.names, String(b.names[0]!["id"]), { name: "Mia" });
+        await page.change(b.doors.booking, b.id, { company: "Many Ltd", address: "Quay 1", tax_id: null });
+        const after = await mine(page);
+        expect([after.names.map((n) => n["name"]).filter((n) => n !== null), after.row["company"], after.row["address"]]).toEqual([["Mia"], "Many Ltd", "Quay 1"]);
+        const tour = order.departure.tour;
+        expect((await page.make("ask_private", { program_id: tour, buyer_name: "Ida Many", email: `ida.${engine}@day-guests.dev`, language: "en-US", people: 8, wish_on: "2027-07-20", note: "A birthday." })).row["state"]).toBe("new");
+        expect((await page.make("join_list", { departure_id: String(day["id"]), email: `ida.${engine}@day-guests.dev`, language: "en-US", seats: 2 })).row["state"]).toBe("waiting");
+      });
+      await co.set("programs", co.at.harbour["id"], { names_wanted: false });
+    });
+
+    it("takes an offer by bank transfer, and shows where to send it", async () => {
+      const offer = await co.booking(await co.departure(340), { adults: 2, more: { state: "offered", offer_until: co.iso(co.now() + 48 * 60 * MINUTE), transfer_ok: true } }, co.staff.office.caller);
+      await byLink(offer["id"], async (page) => {
+        const b = await mine(page);
+        expect([stateOf(b), num(b.row["due"])]).toEqual(["offered", 76]);
+        await page.change(b.doors.booking, b.id, { state: "awaiting_transfer" });
+        expect(stateOf(await mine(page))).toBe("awaiting_transfer");
+        expect((await page.rows("bank"))[0]).toMatchObject({ transfer_holder: "Lotsenweg Touren" });
       });
     });
 

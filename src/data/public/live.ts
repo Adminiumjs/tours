@@ -109,7 +109,7 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     },
     quote: async (door, values, children) => {
       const got = await still(door, (at) => at.quote<Row>(refOf(door), { values, ...(children === undefined ? {} : { children: below(children)! }) }));
-      return { row: keyed(got.data), children: Object.fromEntries(Object.entries(got.children).map(([ref, list]) => [ref, list.map((r) => keyed(r as unknown as Row))])), room: got.capacity.every((c) => c.state === "available") };
+      return { row: keyed(got.data), children: Object.fromEntries(Object.entries(got.children).map(([ref, list]) => [ref, list.map((r) => keyed(r.data))])), room: got.capacity.every((c) => c.state === "available") };
     },
     make: async (door, values, { children, expect, clientKey } = {}) => {
       const all = clientKey === undefined ? values : { ...values, client_key: clientKey };
