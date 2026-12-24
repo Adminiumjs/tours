@@ -17,7 +17,7 @@ import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
-import { declineRequest, freeTour, moneyIsHere, moreTime, readRequest, readRequests, takeBackOffer, writeRequest, type RequestPage } from "../../staff/ports/money.ts";
+import { confirm, declineRequest, freeTour, moneyIsHere, moreTime, readRequest, readRequests, takeBackOffer, writeRequest, type RequestPage } from "../../staff/ports/money.ts";
 import { RUNNING, today } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -184,6 +184,15 @@ function Waiting({ port, page, may }: { port: StaffPort; page: RequestPage; may:
   const [here, setHere] = useState(false);
   const offer = page.offer!;
   const by = str(offer["pay_by"]);
+  if ((num(offer["due"]) ?? 0) <= 0 && may)
+    return (
+      <>
+        <Say tone="pos" icon="circle-check" title={t("req.moneyIsIn")} act={<Btn kind="main" busy={step.busy} onClick={() => step.run(() => confirm(port, String(offer["id"])), t("req.nowBooked"))}>{t("req.bookIt")}</Btn>} />
+        {step.failed}
+        <OfferFacts offer={offer} by={<Amount>{coins.text(num(offer["total"]) ?? 0)}</Amount>} />
+        <SeeTour offer={offer} />
+      </>
+    );
   const days = by === null ? null : Math.max(0, Math.ceil((Date.parse(by) - port.now()) / 86_400_000));
   return (
     <>

@@ -376,10 +376,12 @@ export async function findPayments(port: StaffPort, word: string): Promise<Row[]
 /** What of a payment has not gone back yet. */
 export const leftOf = (payment: Row, refunds: readonly Row[]): number =>
   yes(payment["voided"]) ? 0 : Math.max(0, Math.round(((num(payment["amount"]) ?? 0) - sumOf(refunds.filter((r) => went(r) && idOf(r["payment_id"]) === String(payment["id"])))) * 100) / 100);
-/** The payments an amount comes from, the last one first: what came online can go back the way it came, the rest by transfer. */
+/** What came online goes back first, the way it came; a voucher last, as nobody paid money with it here. */
+const first = (p: Row): number => (p["method"] === "online" ? 0 : p["method"] === "voucher" ? 2 : 1);
+/** The payments an amount comes from, of each kind the last one first. */
 export function splitBack(amount: number, payments: readonly Row[], refunds: readonly Row[]): { payment: Row; amount: number }[] {
   let open = Math.round(amount * 100);
-  return [...payments].sort((a, b) => Number(b["method"] === "online") - Number(a["method"] === "online") || Number(b["id"]) - Number(a["id"])).flatMap((payment) => {
+  return [...payments].sort((a, b) => first(a) - first(b) || Number(b["id"]) - Number(a["id"])).flatMap((payment) => {
     const take = Math.min(open, Math.round(leftOf(payment, refunds) * 100));
     open -= take;
     return take > 0 ? [{ payment, amount: take / 100 }] : [];
@@ -499,17 +501,37 @@ export async function sendStatement(port: StaffPort, shown: Statement, invoice: 
 /** They said yes to it; and later, the money went or came. */
 export const agreeStatement = (port: StaffPort, statement: Row): Promise<Row> => port.update("reseller_statements", String(statement["id"]), { state: "agreed" }, undefined, { state: "sent" });
 export const settleStatement = (port: StaffPort, statement: Row): Promise<Row> => port.update("reseller_statements", String(statement["id"]), { state: "settled" }, undefined, { state: "agreed" });
-/** What the booking was worth to them on a line: the sale itself, or by how much it changed. */
-export function saleOfLine({ booking, amount, correction }: StatementLine): number {
-  if (!correction) return num(booking["earned"]) ?? 0;
-  const [share, total] = [num(booking["share_percent"]) ?? 0, num(booking["total"]) ?? 0];
+/**
+ * What a line's share was taken from. Worked out from the line, as the booking may be worth something else by now; a cent of
+ * a share is several cents of its sum, so the booking's own sums are taken where they fit.
+ */
+export function saleOfLine({ booking, amount }: StatementLine): number {
+  const share = num(booking["share_percent"]) ?? 0;
   const factor = booking["collects"] === "them" ? 1 - share / 100 : share / 100;
   if (factor === 0) return 0;
-  const sale = Math.round((amount / factor) * 100) / 100;
-  return Math.abs(Math.abs(sale) - total) < 0.06 ? Math.sign(sale) * total : sale;
+  const sale = Math.abs(amount) / factor;
+  const known = [num(booking["earned"]) ?? 0, num(booking["total"]) ?? 0].find((x) => Math.abs(x - sale) <= 0.0051 / factor);
+  return Math.sign(amount) * (known ?? Math.round(sale * 100) / 100);
 }
 
 // ── a bill ──
 /** Drawn by the add-on Invoices from the booking as it is; asked for again, it is the same paper while nothing has changed. */
 export const drawInvoice = (port: StaffPort, booking: string, locale: string): Promise<{ id: string; contentUrl: string; printUrl?: string | null }> =>
   port.call("POST", "/api/v1/apps/tours/documents/render", { ref: "bookings", kind: "invoice", pk: { id: booking }, locale });
+/**
+ * Whether who collects the money may still change: not while a booking of theirs is open, as the sums of both ways would
+ * then stand on one statement.
+ */
+export const mayChangeWay = async (port: StaffPort, reseller: string): Promise<boolean> => {
+  const theirs = eq("reseller_id", reseller);
+  const open = await Promise.all([port.rows("bookings", { where: [theirs, { column: "to_settle", op: "neq", value: 0 }], limit: 1 }), port.rows("bookings", { where: [theirs, among("state", ["held", "offered", "awaiting_transfer", "moving", "to_choose"])], limit: 1 })]);
+  return open.every((rows) => rows.length === 0);
+};
+/** What a booking carries when somebody types none: the name, short and plain. */
+export const codeFor = (name: string, taken: readonly string[]): string => {
+  const plain = name.normalize("NFD").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 12) || "RESELLER";
+  for (let i = 1; ; i += 1) {
+    const code = i === 1 ? plain : `${plain}${String(i)}`;
+    if (!taken.includes(code)) return code;
+  }
+};
