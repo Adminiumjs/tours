@@ -6,8 +6,9 @@ import { num } from "../data/rows.ts";
 import { sampleWorld } from "../data/sample/index.ts";
 import { samplePublic } from "../data/public/sample.ts";
 import { customer } from "../state/customer.ts";
-import { SURFACE_NAV, type CustomerView } from "../surface-nav.ts";
+import type { CustomerView } from "../surface-nav.ts";
 import { clean, draw } from "../testing/render.tsx";
+import { CUSTOMER_NAV, CUSTOMER_PARAMS } from "./address.ts";
 import { CustomerApp } from "./CustomerApp.tsx";
 import { GUEST_SCREENS } from "./guestScreens.ts";
 
@@ -15,7 +16,7 @@ const refusal = (work: Promise<unknown>) => work.then(() => "taken", (e: { code?
 
 describe("the page for guests", () => {
   it("opens every page under one heading, and has an address for each", async () => {
-    const addressed = SURFACE_NAV.filter((n) => n.side === "customer").map((n) => n.view);
+    const addressed = [...CUSTOMER_NAV, ...CUSTOMER_PARAMS].map((n) => n.view);
     for (const view of Object.keys(GUEST_SCREENS) as CustomerView[]) {
       expect(addressed, view).toContain(view);
       await clean();
