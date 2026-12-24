@@ -288,6 +288,7 @@
   "g.changed.yes": "That suits me",
   "g.changed.cancel": "Cancel, {m} back",
   "g.changed.until": "Free until {a}, when it starts.",
+  "g.changed.untilOnly": "Free until {a}.",
   "g.changed.silent": "If we hear nothing, your booking stays.",
   "g.names.one": "Name {n}",
   "g.names.child": "Name {n}, child",

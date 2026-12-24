@@ -356,7 +356,7 @@ function Changed({ port, own, onKeep }: { port: PublicPort; own: Own; onKeep: ()
         <Btn wide icon="calendar-days" onClick={() => goOwn("move")}>{t("g.act.move")}</Btn>
         {step === null ? null : <Btn wide icon="undo-2" onClick={() => goOwn("cancel")}>{t("g.changed.cancel", { m: f.money(step.back) })}</Btn>}
       </div>
-      <p>{rich("g.changed.until", { a: <b className="d">{f.when(new Date(until).toISOString())}</b> })} {t("g.changed.silent")}</p>
+      <p>{rich(until === at(own.b, "starts_at") ? "g.changed.until" : "g.changed.untilOnly", { a: <b className="d">{f.when(new Date(until).toISOString())}</b> })} {t("g.changed.silent")}</p>
     </Page>
   );
 }
