@@ -438,12 +438,18 @@ export async function endWeekly(port: StaffPort, slots: readonly Row[], after: s
 export async function changeWeekly(port: StaffPort, slot: Row, from: string, values: Row): Promise<Row> {
   const id = String(slot["id"]);
   if (from <= today(port) || from <= String(slot["from_on"]).slice(0, 10)) return port.update("departure_slots", id, values);
-  const made = await saveWeekly(port, {
-    program_id: String(slot["program_id"]), weekday: String(slot["weekday"]), starts: hhmm(slot["starts"]), minutes: slot["minutes"], places: slot["places"], language: slot["language"], guide_id: slot["guide_id"], vehicle_id: slot["vehicle_id"],
-    until_on: slot["until_on"] === null || slot["until_on"] === undefined ? null : String(slot["until_on"]).slice(0, 10), active: true, ...values, from_on: from,
-  });
+  const until = str(slot["until_on"])?.slice(0, 10) ?? null;
+  // The old one ends first, for Adminium then takes its later tours with no guest away, and guide and boat are free for the new.
   await port.update("departure_slots", id, { until_on: addDays(from, -1) });
-  return made;
+  try {
+    return await saveWeekly(port, {
+      program_id: String(slot["program_id"]), weekday: String(slot["weekday"]), starts: hhmm(slot["starts"]), minutes: slot["minutes"], places: slot["places"], language: slot["language"], guide_id: slot["guide_id"], vehicle_id: slot["vehicle_id"],
+      until_on: until, active: true, ...values, from_on: from,
+    });
+  } catch (error) {
+    await port.update("departure_slots", id, { until_on: until });
+    throw error;
+  }
 }
 
 // ── bookings ──

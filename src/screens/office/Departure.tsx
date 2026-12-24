@@ -43,20 +43,20 @@ function Guests({ page }: { page: TourPage }) {
   const note = (b: Row) => (str(b["note"]) === null ? null : <><br /><span className="mut"><bdi>{str(b["note"])}</bdi></span></>);
   const kept = page.bookings.filter((b) => b["state"] === "kept").reduce((n, b) => n + (num(b["seats"]) ?? 0), 0);
   return (
-    <Sect title={t("tour.guests")} className="o-guests" right={list.length === 0 ? undefined : <span>{t("tour.parties", { n: list.length })}</span>}>
+    <Sect title={t("dep.guests")} className="o-guests" right={list.length === 0 ? undefined : <span>{t("dep.parties", { n: list.length })}</span>}>
       {list.length === 0 ? (
-        <p className="o-none">{page.request === null ? <><b>{t("tour.nobody")}</b> {RUNNING.includes(String(page.tour["state"])) ? t("tour.nobodySub") : null}</> : t("tour.privateNobody", { who: str(page.request["buyer_name"]) ?? "", n: num(page.request["people"]) ?? 0 })}</p>
+        <p className="o-none">{page.request === null ? <><b>{t("dep.nobody")}</b> {RUNNING.includes(String(page.tour["state"])) ? t("dep.nobodySub") : null}</> : t("dep.privateNobody", { who: str(page.request["buyer_name"]) ?? "", n: num(page.request["people"]) ?? 0 })}</p>
       ) : phone ? (
-        <ul>{shown.map((b, i) => <li key={String(b["id"])} className={i > 0 ? "li o-row" : "o-row"}><span className="grow">{name(b)}, {num(b["seats"])}<br /><span className="mut">{lang(b["language"])}, {t(`way.${String(b["way"])}` as "way.desk")}</span>{odd(b)}{note(b)}</span>{money ? <Amount>{f.money(num(b["total"]) ?? 0)}</Amount> : null}</li>)}</ul>
+        <ul>{shown.map((b, i) => <li key={String(b["id"])} className={i > 0 ? "li o-row" : "o-row"}><span className="grow">{name(b)}, {num(b["seats"])}<br /><span className="mut">{lang(b["language"])}, {t(`bookedBy.${String(b["way"])}` as "bookedBy.desk")}</span>{odd(b)}{note(b)}</span>{money ? <Amount>{f.money(num(b["total"]) ?? 0)}</Amount> : null}</li>)}</ul>
       ) : (
         <Table
-          label={t("tour.guests")}
-          heads={[{ label: t("tour.name") }, { label: t("tour.people"), end: true }, { label: t("common.language") }, { label: t("tour.bookedBy") }, ...(money ? [{ label: t("tour.price"), end: true }] : [])]}
-          rows={shown.map((b) => ({ key: String(b["id"]), cells: [<>{name(b)}{odd(b)}{note(b)}</>, num(b["seats"]), lang(b["language"]), t(`way.${String(b["way"])}` as "way.desk"), ...(money ? [<Amount>{f.money(num(b["total"]) ?? 0)}</Amount>] : [])] }))}
+          label={t("dep.guests")}
+          heads={[{ label: t("dep.name") }, { label: t("dep.people"), end: true }, { label: t("common.language") }, { label: t("dep.bookedBy") }, ...(money ? [{ label: t("dep.price"), end: true }] : [])]}
+          rows={shown.map((b) => ({ key: String(b["id"]), cells: [<>{name(b)}{odd(b)}{note(b)}</>, num(b["seats"]), lang(b["language"]), t(`bookedBy.${String(b["way"])}` as "bookedBy.desk"), ...(money ? [<Amount>{f.money(num(b["total"]) ?? 0)}</Amount>] : [])] }))}
         />
       )}
-      {shown.length === list.length ? null : <div className="o-more"><Btn wide icon="chevron-down" onClick={() => setWhole(true)}>{t("tours.showAll", { n: list.length })}</Btn></div>}
-      {kept === 0 ? null : <p className="mut o-kept">{t("tour.kept", { n: kept })}</p>}
+      {shown.length === list.length ? null : <div className="o-more"><Btn wide icon="chevron-down" onClick={() => setWhole(true)}>{t("office.showAll", { n: list.length })}</Btn></div>}
+      {kept === 0 ? null : <p className="mut o-kept">{t("dep.kept", { n: kept })}</p>}
     </Sect>
   );
 }
@@ -72,8 +72,8 @@ function Money({ page }: { page: TourPage }) {
     const open = list.filter((b) => b["state"] === "to_choose");
     const sum = (rows: readonly Row[], c: string) => rows.reduce((s, b) => s + (num(b[c]) ?? 0), 0);
     return (
-      <Sect title={t("tour.money")} className="o-money">
-        <Sum rows={[{ label: t("tour.paidBy"), amount: sum(list, "paid") }, { label: t("tour.wentBack"), amount: sum(list, "refunded") }]} total={sum(open, "paid") - sum(open, "refunded")} totalLabel={t("tour.couldGo")} note={list.length === 0 ? undefined : t("tour.haveChosen", { n: list.length - open.length, of: list.length })} />
+      <Sect title={t("dep.money")} className="o-money">
+        <Sum rows={[{ label: t("dep.paidBy"), amount: sum(list, "paid") }, { label: t("dep.wentBack"), amount: sum(list, "refunded") }]} total={sum(open, "paid") - sum(open, "refunded")} totalLabel={t("dep.couldGo")} note={list.length === 0 ? undefined : t("dep.haveChosen", { n: list.length - open.length, of: list.length })} />
       </Sect>
     );
   }
@@ -81,15 +81,15 @@ function Money({ page }: { page: TourPage }) {
   const whole = tour["profit"] !== undefined;
   const left = whole ? n("profit") : n("sales") - n("commissions") - n("parts_cost");
   const rows = [
-    { label: t("tour.sales"), amount: n("sales") },
-    ...(parts.length > 0 ? costOf(parts).map((p) => ({ label: <bdi>{p.title}</bdi>, amount: -p.amount })) : n("parts_cost") === 0 ? [] : [{ label: t("tour.parts"), amount: -n("parts_cost") }]),
-    ...(whole && n("pay") !== 0 ? [{ label: t("tour.guide"), amount: -n("pay") }] : []),
-    ...(whole && n("helpers_pay") !== 0 ? [{ label: t("tour.helpersPay"), amount: -n("helpers_pay") }] : []),
-    ...(n("commissions") !== 0 ? [{ label: t("tour.commissions"), amount: -n("commissions") }] : []),
+    { label: t("dep.sales"), amount: n("sales") },
+    ...(parts.length > 0 ? costOf(parts).map((p) => ({ label: <bdi>{p.title}</bdi>, amount: -p.amount })) : n("parts_cost") === 0 ? [] : [{ label: t("dep.parts"), amount: -n("parts_cost") }]),
+    ...(whole && n("pay") !== 0 ? [{ label: t("dep.guide"), amount: -n("pay") }] : []),
+    ...(whole && n("helpers_pay") !== 0 ? [{ label: t("dep.helpersPay"), amount: -n("helpers_pay") }] : []),
+    ...(n("commissions") !== 0 ? [{ label: t("dep.commissions"), amount: -n("commissions") }] : []),
   ];
   return (
-    <Sect title={t("tour.money")} className="o-money">
-      <Sum rows={rows} total={left} totalLabel={t(whole ? "tour.left" : "tour.leftBefore")} note={tour["state"] === "settled" ? undefined : t(tour["state"] === "done" ? "tour.notFinal" : "tour.soFar")} />
+    <Sect title={t("dep.money")} className="o-money">
+      <Sum rows={rows} total={left} totalLabel={t(whole ? "dep.left" : "dep.leftBefore")} note={tour["state"] === "settled" ? undefined : t(tour["state"] === "done" ? "dep.notFinal" : "dep.soFar")} />
     </Sect>
   );
 }
@@ -108,17 +108,17 @@ function Notes({ port, page }: { port: StaffPort; page: TourPage }) {
       await writeNote(port, String(page.tour["id"]), text.trim());
       setText("");
       setOpen(false);
-      tell(t("tour.noteKept"));
+      tell(t("dep.noteKept"));
       changed();
     });
   };
   return (
-    <Sect title={t("tour.notes")} className="o-notes" right={may ? <Btn className="pill" icon="plus" onClick={() => setOpen(true)}>{t("tour.writeNote")}</Btn> : undefined}>
-      {page.notes.length === 0 ? <p className="o-none mut">{t("tour.noNotes")}</p> : <ul className="o-notes-in">{page.notes.map((n) => <li key={String(n["id"])}><b><bdi>{firstName(str(n["made_by"]))}</bdi>, <Day>{f.when(String(n["created_at"]))}</Day></b><br /><bdi>{str(n["text"])}</bdi></li>)}</ul>}
+    <Sect title={t("dep.notes")} className="o-notes" right={may ? <Btn className="pill" icon="plus" onClick={() => setOpen(true)}>{t("dep.writeNote")}</Btn> : undefined}>
+      {page.notes.length === 0 ? <p className="o-none mut">{t("dep.noNotes")}</p> : <ul className="o-notes-in">{page.notes.map((n) => <li key={String(n["id"])}><b><bdi>{firstName(str(n["made_by"]))}</bdi>, <Day>{f.when(String(n["created_at"]))}</Day></b><br /><bdi>{str(n["text"])}</bdi></li>)}</ul>}
       {!open ? null : (
-        <Sheet title={t("tour.writeNote")} onClose={() => setOpen(false)} foot={<Btn kind="main" busy={saving.busy} disabled={text.trim() === ""} onClick={save}>{t("common.save")}</Btn>}>
+        <Sheet title={t("dep.writeNote")} onClose={() => setOpen(false)} foot={<Btn kind="main" busy={saving.busy} disabled={text.trim() === ""} onClick={save}>{t("common.save")}</Btn>}>
           <Failed saving={saving} />
-          <TextArea label={t("tour.note")} hint={t("tour.noteHint")} rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />
+          <TextArea label={t("dep.note")} hint={t("dep.noteHint")} rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />
         </Sheet>
       )}
     </Sect>
@@ -146,7 +146,7 @@ function useHistory(page: TourPage, now: number): Event[] {
     if (b !== undefined) add(m["created_at"], t("past.moved", { who: str(b["buyer_name"]) ?? "", n: num(b["seats"]) ?? 0 }), was === undefined ? "" : t("past.from", { day: f.day(String(was["starts_at"])) }));
   }
   for (const b of broadcasts) add(b["created_at"], t(b["kind"] === "change" ? "past.change" : "past.wrote", { who: firstName(str(b["made_by"])) }), str(b["body"]));
-  add(tour["called_off_at"], t("past.off"), str(tour["off_cause"]) === null ? "" : t(`cause.${String(tour["off_cause"])}` as "cause.other"));
+  add(tour["called_off_at"], t("past.off"), str(tour["off_cause"]) === null ? "" : t(`offCause.${String(tour["off_cause"])}` as "offCause.other"));
   if (tour["state"] !== "called_off") {
     add(tour["starts_at"], t("past.started"));
     if (["done", "settled"].includes(String(tour["state"]))) add(tour["ends_at"], t("past.over"));
@@ -169,7 +169,7 @@ function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead
     const by = str(tour["decide_at"]);
     const left = tour["profit"] !== undefined ? num(tour["profit"]) ?? 0 : tour["sales"] === undefined ? null : (num(tour["sales"]) ?? 0) - (num(tour["commissions"]) ?? 0) - (num(tour["parts_cost"]) ?? 0);
     said.push(
-      <Say key="few" tone="warn" icon="hourglass" title={t("tour.decide", { n: num(tour["booked"]) ?? 0, of: num(tour["minimum"]) ?? 0, when: by === null ? "" : f.dayOf(by) === f.dayOf(new Date(port.now()).toISOString()) ? `${f.time(by)}, ${t("common.today")}` : f.when(by) })} act={!may ? undefined : <span className="row wrap"><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); changed(); })}>{t("today.goesAhead")}</Btn><Btn onClick={() => goStaff("calloff", id)}>{t("tours.callOff")}</Btn></span>}>
+      <Say key="few" tone="warn" icon="hourglass" title={t("dep.decide", { n: num(tour["booked"]) ?? 0, of: num(tour["minimum"]) ?? 0, when: by === null ? "" : f.dayOf(by) === f.dayOf(new Date(port.now()).toISOString()) ? `${f.time(by)}, ${t("common.today")}` : f.when(by) })} act={!may ? undefined : <span className="row wrap"><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); changed(); })}>{t("today.goesAhead")}</Btn><Btn onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></span>}>
         {left === null ? null : <>{t(tour["profit"] !== undefined ? "today.ifAhead" : "today.ifAheadBefore")} <Amount>{f.money(left)}</Amount></>}
       </Say>,
     );
@@ -182,16 +182,16 @@ function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead
     const sent = parties.filter((b) => reached(b, ["sent"])).length;
     if (missed.length > 0)
       said.push(
-        <Say key="missed" tone="danger" icon="circle-x" title={t("tour.notReached", { n: missed.length, of: parties.length })} act={numbers || !missed.some((b) => str(b["phone"]) !== null) ? undefined : <Btn kind="main" icon="phone" onClick={() => setNumbers(true)}>{t("tour.showNumbers")}</Btn>}>
-          {numbers ? <ul className="o-calls">{missed.map((b) => <li key={String(b["id"])}><b><bdi>{str(b["buyer_name"])}</bdi></b> {str(b["phone"]) === null ? <span>{t("tour.noPhone")}</span> : <Btn className="pill" icon="phone" onClick={() => callTo(str(b["phone"])!)}><bdi dir="ltr">{str(b["phone"])}</bdi></Btn>}</li>)}</ul> : <>{missed.map((b) => str(b["buyer_name"])).join(", ")}: {t("tour.cameBack")}</>}
+        <Say key="missed" tone="danger" icon="circle-x" title={t("dep.notReached", { n: missed.length, of: parties.length })} act={numbers || !missed.some((b) => str(b["phone"]) !== null) ? undefined : <Btn kind="main" icon="phone" onClick={() => setNumbers(true)}>{t("dep.showNumbers")}</Btn>}>
+          {numbers ? <ul className="o-calls">{missed.map((b) => <li key={String(b["id"])}><b><bdi>{str(b["buyer_name"])}</bdi></b> {str(b["phone"]) === null ? <span>{t("dep.noPhone")}</span> : <Btn className="pill" icon="phone" onClick={() => callTo(str(b["phone"])!)}><bdi dir="ltr">{str(b["phone"])}</bdi></Btn>}</li>)}</ul> : <>{missed.map((b) => str(b["buyer_name"])).join(", ")}: {t("dep.cameBack")}</>}
         </Say>,
       );
-    else if (parties.length > 0 && mails.length > 0) said.push(<Say key="told" tone="info" icon="send" title={t("tour.told", { n: sent, of: parties.length })}>{sent < parties.length ? t("tour.othersFollow") : null}</Say>);
+    else if (parties.length > 0 && mails.length > 0) said.push(<Say key="told" tone="info" icon="send" title={t("dep.told", { n: sent, of: parties.length })}>{sent < parties.length ? t("dep.othersFollow") : null}</Say>);
   }
-  if (tour["state"] === "done") said.push(<Say key="done" tone="info" icon="smartphone" title={t("tour.counting", { n: num(tour["came"]) ?? 0, of: num(tour["booked"]) ?? 0 })}>{t("tour.countingSub")}</Say>);
-  if (tour["state"] === "settled") said.push(<Say key="settled" tone="n" icon="lock">{t("tour.settled")}</Say>);
-  if (RUNNING.includes(String(tour["state"])) && tour["lead_state"] === "declined") said.push(<Say key="no" tone="danger" icon="circle-x" title={t("tour.guideNo", { who: guide })} act={may ? <Btn kind="main" onClick={onLead}>{t("tour.otherGuide")}</Btn> : undefined}>{t("today.noReason")}</Say>);
-  if (yes(tour["private"])) said.push(<Say key="private" tone="n" icon="users-round" title={t("tour.private", { who: str(page.request?.["buyer_name"]) ?? "" })} act={page.request === null ? undefined : <Btn onClick={() => goStaff("requests", String(page.request!["id"]))}>{t("tour.seeRequest")}</Btn>}>{t("tour.privateSub")}</Say>);
+  if (tour["state"] === "done") said.push(<Say key="done" tone="info" icon="smartphone" title={t("dep.counting", { n: num(tour["came"]) ?? 0, of: num(tour["booked"]) ?? 0 })}>{t("dep.countingSub")}</Say>);
+  if (tour["state"] === "settled") said.push(<Say key="settled" tone="n" icon="lock">{t("dep.settled")}</Say>);
+  if (RUNNING.includes(String(tour["state"])) && tour["lead_state"] === "declined") said.push(<Say key="no" tone="danger" icon="circle-x" title={t("dep.guideNo", { who: guide })} act={may ? <Btn kind="main" onClick={onLead}>{t("dep.otherGuide")}</Btn> : undefined}>{t("today.noReason")}</Say>);
+  if (yes(tour["private"])) said.push(<Say key="private" tone="n" icon="users-round" title={t("dep.private", { who: str(page.request?.["buyer_name"]) ?? "" })} act={page.request === null ? undefined : <Btn onClick={() => goStaff("requests", String(page.request!["id"]))}>{t("dep.seeRequest")}</Btn>}>{t("dep.privateSub")}</Say>);
   return <><Failed saving={saving} />{said}</>;
 }
 
@@ -209,7 +209,7 @@ export default function Departure({ port, rest }: ScreenProps) {
   if (page === null)
     return (
       <Page title={t("nav.departure")} onBack={() => goStaff("week")}>
-        {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : <Say tone="info" icon="info" title={t("tour.gone")} act={<Btn onClick={() => goStaff("week")}>{t("nav.week")}</Btn>} />}
+        {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : <Say tone="info" icon="info" title={t("dep.gone")} act={<Btn onClick={() => goStaff("week")}>{t("nav.week")}</Btn>} />}
       </Page>
     );
   const { tour, plan } = page;
@@ -225,7 +225,7 @@ export default function Departure({ port, rest }: ScreenProps) {
   const wrong = running ? troublesOf(tour, plan, f.dayOf, knows).filter((x) => x.kind !== "few") : [];
   const boat = nameOf(plan.vehicles, tour["vehicle_id"]);
   const place = str(page.place?.["name"]);
-  const also = (x: Clash) => t("tour.alsoOn", { tour: nameOfTour(x.tour), time: f.time(String(x.tour["starts_at"])) });
+  const also = (x: Clash) => t("dep.alsoOn", { tour: nameOfTour(x.tour), time: f.time(String(x.tour["starts_at"])) });
   const helpers = page.helpers.filter((h) => h["state"] !== "declined").map((h) => ({ id: String(h["id"]), who: firstName(nameOf(plan.guides, h["guide_id"])), other: running ? clashOf(String(h["guide_id"]), tour, plan) : null }));
   const started = Date.parse(starts) <= port.now();
   return (
@@ -234,18 +234,18 @@ export default function Departure({ port, rest }: ScreenProps) {
         <Line from={starts} to={ends} off={off} where={place === null ? undefined : <bdi>{place}</bdi>} />
         <dl>
           {!knows && guide === null ? null : (
-            <><dt>{t("tour.guide")}</dt><dd><span>{guide === null ? <b>{t("plan.noGuide")}</b> : <bdi>{firstName(guide)}</bdi>}{tour["lead_state"] === "asked" ? ` (${t("lead.asked")})` : null}{wrong.filter((x) => x.kind !== "noGuide" && !(x.kind === "twice" && x.helper)).map((x) => <b key={x.kind}> ({x.kind === "twice" ? also(x.other) : trouble(x)})</b>)}{helpers.map((h) => <span key={h.id}><Dot />{t("tour.with", { who: h.who })}{h.other === null ? null : <b> ({also(h.other)})</b>}</span>)}</span>{running && may && knows ? <button type="button" className="bare o-link" onClick={() => setSheet("lead")}>{t("common.change")}</button> : null}</dd></>
+            <><dt>{t("dep.guide")}</dt><dd><span>{guide === null ? <b>{t("plan.noGuide")}</b> : <bdi>{firstName(guide)}</bdi>}{tour["lead_state"] === "asked" ? ` (${t("lead.asked")})` : null}{wrong.filter((x) => x.kind !== "noGuide" && !(x.kind === "twice" && x.helper)).map((x) => <b key={x.kind}> ({x.kind === "twice" ? also(x.other) : trouble(x)})</b>)}{helpers.map((h) => <span key={h.id}><Dot />{t("dep.with", { who: h.who })}{h.other === null ? null : <b> ({also(h.other)})</b>}</span>)}</span>{running && may && knows ? <button type="button" className="bare o-link" onClick={() => setSheet("lead")}>{t("common.change")}</button> : null}</dd></>
           )}
-          {boat === null ? null : <><dt>{t("tour.boat")}</dt><dd><bdi>{boat}</bdi></dd></>}
+          {boat === null ? null : <><dt>{t("dep.boat")}</dt><dd><bdi>{boat}</bdi></dd></>}
           <dt>{t("common.language")}</dt><dd>{lang(tour["language"])}</dd>
         </dl>
-        <p className="o-many"><Time><b>{num(tour["booked"]) ?? 0}</b></Time> <span>{t("tour.of", { of: num(tour["places"]) ?? 0 })}</span></p>
+        <p className="o-many"><Time><b>{num(tour["booked"]) ?? 0}</b></Time> <span>{t("dep.of", { of: num(tour["places"]) ?? 0 })}</span></p>
       </section>
       <div className="row wrap o-doing">
-        {me.can("bookings", "create") && running && !started && !me.can("broadcasts", "create") ? <Btn kind="main" icon="plus" onClick={() => goStaff("desk", id)}>{t("tour.newBooking")}</Btn> : null}
-        {me.can("broadcasts", "create") && parties.length > 0 && (running || off) ? <Btn icon="mail" onClick={() => setSheet("write")}>{t("tour.writeToAll")}</Btn> : null}
-        {may && running && !started ? <><Btn icon="clock" onClick={() => goStaff("calloff", `change-${id}`)}>{t("tour.change")}</Btn><Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("tours.callOff")}</Btn></> : null}
-        {!running && !off && parties.length > 0 ? <Btn icon="printer" onClick={() => window.print()}>{t("tour.print")}</Btn> : null}
+        {me.can("bookings", "create") && running && !started && !me.can("broadcasts", "create") ? <Btn kind="main" icon="plus" onClick={() => goStaff("desk", id)}>{t("dep.newBooking")}</Btn> : null}
+        {me.can("broadcasts", "create") && parties.length > 0 && (running || off) ? <Btn icon="mail" onClick={() => setSheet("write")}>{t("dep.writeToAll")}</Btn> : null}
+        {may && running && !started ? <><Btn icon="clock" onClick={() => goStaff("calloff", `change-${id}`)}>{t("dep.change")}</Btn><Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></> : null}
+        {!running && !off && parties.length > 0 ? <Btn icon="printer" onClick={() => window.print()}>{t("dep.print")}</Btn> : null}
       </div>
       <Alert port={port} page={page} onLead={() => setSheet("lead")} />
       <div className="o-two-cols">
@@ -253,7 +253,7 @@ export default function Departure({ port, rest }: ScreenProps) {
         <div className="o-col">
           {me.can("departure_parts", "read") ? <TourParts port={port} page={page} /> : null}
           <Money page={page} />
-          <Sect title={t("tour.history")} className="o-history"><ol className="past">{history.map((e, i) => <li key={i}><b>{e.what}</b><br /><span className="sm"><Day>{f.when(e.at)}</Day>{e.who === "" || e.who === null ? null : <><Dot /><bdi>{e.who}</bdi></>}</span></li>)}</ol></Sect>
+          <Sect title={t("dep.history")} className="o-history"><ol className="past">{history.map((e, i) => <li key={i}><b>{e.what}</b><br /><span className="sm"><Day>{f.when(e.at)}</Day>{e.who === "" || e.who === null ? null : <><Dot /><bdi>{e.who}</bdi></>}</span></li>)}</ol></Sect>
         </div>
       </div>
       {sheet === "lead" ? <WhoLeads port={port} tour={tour} onClose={() => setSheet(null)} /> : null}

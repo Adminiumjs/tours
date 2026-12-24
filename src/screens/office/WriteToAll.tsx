@@ -37,7 +37,7 @@ export function WriteToAll({ port, tour, bookings, onClose }: { port: StaffPort;
     });
   };
   return (
-    <Sheet title={t("tour.writeToAll")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" size="big" icon="send" busy={saving.busy} onClick={send}>{t("write.send", { n: bookings.length })}</Btn><Btn size="big" onClick={onClose}>{t("write.notNow")}</Btn></div>}>
+    <Sheet title={t("dep.writeToAll")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" size="big" icon="send" busy={saving.busy} onClick={send}>{t("write.send", { n: bookings.length })}</Btn><Btn size="big" onClick={onClose}>{t("write.notNow")}</Btn></div>}>
       <p>{t(languages.length > 1 ? "write.toMany" : "write.to", { n: bookings.length })}</p>
       <Failed saving={saving} />
       {languages.map((l) => <TextArea key={l} label={languages.length > 1 ? lang(l) : t("write.text")} rows={3} maxLength={1200} value={texts[l] ?? ""} error={tried && missing.includes(l) ? t("write.empty") : undefined} onChange={(e) => setTexts({ ...texts, [l]: e.target.value })} />)}

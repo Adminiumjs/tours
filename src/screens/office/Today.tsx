@@ -55,7 +55,7 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
           key: `few/${id}`, at: n.at,
           title: rich("today.few", { tour: <bdi>{nameOfTour(tour)}</bdi>, day: day(tour["starts_at"]), n: <Time>{booked}</Time>, of: <Time>{minimum}</Time> }),
           text: <>{t("today.short", { n: minimum - booked })} <b>{t(whole ? "today.ifAhead" : "today.ifAheadBefore")} <span className={left < 0 ? "bad" : undefined}><Day>{f.money(left)}</Day></span></b></>,
-          acts: [{ label: t("today.goesAhead"), press: () => run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); }) }, { label: t("tours.callOff"), press: () => goStaff("calloff", id) }],
+          acts: [{ label: t("today.goesAhead"), press: () => run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); }) }, { label: t("office.callOff"), press: () => goStaff("calloff", id) }],
         };
       }
       case "free":
@@ -89,10 +89,10 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
         const { part, phone } = n;
         const people = num(n.tour?.["booked"]) ?? num(part["people"]) ?? 0;
         const what = <><bdi>{str(part["title"])}</bdi>, {day(part["starts_at"])}. {n.kind === "silent" ? rich("today.askedOn", { n: num(part["people"]) ?? 0, day: day(part["asked_at"]) }) : (str(part["supplier_note"]) ?? t("today.noReason"))}</>;
-        const call: Act[] = phone === null ? [] : [{ label: t("tours.call"), label2: phone, press: () => location.assign(`tel:${phone.replace(/[^\d+]/g, "")}`) }];
+        const call: Act[] = phone === null ? [] : [{ label: t("office.call"), label2: phone, press: () => location.assign(`tel:${phone.replace(/[^\d+]/g, "")}`) }];
         return {
           key: `part/${String(part["id"])}`, at: n.at, red: true, title: t(n.kind === "silent" ? "today.silent" : "today.saidNo", { who: n.supplier }), text: what,
-          acts: n.kind === "silent" ? [{ label: t("tours.askAgain"), press: () => run(async () => { await askAgain(port, part, people); tell(t("tours.asked", { who: n.supplier })); }) }, ...call] : [{ label: t("today.another"), press: () => goStaff("departure", String(part["departure_id"])) }, ...call],
+          acts: n.kind === "silent" ? [{ label: t("office.askAgain"), press: () => run(async () => { await askAgain(port, part, people); tell(t("office.asked", { who: n.supplier })); }) }, ...call] : [{ label: t("today.another"), press: () => goStaff("departure", String(part["departure_id"])) }, ...call],
         };
       }
       case "request":
@@ -152,7 +152,7 @@ function TourLine({ tour, w, next, now }: { tour: Row; w: Waiting; next: boolean
         <DepRow starts={starts} title={<bdi>{nameOfTour(tour)}</bdi>} now={next} chip={<StateChip of="departures" state={String(tour["state"])} />}>
           {tour["guide_id"] === null ? <span className="bad">{t("plan.noGuideSmall")}</span> : guide === "" ? null : <bdi>{guide}</bdi>}
           {tour["guide_id"] !== null && guide === "" ? null : <Dot />}
-          {t("tours.nOf", { n: num(tour["booked"]) ?? 0, of: num(tour["places"]) ?? 0 })}
+          {t("office.nOf", { n: num(tour["booked"]) ?? 0, of: num(tour["places"]) ?? 0 })}
           {!next ? null : <><br />{minutes > 90 ? null : minutes > 0 ? t("today.startsIn", { n: minutes }) : t("today.runs", { time: f.time(ends) })}</>}
         </DepRow>
       </Go>
@@ -285,7 +285,7 @@ function Needs({ port, w, suppliers, begun, phone, whole, onWhole, busy, onRun, 
         ) : (
           <>
             <ul className={classes("o-needs", phone && "phone")}>{(whole ? list : list.slice(0, SHOWN)).map((x) => <Item key={x.key} item={x} now={now} phone={phone} busy={busy} />)}</ul>
-            {whole || list.length <= SHOWN ? null : <div className="li o-more"><Btn wide icon="chevron-down" onClick={onWhole}>{t("tours.showAll", { n: list.length })}</Btn></div>}
+            {whole || list.length <= SHOWN ? null : <div className="li o-more"><Btn wide icon="chevron-down" onClick={onWhole}>{t("office.showAll", { n: list.length })}</Btn></div>}
           </>
         )}
       </div>

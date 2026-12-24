@@ -35,7 +35,7 @@ function useTour(plan: Plan, knows: boolean) {
     const off = tour["state"] === "called_off";
     const marks = troublesOf(tour, plan, f.dayOf, knows).map(trouble);
     const guide = firstName(nameOf(plan.guides, tour["guide_id"]));
-    const many = yes(tour["private"]) && (num(tour["booked"]) ?? 0) === 0 ? t("week.private") : t("tours.nOf", { n: num(tour["booked"]) ?? 0, of: num(tour["places"]) ?? 0 });
+    const many = yes(tour["private"]) && (num(tour["booked"]) ?? 0) === 0 ? t("week.private") : t("office.nOf", { n: num(tour["booked"]) ?? 0, of: num(tour["places"]) ?? 0 });
     return { off, marks, guide, many, name: nameOfTour(tour), time: f.time(String(tour["starts_at"])) };
   };
 }
