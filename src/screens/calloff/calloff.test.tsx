@@ -75,6 +75,32 @@ describe("calling off", () => {
     await act(async () => { control(document, "Call off this tour").click(); await new Promise((r) => setTimeout(r, 50)); });
     expect(said()).toContain("Called off by you, 09:40.");
   });
+  it("put back on, with a line that breaks before the message: the same press writes to everybody, once", async () => {
+    const { world } = await openStaff("calloff", {
+      as: "ole", rest: CHEESE,
+      prepare: (w) => {
+        const [tour, at] = [w.rows.get("departures")!.find((d) => id(d) === CHEESE)!, "2027-06-11T07:00:00.000Z"];
+        Object.assign(tour, { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: at, booked: 0 });
+        for (const b of w.rows.get("bookings")!) if (String(b["departure_id"]) === CHEESE && b["state"] === "booked") Object.assign(b, { state: "to_choose", called_off_at: at, choose_until: "2027-06-14T07:00:00.000Z" });
+      },
+    });
+    const { port } = staff.get();
+    let broken = true;
+    staff.set({ port: { ...port!, save: (...all: Parameters<StaffPort["save"]>) => (all[0] === "broadcasts" && broken ? Promise.reject(new TypeError("Failed to fetch")) : port!.save(...all)) } });
+    await settle();
+    await pressed("Put it back on");
+    await pressed("Put it back on", dialog());
+    expect(the(world, "departures", (d) => id(d) === CHEESE)["state"]).toBe("planned");
+    expect(rows(world, "broadcasts").filter((b) => String(b["departure_id"]) === CHEESE)).toHaveLength(0);
+    // Another read of the page does not take the sheet away.
+    await act(async () => { staff.set({ version: staff.get().version + 1 }); });
+    await settle();
+    broken = false;
+    await pressed("Put it back on", dialog());
+    expect(rows(world, "broadcasts").filter((b) => String(b["departure_id"]) === CHEESE)).toHaveLength(1);
+    expect(rows(world, "bookings").filter((b) => String(b["departure_id"]) === CHEESE && b["state"] === "to_choose")).toHaveLength(0);
+    expect(staff.get().view).toBe("departure");
+  });
   it("warns where a voucher is offered and nothing makes one", async () => {
     await openStaff("calloff", { as: "ole", rest: CHEESE });
     expect(said()).not.toContain("a voucher that never comes");

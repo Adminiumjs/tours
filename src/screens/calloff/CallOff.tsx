@@ -112,6 +112,7 @@ export default function CallOff({ port, rest }: ScreenProps) {
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
   const [others, setOthers] = useState(false);
+  const [held, setHeld] = useState(false);
   const pressed = useRef<{ ids: string[]; cause: Cause; text: string | null } | null>(null);
   const may = port.me().can("departures", "update");
   const back = () => (one === null ? goStaff("today") : goStaff("departure", one));
@@ -163,7 +164,7 @@ export default function CallOff({ port, rest }: ScreenProps) {
 
   if (steps !== null)
     return <Result port={port} around={read.value} ids={steps.map((s) => s.id)} steps={steps} busy={busy} mine onGoOn={() => { const p = pressed.current!; void go(p.ids, p.cause, p.text, steps); }} onAnother={() => { setSteps(null); setTried(false); }} />;
-  if (single !== null && (single.tour["state"] === "called_off" || leftBehind(single).length > 0)) return <Result port={port} around={read.value} ids={[one!]} steps={null} busy={false} mine={false} />;
+  if (single !== null && (single.tour["state"] === "called_off" || leftBehind(single).length > 0 || held)) return <Result port={port} around={read.value} ids={[one!]} steps={null} busy={false} mine={false} onHold={setHeld} />;
   if (single !== null && open.length === 0)
     return <Page title={title} onBack={back}><Say tone="info" icon="clock" title={t("off.tooLate")}>{t("off.tooLateSub")}</Say></Page>;
 

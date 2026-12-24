@@ -98,6 +98,7 @@
   "ans.remind": "Send them the link again",
   "ans.reminded": { "one": "One link is on its way.", "other": "{n} links are on their way." },
   "ans.remindedAll": "They all had the link within the last hour.",
+  "owed.alone": "{sum} was paid online and goes back by itself.",
   "owed.title": "Still to send",
   "owed.sub": "This came by transfer or over the till, so it does not go back by itself. Send it, then say so here.",
   "owed.sent": "Money is sent",

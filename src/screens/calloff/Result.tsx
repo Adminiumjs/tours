@@ -22,7 +22,9 @@ const LOOK: Record<OffState, { tone: "n" | "pos" | "warn" | "danger" | "info"; i
   off: { tone: "danger", icon: "ban" }, theirs: { tone: "danger", icon: "ban" }, working: { tone: "info", icon: "hourglass" }, waiting: { tone: "n", icon: "hourglass" }, on: { tone: "warn", icon: "circle-alert" }, refused: { tone: "warn", icon: "circle-alert" },
 };
 
-function PutBack({ port, o, onClose }: { port: StaffPort; o: OffTour; onClose: () => void }) {
+function PutBack({ port, o: now_, onClose }: { port: StaffPort; o: OffTour; onClose: () => void }) {
+  // As it was when the sheet opened: once the tour is back on, whom to write to still stands here, also after a broken line.
+  const [o] = useState(now_);
   const { t, list } = useI18n();
   const saving = useSaving();
   const now = port.now();
@@ -36,26 +38,27 @@ function PutBack({ port, o, onClose }: { port: StaffPort; o: OffTour; onClose: (
   const [left, setLeft] = useState<Row[] | null>(null);
   const [unheard, setUnheard] = useState<Row[] | null>(null);
   const id = String(o.tour["id"]);
+  // Back on, this address would show the form that calls it off: the tour's own page is where it goes on.
+  const away = () => { onClose(); changed(); goStaff("departure", id); };
   const subject = subjectOf(languages, (l) => say("back.subject", { tour: nameOfTour(o.tour), day: formatFor(l, port.zone(), "EUR").day(String(o.tour["starts_at"])) })[l]!);
   const go = () => void saving.run(async () => {
     const done = await putBackOn(port, id);
     const told = done.back === 0 && stay.length === 0 ? null : await tellAll(port, id, { kind: "message", subject, body: joined(languages, texts), byText: false });
-    changed();
     if (done.left.length > 0) return setLeft(done.left);
     if (told !== null && told.missed.length > 0) return setUnheard(told.missed);
     tell(t("back.done", { tour: nameOfTour(o.tour) }));
-    onClose();
+    away();
   });
   if (unheard !== null)
     return (
-      <Sheet title={t("back.title")} onClose={onClose} foot={<Btn kind="main" size="big" onClick={onClose}>{t("common.close")}</Btn>}>
+      <Sheet title={t("back.title")} onClose={away} foot={<Btn kind="main" size="big" onClick={away}>{t("common.close")}</Btn>}>
         <Say tone="warn" icon="phone" title={t("res.missed", { n: unheard.length })}>{t("res.missedSub")}</Say>
         <PhoneList people={unheard.map((b) => ({ key: String(b["id"]), name: str(b["buyer_name"]) ?? "", phone: str(b["phone"]) }))} />
       </Sheet>
     );
   if (left !== null)
     return (
-      <Sheet title={t("back.title")} onClose={onClose} foot={<Btn kind="main" size="big" onClick={onClose}>{t("common.close")}</Btn>}>
+      <Sheet title={t("back.title")} onClose={away} foot={<Btn kind="main" size="big" onClick={away}>{t("common.close")}</Btn>}>
         <Say tone="warn" icon="users" title={t("back.left", { n: left.length })}>{t("back.leftSub")}</Say>
         <PhoneList people={left.map((b) => ({ key: String(b["id"]), name: str(b["buyer_name"]) ?? "", phone: str(b["phone"]) }))} />
       </Sheet>
@@ -80,7 +83,9 @@ function OwedList({ port, owed, onDone }: { port: StaffPort; owed: readonly Owed
   const company = useStaff((s) => s.company);
   const saving = useSaving();
   const [which, setWhich] = useState<string | null>(null);
-  const total = owed.reduce((n, o) => n + o.amount, 0);
+  const total = owed.filter((o) => !o.byItself).reduce((n, o) => n + o.amount, 0);
+  const alone = owed.filter((o) => o.byItself).reduce((n, o) => n + o.amount, 0);
+  const list = owed.filter((o) => !o.byItself);
   const send = (o: Owed) => {
     setWhich(String(o.booking["id"]));
     void saving.run(async () => {
@@ -89,21 +94,24 @@ function OwedList({ port, owed, onDone }: { port: StaffPort; owed: readonly Owed
       onDone();
     });
   };
+  const onItsWay = alone === 0 ? null : <p className="c-in">{t("owed.alone", { sum: f.money(alone) })}</p>;
+  if (list.length === 0) return onItsWay;
   return (
     <Sect title={t("owed.title")} right={<b><Amount>{f.money(total)}</Amount></b>}>
       <p className="c-in">{t("owed.sub")}</p>
       <Failed saving={saving} />
-      <PhoneList people={owed.map((o): Person => {
+      <PhoneList people={list.map((o): Person => {
         const id = String(o.booking["id"]);
         const right = <><b><Amount>{f.money(o.amount)}</Amount></b>{o.stuck ? <Btn onClick={() => goStaff("booking", id)}>{t("today.open")}</Btn> : mayGiveBack(port, company, o.amount) ? <Btn icon="check" busy={saving.busy && which === id} disabled={saving.busy} aria-label={`${t("owed.sent")}: ${str(o.booking["buyer_name"]) ?? ""}`} onClick={() => send(o)}>{t("owed.sent")}</Btn> : <span className="mut">{t("owed.ask")}</span>}</>;
         return { key: `${id}/${String(o.stuck)}`, name: str(o.booking["buyer_name"]) ?? "", phone: str(o.booking["phone"]), sub: o.stuck ? <span className="bad">{t("owed.stuck")}</span> : rich("owed.ref", { ref: str(o.booking["ref"]) ?? "" }), right };
       })} />
+      {onItsWay}
     </Sect>
   );
 }
 
 /** One tour: what its guests chose, what is owed, and the way back. */
-function Answered({ port, o }: { port: StaffPort; o: OffTour }) {
+function Answered({ port, o, onHold }: { port: StaffPort; o: OffTour; onHold: (on: boolean) => void }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const id = String(o.tour["id"]);
@@ -112,7 +120,8 @@ function Answered({ port, o }: { port: StaffPort; o: OffTour }) {
   const read = useKept(useAsync(async () => { const [a, owed] = await Promise.all([answersOf(port, id), owedOf(port, id)]); return { a, owed }; }, [port, id, version]));
   useEvery(20_000, read.reload);
   const saving = useSaving();
-  const [back, setBack] = useState(false);
+  const [back, open] = useState(false);
+  const setBack = (on: boolean) => { open(on); onHold(on); };
   const may = port.me().can("departures", "update");
   const plan = backOn(o, port.now());
   const stuck = leftBehind(o);
@@ -179,7 +188,7 @@ function Told({ news }: { news: readonly OffNews[] }) {
   );
 }
 
-export function Result({ port, around, ids, steps, busy, mine, onGoOn, onAnother }: { port: StaffPort; around: Around; ids: readonly string[]; steps: readonly OffStep[] | null; busy: boolean; mine: boolean; onGoOn?: () => void; onAnother?: () => void }) {
+export function Result({ port, around, ids, steps, busy, mine, onHold = () => undefined, onGoOn, onAnother }: { port: StaffPort; around: Around; ids: readonly string[]; steps: readonly OffStep[] | null; busy: boolean; mine: boolean; /** A sheet is open that must not go away with the next read. */ onHold?: (on: boolean) => void; onGoOn?: () => void; onAnother?: () => void }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
@@ -232,7 +241,7 @@ export function Result({ port, around, ids, steps, busy, mine, onGoOn, onAnother
           {news.status === "ready" && news.value.length > 0 ? <Told news={news.value} /> : null}
         </div>
         <div className="c-stack wide">
-          {single !== null && !busy ? <Answered port={port} o={single} /> : null}
+          {single !== null && !busy ? <Answered port={port} o={single} onHold={onHold} /> : null}
           {busy || left > 0 ? null : <p className="mut row"><Icon name="check" size={20} />{t("res.close")}</p>}
           <div className="c-acts">
             <Btn size="big" disabled={busy} onClick={() => goStaff("today")}>{t("res.toToday")}</Btn>
