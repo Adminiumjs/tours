@@ -135,7 +135,9 @@ export interface Plan {
   absences: Row[];
   vehicles: Row[];
   closures: Row[];
+  /** Weekly tours that could not be made, and what they should have been. */
   refusals: Row[];
+  refusedSlots: Row[];
   programs: Row[];
 }
 export async function readPlan(port: StaffPort, from: string, to: string): Promise<Plan> {
@@ -151,7 +153,8 @@ export async function readPlan(port: StaffPort, from: string, to: string): Promi
     readable(port, "slot_refusals", { where: [{ column: "slot_on", op: "gte", value: from }, { column: "slot_on", op: "lte", value: to }] }),
     readable(port, "programs", { order: "name.asc" }),
   ]);
-  return { tours, helpers, guides, leads, absences, vehicles, closures: closures.filter((c) => yes(c["active"])), refusals, programs };
+  const refusedSlots = refusals.length === 0 ? [] : await readable(port, "departure_slots", { where: [among("id", idsOf(refusals, "slot_id"))] });
+  return { tours, helpers, guides, leads, absences, vehicles, closures: closures.filter((c) => yes(c["active"])), refusals, refusedSlots, programs };
 }
 
 /** What stands on the first page beside the tours: each kind only for whoever may read it. */

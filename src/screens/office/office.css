@@ -145,3 +145,108 @@
   .ln .o-need .o-acts { flex-direction: row; padding-top: 5px; }
   .ln .o-need .o-acts .btn { flex: 1; min-width: 0; }
 }
+
+/* ── the week ── */
+.ln .w-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ln .w-bar h2 { font-size: 23px; }
+.ln .w-steps { gap: 4px; }
+.ln .w-picks { display: flex; flex-wrap: wrap; gap: 10px; }
+.ln .w-pick {
+  width: auto;
+  max-width: 220px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  font: 600 var(--size)/1.2 var(--font-text);
+}
+.ln .w-pick.on { background-color: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.ln .w-pick option { background: var(--surface); color: var(--fg); }
+.ln .w-grid { display: grid; grid-template-columns: 58px repeat(7, minmax(0, 1fr)); }
+.ln .w-head { padding: 0 0 8px 8px; border-bottom: 2px solid var(--fg); }
+.ln .w-head b { font-size: 16px; }
+.ln .w-head .now { color: var(--accent); }
+.ln .w-hours { position: relative; }
+.ln .w-hours span { position: absolute; inset-inline-end: 10px; white-space: nowrap; }
+.ln .w-day {
+  position: relative;
+  height: calc(var(--hours) * 60px + 8px);
+  border-inline-start: 1px solid var(--border-strong);
+  background-image: repeating-linear-gradient(180deg, var(--border-strong) 0 1px, transparent 1px 60px);
+  background-position: 0 8px;
+}
+.ln .w-shut { position: absolute; inset: 0; padding: 14px 12px; background: var(--surface-3); }
+.ln .w-tour {
+  --mark: var(--accent);
+  position: absolute;
+  top: var(--at);
+  height: var(--long);
+  inset-inline-start: calc(100% / var(--of) * var(--lane));
+  width: calc(100% / var(--of));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-inline: 16px 4px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+}
+.ln .w-tour:focus-visible { z-index: 3; outline-offset: -2px; }
+.ln .w-tour:hover { z-index: 3; min-height: fit-content; }
+.ln .w-tour.red { --mark: var(--danger); }
+.ln .w-tour.off { --mark: var(--fg-subtle); }
+.ln .w-tour .t { font-size: 16px; top: 0; }
+.ln .w-tour.off .t { text-decoration: line-through; }
+.ln .w-tour.gone { color: var(--fg-subtle); }
+.ln .w-tour.ghost { z-index: 4; box-shadow: var(--shadow-md); outline: 2px dashed var(--accent); outline-offset: -2px; pointer-events: none; }
+.ln .w-name { overflow-wrap: anywhere; hyphens: auto; }
+.ln .w-line :is(i, b, u) { position: absolute; }
+.ln .w-line i { inset-inline-start: 5px; top: 6px; bottom: 4px; width: 2px; background: var(--mark); }
+.ln :is(.w-tour.off, .w-tour.gone) .w-line i { background: repeating-linear-gradient(180deg, var(--mark) 0 4px, transparent 4px 9px); }
+.ln .w-line :is(b, u) { inset-inline-start: 1px; width: 10px; height: 10px; border-radius: 50%; }
+.ln .w-line b { top: 3px; background: var(--mark); }
+.ln .w-line u { bottom: 1px; border: 2px solid var(--mark); background: var(--surface); }
+.ln .w-missed {
+  position: absolute;
+  top: var(--at);
+  inset-inline: 3px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px;
+  border: 1.5px dashed var(--danger);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.ln .w-lists { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 26px 40px; }
+.ln .w-lists h3 { padding-bottom: 6px; }
+.ln .w-lists li + li { border-top: 1px solid var(--border-strong); }
+.ln .w-row { min-height: 46px; padding: 11px 0; }
+.ln .w-item {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px 0;
+  color: inherit;
+  font-weight: 400;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.ln .w-item .t { font-size: 20px; }
+@media (max-width: 899px) {
+  .ln .w-lists { gap: 20px 28px; }
+  .ln .w-bar h2 { flex-basis: calc(100% - 110px); font-size: 20px; }
+  .ln .o-week .p-head .btn { order: 4; }
+}
+@media (max-width: 599px) {
+  .ln .w-lists { grid-template-columns: minmax(0, 1fr); }
+  .ln .w-keys { display: none; }
+  .ln .w-picks { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; }
+  .ln .o-week .p-head > .btn:not(.sq) { flex-basis: 100%; }
+}

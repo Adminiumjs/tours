@@ -137,7 +137,8 @@ export interface PreviewDay {
   day: string;
   /** The reason nothing is made that day, or null. */
   closed: string | null;
-  times: { starts: string; state: "made" | "no-guide" | "boat-out"; guide: string | null }[];
+  /** `away`: made, and the guide is not there. `guide-busy` and `boat-out`: not made, as they are on another tour. */
+  times: { starts: string; state: "made" | "no-guide" | "away" | "guide-busy" | "boat-out"; guide: string | null }[];
 }
 export interface Preview {
   days: PreviewDay[];
@@ -147,6 +148,10 @@ export interface Preview {
   onClosed: number;
   closedDays: number;
   noGuide: number;
+  away: number;
+  /** Not made, for the guide or the boat is on another tour. */
+  busy: number;
+  boatOut: number;
   made: number;
   /** The last day that is made now. */
   last: string;
@@ -176,21 +181,22 @@ export function previewOf(ask: PreviewAsk, plan: Pick<Plan, "tours" | "helpers" 
       times: runs.map(({ starts, guide }) => {
         const from = instantIn(day, starts, ask.zone);
         const tour: Row = { id: null, starts_at: from, ends_at: new Date(Date.parse(from) + ask.minutes * 60_000).toISOString(), vehicle_id: ask.vehicle };
-        const free = guide !== null && awayOn(guide, day, plan.absences) === null && clashOf(guide, tour, plan) === null;
-        return { starts, guide, state: boatClash(tour, plan) !== null ? "boat-out" : free ? "made" : "no-guide" };
+        const leads = guide !== null && clashOf(guide, tour, plan)?.as === "leads";
+        return { starts, guide, state: boatClash(tour, plan) !== null ? "boat-out" : leads ? "guide-busy" : guide === null ? "no-guide" : awayOn(guide, day, plan.absences) !== null ? "away" : "made" };
       }),
     });
   }
   const open = days.filter((d) => d.closed === null).flatMap((d) => d.times);
   const shut = days.filter((d) => d.closed !== null && d.times.length > 0);
+  const many = (state: PreviewDay["times"][number]["state"]) => open.filter((t) => t.state === state).length;
   return {
     days, last,
     aWeek: ask.weekdays.length * ask.times.length,
     all: days.reduce((n, d) => n + d.times.length, 0),
     onClosed: shut.reduce((n, d) => n + d.times.length, 0),
     closedDays: shut.length,
-    noGuide: open.filter((t) => t.state === "no-guide").length,
-    made: open.filter((t) => t.state !== "boat-out").length,
+    noGuide: many("no-guide"), away: many("away"), busy: many("guide-busy"), boatOut: many("boat-out"),
+    made: open.length - many("boat-out") - many("guide-busy"),
   };
 }
 export const minutesOf = (starts: string): number => Number(hhmm(starts).slice(0, 2)) * 60 + Number(hhmm(starts).slice(3, 5));
