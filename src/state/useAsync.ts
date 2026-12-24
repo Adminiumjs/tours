@@ -20,6 +20,7 @@ export function useAsync<T>(read: () => Promise<T>, deps: readonly unknown[]): A
       live = false;
     };
     // The caller names what the read depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, n]);
   const reload = useCallback(() => setN((x) => x + 1), []);
   return { ...state, reload };

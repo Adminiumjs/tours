@@ -17,7 +17,7 @@
     "skin"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.14"
+    "minAdminiumVersion": "0.4.15"
   },
   "addOn": {
     "attaches": [

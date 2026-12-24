@@ -13,7 +13,7 @@ import { problemOf, startScanner, type CameraProblem, type Scanner } from "../..
 import { lettersOf, partiesBy, type Party } from "../../staff/ports/guide.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { answerTo, type Answer } from "./answer.ts";
-import { count, hereOf, readList, usePhone, usePhoneOf, useSignal } from "./phone.ts";
+import { count, hereOf, phone, readList, usePhone, usePhoneOf, useSignal } from "./phone.ts";
 import { BackArrow, Big, CallDesk, GuidePage, HowMany, Name, SignalLine } from "./Shell.tsx";
 import type { IconName } from "../../components/icons.ts";
 
@@ -101,7 +101,9 @@ export default function Scan({ port, rest }: ScreenProps) {
   const [change, setChange] = useState(false);
   const busy = useRef(false);
   useEffect(() => {
-    if (id !== "" && (lists[id] == null || port.now() - lists[id].at > 30_000)) void readList(port, id);
+    // As the lists stand when the page opens: one that comes later is no reason to read again.
+    const there = phone.get().lists[id];
+    if (id !== "" && (there == null || port.now() - there.at > 30_000)) void readList(port, id);
   }, [port, id]);
   useEvery(45_000, () => id !== "" && void readList(port, id));
 

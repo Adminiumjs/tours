@@ -79,7 +79,7 @@ describe("the words", () => {
       }
   });
   it("never offers what the company's own till does, and has no dash for a comma in English", () => {
-    const banned = /\bcash\b|bargeld|espèces|kontant|hotovost|نقد[اًي]|现金|現金/i;
+    const banned = /\bcash\b|bargeld|espèces|kontant|hotovost|نقد(?:ا|ً|ي)|现金|現金/i;
     for (const [tag, words] of Object.entries(MESSAGES)) for (const [k, word] of Object.entries(words)) for (const v of textsOf(word)) expect(banned.test(v), `${tag} ${k}: ${v}`).toBe(false);
     for (const [k, word] of Object.entries(EN)) for (const v of textsOf(word)) expect(/ — /.test(v), k).toBe(false);
   });

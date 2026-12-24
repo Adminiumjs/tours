@@ -31,6 +31,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Lint
+        run: npm run lint
+
       - name: The manifest and the sample in the repo are the ones the source writes
         run: |
           npm run manifest

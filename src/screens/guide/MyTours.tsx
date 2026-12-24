@@ -1,5 +1,5 @@
 /** A guide's own tours. The next one is the sky field with the way to its list; then the days, printed like a timetable. */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
@@ -58,11 +58,11 @@ export default function MyTours({ port }: ScreenProps) {
   const who = port.me().id;
   // What stood here the last time; it stays the measure until the page is opened anew.
   const [before, setBefore] = useState(() => seenBy(who));
-  const read = () => (guide === null ? undefined : void readDays(port, guide));
+  const read = useCallback(() => (guide === null ? undefined : void readDays(port, guide)), [port, guide]);
   useEffect(() => {
     read();
     bringPages();
-  }, [port, guide]);
+  }, [read]);
   useEvery(60_000, read);
   useEffect(() => {
     if (days === null) return;
