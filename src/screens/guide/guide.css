@@ -620,3 +620,11 @@
 .ln[data-embedded="true"] .g-mark:not(.back) {
   display: none;
 }
+.ln .g .g-out {
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border-strong);
+}
+.ln .g .g-out > .g-big {
+  width: calc(100% - 2 * var(--pad));
+  margin: 12px var(--pad) 0;
+}

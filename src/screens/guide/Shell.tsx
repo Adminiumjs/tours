@@ -106,7 +106,10 @@ export function SignalLine({ port, at, short = false }: { port: StaffPort; at: n
         </Say>
       ))}
       {signedOut ? (
-        <Say tone="warn" icon="lock" title={t("phone.signedOut")} act={<SignIn />}>{t("phone.signedOutKept")}</Say>
+        <div className="g-out">
+          <Say tone="warn" icon="lock" title={t("phone.signedOut")}>{t("phone.signedOutKept")}</Say>
+          <SignIn />
+        </div>
       ) : off ? (
         <Say tone="warn" icon="wifi-off" title={t("state.noSignal")}>
           {short ? t("phone.scanOff") : at === null ? null : rich("state.listFrom", { time: time(at) })} {waiting > 0 ? rich("state.ticksWait", { n: waiting }) : null}

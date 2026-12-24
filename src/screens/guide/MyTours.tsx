@@ -97,9 +97,13 @@ export default function MyTours({ port }: ScreenProps) {
   const answer = (d: Row, coming: boolean) =>
     void saving.run(async () => {
       const row = help(d);
-      await (row === undefined ? answerAsk(port, String(d["id"]), coming) : answerHelp(port, String(row["id"]), coming));
+      try {
+        await (row === undefined ? answerAsk(port, String(d["id"]), coming) : answerHelp(port, String(row["id"]), coming));
+      } finally {
+        // Also after a refusal: the office may have given the tour away by now, and then the question goes.
+        if (guide !== null) await readDays(port, guide);
+      }
       // A no takes the tour off this list, and nobody else did.
-      if (guide !== null) await readDays(port, guide);
       if (!coming) setBefore(({ [String(d["id"])]: _, ...others }) => others);
     });
 
