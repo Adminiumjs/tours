@@ -38,7 +38,7 @@ const DOORS: Record<Exclude<Door, "room">, Entry> = {
   book: find("bookings", "customer", true), join_list: find("waitlist", "customer", true), ask_private: find("requests", "customer", true),
   me: find("customers", "customer"), my_bookings: find("bookings", "customer", false, "my_bookings"), my_lines: find("booking_lines", "customer"), my_names: find("booking_people", "customer"), my_payments: find("payments", "customer"), my_refunds: find("refunds", "customer"),
   own_booking: find("bookings", "link"), own_lines: find("booking_lines", "link"), own_names: find("booking_people", "link"), own_payments: find("payments", "link"), own_refunds: find("refunds", "link"), other_days: find("departures", "link"), bank: find("settings", "link"),
-  part: find("departure_parts", "supplier"), supplier_settings: find("settings", "supplier"), place_on_list: find("waitlist", "waiting"), waiting_settings: find("settings", "waiting"),
+  part: find("departure_parts", "supplier"), supplier_place: find("meeting_points", "supplier"), supplier_settings: find("settings", "supplier"), place_on_list: find("waitlist", "waiting"), waiting_settings: find("settings", "waiting"),
 };
 /** What each private link opens: the one row that carries it. */
 const LINKED: Record<Exclude<KeyName, "customer">, string> = { link: "bookings", supplier: "departure_parts", waiting: "waitlist" };

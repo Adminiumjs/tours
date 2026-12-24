@@ -74,7 +74,7 @@ export async function fillParts(port: StaffPort, departure: string): Promise<Row
     try {
       for (const part of parts) {
         const state = yes(part["needs_confirming"]) ? "to_ask" : "not_needed";
-        const row = await port.save("departure_parts", { departure_id: departure, people: num(tour["booked"]) ?? 0, state, ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
+        const row = await port.save("departure_parts", { departure_id: departure, state, ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
         made.push(String(row["id"]));
       }
       // Whoever wrote first keeps theirs; the other, who sees it here at the latest, takes their own away.
@@ -232,12 +232,6 @@ export interface TourPage {
   from: Row[];
   plan: Plan;
 }
-/** What costs by the head counts today's heads. Where a supplier was asked, the number they know stays until they get the new one. */
-function inStep(port: StaffPort, tour: Row, parts: Row[]): Promise<Row[]> {
-  const people = num(tour["booked"]) ?? 0;
-  if (!RUNNING.includes(String(tour["state"])) || !port.me().can("departure_parts", "update")) return Promise.resolve(parts);
-  return Promise.all(parts.map((p) => (["not_needed", "to_ask"].includes(String(p["state"])) && num(p["people"]) !== people ? port.update("departure_parts", String(p["id"]), { people }).catch(() => p) : p)));
-}
 export async function readTour(port: StaffPort, id: string): Promise<TourPage | null> {
   const tour = await port.row("departures", id);
   if (tour === null) return null;
@@ -259,7 +253,7 @@ export async function readTour(port: StaffPort, id: string): Promise<TourPage | 
     bookings.length > 0 && (tour["state"] === "called_off" || cameFrom.length > 0) ? readable(port, "messages", { where: [among("booking_id", idsOf(bookings)), among("kind", ["called_off", "called_off_text", "moved"])] }) : [],
     idOf(tour["meeting_point_id"]) === null ? [] : readable(port, "meeting_points", { where: [eq("id", tour["meeting_point_id"])] }),
   ]);
-  return { tour, parts: await inStep(port, tour, parts), bookings, notes, helpers, broadcasts, suppliers, place: places[0] ?? null, request: requests[0] ?? null, told, from, plan };
+  return { tour, parts, bookings, notes, helpers, broadcasts, suppliers, place: places[0] ?? null, request: requests[0] ?? null, told, from, plan };
 }
 /** Two guides change places: each takes the other's tour. All of it or none: a step that is refused puts back what was. */
 export async function swapGuides(port: StaffPort, one: Row, other: Row): Promise<void> {
@@ -449,7 +443,7 @@ export async function costAhead(port: StaffPort, parts: readonly Row[], values: 
 export async function addAhead(port: StaffPort, tours: readonly Row[], part: Row): Promise<number> {
   const there = groupBy(await port.rows("departure_parts", { where: [among("departure_id", idsOf(tours))] }), "departure_id");
   const open = tours.filter((t) => there.has(String(t["id"])));
-  for (const tour of open) await port.save("departure_parts", { departure_id: tour["id"], people: num(tour["booked"]) ?? 0, state: yes(part["needs_confirming"]) ? "to_ask" : "not_needed", ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
+  for (const tour of open) await port.save("departure_parts", { departure_id: tour["id"], state: yes(part["needs_confirming"]) ? "to_ask" : "not_needed", ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
   return open.length;
 }
 

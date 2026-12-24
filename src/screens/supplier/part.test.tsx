@@ -6,17 +6,20 @@ import { CustomerApp } from "../../app/CustomerApp.tsx";
 import { samplePublic } from "../../data/public/sample.ts";
 import type { Row } from "../../data/rows.ts";
 import { sampleWorld } from "../../data/sample/index.ts";
+import { workOut } from "../../data/worked.ts";
 import { ADMINIUM } from "../../data/world.ts";
+import { TABLES } from "../../manifest/tables.ts";
 import { customer } from "../../state/customer.ts";
 import { clean, control, draw, field, press, textOf, type } from "../../testing/render.tsx";
-import { askedAgain, plainEnough, priceTyped } from "./Part.tsx";
+import { askedAgain, DIGITS, plainEnough, priceTyped } from "./Part.tsx";
 
 afterEach(clean);
 const LINK = "abcdefgh12345678";
-async function open(patch: Row = {}, link = LINK) {
+async function open(patch: Row = {}, link = LINK, theirs = false) {
   const world = sampleWorld();
   const part = world.rows.get("departure_parts")!.find((p) => p["state"] === "asked" && p["supplier_id"] !== null)!;
-  Object.assign(part, { link_token: LINK, people: 6 }, patch);
+  Object.assign(part, { link_token: LINK, people: 6 }, patch, theirs ? { yes_supplier_id: part["supplier_id"] } : {});
+  workOut(TABLES, world.rows);
   const port = samplePublic(world);
   await port.open("supplier", link);
   customer.set({ port, view: "part", rest: null });
@@ -62,6 +65,14 @@ describe("the supplier's page", () => {
     await press(control(page, "Yes, that is fine"));
     expect([field(page, /Your price/).value, field(page, /Your number/).value]).toEqual(["2.60", "F-12"]);
   });
+  it("names the number they said yes to, and the place it is brought to", async () => {
+    const { page } = await open({ people: 36, yes_people: 30, yes_at: "2027-06-08T12:20:00.000Z" }, LINK, true);
+    expect(textOf(page)).toContain("36, not 30. Still fine?");
+    expect(textOf(page)).toContain("You said yes to 30 on Tue 8 Jun.");
+    expect(textOf(page.querySelector(".s-when"))).toMatch(/for 36 people.*Seegarten/);
+    control(page, "No, that is too many");
+    await press(control(page, "Yes, 36 is fine"));
+  });
   it("says what stands instead of the question: called off, answered, another's link", async () => {
     expect(textOf((await open({ state: "cancelled" })).page)).toContain("Not needed any more.");
     const { page } = await open({ state: "confirmed", reference: "F-12" });
@@ -73,9 +84,9 @@ describe("the supplier's page", () => {
   });
 });
 describe("what the fields take", () => {
-  it("words and four digits, nothing that leads anywhere", () => {
-    expect(["F-12", "Ring the bell, twice.", "", "Größe 1234"].map(plainEnough)).toEqual([true, true, true, true]);
-    expect(["12345", "a/b", "me@here", "www.here"].map(plainEnough)).toEqual([false, false, false, false]);
+  it("words and so many digits, nothing that leads anywhere", () => {
+    expect(["F-12", "Ring the bell, twice.", "", "RE-2027-0412"].map((x) => plainEnough(x, DIGITS.reference))).toEqual([true, true, true, true]);
+    expect(["1234567890123", "a/b", "me@here", "www.here"].map((x) => plainEnough(x, DIGITS.reference))).toEqual([false, false, false, false]);
     expect(["90", "2,60", "2.605", "-1"].map(priceTyped)).toEqual(["90.00", "2.60", null, null]);
   });
   it("knows a second asking from the first", () => {

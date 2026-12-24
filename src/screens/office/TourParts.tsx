@@ -24,9 +24,9 @@ function PartLine({ port, page, part, onOpen }: { port: StaffPort; page: TourPag
   const { tour } = page;
   const state = String(part["state"]);
   const booked = num(tour["booked"]) ?? 0;
-  // Null: nobody wrote down how many they were asked for, so nothing is said of it.
+  // The number they were asked for; and what the part is counted with, today's guests until somebody is asked.
   const knew = num(part["people"]);
-  const people = knew ?? 0;
+  const people = num(part["heads"]) ?? 0;
   const running = RUNNING.includes(String(tour["state"]));
   const mayAsk = running && port.me().can("departure_parts", "update");
   const supplier = str(part["supplier_name"]) ?? str(page.suppliers.find((s) => idOf(s["id"]) === idOf(part["supplier_id"]))?.["name"]);
@@ -46,7 +46,7 @@ function PartLine({ port, page, part, onOpen }: { port: StaffPort; page: TourPag
       {mayAsk && part["source"] === "supplier" ? <IconBtn icon="ellipsis" quiet label={`${t("dep.more")}: ${str(part["title"]) ?? ""}`} onClick={onOpen} /> : null}
       <Failed saving={saving}>{refused?.code === "ROW_CHANGED" ? t("dep.answeredNow") : undefined}</Failed>
       {other ? (
-        <Say tone="danger" icon="users" title={t("dep.theyKnow", { was: people, now: booked })} act={<Btn kind="main" icon="send" busy={saving.busy} onClick={send}>{t("dep.sendNumber")}</Btn>} />
+        <Say tone="danger" icon="users" title={t("dep.theyKnow", { was: knew, now: booked })} act={<Btn kind="main" icon="send" busy={saving.busy} onClick={send}>{t("dep.sendNumber")}</Btn>} />
       ) : silent && mayAsk ? (
         <span className="o-do"><span className="grow">{rich("dep.askedOn", { day: <Day>{f.day(String(part["asked_at"]))}</Day> })}</span><Btn className="pill" busy={saving.busy} onClick={send}>{t("office.askAgain")}</Btn>{phone === null ? null : <Btn className="pill" onClick={() => callTo(phone)}>{t("office.call")}</Btn>}</span>
       ) : null}

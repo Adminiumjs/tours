@@ -23,6 +23,7 @@
   "other_days": ["link", "tours_departures_verified"],
   "bank": ["link", "tours_settings_verified"],
   "part": ["supplier", "tours_departure_parts_claimed"],
+  "supplier_place": ["supplier", "tours_meeting_points_verified"],
   "supplier_settings": ["supplier", "tours_settings_verified_2"],
   "place_on_list": ["waiting", "tours_waitlist_claimed"],
   "waiting_settings": ["waiting", "tours_settings_verified_3"]
