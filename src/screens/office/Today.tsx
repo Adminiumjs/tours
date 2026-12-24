@@ -82,7 +82,7 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
             acts: [{ label: t("common.change"), press: () => lead(tour) }],
           };
         const away = x.kind === "away" ? x.guide : null;
-        return { key: `guide/${String(tour["id"])}`, at: n.at, red: true, title: away === null ? trouble(x) : t("today.away", { who }), text: about, acts: [{ label: t("today.handOver"), press: () => (away === null ? lead(tour) : goStaff("guides", away)) }] };
+        return { key: `guide/${String(tour["id"])}`, at: n.at, red: true, title: away === null ? trouble(x) : t("today.away", { who }), text: about, acts: [{ label: t("today.handOver"), press: () => (away === null ? lead(tour) : goStaff("guides", `away-${away}`)) }] };
       }
       case "silent":
       case "declined": {

@@ -310,11 +310,11 @@ export async function anotherSupplier(port: StaffPort, part: Row, supplier: stri
   return port.update("departure_parts", id, { state: "asked", people });
 }
 export interface Orders { part: Row; tour: Row | null }
-/** What is still ahead of a supplier, the next first. */
-export async function ordersOf(port: StaffPort, supplier: string): Promise<Orders[]> {
-  const parts = await port.rows("departure_parts", { where: [eq("supplier_id", supplier), among("departure_state", RUNNING), { column: "starts_at", op: "gte", value: new Date(port.now()).toISOString() }], order: "starts_at.asc", limit: 60 });
+/** What is still ahead of the suppliers, the next first: all of it, or of one. */
+export async function ordersOf(port: StaffPort, supplier: string | null = null): Promise<Orders[]> {
+  const parts = await port.rows("departure_parts", { where: [supplier === null ? eq("source", "supplier") : eq("supplier_id", supplier), among("departure_state", RUNNING), { column: "starts_at", op: "gte", value: new Date(port.now()).toISOString() }], order: "starts_at.asc", limit: 2000 });
   const tours = parts.length === 0 ? [] : await port.rows("departures", { where: [among("id", idsOf(parts, "departure_id"))] });
-  return parts.map((part) => ({ part, tour: tours.find((t) => t["id"] === part["departure_id"]) ?? null }));
+  return parts.map((part) => ({ part, tour: tours.find((t) => t["id"] === idOf(part["departure_id"])) ?? null }));
 }
 
 // ── a guide who is away ──
@@ -329,11 +329,31 @@ export async function handOver(port: StaffPort, list: readonly HandOver[]): Prom
 }
 export const setAway = (port: StaffPort, guide: string, from: string, to: string, reason: "holiday" | "other", id: string | null = null): Promise<Row> =>
   id === null ? port.save("guide_absences", { guide_id: guide, from_on: from, to_on: to, reason }) : port.update("guide_absences", id, { from_on: from, to_on: to, reason });
-/** Who may lead a program, as ticked. */
-export async function setLeads(port: StaffPort, guide: string, programs: readonly string[]): Promise<void> {
-  const there = await port.rows("program_guides", { where: [eq("guide_id", guide)] });
-  for (const row of there) if (!programs.includes(String(row["program_id"]))) await port.remove("program_guides", String(row["id"]));
-  for (const program of programs) if (!there.some((r) => String(r["program_id"]) === program)) await port.save("program_guides", { guide_id: guide, program_id: program });
+/** What has to be known to say who may lead what: a tour with nobody named may be led by everybody. */
+export interface Leading { programs: readonly Row[]; guides: readonly Row[]; leads: readonly Row[] }
+const namedFor = (program: string, leads: readonly Row[]): Row[] => leads.filter((l) => idOf(l["program_id"]) === program);
+/** The tours nobody could lead any more once this guide does not: they cannot be unticked, for "nobody named" means everybody. */
+export function lastToLead(guide: string | null, wanted: readonly string[], { programs, guides, leads }: Leading): Row[] {
+  return programs.filter((p) => {
+    const id = String(p["id"]);
+    if (wanted.includes(id)) return false;
+    const named = namedFor(id, leads);
+    return named.length === 0 ? !guides.some((g) => g["id"] !== guide && yes(g["active"])) : named.every((l) => idOf(l["guide_id"]) === guide);
+  });
+}
+/** Which tours a guide may lead, as ticked. Whoever is unticked at a tour open to everybody leaves all the others named. */
+export async function setLeads(port: StaffPort, guide: string, wanted: readonly string[], all: Leading): Promise<void> {
+  const stuck = new Set(lastToLead(guide, wanted, all).map((p) => p["id"]));
+  for (const p of all.programs) {
+    const id = String(p["id"]);
+    const named = namedFor(id, all.leads);
+    const mine = named.find((l) => idOf(l["guide_id"]) === guide);
+    if (wanted.includes(id)) {
+      if (named.length > 0 && mine === undefined) await port.save("program_guides", { guide_id: guide, program_id: id });
+    } else if (stuck.has(p["id"])) continue;
+    else if (mine !== undefined) await port.remove("program_guides", String(mine["id"]));
+    else if (named.length === 0) for (const g of all.guides) if (g["id"] !== guide && yes(g["active"])) await port.save("program_guides", { guide_id: String(g["id"]), program_id: id });
+  }
 }
 
 // ── a program ──

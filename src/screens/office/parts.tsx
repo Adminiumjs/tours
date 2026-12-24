@@ -49,7 +49,7 @@ export function useLang(): (tag: unknown) => string {
   return useMemo(() => {
     const names = new Intl.DisplayNames([locale], { type: "language", languageDisplay: "standard" });
     return (tag) => {
-      const base = String(tag ?? "").split("-")[0]!;
+      const base = tag === "zh-TW" ? "zh-Hant" : String(tag ?? "").split("-")[0]!;
       try {
         return base === "" ? "" : (names.of(base) ?? base);
       } catch {

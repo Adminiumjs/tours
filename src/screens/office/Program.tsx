@@ -22,7 +22,7 @@ import { ProgramDays } from "./ProgramDays.tsx";
 import { languagesIn, linesOf, PHOTOS, ProgramShell, useLength } from "./ProgramShell.tsx";
 
 /** The languages a tour is guided in and described in: those of the app, and a few more people guide in. */
-export const GUIDED = ["de-DE", "en-US", "fr-FR", "es-ES", "it-IT", "nl-NL", "da-DK", "sv-SE", "pl-PL", "cs-CZ", "pt-PT", "tr-TR", "uk-UA", "ru-RU", "ar-EG", "zh-CN", "zh-TW", "ja-JP"] as const;
+export const GUIDED = ["de-DE", "en-US", "fr-FR", "es-ES", "it-IT", "nl-NL", "da-DK", "sv-SE", "pl-PL", "cs-CZ", "pt-PT", "tr-TR", "uk-UA", "ru-RU", "ar-EG", "zh-CN", "ja-JP"] as const;
 export const KINDS = ["walk", "boat", "bus", "tasting", "workshop", "other"] as const;
 const wordsMap = (v: unknown): Record<string, string> => {
   const w: unknown = typeof v === "string" && v.trimStart().startsWith("{") ? JSON.parse(v) : v;
