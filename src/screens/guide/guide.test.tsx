@@ -185,9 +185,9 @@ describe("a code", () => {
     expect(() => field(page, "nothing")).toThrow();
   });
   it("looks like ours or does not", () => {
-    expect(["AAAA2222BBBB3333", " aaaa2222bbbb3333 "].map(oursByLook)).toEqual([true, true]);
-    expect(["AAAA2222BBBB333", "AAAA2222BBBB3330", ""].map(oursByLook)).toEqual([false, false, false]);
-    expect(["to-7kq2", "TO 7KQ2", " to - 7kq2", "7kq2"].map(lettersOf)).toEqual(["7KQ2", "TO7KQ2", "7KQ2", "7KQ2"]);
+    expect(["AAAA2222BBBB3333", " aaaa2222bbbb3333 ", "0AZ1TX0000000001"].map(oursByLook)).toEqual([true, true, true]);
+    expect(["AAAA2222BBBB333", "AAAA2222BBBB333O", ""].map(oursByLook)).toEqual([false, false, false]);
+    expect(["to-7kq2", "TO 7KQ2", " to - 7kq2", "7kq2", "to-o1li"].map(lettersOf)).toEqual(["7KQ2", "7KQ2", "7KQ2", "7KQ2", "0111"]);
   });
 });
 
@@ -199,7 +199,7 @@ describe("the small sums", () => {
   });
   it("say how a pay is made only where it comes to the sum that was counted", () => {
     const tour = { starts_at: "2027-06-04T17:00:00Z", ends_at: "2027-06-04T19:30:00Z", came: 14 };
-    const line = { id: "1", on: "2027-06-04", label: "", kind: "tour", why: null, tour };
+    const line = { id: "1", on: "2027-06-04", label: "", kind: "share", why: null, tour };
     const self = { pay_tour: "40.00", pay_hour: null, pay_guest: "2.00" };
     expect(madeOf({ ...line, amount: 68 }, self)).toMatchObject({ tour: 40, perGuests: 28, guests: 14 });
     expect(madeOf({ ...line, amount: 66 }, self)).toBeNull();

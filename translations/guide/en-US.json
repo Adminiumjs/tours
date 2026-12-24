@@ -152,6 +152,7 @@
   "phone.paidOut": "Paid out",
   "phone.open": "Not counted yet",
   "phone.openOn": "Counted on {when}.",
+  "phone.openLate": "It should be counted by now. Ask the office.",
   "phone.months": "Earlier months",
   "phone.payOff": "Your pay is not kept here.",
   "phone.payOffSub": "Ask the office how you are paid."

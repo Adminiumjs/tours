@@ -7,7 +7,7 @@ import { num, yes } from "../data/rows.ts";
 import { sessionOf } from "../screens/guide/phone.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, type StaffPort } from "../staff/port.ts";
-import { answerAsk, answerHelp, bringTo, countIn, guestList, myDays, myPay, noteOnce, notesOf, takeBack, ticketOf, whoseIs } from "../staff/ports/guide.ts";
+import { answerAsk, answerHelp, bringTo, countIn, guestList, myDays, myPay, noteOnce, notesOf, ticketOf, whoseIs } from "../staff/ports/guide.ts";
 import { companyOn, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -43,8 +43,14 @@ for (const [engine, there] of ENGINES)
     const code = async (booking: Row) => String((await co.row("bookings", booking["id"]))["code"]);
     beforeAll(async () => {
       [jule, tarek] = [await portOf("guide"), await portOf("guide2")];
+      // Their pay goes to a payee in Earnings: the code is copied to each tour made from here on.
+      for (const [who, code] of [["jule", "JULE"], ["tarek", "TAREK"]] as const) {
+        const payee = await co.make("earnings/payees", { name: co.at[who]["name"], kind: "other", code });
+        await co.set("guides", co.at[who]["id"], { payee_id: String(payee["id"]), payee_code: code });
+      }
       tour = await co.departure(3, { guide_id: co.at.jule["id"] });
-      await co.make("departure_guides", { departure_id: tour["id"], guide_id: co.at.tarek["id"], state: "asked" });
+      const helps = await co.make("departure_guides", { departure_id: tour["id"], guide_id: co.at.tarek["id"] });
+      await co.set("departure_guides", helps["id"], { state: "asked" });
       party = await co.booked(tour, { adults: 3, children: 1 });
     }, 300_000);
 
@@ -126,15 +132,15 @@ for (const [engine, there] of ENGINES)
     it("a cancelled booking goes from the list, and nobody is counted for it", async () => {
       const gone = await co.booked(tour, { adults: 1 });
       const its = await code(gone);
-      await co.set("bookings", gone["id"], { state: "cancelled" });
+      await co.set("bookings", gone["id"], { state: "cancelled_late" });
       expect((await guestList(jule, String(tour["id"]))).map((p) => String(p.booking["id"]))).toEqual([id()]);
       expect(await whoseIs(jule, its)).toBeNull();
       expect(await refusal(bringTo(jule, { booking: String(gone["id"]), people: 1, seen: 0 }, newKey()))).not.toBe("taken");
     });
     it("takes no money and reads none", async () => {
       expect(jule.me().can("payments", "create")).toBe(false);
-      expect(await refusal(jule.save("payments", { booking_id: id(), amount: "10.00", method: "till", till_receipt: "K-1" }))).toBe("FORBIDDEN");
-      expect(await refusal(jule.rows("payments"))).toBe("FORBIDDEN");
+      expect(await refusal(jule.save("payments", { booking_id: id(), amount: "10.00", method: "till", till_receipt: "K-1" }))).toBe("TABLE_FORBIDDEN");
+      expect(await refusal(jule.rows("payments"))).toBe("TABLE_FORBIDDEN");
     });
     it("a guide who is asked says no, and the tour leaves their list", async () => {
       const asked = await co.departure(80, { guide_id: co.at.jule["id"] });
@@ -156,8 +162,8 @@ for (const [engine, there] of ENGINES)
       [jule, tarek] = [await portOf("guide"), await portOf("guide2")];
       const pay = await myPay(jule, String(co.at.jule["id"]), since);
       expect(pay?.open).toEqual([]);
-      expect(pay?.lines.map((l) => [l.kind, l.amount, String(l.tour?.["id"])])).toEqual([["tour", 60, String(tour["id"])]]);
+      expect(pay?.lines.map((l) => [l.kind, l.amount, String(l.tour?.["id"])])).toEqual([["share", 60, String(tour["id"])]]);
       expect((await myPay(tarek, String(co.at.tarek["id"]), since))?.lines).toEqual([]);
-      expect(await takeBack(jule, id())).toBeNull();
+      expect(await guestList(jule, String(tour["id"]))).toEqual([]);
     });
   });

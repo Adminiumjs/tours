@@ -45,13 +45,13 @@ export default function MyPay({ port }: ScreenProps) {
   // What was paid out is no pay: it only says where the money went.
   const earned = pay.lines.filter((l) => l.kind !== "payout");
   const now = earned.filter((l) => l.on.startsWith(month));
-  const tours = now.filter((l) => l.kind === "tour").length;
+  const tours = now.filter((l) => l.kind === "share").length;
   const sum = (lines: readonly Paid[]) => lines.reduce((n, l) => n + cents(l.amount), 0) / 100;
   const months = [...new Set(earned.map((l) => l.on.slice(0, 7)))].filter((m) => m < month).sort().reverse();
   const settle = (num(company["settle_hours"]) ?? 24) * 3_600_000;
   const name = (m: string) => new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${m}-15T12:00:00Z`));
   const row = (l: Paid) => {
-    const made = l.kind === "tour" ? madeOf(l, pay.self) : null;
+    const made = l.kind === "share" ? madeOf(l, pay.self) : null;
     const parts = made === null ? [] : [
       ...(made.tour > 0 ? [t("phone.forTour", { amount: f.money(made.tour) })] : []),
       ...(made.perHours > 0 ? [t("phone.forHours", { amount: f.money(made.perHours), n: made.hours })] : []),
@@ -79,9 +79,12 @@ export default function MyPay({ port }: ScreenProps) {
         <section className="g-part">
           <h2>{t("phone.open")}</h2>
           <ul className="g-paid">
-            {pay.open.map((d) => (
-              <li key={String(d["id"])}><b><bdi>{str(d["title"])}</bdi></b><span><Day>{f.when(String(d["starts_at"]))}</Day></span><span className="mut">{rich("phone.openOn", { when: <Day>{f.when(new Date(Date.parse(String(d["ends_at"])) + settle).toISOString())}</Day> })}</span></li>
-            ))}
+            {pay.open.map((d) => {
+              const due = Date.parse(String(d["ends_at"])) + settle;
+              // An hour is plenty for Adminium to close a tour: after that something is missing, and only the office can see what.
+              const late = due + 3_600_000 < port.now();
+              return <li key={String(d["id"])}><b><bdi>{str(d["title"])}</bdi></b><span><Day>{f.when(String(d["starts_at"]))}</Day></span><span className={late ? "wrn" : "mut"}>{late ? t("phone.openLate") : rich("phone.openOn", { when: <Day>{f.when(new Date(due).toISOString())}</Day> })}</span></li>;
+            })}
           </ul>
         </section>
       )}

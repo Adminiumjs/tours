@@ -80,9 +80,12 @@ export async function bringTo(port: StaffPort, { booking, people, seen }: Count,
 }
 
 // ── a ticket that is not on the list ──
-/** What stands on a booking after `TO-`, without the space or the dash somebody types. */
-export const lettersOf = (typed: string): string => typed.toUpperCase().replace(/^\s*TO\s*-/, "").replace(/[^A-Z0-9]/g, "");
-const LETTERS = /^[A-HJ-NP-Z2-9]+$/;
+/**
+ * What stands on a booking after `TO-`, as somebody types it: no code has the letters O, I or L, so whoever reads one means
+ * the nought or the one, and a `TO` in front is never part of it.
+ */
+export const lettersOf = (typed: string): string => typed.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^TO/, "").replaceAll("O", "0").replace(/[IL]/g, "1");
+const LETTERS = /^[0-9A-HJKMNP-Z]+$/;
 /** Looks like one of this app's own codes: sixteen letters and digits, none that can be mistaken for another. */
 export const oursByLook = (code: string): boolean => code.trim().length === 16 && LETTERS.test(code.trim().toUpperCase());
 /** The parties whose booking number begins with what is typed so far. */
