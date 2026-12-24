@@ -20,7 +20,8 @@ export type Look = (typeof LOOKS)[number];
 export const lookOf = (v: unknown): Look => LOOKS.find((l) => l === v) ?? "line";
 
 export interface DoorQuery {
-  where?: readonly { column: string; op: "eq" | "in" | "gte" | "lte" | "gt" | "lt"; value: unknown }[];
+  /** A stranger's list takes these four alone; anything else is refused, whatever the column. */
+  where?: readonly { column: string; op: "eq" | "in" | "gte" | "lte"; value: unknown }[];
   order?: string;
   /** At most so many; every page of them when left out. */
   limit?: number;

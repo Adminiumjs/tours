@@ -8,9 +8,10 @@ import { BY_LINK, calledOff, cancel, hold, moveTo, priceOf, readBooking, SIGNED_
 import { refOf } from "../data/public/doors.ts";
 import { livePublic } from "../data/public/live.ts";
 import { isSignedOut, isSoldOut, type PublicPort } from "../data/public/port.ts";
-import { readDeparture, readNext, readShelf, type Tour } from "../data/public/tours.ts";
+import { readDeparture, readDepartures, readNext, readShelf, type Tour } from "../data/public/tours.ts";
 import { num } from "../data/rows.ts";
 import { newKey } from "../staff/port.ts";
+import { dayIn } from "../i18n/format.ts";
 import { companyOn, ok, why, type Row } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -59,6 +60,13 @@ for (const [engine, there] of ENGINES)
         const tour = await tourOf(page);
         expect([tour.name, tour.minutes, tour.prices.map((p) => [p.label, p.price, p.adults])]).toEqual(["Harbour by boat", 120, [["Adult", 38, 1], ["Child", 19, 0]]]);
         expect((await readNext(page, tour.id)).find((d) => d.id === String(day["id"]))).toMatchObject({ state: "free" });
+        // Asked as a stranger, before there is a booking: the page offers no way to book that nobody could pay.
+        expect(await page.canPay()).toBe(true);
+        // The two weeks the calendar shows, on the company's wall.
+        const from = dayIn(String(day["starts_at"]), page.zone());
+        expect((await readDepartures(page, [tour.id], { from, days: 14 })).map((d) => d.id)).toContain(String(day["id"]));
+        expect((await readDepartures(page, [tour.id, "0"], { from, days: 1 })).map((d) => d.id)).toEqual([String(day["id"])]);
+        expect((await readDeparture(page, String(day["id"]), [tour.id]))?.id).toBe(String(day["id"]));
         const order = await orderOf(page, day, 2, 1);
         const quote = await priceOf(page, order);
         expect([num(quote.row["total"]), quote.room]).toEqual([95, true]);
@@ -72,7 +80,6 @@ for (const [engine, there] of ENGINES)
         const held = await mine(page);
         expect([stateOf(held), num(held.row["due"]), held.lines.length, await standingOf(page, held)]).toEqual(["held", 95, 2, "unpaid"]);
 
-        expect(await page.canPay()).toBe(true);
         expect(await page.pay("own_booking", held.id)).toContain("/pay/");
         const till = await pay(held.id);
         ok(await till.finish("succeeds"));

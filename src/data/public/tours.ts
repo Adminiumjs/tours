@@ -162,7 +162,7 @@ export interface Span { from: string; days: number }
 export async function readDepartures(port: PublicPort, tours: readonly string[], { from, days }: Span): Promise<Departure[]> {
   if (tours.length === 0) return [];
   const [first, last] = [instantIn(from, "00:00", port.zone()), instantIn(addDays(from, days), "00:00", port.zone())];
-  const where = [{ column: "starts_at", op: "gte" as const, value: first }, { column: "starts_at", op: "lt" as const, value: last }, ...(tours.length === 1 ? [{ column: "program_id", op: "eq" as const, value: tours[0]! }] : [])];
+  const where = [{ column: "starts_at", op: "gte" as const, value: first }, { column: "starts_at", op: "lte" as const, value: new Date(Date.parse(last) - 1).toISOString() }, ...(tours.length === 1 ? [{ column: "program_id", op: "eq" as const, value: tours[0]! }] : [])];
   const [rows, room] = await Promise.all([port.rows("departures", { where, order: "starts_at.asc" }), port.room(tours)]);
   const now = port.now();
   return rows.filter((r) => tours.includes(String(r["program_id"]))).map((r) => departureOf(r, room, now));
