@@ -64,7 +64,7 @@ function Calendar({ days, guides }: { days: readonly PreviewDay[]; guides: reado
     <div className="o-cal" role="list" aria-label={t("weekly.calendar")}>
       {WEEKDAYS.map((w, i) => <span key={w} className="wd" role="presentation">{weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</span>)}
       {cells.map((d, i) => {
-        const edge = classes("cell", i % 7 === 6 && "end", i >= cells.length - 7 && "low", d === null && "void", d !== null && d.closed !== null && "shut");
+        const edge = classes("o-cell", i % 7 === 6 && "o-end", i >= cells.length - 7 && "low", d === null && "void", d !== null && d.closed !== null && "shut");
         if (d === null) return <span key={`v${String(i)}`} className={edge} role="presentation" />;
         return (
           <div key={d.day} role="listitem" className={edge}>
@@ -289,7 +289,7 @@ export default function Weekly({ port, rest }: ScreenProps) {
   const may = port.me().can("departure_slots", "create");
   const title = fresh ? t("week.new") : slot !== undefined ? t("weekly.change") : t("nav.weekly");
   return (
-    <Page title={title} onBack={() => (rest === null ? goStaff("week") : fresh && rest !== "new" ? goStaff("program", `days-${rest.slice(4)}`) : slot !== undefined ? goStaff("weekly") : goStaff("week"))} actions={rest === null && may ? <Btn kind="main" icon="plus" onClick={() => goStaff("weekly", "new")}>{t("week.new")}</Btn> : undefined} className="o-weeklies">
+    <Page title={title} onBack={() => (rest === null ? goStaff("week") : fresh && rest !== "new" ? goStaff("program", `days-${rest.slice(4)}`) : slot !== undefined ? goStaff("weekly") : goStaff("week"))} actions={rest === null && may ? <Btn kind="main" icon="plus" onClick={() => goStaff("weekly", "new")}>{t("week.new")}</Btn> : undefined} className={rest === null ? "o-list" : "o-weeklies"}>
       {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : fresh ? (
         read.value.plan.programs.every((p) => p["state"] === "ended") ? <List port={port} slots={[]} plan={{ ...read.value.plan, programs: [] }} /> : <Make key={rest} port={port} plan={read.value.plan} programId={rest === "new" ? null : rest!.slice(4)} />
       ) : slot !== undefined && may ? <Edit key={rest} port={port} plan={read.value.plan} slots={read.value.slots} id={rest!} /> : (

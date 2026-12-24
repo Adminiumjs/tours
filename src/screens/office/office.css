@@ -437,20 +437,21 @@
 .ln .o-figs b { display: block; font: 700 38px/1.15 var(--font-heading); }
 .ln .o-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 14px; line-height: 1.35; }
 .ln .o-cal > .wd { padding: 0 7px 5px; font-weight: 700; font-size: var(--small); }
-.ln .o-cal > .cell { min-height: 70px; padding: 6px 7px; border: solid var(--border-strong); border-width: 1px 0 0 1px; background: var(--surface); }
-.ln .o-cal > .cell.void { background: none; }
-.ln .o-cal > .cell.shut { background: var(--surface-3); color: var(--fg-muted); }
-.ln .o-cal > .cell > b { display: block; font-size: 15px; }
-.ln .o-cal > .cell > span { display: block; overflow-wrap: anywhere; }
-.ln .o-cal > .end { border-inline-end-width: 1px; }
+.ln .o-cal > .o-cell { min-height: 70px; padding: 6px 7px; border: solid var(--border-strong); border-width: 1px 0 0 1px; background: var(--surface); }
+.ln .o-cal > .o-cell.void { background: none; }
+.ln .o-cal > .o-cell.shut { background: var(--surface-3); color: var(--fg-muted); }
+.ln .o-cal > .o-cell > b { display: block; font-size: 15px; }
+.ln .o-cal > .o-cell > span { display: block; overflow-wrap: anywhere; }
+.ln .o-cal > .o-end { border-inline-end-width: 1px; }
 .ln .o-cal > .low { border-bottom-width: 1px; }
 .ln .o-say-h { font: 700 23px/1.25 var(--font-heading); }
 @media (max-width: 1199px) { .ln .o-weekly { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; } }
 @media (max-width: 899px) { .ln .o-weekly { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 @media (max-width: 599px) {
   .ln .o-cal { font-size: 13px; }
-  .ln .o-cal > .cell { min-height: 60px; padding: 5px 4px; }
+  .ln .o-cal > .o-cell { min-height: 60px; padding: 5px 4px; }
   .ln .o-cal > .wd { padding-inline: 4px; }
 }
 .ln .o-time { width: 104px; }
 .ln .o-gone { text-decoration: line-through; }
+.ln .o-weekly > .rule { padding-top: 12px; }
