@@ -81,9 +81,10 @@ export async function startScanner(video: HTMLVideoElement, onCode: (text: strin
     await video.play().catch(() => undefined);
     detector = (await nativeDetector()) ?? (await canvasDetector());
   } catch (error) {
+    // The page may have started another camera in the same picture by now: that one stays.
     // No reader: the camera goes off again rather than staying on reading nothing.
     for (const track of stream.getTracks()) track.stop();
-    video.srcObject = null;
+    if (video.srcObject === stream) video.srcObject = null;
     throw error;
   }
   let stopped = false;
@@ -125,7 +126,7 @@ export async function startScanner(video: HTMLVideoElement, onCode: (text: strin
       stopped = true;
       if (timer !== null) clearTimeout(timer);
       for (const track of stream.getTracks()) track.stop();
-      video.srcObject = null;
+      if (video.srcObject === stream) video.srcObject = null;
     },
   };
 }

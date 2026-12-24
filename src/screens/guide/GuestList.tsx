@@ -7,7 +7,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Day, Line, StateChip, Time } from "../../components/tour.tsx";
 import { Btn, classes, Icon, Say, TextArea } from "../../components/ui.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
-import { num, str, wordsIn } from "../../data/rows.ts";
+import { num, str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { mayOpen } from "../../staff/nav.ts";
@@ -15,7 +15,7 @@ import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import type { Party } from "../../staff/ports/guide.ts";
 import { goStaff } from "../../staff/state.ts";
 import { bringPages, count, hereOf, note, noteFor, readList, usePhone, usePhoneOf, useSignal, waits, type List } from "./phone.ts";
-import { BackArrow, Big, CallDesk, DeskNumber, GuidePage, HowMany, lastOf, Name, Sign, SignalLine, SignIn } from "./Shell.tsx";
+import { BackArrow, Big, CallDesk, DeskNumber, GuidePage, HowMany, lastOf, lineOf, Name, Sign, SignalLine, SignIn } from "./Shell.tsx";
 
 const seatsOf = (p: Party): number => num(p.booking["seats"]) ?? 0;
 const idOfParty = (p: Party): string => String(p.booking["id"]);
@@ -111,7 +111,7 @@ function Open({ port, id, list, back, off }: { port: StaffPort; id: string; list
   };
   const row = (p: Party) => {
     const [n, seats, name] = [here(p), seatsOf(p), nameOf(p)];
-    const extra = p.lines.filter((l) => (num(l["seats"]) ?? 1) === 0 && (num(l["qty"]) ?? 0) > 0).map((l) => `${String(num(l["qty"]))} ${wordsIn(l["label_texts"] ?? l["label"], locale) || (str(l["label"]) ?? "")}`);
+    const extra = p.lines.filter((l) => (num(l["seats"]) ?? 1) === 0 && (num(l["qty"]) ?? 0) > 0).map((l) => lineOf(l, locale));
     const foreign = String(p.booking["language"] ?? "").split("-")[0] !== String(tour["language"] ?? "").split("-")[0];
     const said = str(p.booking["note"]);
     const theirs = p.ticks.filter((a) => str(a["made_by"]) !== me && str(a["made_by"]) !== null);
@@ -183,10 +183,10 @@ function Offline() {
 function PartySheet({ party, here, may, speaks, onClose, onPick }: { party: Party; here: number; may: boolean; speaks: string; onClose: () => void; onPick: (n: number) => void }) {
   const { t, locale } = useI18n();
   const phone = str(party.booking["phone"]);
-  const what = party.lines.map((l) => `${String(num(l["qty"]) ?? 0)} ${wordsIn(l["label_texts"] ?? l["label"], locale) || (str(l["label"]) ?? "")}`).join(", ");
+  const what = party.lines.map((l) => lineOf(l, locale)).join(", ");
   const people = party.people.map((p) => str(p["name"])).filter((n): n is string => n !== null);
   return (
-    <Sheet title={<><Name>{nameOf(party)}</Name> · {seatsOf(party)}</>} onClose={onClose}>
+    <Sheet title={<><Name>{nameOf(party)}</Name> <span className="seats">· {seatsOf(party)}</span></>} onClose={onClose}>
       <div className="g-sheet">
         {may ? <><p><b>{t("phone.howMany")}</b></p><HowMany of={seatsOf(party)} here={here} onPick={onPick} /></> : null}
         <p>{what === "" ? null : <><bdi>{what}</bdi> · </>}{speaks}</p>

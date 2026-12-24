@@ -65,7 +65,10 @@ export default function MyTours({ port }: ScreenProps) {
   }, [port, guide]);
   useEvery(60_000, read);
   useEffect(() => {
-    if (days !== null) keepSeen(who, Object.fromEntries(days.tours.map((d) => [String(d["id"]), { at: String(d["starts_at"]), point: idOf(d["meeting_point_id"]) }])));
+    if (days === null) return;
+    const seen: Seen = Object.fromEntries(days.tours.map((d) => [String(d["id"]), { at: String(d["starts_at"]), point: idOf(d["meeting_point_id"]) }]));
+    keepSeen(who, seen);
+    setBefore((b) => ({ ...seen, ...b }));
   }, [days, who]);
 
   const page = (body: React.ReactNode) => <GuidePage head={<Mark />} foot={<CallDesk />}>{body}</GuidePage>;
@@ -96,8 +99,8 @@ export default function MyTours({ port }: ScreenProps) {
       const row = help(d);
       await (row === undefined ? answerAsk(port, String(d["id"]), coming) : answerHelp(port, String(row["id"]), coming));
       // A no takes the tour off this list, and nobody else did.
-      if (!coming) setBefore(({ [String(d["id"])]: _, ...others }) => others);
       if (guide !== null) await readDays(port, guide);
+      if (!coming) setBefore(({ [String(d["id"])]: _, ...others }) => others);
     });
 
   const row = (d: Row) => {

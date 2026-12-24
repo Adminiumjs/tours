@@ -181,6 +181,9 @@
 .ln .g .seats {
   white-space: nowrap;
 }
+.ln h2 .seats {
+  word-spacing: 0.2em;
+}
 .ln .g .guest .speaks {
   display: flex;
   flex-wrap: wrap;
@@ -407,10 +410,10 @@
 }
 .ln .g-corners {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 14% 0 auto;
   width: min(270px, 70%);
   aspect-ratio: 1;
-  margin: 12% auto 0;
+  margin-inline: auto;
   color: #fff;
 }
 .ln .g-corners.hit {
@@ -597,6 +600,10 @@
   border-top: 1px solid var(--border-strong);
 }
 
+/* One tour at a time: the menu is behind the arrow, and no thumb leaves a count by mistake. */
+.ln:has(.g-head, .g-scan-head, .g-mark.back) .tabs {
+  display: none;
+}
 /* On a desk or a tablet the bar with the menu is on top already, and a line of text stays short. */
 @media (min-width: 900px) {
   .ln .g-mark:not(.back) {

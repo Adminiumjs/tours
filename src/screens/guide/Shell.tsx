@@ -2,21 +2,21 @@
  * What the guide's four pages share: a page with a head of its own and one bar under the thumb, the line that says how the
  * signal stands, and the field of buttons a party is counted with. Read at arm's length in the sun, and pressed with one hand.
  */
-import { Flashlight, FlashlightOff, Keyboard, List, LogIn, ScanLine, UserMinus, type LucideIcon } from "lucide-react";
+import { Flashlight, FlashlightOff, History, Keyboard, List, LogIn, ScanLine, UserMinus, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "./guide.css";
 
 import { Time } from "../../components/tour.tsx";
 import { classes, Icon, Say, type IconName } from "../../components/ui.tsx";
-import { str } from "../../data/rows.ts";
+import { num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { staff, useStaff } from "../../staff/state.ts";
 import { dismiss, usePhone, useSignal } from "./phone.ts";
 
-const MORE = { flashlight: Flashlight, "flashlight-off": FlashlightOff, keyboard: Keyboard, list: List, "log-in": LogIn, "scan-line": ScanLine, "user-minus": UserMinus } satisfies Record<string, LucideIcon>;
+const MORE = { flashlight: Flashlight, "flashlight-off": FlashlightOff, history: History, keyboard: Keyboard, list: List, "log-in": LogIn, "scan-line": ScanLine, "user-minus": UserMinus } satisfies Record<string, LucideIcon>;
 export type GuideIcon = IconName | keyof typeof MORE;
 export function Sign({ name, size = 24 }: { name: GuideIcon; size?: number }) {
   if (!(name in MORE)) return <Icon name={name as IconName} size={size} />;
@@ -149,4 +149,17 @@ export const lastOf = (name: string): string => name.trim().split(/\s+/).at(-1) 
 export function Name({ children }: { children: string }) {
   const last = lastOf(children);
   return <bdi><span className="first">{children.trim().slice(0, children.trim().length - last.length)}</span>{last}</bdi>;
+}
+/** "2 × Adult": a line of a booking. Its label is in the company's first language, and beside it stand the others. */
+export function lineOf(line: Row, locale: string): string {
+  let others: unknown = line["label_texts"];
+  if (typeof others === "string") {
+    try {
+      others = JSON.parse(others);
+    } catch {
+      others = null;
+    }
+  }
+  const mine = Object.entries((others ?? {}) as Record<string, string>).find(([tag]) => tag.split("-")[0] === locale.split("-")[0])?.[1];
+  return `${String(num(line["qty"]) ?? 0)} × ${mine ?? str(line["label"]) ?? ""}`;
 }

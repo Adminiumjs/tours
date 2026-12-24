@@ -110,7 +110,7 @@ export default function Scan({ port, rest }: ScreenProps) {
     setLooking(true);
     try {
       const said = await answerTo(port, id, code, typed);
-      navigator.vibrate?.(said.is === "party" ? 60 : [60, 80, 60]);
+      if ((navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive === true) navigator.vibrate?.(said.is === "party" ? 60 : [60, 80, 60]);
       setChange(false);
       setDone(null);
       setAnswer(said);
@@ -160,11 +160,11 @@ export default function Scan({ port, rest }: ScreenProps) {
     if (what.is === "twice") {
       const at = str(what.party.ticks.at(-1)?.["came_at"]) ?? str(what.party.ticks.at(-1)?.["created_at"]);
       const name = <bdi>{str(what.party.booking["buyer_name"])}</bdi>;
-      return <Panel tone="warn" icon="user-check" title={at === null ? rich("phone.twicePlain", { name }) : rich("phone.twice", { name, time: <Time>{f.time(at)}</Time> })} text={t("phone.twiceSub", { n: num(what.party.booking["seats"]) ?? 1 })}>{more}<Big icon="pencil" onPress={() => setChange(true)}>{t("phone.change")}</Big></Panel>;
+      return <Panel tone="warn" icon="history" title={at === null ? rich("phone.twicePlain", { name }) : rich("phone.twice", { name, time: <Time>{f.time(at)}</Time> })} text={t("phone.twiceSub", { n: num(what.party.booking["seats"]) ?? 1 })}>{more}<Big icon="pencil" onPress={() => setChange(true)}>{t("phone.change")}</Big></Panel>;
     }
     if (what.is === "elsewhere") {
       const starts = String(what.tour["starts_at"]);
-      const names = { what: <bdi>{str(what.tour["title"])}</bdi>, time: <Time>{f.time(starts)}</Time>, who: many(what.booking) };
+      const names = { what: <bdi>{str(what.tour["title"])}</bdi>, time: <Time>{f.time(starts)}</Time>, who: <bdi>{many(what.booking)}</bdi> };
       const sameDay = f.dayOf(starts) === f.dayOf(new Date(port.now()).toISOString());
       return sameDay ? <Panel tone="danger" icon="clock" title={rich("phone.forTime", names)} text={rich("phone.forTimeSub", names)}>{more}<CallDesk /></Panel> : <Panel tone="danger" icon="calendar-x" title={rich("phone.forDay", { day: <Day>{f.day(starts)}</Day> })} text={rich("phone.forDaySub", names)}>{more}<CallDesk /></Panel>;
     }
