@@ -1,0 +1,303 @@
+/*
+ * THE TWO OTHER LOOKS beside Line: Soft and Poster. A look changes colours, corners and faces only: every screen keeps its
+ * parts, their order and its words. Each pair of colours that meets is AA in both themes (`looks.test.ts` measures them).
+ *
+ * A face loads only while its look is worn. The licence texts (SIL Open Font License 1.1) are beside the files.
+ */
+
+@font-face {
+  font-family: "Pacifico";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/pacifico-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Pacifico";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/pacifico-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url("./fonts/nunito-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url("./fonts/nunito-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  src: url("./fonts/baloo-bhaijaan-2-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("./fonts/dm-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("./fonts/dm-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Changa";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./fonts/changa-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./fonts/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+html[data-look="soft"] .ln {
+  --bg: #fbf6f2;
+  --surface: #ffffff;
+  --surface-2: #fdf9f6;
+  --surface-3: #f6ece6;
+  --border: #efe3dc;
+  --border-strong: #e4d3c9;
+  --border-control: #8e7870;
+  --fg: #2b2131;
+  --fg-muted: #584b5c;
+  --fg-subtle: #66596a;
+  --accent: #a83c62;
+  --accent-fg: #ffffff;
+  --accent-2: #dfeee4;
+  --accent-2-fg: #244a37;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --radius-card: 24px;
+  --radius-control: 999px;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(60,30,50,.05);
+  --shadow-md: 0 10px 30px -12px rgba(60,30,50,.18);
+  --shadow-lg: 0 24px 60px -20px rgba(60,30,50,.25);
+  --font-display: "Pacifico",cursive;
+  --font-heading: "Nunito",ui-rounded,sans-serif;
+  --font-text: "Nunito",ui-rounded,sans-serif;
+  --font-mono: "JetBrains Mono",ui-monospace,monospace;
+  --font-arabic: "Baloo Bhaijaan 2",system-ui,sans-serif;
+}
+
+html[data-look="soft"] .ln[data-theme="dark"] {
+  --bg: #16121a;
+  --surface: #1f1a24;
+  --surface-2: #26202c;
+  --surface-3: #2f2836;
+  --border: #3a3141;
+  --border-strong: #4a3f52;
+  --border-control: #8a7c8f;
+  --fg: #f7eff4;
+  --fg-muted: #d2c4cd;
+  --fg-subtle: #b8aab3;
+  --accent: #f4a9c3;
+  --accent-fg: #1d1219;
+  --accent-2: #2a3b31;
+  --accent-2-fg: #b9e3c9;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 10px 30px -12px rgba(0,0,0,.6);
+  --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.7);
+}
+
+html[data-look="poster"] .ln {
+  --bg: #fff8e6;
+  --surface: #ffffff;
+  --surface-2: #fff2d1;
+  --surface-3: #ffe6a6;
+  --border: #18181c;
+  --border-strong: #18181c;
+  --border-control: #18181c;
+  --fg: #111114;
+  --fg-muted: #3b3b43;
+  --fg-subtle: #4a4a53;
+  --accent: #1c3dd1;
+  --accent-fg: #ffffff;
+  --accent-2: #ff6a3d;
+  --accent-2-fg: #111114;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-chip: 8px;
+  --radius-pill: 999px;
+  --shadow-color: #18181c;
+  --shadow: 3px 3px 0 var(--shadow-color);
+  --shadow-md: 5px 5px 0 var(--shadow-color);
+  --shadow-lg: 8px 8px 0 var(--shadow-color);
+  --font-display: "Bricolage Grotesque",system-ui,sans-serif;
+  --font-heading: "Bricolage Grotesque",system-ui,sans-serif;
+  --font-text: "DM Sans",system-ui,sans-serif;
+  --font-mono: "JetBrains Mono",ui-monospace,monospace;
+  --font-arabic: "Changa",system-ui,sans-serif;
+}
+
+html[data-look="poster"] .ln[data-theme="dark"] {
+  --bg: #0e0e11;
+  --surface: #18181d;
+  --surface-2: #202027;
+  --surface-3: #2b2b34;
+  --border: #f3f1ea;
+  --border-strong: #f3f1ea;
+  --border-control: #f3f1ea;
+  --fg: #f8f6f0;
+  --fg-muted: #cecbc3;
+  --fg-subtle: #b3b0a8;
+  --accent: #93a8ff;
+  --accent-fg: #0e0e11;
+  --accent-2: #ff8c66;
+  --accent-2-fg: #0e0e11;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --shadow-color: var(--accent);
+  --shadow: 3px 3px 0 var(--shadow-color);
+  --shadow-md: 5px 5px 0 var(--shadow-color);
+  --shadow-lg: 8px 8px 0 var(--shadow-color);
+}
+
+/* Arabic is set in the look's own Arabic face, its figures and names in the look's Latin one. */
+html[data-look="soft"] .ln[lang|="ar"] {
+  --font-text: "Nunito", "Baloo Bhaijaan 2", sans-serif;
+  --font-heading: "Nunito", "Baloo Bhaijaan 2", sans-serif;
+  --font-display: "Baloo Bhaijaan 2", "Nunito", sans-serif;
+}
+html[data-look="poster"] .ln[lang|="ar"] {
+  --font-text: "DM Sans", "Changa", sans-serif;
+  --font-heading: "Bricolage Grotesque", "Changa", sans-serif;
+  --font-display: "Bricolage Grotesque", "Changa", sans-serif;
+}
+
+/* These faces stand on the line of the words beside them; only Line's own figures had to be let down. */
+html[data-look] .ln .t {
+  top: 0;
+}
+html[data-look] .ln :is(h1, h2, h3, .t) {
+  letter-spacing: -.01em;
+}
+html[data-look] .ln .cell .w {
+  font-size: 13px;
+  letter-spacing: -.025em;
+}
+html[data-look] .ln .g-brand bdi {
+  padding-top: 0;
+}
+/* A script face is for a name and a page's title, never for bold. */
+html[data-look="soft"] .ln :is(.g-brand, .gp-big, .gp-mid, .gp-intro h1, .gp-sky h1) {
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+html[data-look="soft"] .ln :is(textarea, .way, .seg) {
+  border-radius: var(--radius-card);
+}
+html[data-look="soft"] .ln .tick .box {
+  border-radius: 9px;
+}
+html[data-look="soft"] .ln :is(.gp-strip, .gp-ticket, .say, .card) {
+  border-radius: 18px;
+}
+html[data-look="poster"] .ln .g-brand {
+  letter-spacing: -.03em;
+}
+html[data-look="poster"] .ln .btn:not(.q) {
+  border-width: 2px;
+  box-shadow: var(--shadow);
+}
+html[data-look="poster"] .ln .btn:is([disabled], [aria-disabled="true"]) {
+  box-shadow: none;
+}
+html[data-look="poster"] .ln .btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--bg);
+}
+html[data-look="poster"] .ln :is(input, textarea, select) {
+  border-width: 2px;
+}
+html[data-look="poster"] .ln .sky {
+  border-bottom: 2px solid var(--border);
+}
+html[data-look="poster"] .ln .way {
+  border-width: 2px;
+  box-shadow: var(--shadow);
+}
+html[data-look="poster"] .ln .gp-bar b {
+  font-size: 16px;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+html[data-look="poster"] .ln .gp-bar .btn {
+  padding-inline: 14px;
+}

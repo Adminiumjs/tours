@@ -8,12 +8,29 @@
     "Overpass",
     "Overpass Mono",
     "Atkinson Hyperlegible Next",
-    "Noto Sans Arabic"
+    "Noto Sans Arabic",
+    "Pacifico",
+    "Nunito",
+    "Baloo Bhaijaan 2",
+    "Bricolage Grotesque",
+    "DM Sans",
+    "Changa",
+    "JetBrains Mono"
   ],
   "looks": [
     {
       "id": "line",
       "name": "Line",
+      "author": "the Tours authors"
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "author": "the Tours authors"
+    },
+    {
+      "id": "poster",
+      "name": "Poster",
       "author": "the Tours authors"
     }
   ],

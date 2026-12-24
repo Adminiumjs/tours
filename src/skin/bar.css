@@ -1,0 +1,114 @@
+/* The bar over the guests' pages: 52 px on a phone, 72 on a desk, with the way back, the name, two links and the language. */
+.ln.customer .g-bar {
+  gap: 4px;
+  min-height: 52px;
+  padding: 0 4px 0 16px;
+  border-bottom: 0;
+}
+.ln.customer[dir="rtl"] .g-bar {
+  padding: 0 16px 0 4px;
+}
+.ln.customer .g-bar:has(> .btn),
+.ln.customer[dir="rtl"] .g-bar:has(> .btn) {
+  padding-inline: 4px;
+}
+.ln .g-brand {
+  font: 800 20px/1.1 var(--font-display, var(--font-heading));
+  letter-spacing: -.02em;
+}
+.ln .g-brand bdi {
+  padding-top: .15em;
+}
+.ln .g-brand span {
+  color: var(--accent);
+}
+.ln .g-links {
+  display: none;
+}
+.ln .g-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ln .g-links a[aria-current] {
+  color: var(--fg);
+  text-decoration: none;
+}
+/* The browser's own list lies unseen over the globe and the two letters: it opens as every list on that device does. */
+.ln .g-tongue {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: var(--radius-control);
+  color: var(--accent);
+  font: 600 15px/1 var(--font-text);
+}
+.ln .g-tongue select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ln .g-tongue select option {
+  color: #111;
+  background: #fff;
+}
+.ln .g-tongue:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.ln .g-legal {
+  gap: 0 22px;
+  font-size: 15px;
+}
+.ln .g-legal a {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.ln .g-legal p {
+  flex-basis: 100%;
+  padding: 6px 0;
+}
+.ln .g-slot:has(+ .g-legal) .g-legal {
+  padding-bottom: 0;
+}
+.ln .g-slot + .g-legal {
+  border-top: 0;
+  padding-top: 0;
+}
+@media (min-width: 1000px) {
+  .ln.customer .g-bar,
+  .ln.customer[dir="rtl"] .g-bar {
+    gap: 28px;
+    min-height: 72px;
+    padding-inline: max(32px, calc((100% - 1200px) / 2));
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .ln.customer .g-bar > .btn {
+    margin-inline: -44px -28px;
+  }
+  .ln .g-brand {
+    font-size: 26px;
+  }
+  .ln .g-links {
+    display: flex;
+    gap: 28px;
+  }
+  .ln .g-legal {
+    padding-inline: max(32px, calc((100% - 1200px) / 2));
+  }
+}
+/* In a frame on the company's website: that site has its own top and foot. The legal pages stay. */
+html[data-adminium-frame] .ln.customer {
+  min-height: 0;
+}
+html[data-adminium-frame] .ln.customer > header,
+html[data-adminium-frame] .ln.customer > footer .g-slot {
+  display: none;
+}
