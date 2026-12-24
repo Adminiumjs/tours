@@ -100,13 +100,13 @@ for (const [engine, there] of ENGINES)
       expect(sums(await co.row("departures", tour["id"]), "booked", "sales")).toEqual([6, 254]);
       await callOff(tour);
       const choosing = await reaches(asks["id"], "to_choose");
+      await reaches(silent["id"], "to_choose");
       expect(sums(choosing, "give_back", "voucher_amount", "earned")).toEqual([0, 127, 0]);
       expect(sums(await co.row("departures", tour["id"]), "sales", "booked")).toEqual([0, 0]);
       ok(await (await page(asks)).change(OWN, asks["id"], { state: "money_back" }));
       expect(sums(await of(asks["id"]), "give_back", "earned")).toEqual([127, 0]);
       ok(await back(asks, "127.00"), 201);
       expect(sums(await of(asks["id"]), "give_back")).toEqual([0]);
-      await reaches(silent["id"], "to_choose");
       await co.later(co.now() + 73 * HOUR);
       for (const who of ["desk", "office"] as const) await co.again(who);
       expect(sums(await reaches(silent["id"], "money_back"), "give_back", "earned")).toEqual([127, 0]);
