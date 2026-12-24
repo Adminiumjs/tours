@@ -94,7 +94,7 @@
   "ans.open": { "one": "One party has not answered. Without an answer by {until} their money goes back.", "other": "{n} parties have not answered. Without an answer by {until} their money goes back." },
   "ans.moved": { "one": "One party took another day", "other": "{n} parties took another day" },
   "ans.voucher": { "one": "One party took a voucher", "other": "{n} parties took a voucher" },
-  "ans.money": { "one": "One party wants the money back", "other": "{n} parties want their money back" },
+  "ans.money": { "one": "One party chose the money back", "other": "{n} parties chose the money back" },
   "ans.remind": "Send them the link again",
   "ans.reminded": { "one": "One link is on its way.", "other": "{n} links are on their way." },
   "ans.remindedAll": "They all had the link within the last hour.",
@@ -286,5 +286,7 @@
   "sent.kind.part_changed": "Supplier: a new number",
   "sent.kind.part_off": "Supplier: called off",
   "sent.kind.statement": "Reseller: a statement",
-  "sent.kind.reseller_off": "Reseller: called off"
+  "sent.kind.reseller_off": "Reseller: called off",
+  "off.noVouchers": "Your guests are offered a voucher that never comes.",
+  "off.noVouchersSub": "Vouchers are switched on, but the add-on that makes them is not installed. Install Offers, or switch vouchers off in Settings, before you call anything off."
 }

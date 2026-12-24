@@ -83,7 +83,9 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
   const [shown, setShown] = useState<string | null>(null);
   const [missed, setMissed] = useState<Row[] | null>(null);
   const typed = timeTyped(draft.time);
-  const starts = half ? String(tour["starts_at"]) : typed === null || !/^\d{4}-\d\d-\d\d$/.test(draft.day) ? null : instantIn(draft.day, typed, port.zone());
+  // Left as it is, it stays the very moment it was: a tour made by hand may start between two minutes.
+  const [day0, time0] = [f.dayOf(String(tour["starts_at"])), hhmm(f.time(String(tour["starts_at"])))];
+  const starts = half || (draft.day === day0 && typed === time0) ? String(tour["starts_at"]) : typed === null || !/^\d{4}-\d\d-\d\d$/.test(draft.day) ? null : instantIn(draft.day, typed, port.zone());
   const point = half ? (idOf(tour["meeting_point_id"]) ?? "") : draft.point;
   const pointName = (which: string) => str(points.find((p) => idOf(p["id"]) === which)?.["name"]) ?? "";
   const now = port.now();

@@ -65,6 +65,24 @@ describe("calling off", () => {
     expect(off()).toHaveLength(3);
     expect(new Set(off().map((d) => d["off_text"])).size).toBe(1);
   });
+  it("stands while the tour is not read again yet: the page knows what was pressed", async () => {
+    await openStaff("calloff", { as: "ole", rest: CHEESE });
+    const { port } = staff.get();
+    let done = false;
+    staff.set({ port: { ...port!, rows: (...all: Parameters<StaffPort["rows"]>) => (done ? new Promise<Row[]>(() => undefined) : port!.rows(...all)), update: async (...all: Parameters<StaffPort["update"]>) => { const row = await port!.update(...all); done = true; return row; } } });
+    await settle();
+    await pressed("Weather");
+    await act(async () => { control(document, "Call off this tour").click(); await new Promise((r) => setTimeout(r, 50)); });
+    expect(said()).toContain("Called off by you, 09:40.");
+  });
+  it("warns where a voucher is offered and nothing makes one", async () => {
+    await openStaff("calloff", { as: "ole", rest: CHEESE });
+    expect(said()).not.toContain("a voucher that never comes");
+    const { port } = staff.get();
+    staff.set({ port: { ...port!, source: "live", addOns: () => [] } });
+    await settle();
+    expect(said()).toContain("a voucher that never comes");
+  });
   it("shows the desk what will happen and gives it nothing to press", async () => {
     await openStaff("calloff", { as: "mats", rest: OFF });
     expect(has(document, /It was a mistake|Money is sent/)).toBe(false);

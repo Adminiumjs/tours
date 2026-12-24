@@ -10,7 +10,7 @@ import { useEvery, useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Line } from "../../components/tour.tsx";
 import { Btn, classes, Empty, Icon, Say } from "../../components/ui.tsx";
-import { byId, idOf, num } from "../../data/rows.ts";
+import { byId, idOf, num, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -227,6 +227,7 @@ export default function CallOff({ port, rest }: ScreenProps) {
   const what = (
     <Sect title={num_(from + 2, t("off.what"))} className="c-what">
       {picked.length === 0 ? <p className="o-none">{t("off.tickFirst")}</p> : one !== null && enough.length > 0 && draft.cause === "too_few" ? <p className="o-none">{t("off.nothingYet")}</p> : <Happens says={says} tours={picked} short={phone} />}
+      {!yes(company["vouchers_on"]) || port.addOns().includes("offers") || port.source === "sample" || !picked.some((o) => partiesOn(o).length > 0) ? null : <Say tone="danger" icon="triangle-alert" title={t("off.noVouchers")}>{t("off.noVouchersSub")}</Say>}
       {wide || !phone ? <div className="c-in">{button}{tried && picked.length > 0 && !ready ? <p className="bad" role="alert">{t("off.pickFirst")}</p> : null}</div> : null}
     </Sect>
   );

@@ -116,7 +116,8 @@ function Answered({ port, o }: { port: StaffPort; o: OffTour }) {
   const may = port.me().can("departures", "update");
   const plan = backOn(o, port.now());
   const stuck = leftBehind(o);
-  const until = new Date(Date.parse(String(o.tour["called_off_at"])) + (num(company["choose_hours"]) ?? 72) * 3_600_000).toISOString();
+  // Just called off: the page may still hold the tour as it was a moment ago.
+  const until = new Date(Date.parse(str(o.tour["called_off_at"]) ?? new Date(port.now()).toISOString()) + (num(company["choose_hours"]) ?? 72) * 3_600_000).toISOString();
   const remind = () => void saving.run(async () => { const n = await remindOpen(port, id); tell(t(n === 0 ? "ans.remindedAll" : "ans.reminded", { n })); changed(); });
   const ahead = Date.parse(String(o.tour["starts_at"])) > port.now();
   return (
