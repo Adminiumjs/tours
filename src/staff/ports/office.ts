@@ -3,8 +3,8 @@
  * the guide who leads it. Every screen of the office saves through here.
  */
 import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
-import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import type { ChildRows, StaffPort } from "../port.ts";
+import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { refusalOf, type ChildRows, type Condition, type RowsQuery, type StaffPort } from "../port.ts";
 
 /** A program as its form holds it: the row, its words in each language, its prices, and what it is made of. */
 export interface ProgramDraft {
@@ -68,7 +68,7 @@ export async function fillParts(port: StaffPort, departure: string): Promise<Row
   if (tour === null || !port.me().can("departure_parts", "create")) return there;
   const parts = await port.rows("program_parts", { where: [{ column: "program_id", op: "eq", value: tour["program_id"] }], order: "position.asc" });
   // Asked again right before: two people open a new tour within a second more often than one thinks.
-  if ((await port.rows("departure_parts", { where: mine, limit: 1 })).length === 0) {
+  if (parts.length > 0 && (await port.rows("departure_parts", { where: mine, limit: 1 })).length === 0) {
     const made: string[] = [];
     try {
       for (const part of parts) {
@@ -76,6 +76,9 @@ export async function fillParts(port: StaffPort, departure: string): Promise<Row
         const row = await port.save("departure_parts", { departure_id: departure, people: num(tour["booked"]) ?? 0, state, ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
         made.push(String(row["id"]));
       }
+      // Whoever wrote first keeps theirs; the other, who sees it here at the latest, takes their own away.
+      const all = await port.rows("departure_parts", { where: mine });
+      if (all.some((p) => !made.includes(String(p["id"])) && Number(p["id"]) < Number(made[0]))) await Promise.allSettled(made.map((id) => port.remove("departure_parts", id)));
     } catch (error) {
       // All of them or none: with half of them here, the next opening would take the tour for filled.
       await Promise.allSettled(made.map((id) => port.remove("departure_parts", id)));
@@ -90,7 +93,9 @@ export const toursBetween = (port: StaffPort, from: string, to: string): Promise
   port.rows("departures", { where: [{ column: "starts_at", op: "gte", value: instantIn(from, "00:00", port.zone()) }, { column: "starts_at", op: "lt", value: instantIn(addDays(to, 1), "00:00", port.zone()) }], order: "starts_at.asc" });
 export const today = (port: StaffPort): string => dayIn(new Date(port.now()).toISOString(), port.zone());
 /** Another guide, or none; refused (`BOOKING_TAKEN`) when they lead another tour then. */
-export const giveTo = (port: StaffPort, departure: string, guide: string | null, seen?: Row): Promise<Row> => port.update("departures", departure, { guide_id: guide }, undefined, seen);
+export const giveTo = (port: StaffPort, departure: string, guide: string | null, seen?: Row): Promise<Row> =>
+  // The answer of whoever had it before is not the new one's.
+  port.update("departures", departure, { guide_id: guide, lead_state: "planned" }, undefined, seen);
 /**
  * A booking to another day. Adminium lets the tour change only while the booking is being moved, before the save and after
  * it, so it is three saves; the place is taken by the second, and one that stops half way is booked by itself within minutes.
@@ -109,3 +114,404 @@ export const tieSignIn = (port: StaffPort, guide: string, account: string | null
 /** Asks a supplier: Adminium writes them, with a link of its own. */
 export const askSupplier = (port: StaffPort, part: Row, people: number): Promise<Row> => port.update("departure_parts", String(part["id"]), { state: "asked", people });
 export const nameOfTour = (tour: Row): string => str(tour["title"]) ?? str(tour["tour"]) ?? "";
+
+// ── what a person of this role may not read is left out, never asked for ──
+const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
+const among = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value });
+const readable = (port: StaffPort, table: string, query?: RowsQuery): Promise<Row[]> => (port.me().can(table, "read") ? port.rows(table, query) : Promise.resolve([]));
+const idsOf = (rows: readonly Row[], column = "id"): string[] => [...new Set(rows.flatMap((r) => idOf(r[column]) ?? []))];
+export const RUNNING = ["planned", "to_decide", "going"];
+/** `09:00` or `09:00:00`: a database may add the seconds. */
+export const hhmm = (v: unknown): string => String(v ?? "").slice(0, 5);
+
+/** Some days with everything that stands in the way of a plan. */
+export interface Plan {
+  tours: Row[];
+  /** Further guides of these tours. */
+  helpers: Row[];
+  guides: Row[];
+  /** Who may lead which program; a program with nobody named may be led by all. */
+  leads: Row[];
+  absences: Row[];
+  vehicles: Row[];
+  closures: Row[];
+  refusals: Row[];
+  programs: Row[];
+}
+export async function readPlan(port: StaffPort, from: string, to: string): Promise<Plan> {
+  // A tour of the evening before may still run into the first of these days.
+  const tours = await toursBetween(port, addDays(from, -1), addDays(to, 1));
+  const [helpers, guides, leads, absences, vehicles, closures, refusals, programs] = await Promise.all([
+    readable(port, "departure_guides", { where: [among("departure_id", idsOf(tours))] }),
+    readable(port, "guides", { order: "name.asc" }),
+    readable(port, "program_guides"),
+    readable(port, "guide_absences", { where: [{ column: "from_on", op: "lte", value: to }, { column: "to_on", op: "gte", value: from }] }),
+    readable(port, "vehicles", { order: "name.asc" }),
+    readable(port, "closures", { where: [{ column: "from_on", op: "lte", value: to }, { column: "to_on", op: "gte", value: from }] }),
+    readable(port, "slot_refusals", { where: [{ column: "slot_on", op: "gte", value: from }, { column: "slot_on", op: "lte", value: to }] }),
+    readable(port, "programs", { order: "name.asc" }),
+  ]);
+  return { tours, helpers, guides, leads, absences, vehicles, closures: closures.filter((c) => yes(c["active"])), refusals, programs };
+}
+
+/** What stands on the first page beside the tours: each kind only for whoever may read it. */
+export interface Waiting {
+  plan: Plan;
+  /** Too few guests, and the hour of the decision near or past. */
+  few: Row[];
+  /** Parties of tours called off who have not chosen, and all parties of those tours. */
+  choosing: Row[];
+  offTours: Row[];
+  /** How many parties each of those tours had to ask, by its id. */
+  asked: Map<string, number>;
+  waitlist: Row[];
+  requests: Row[];
+  /** Parts nobody has answered, or answered with no. */
+  parts: Row[];
+  /** Messages about a call-off or a change that did not go out. */
+  unsent: Row[];
+}
+const WEEK_MS = 7 * 86_400_000;
+export async function readToday(port: StaffPort): Promise<Waiting> {
+  const day = today(port);
+  const plan = await readPlan(port, day, addDays(day, 14));
+  const now = port.now();
+  const [open, choosing, waitlist, requests, parts, unsent] = await Promise.all([
+    port.rows("departures", { where: [among("state", ["planned", "to_decide"]), eq("enough", 0), { column: "decide_at", op: "lte", value: new Date(now + 86_400_000).toISOString() }, { column: "starts_at", op: "gt", value: new Date(now).toISOString() }], order: "starts_at.asc" }),
+    readable(port, "bookings", { where: [eq("state", "to_choose")] }),
+    readable(port, "waitlist", { where: [eq("state", "waiting")], order: "id.asc" }),
+    readable(port, "requests", { where: [eq("state", "new")], order: "id.asc" }),
+    readable(port, "departure_parts", { where: [among("state", ["asked", "declined"]), among("departure_state", RUNNING)], order: "starts_at.asc" }),
+    readable(port, "messages", { where: [eq("state", "failed"), { column: "created_at", op: "gte", value: new Date(now - WEEK_MS).toISOString() }] }),
+  ]);
+  const off = idsOf(choosing, "departure_id");
+  const [offTours, parties] = off.length === 0 ? [[], []] : await Promise.all([port.rows("departures", { where: [among("id", off)] }), port.rows("bookings", { where: [among("departure_id", off), among("state", ["to_choose", "voucher_wanted", "voucher", "money_back"])] })]);
+  // Whoever has a place on a tour that lies further ahead is on the list too.
+  const waitedFor = idsOf(waitlist, "departure_id").filter((id) => !plan.tours.some((t) => t["id"] === id));
+  const later = waitedFor.length === 0 ? [] : await port.rows("departures", { where: [among("id", waitedFor)] });
+  return { plan, few: open, choosing, asked: new Map([...groupBy(parties, "departure_id")].map(([id, list]) => [id, list.length])), offTours: [...offTours, ...later], waitlist, requests, parts, unsent: unsent.filter((m) => /^(called_off|changed)/.test(String(m["kind"]))) };
+}
+/**
+ * The parts of the tours a supplier must be asked about soon, for those made from a weekly departure that nobody has opened
+ * yet: without them nobody would be asked. Falls away with parts that come with their departure.
+ */
+export async function fillAhead(port: StaffPort, tours: readonly Row[]): Promise<number> {
+  if (!port.me().can("departure_parts", "create")) return 0;
+  const soon = new Date(port.now() + 86_400_000).toISOString();
+  const open = tours.filter((t) => RUNNING.includes(String(t["state"])) && t["slot_id"] !== null && String(t["ask_at"] ?? "") !== "" && Date.parse(String(t["ask_at"])) <= Date.parse(soon));
+  if (open.length === 0) return 0;
+  const [there, wanted] = await Promise.all([port.rows("departure_parts", { where: [among("departure_id", idsOf(open))] }), port.rows("program_parts", { where: [among("program_id", idsOf(open, "program_id"))] })]);
+  const [have, needs] = [new Set(there.map((p) => String(p["departure_id"]))), new Set(wanted.map((p) => String(p["program_id"])))];
+  let filled = 0;
+  for (const tour of open) {
+    if (have.has(String(tour["id"])) || !needs.has(String(tour["program_id"]))) continue;
+    await fillParts(port, String(tour["id"]));
+    filled += 1;
+  }
+  return filled;
+}
+
+// ── one departure ──
+export interface TourPage {
+  tour: Row;
+  parts: Row[];
+  bookings: Row[];
+  notes: Row[];
+  helpers: Row[];
+  broadcasts: Row[];
+  suppliers: Row[];
+  request: Row | null;
+  /** The messages of a call-off, by booking. */
+  told: Row[];
+  /** Where parties came from who were moved here, by the tour's id. */
+  from: Row[];
+  plan: Plan;
+}
+export async function readTour(port: StaffPort, id: string): Promise<TourPage | null> {
+  const tour = await port.row("departures", id);
+  if (tour === null) return null;
+  const day = dayIn(String(tour["starts_at"]), port.zone());
+  const mine = [eq("departure_id", id)];
+  const [parts, bookings, notes, helpers, broadcasts, suppliers, requests, plan] = await Promise.all([
+    port.me().can("departure_parts", "read") ? (RUNNING.includes(String(tour["state"])) ? fillParts(port, id) : port.rows("departure_parts", { where: mine, order: "position.asc" })) : [],
+    readable(port, "bookings", { where: mine, order: "id.asc" }),
+    readable(port, "departure_notes", { where: mine, order: "id.asc" }),
+    readable(port, "departure_guides", { where: mine }),
+    readable(port, "broadcasts", { where: mine, order: "id.asc" }),
+    readable(port, "suppliers"),
+    idOf(tour["request_id"]) === null ? [] : readable(port, "requests", { where: [eq("id", tour["request_id"])] }),
+    readPlan(port, day, day),
+  ]);
+  const cameFrom = idsOf(bookings.filter((b) => idOf(b["moving_from_id"]) !== id), "moving_from_id");
+  const [from, told] = await Promise.all([
+    cameFrom.length === 0 ? [] : port.rows("departures", { where: [among("id", cameFrom)] }),
+    tour["state"] === "called_off" && bookings.length > 0 ? readable(port, "messages", { where: [among("booking_id", idsOf(bookings)), among("kind", ["called_off", "called_off_text"])] }) : [],
+  ]);
+  return { tour, parts, bookings, notes, helpers, broadcasts, suppliers, request: requests[0] ?? null, told, from, plan };
+}
+/** Two guides change places: each takes the other's tour. All of it or none: a step that is refused puts back what was. */
+export async function swapGuides(port: StaffPort, one: Row, other: Row): Promise<void> {
+  const [a, b] = [String(one["id"]), String(other["id"])];
+  const [guideA, guideB] = [idOf(one["guide_id"]), idOf(other["guide_id"])];
+  await giveTo(port, a, null, { guide_id: guideA });
+  try {
+    await giveTo(port, b, guideA, { guide_id: guideB });
+    try {
+      await giveTo(port, a, guideB);
+    } catch (error) {
+      await giveTo(port, b, guideB).catch(() => undefined);
+      throw error;
+    }
+  } catch (error) {
+    await giveTo(port, a, guideA).catch(() => undefined);
+    throw error;
+  }
+}
+/** Another time on the same or another day, and as long as before. By hand from then on: the weekly departure leaves it alone. */
+export function moveTour(port: StaffPort, tour: Row, day: string, starts: string): Promise<Row> {
+  const from = instantIn(day, starts, port.zone());
+  const long = Date.parse(String(tour["ends_at"])) - Date.parse(String(tour["starts_at"]));
+  return port.update("departures", String(tour["id"]), { starts_at: from, ends_at: new Date(Date.parse(from) + long).toISOString(), time_by_hand: true }, undefined, { starts_at: tour["starts_at"] });
+}
+export async function addHelper(port: StaffPort, departure: string, guide: Row): Promise<Row> {
+  const made = await port.save("departure_guides", { departure_id: departure, guide_id: guide["id"], role: "helper" });
+  return yes(guide["asks"]) ? port.update("departure_guides", String(made["id"]), { state: "asked" }) : made;
+}
+export const removeHelper = (port: StaffPort, helper: string): Promise<void> => port.remove("departure_guides", helper);
+export const writeNote = (port: StaffPort, departure: string, text: string): Promise<Row> => port.save("departure_notes", { departure_id: departure, text });
+/** One message to everybody booked. It goes out once, each party's copy by Adminium. */
+export const writeToAll = (port: StaffPort, tour: Row, subject: string, body: string, byText: boolean): Promise<Row> => port.save("broadcasts", { departure_id: tour["id"], kind: "message", subject, body, by_text: byText });
+
+// ── what a supplier is asked ──
+/**
+ * Once more, with the number of today. One who said yes is asked anew, with a link of its own; one who is silent gets the
+ * same question again.
+ */
+export const askAgain = (port: StaffPort, part: Row, people: number): Promise<Row> =>
+  port.update("departure_parts", String(part["id"]), part["state"] === "asked" ? { people, new_number_at: new Date(port.now()).toISOString() } : { state: "asked", people }, undefined, { state: part["state"] });
+/** What was said on the phone. */
+export const answerFor = (port: StaffPort, part: Row, said: "confirmed" | "declined"): Promise<Row> => port.update("departure_parts", String(part["id"]), { state: said }, undefined, { state: part["state"] });
+export async function anotherSupplier(port: StaffPort, part: Row, supplier: string, people: number): Promise<Row> {
+  const id = String(part["id"]);
+  // The old one is told it is off, and their link opens nothing of the new one's.
+  if (["asked", "confirmed"].includes(String(part["state"]))) await port.update("departure_parts", id, { state: "cancelled" }, undefined, { state: part["state"] });
+  await port.update("departure_parts", id, { ...(part["state"] === "to_ask" ? {} : { state: "to_ask" }), supplier_id: supplier, confirmed_cost: null, confirmed_basis: null, reference: null, supplier_note: null });
+  return port.update("departure_parts", id, { state: "asked", people });
+}
+export interface Orders { part: Row; tour: Row | null }
+/** What is still ahead of a supplier, the next first. */
+export async function ordersOf(port: StaffPort, supplier: string): Promise<Orders[]> {
+  const parts = await port.rows("departure_parts", { where: [eq("supplier_id", supplier), among("departure_state", RUNNING), { column: "starts_at", op: "gte", value: new Date(port.now()).toISOString() }], order: "starts_at.asc", limit: 60 });
+  const tours = parts.length === 0 ? [] : await port.rows("departures", { where: [among("id", idsOf(parts, "departure_id"))] });
+  return parts.map((part) => ({ part, tour: tours.find((t) => t["id"] === part["departure_id"]) ?? null }));
+}
+
+// ── a guide who is away ──
+export interface HandOver { tour: Row; guide: string }
+export interface HandedOver { tour: Row; error: unknown }
+/** The days away, and each tour to whoever was picked for it. One that is refused stays and says why; the others are handed over. */
+export async function handOver(port: StaffPort, list: readonly HandOver[]): Promise<HandedOver[]> {
+  const out: HandedOver[] = [];
+  for (const { tour, guide } of list)
+    out.push(await giveTo(port, String(tour["id"]), guide, { guide_id: tour["guide_id"] }).then((now) => ({ tour: now, error: null }), (error: unknown) => ({ tour, error })));
+  return out;
+}
+export const setAway = (port: StaffPort, guide: string, from: string, to: string, reason: "holiday" | "other", id: string | null = null): Promise<Row> =>
+  id === null ? port.save("guide_absences", { guide_id: guide, from_on: from, to_on: to, reason }) : port.update("guide_absences", id, { from_on: from, to_on: to, reason });
+/** Who may lead a program, as ticked. */
+export async function setLeads(port: StaffPort, guide: string, programs: readonly string[]): Promise<void> {
+  const there = await port.rows("program_guides", { where: [eq("guide_id", guide)] });
+  for (const row of there) if (!programs.includes(String(row["program_id"]))) await port.remove("program_guides", String(row["id"]));
+  for (const program of programs) if (!there.some((r) => String(r["program_id"]) === program)) await port.save("program_guides", { guide_id: guide, program_id: program });
+}
+
+// ── a program ──
+export interface ProgramPage {
+  program: Row;
+  texts: Row[];
+  prices: Row[];
+  parts: Row[];
+  slots: Row[];
+  leads: Row[];
+}
+export async function readProgram(port: StaffPort, id: string): Promise<ProgramPage | null> {
+  const program = await port.row("programs", id);
+  if (program === null) return null;
+  const under = { where: [eq("program_id", id)] };
+  const [texts, prices, parts, slots, leads] = await Promise.all([
+    port.rows("program_texts", under), port.rows("program_prices", { ...under, order: "position.asc" }), readable(port, "program_parts", { ...under, order: "position.asc" }), readable(port, "departure_slots", under), readable(port, "program_guides", under),
+  ]);
+  return { program, texts, prices: prices.filter((p) => yes(p["active"])), parts, slots, leads };
+}
+/** A name as an address of the page: `fjord-trip`. A name without Latin letters gets one of its own. */
+export function slugOf(name: string): string {
+  const plain = name.replace(/ß/g, "ss").replace(/æ/gi, "ae").replace(/ø/gi, "o").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  return plain === "" ? `tour-${crypto.randomUUID().slice(0, 6)}` : plain;
+}
+/** Tries the name's own address, then with a number behind it: two tours may be called the same. */
+export async function saveUnderSlug(port: StaffPort, draft: ProgramDraft): Promise<Row> {
+  const slug = slugOf(String(draft.program["name"]));
+  for (let n = 1; ; n += 1) {
+    try {
+      return await saveProgram(port, { ...draft, program: { ...draft.program, slug: n === 1 ? slug : `${slug}-${String(n)}` } });
+    } catch (error) {
+      const r = refusalOf(error);
+      if (n >= 9 || r === null || !(r.column === "slug" || r.code === "UNIQUE_VIOLATION" || r.code === "CONFLICT")) throw error;
+    }
+  }
+}
+export async function saveText(port: StaffPort, program: string, language: string, values: Row): Promise<Row> {
+  const [there] = await port.rows("program_texts", { where: [eq("program_id", program), eq("language", language)], limit: 1 });
+  return there === undefined ? port.save("program_texts", { program_id: program, language, ...values }) : port.update("program_texts", String(there["id"]), values);
+}
+/** The prices as the form holds them. One somebody has booked at is taken off the page and kept in the books. */
+export async function savePrices(port: StaffPort, program: string, list: readonly Row[]): Promise<void> {
+  const there = await port.rows("program_prices", { where: [eq("program_id", program)] });
+  for (const [position, { id, ...values }] of list.entries()) await (idOf(id) === null ? port.save("program_prices", { program_id: program, ...values, position }) : port.update("program_prices", String(id), { ...values, position }));
+  for (const old of there.filter((o) => yes(o["active"]) && !list.some((p) => idOf(p["id"]) === o["id"])))
+    await port.remove("program_prices", String(old["id"])).catch(() => port.update("program_prices", String(old["id"]), { active: false }));
+}
+const COPY_NOT = new Set(["id", "created_at", "program_id", "slug", "state", "prices", "texts", "dear_prices", "package_open", "over_limit"]);
+/** The same tour once more, as a draft of its own, with its words, prices, parts and pictures. */
+export async function copyProgram(port: StaffPort, { program, texts, prices, parts }: ProgramPage, name: string): Promise<Row> {
+  const plain = (row: Row): Row => Object.fromEntries(Object.entries(row).filter(([k, v]) => !COPY_NOT.has(k) && v !== null && v !== undefined));
+  return saveUnderSlug(port, { program: { ...plain(program), name }, texts: texts.map(plain), prices: prices.map(plain), parts: parts.map(plain) });
+}
+/** The parts of the departures to come that came from this part of the program; those a supplier has priced keep their price. */
+export async function partsAhead(port: StaffPort, program: string, part: Row): Promise<{ tours: Row[]; parts: Row[] }> {
+  const tours = await port.rows("departures", { where: [eq("program_id", program), among("state", RUNNING), { column: "starts_at", op: "gt", value: new Date(port.now()).toISOString() }], order: "starts_at.asc" });
+  const all = tours.length === 0 ? [] : await port.rows("departure_parts", { where: [among("departure_id", idsOf(tours))] });
+  return { tours, parts: all.filter((p) => p["title"] === part["title"] && p["kind"] === part["kind"] && p["confirmed_cost"] === null) };
+}
+/** A few at a time: a year of departures is hundreds of rows, and Adminium counts what one person asks in a minute. */
+export async function costAhead(port: StaffPort, parts: readonly Row[], values: Row): Promise<void> {
+  for (let i = 0; i < parts.length; i += 4) await Promise.all(parts.slice(i, i + 4).map((p) => port.update("departure_parts", String(p["id"]), values)));
+}
+/** A new part on the tours to come that have their parts already; the others take it with the rest. */
+export async function addAhead(port: StaffPort, tours: readonly Row[], part: Row): Promise<number> {
+  const there = groupBy(await port.rows("departure_parts", { where: [among("departure_id", idsOf(tours))] }), "departure_id");
+  const open = tours.filter((t) => there.has(String(t["id"])));
+  for (const tour of open) await port.save("departure_parts", { departure_id: tour["id"], people: num(tour["booked"]) ?? 0, state: yes(part["needs_confirming"]) ? "to_ask" : "not_needed", ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
+  return open.length;
+}
+
+// ── weekly departures ──
+export interface WeeklyDraft {
+  program: Row;
+  weekdays: readonly string[];
+  times: readonly { starts: string; guide: string | null }[];
+  from: string;
+  until: string | null;
+  vehicle: string | null;
+  places: number;
+  language: string;
+}
+/** One row for each weekday and time. `done` keeps what was saved, so a second try after a broken one makes none twice. */
+export async function makeWeekly(port: StaffPort, d: WeeklyDraft, done: Set<string> = new Set()): Promise<void> {
+  for (const weekday of d.weekdays)
+    for (const { starts, guide } of d.times) {
+      const key = `${weekday}/${starts}`;
+      if (done.has(key)) continue;
+      await saveWeekly(port, { program_id: String(d.program["id"]), weekday, starts, from_on: d.from, until_on: d.until, minutes: num(d.program["minutes"]), places: d.places, language: d.language, guide_id: guide, vehicle_id: d.vehicle, active: true });
+      done.add(key);
+    }
+}
+/** The tours made from some weekly departures from a day on: those with guests keep their time whatever the plan becomes. */
+export const toursOfSlots = (port: StaffPort, slots: readonly string[], from: string): Promise<Row[]> =>
+  slots.length === 0 ? Promise.resolve([]) : port.rows("departures", { where: [among("slot_id", slots), among("state", RUNNING), { column: "starts_at", op: "gte", value: instantIn(from, "00:00", port.zone()) }], order: "starts_at.asc" });
+/** No more after a day. Adminium takes the later ones with no guest away; the others stay. */
+export async function endWeekly(port: StaffPort, slots: readonly Row[], after: string): Promise<void> {
+  for (const s of slots) await port.update("departure_slots", String(s["id"]), after < String(s["from_on"]).slice(0, 10) ? { active: false } : { until_on: after });
+}
+/** Another time, guide or boat from a day on. From the start it is the same row; later on the old one ends the day before, and a new one begins. */
+export async function changeWeekly(port: StaffPort, slot: Row, from: string, values: Row): Promise<Row> {
+  const id = String(slot["id"]);
+  if (from <= today(port) || from <= String(slot["from_on"]).slice(0, 10)) return port.update("departure_slots", id, values);
+  const made = await saveWeekly(port, {
+    program_id: String(slot["program_id"]), weekday: String(slot["weekday"]), starts: hhmm(slot["starts"]), minutes: slot["minutes"], places: slot["places"], language: slot["language"], guide_id: slot["guide_id"], vehicle_id: slot["vehicle_id"],
+    until_on: slot["until_on"] === null || slot["until_on"] === undefined ? null : String(slot["until_on"]).slice(0, 10), active: true, ...values, from_on: from,
+  });
+  await port.update("departure_slots", id, { until_on: addDays(from, -1) });
+  return made;
+}
+
+// ── bookings ──
+/** By a name, a code, or the last digits of a phone; without a word the next ones from today on. */
+export async function findBookings(port: StaffPort, word: string): Promise<Row[]> {
+  const w = word.trim();
+  if (w === "") return port.rows("bookings", { where: [{ column: "starts_at", op: "gte", value: instantIn(today(port), "00:00", port.zone()) }, among("state", ["held", "offered", "awaiting_transfer", "booked", "moving", "resold", "to_choose"])], order: "starts_at.asc", limit: 40 });
+  // A star is what stands for anything in Adminium's own search too; one somebody types is a letter.
+  const like = `%${w.replace(/[%_\\]/g, "")}%`;
+  const digits = w.replace(/\D/g, "");
+  const asked = await Promise.all([
+    port.rows("bookings", { where: [{ column: "buyer_name", op: "ilike", value: like }], order: "starts_at.desc", limit: 40 }),
+    port.rows("bookings", { where: [{ column: "ref", op: "ilike", value: like }], order: "starts_at.desc", limit: 40 }),
+    // Whoever keeps the books reads no phone numbers.
+    digits.length < 3 ? [] : port.rows("bookings", { where: [{ column: "phone", op: "ilike", value: `%${[...digits].join("%")}%` }], order: "starts_at.desc", limit: 40 }).catch(() => []),
+  ]);
+  return [...new Map(asked.flat().map((b) => [String(b["id"]), b])).values()].sort((a, b) => String(a["starts_at"]).localeCompare(String(b["starts_at"])));
+}
+export interface BookingPage {
+  booking: Row;
+  lines: Row[];
+  tour: Row | null;
+  program: Row | null;
+  payments: Row[];
+  refunds: Row[];
+  prices: Row[];
+  reseller: Row | null;
+  messages: Row[];
+}
+export async function readBooking(port: StaffPort, id: string): Promise<BookingPage | null> {
+  const booking = await port.row("bookings", id);
+  if (booking === null) return null;
+  const under = { where: [eq("booking_id", id)] };
+  const tour = idOf(booking["departure_id"]);
+  const [lines, payments, refunds, program, prices, tours, resellers, messages] = await Promise.all([
+    readable(port, "booking_lines", under), readable(port, "payments", under), readable(port, "refunds", under), port.row("programs", String(booking["program_id"])), readable(port, "program_prices", { where: [eq("program_id", booking["program_id"])], order: "position.asc" }),
+    tour === null ? [] : port.rows("departures", { where: [eq("id", tour)] }), idOf(booking["reseller_id"]) === null ? [] : readable(port, "resellers", { where: [eq("id", booking["reseller_id"])] }), readable(port, "messages", under),
+  ]);
+  return { booking, lines, tour: tours[0] ?? null, program, payments, refunds, prices, reseller: resellers[0] ?? null, messages };
+}
+/** What a cancel now would cost, by the steps the guest agreed to: the state it leads to, and the share kept. */
+export type CancelStep = { state: "cancelled" | "cancelled_part" | "cancelled_late"; keep: number };
+export function cancelStep(booking: Row, now: number): CancelStep | null {
+  const at = (column: string) => (str(booking[column]) === null ? null : Date.parse(String(booking[column])));
+  const free = Math.max(at("free_until") ?? 0, at("free_again_until") ?? 0);
+  if (booking["state"] !== "booked" || !RUNNING.includes(String(booking["departure_state"])) || now >= (at("starts_at") ?? 0)) return null;
+  if (now < free) return { state: "cancelled", keep: 0 };
+  if (now < (at("part_until") ?? 0)) return { state: "cancelled_part", keep: num(booking["part_keep"]) ?? 0 };
+  return { state: "cancelled_late", keep: num(booking["late_keep"]) ?? 100 };
+}
+/** Until when they may look for another day for nothing. */
+export const mayMove = (booking: Row, now: number): boolean => {
+  const ends = ["move_until", "free_again_until", "free_until"].flatMap((c) => (str(booking[c]) === null ? [] : [Date.parse(String(booking[c]))]));
+  return booking["state"] === "booked" && RUNNING.includes(String(booking["departure_state"])) && ends.length > 0 && now < Math.max(...ends);
+};
+export const cancelBooking = (port: StaffPort, booking: Row, step: CancelStep): Promise<Row> => port.update("bookings", String(booking["id"]), { state: step.state, cancelled_by: "office" }, undefined, { state: booking["state"] });
+/** The company cancels one party itself, and says what it keeps. */
+export const cancelByUs = (port: StaffPort, booking: Row, keep: number): Promise<Row> => port.update("bookings", String(booking["id"]), { state: "cancelled_by_us", cancelled_by: "office", keep_typed: keep }, undefined, { state: booking["state"] });
+export const letMoveUntil = (port: StaffPort, booking: string, until: string): Promise<Row> => port.update("bookings", booking, { move_until: until });
+export const linkAgain = (port: StaffPort, booking: string): Promise<Row> => port.update("bookings", booking, { link_again_at: new Date(port.now()).toISOString() });
+/** For somebody who called instead of choosing on their page. */
+export const chooseFor = (port: StaffPort, booking: string, what: "money_back" | "voucher_wanted"): Promise<Row> => port.update("bookings", booking, { state: what });
+export async function moveToChosen(port: StaffPort, booking: Row, departure: string): Promise<Row> {
+  return moveBooking(port, String(booking["id"]), departure);
+}
+/** Another number of people at the prices of the tour. The places are taken first, so a full tour refuses before anything is changed. */
+export async function changeParty(port: StaffPort, page: Pick<BookingPage, "booking" | "lines" | "prices">, counts: ReadonlyMap<string, number>): Promise<Row> {
+  const id = String(page.booking["id"]);
+  const seatsOf = (price: Row) => num(price["seats"]) ?? 1;
+  const seats = page.prices.reduce((sum, p) => sum + (counts.get(String(p["id"])) ?? 0) * seatsOf(p), 0);
+  const was = num(page.booking["seats"]) ?? 0;
+  if (seats > was) await port.update("bookings", id, { seats }, undefined, { seats: page.booking["seats"] });
+  for (const price of page.prices) {
+    const [line, qty] = [page.lines.find((l) => idOf(l["price_id"]) === price["id"]), counts.get(String(price["id"])) ?? 0];
+    if (line === undefined ? qty === 0 : num(line["qty"]) === qty) continue;
+    if (line === undefined) await port.save("booking_lines", { booking_id: id, price_id: price["id"], qty });
+    else if (qty > 0) await port.update("booking_lines", String(line["id"]), { qty });
+    else await port.remove("booking_lines", String(line["id"]));
+  }
+  if (seats < was) await port.update("bookings", id, { seats });
+  return (await port.row("bookings", id))!;
+}
