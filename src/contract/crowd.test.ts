@@ -11,15 +11,23 @@ const OTHERS = Number(process.env["CONTRACT_OTHERS"] ?? 5_000);
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
     const co = companyOn(engine, "crowd");
+    /** A file brought in; where too much was asked within a minute, a minute later. */
+    const file = async (ref: string, csv: string) => {
+      for (let tries = 0; ; tries += 1) {
+        const done = await co.root.bringIn(co.connection(), co.ids()[ref]!, csv);
+        if (done.statuses.at(-1) !== 429 || tries > 5) return done;
+        await new Promise((r) => setTimeout(r, 20_000));
+      }
+    };
     /** Parties brought in many at a time, as the office would bring them from another system. */
     const many = async (tour: Row, count: number, more: Row) => {
       const columns = ["program_id", "departure_id", "buyer_name", "email", "language", "seats", ...Object.keys(more)];
       const csv = [columns.join(","), ...Array.from({ length: count }, (_, i) => [tour["program_id"], tour["id"], `Party ${String(i)}`, `p${String(i)}.${String(tour["id"])}@day-guests.dev`, "en-US", 1, ...Object.values(more)].join(","))].join("\n");
-      const done = await co.root.bringIn(co.connection(), co.ids()["bookings"]!, csv);
+      const done = await file("bookings", csv);
       expect(done.inserted, JSON.stringify(done)).toBe(count);
     };
     const bringIn = async (ref: string, columns: string[], rows: unknown[][]) => {
-      const done = await co.root.bringIn(co.connection(), co.ids()[ref]!, [columns.join(","), ...rows.map((r) => r.join(","))].join("\n"));
+      const done = await file(ref, [columns.join(","), ...rows.map((r) => r.join(","))].join("\n"));
       expect(done.inserted, JSON.stringify(done)).toBe(rows.length);
     };
     /** The same, each with a ticket, paid and booked. Four people press, as nobody may ask more than three hundred times a minute. */
@@ -63,9 +71,8 @@ for (const [engine, there] of ENGINES)
       expect(minutes).toBeLessThan(10);
       // Another guest moves meanwhile, and takes the new day's times.
       const next = await co.departure(200);
-      ok(await moving.page.change(refOf("own_booking"), moving.id, { state: "moving" }));
-      ok(await moving.page.change(refOf("own_booking"), moving.id, { departure_id: next["id"] }));
-      ok(await moving.page.change(refOf("own_booking"), moving.id, { state: "booked" }));
+      const page = await co.visitor("link", String((await co.row("bookings", moving.id))["link_token"]));
+      for (const step of [{ state: "moving" }, { departure_id: next["id"] }, { state: "booked" }]) ok(await page.change(refOf("own_booking"), moving.id, step));
       const moved = await co.row("bookings", moving.id);
       expect([moved["starts_at"], moved["free_until"]].map((t) => Date.parse(String(t)))).toEqual([next["starts_at"], next["free_until"]].map((t) => Date.parse(String(t))));
     }, 90 * MINUTE);

@@ -8,6 +8,8 @@
 import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { refOf } from "../data/public/doors.ts";
+import { livePublic } from "../data/public/live.ts";
+import type { PublicPort } from "../data/public/port.ts";
 import { KEY } from "../manifest/build.ts";
 import { addOnBundle, appBundle, boot, Caller, missing, missingAddOns, ok, solve, until, type Bundle, type Engine, type Reply, type Server } from "./contract-harness.ts";
 import { FILES, type FileName } from "./files.ts";
@@ -349,8 +351,20 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
     await booted?.stop();
   });
+  /** The port of the guests' page itself, in a tab of its own. */
+  const inBrowser = async (run: (page: PublicPort) => Promise<void>): Promise<void> => {
+    const tab = new Map<string, string>();
+    const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
+    vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(base) });
+    try {
+      const { customer = "", ...publicKeys } = keys;
+      await run((await livePublic({ baseUrl: base, publishableKey: customer, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: base } }) }))!);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  };
   return {
-    base, server: up, root, at, staff, now, iso, later, url, rows, row, find, save, change, make, set, mails, told, visitor, checkout, guest, hire, again, departure, booking, books, guestBooked, pays, booked,
+    base, server: up, inBrowser, root, at, staff, now, iso, later, url, rows, row, find, save, change, make, set, mails, told, visitor, checkout, guest, hire, again, departure, booking, books, guestBooked, pays, booked,
     ids: () => ids, connection: () => connectionId, keys: () => keys, until,
   };
 }

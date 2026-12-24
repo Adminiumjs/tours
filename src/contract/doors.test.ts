@@ -73,6 +73,17 @@ for (const [engine, there] of ENGINES)
       }
       expect((await co.row("bookings", other.id))["state"]).toBe("booked");
     });
+    it("lets a page left open for an hour go on with its own booking", async () => {
+      const guest = await co.guestBooked(tour, { adults: 1 });
+      const token = await link("bookings", guest.id);
+      await co.inBrowser(async (page) => {
+        expect(await page.open("link", token)).toBe(true);
+        await co.later(co.now() + 1 * HOUR);
+        expect((await page.rows("own_booking")).map((b) => b["id"])).toEqual([String(guest.id)]);
+        await co.later(co.now() + 1 * HOUR);
+        expect(await page.change("own_booking", String(guest.id), { state: "moving" })).toMatchObject({ state: "moving" });
+      });
+    });
     it("answers a wrong link like one that never was", async () => {
       const page = await co.visitor("link");
       const wrong = await page.open("AAAA2222BBBB3333");

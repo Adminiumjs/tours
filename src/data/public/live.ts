@@ -44,23 +44,33 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     const out: Row[] = [];
     for (;;) {
       const ask = Math.min(PAGE, limit - out.length);
-      const { data } = await at(door)
-        .list<Row>(refOf(door), { limit: ask, offset: out.length, ...(order === undefined ? {} : { order }), ...(where.length === 0 ? {} : { where: { and: [...where] } as never }) })
-        .catch(said);
+      const { data } = await still(door, (at) => at.list<Row>(refOf(door), { limit: ask, offset: out.length, ...(order === undefined ? {} : { order }), ...(where.length === 0 ? {} : { where: { and: [...where] } as never }) }));
       out.push(...data.map(keyed));
       if (data.length < ask || out.length >= limit) return out;
     }
   };
   const [company = {}] = await rows("settings").catch(() => [] as Row[]);
   const open = async (key: KeyName, token: string): Promise<boolean> => {
-    const opened = await client(key).openLink(token).catch((error: unknown) => {
-      if (error instanceof PublicApiError && error.status < 500 && error.status !== 429) return false as const;
+    // A sign-in link by mail is one thing, the link a row carries another.
+    const opened = await (key === "customer" ? client(key).openLink(token).then((home) => home !== false) : client(key).openShared(token).then((how) => how === "opened")).catch((error: unknown) => {
+      if (error instanceof PublicApiError && error.status < 500 && error.status !== 429) return false;
       return said(error);
     });
-    if (opened === false) return false;
+    if (!opened) return false;
     if (key !== "customer") store.set(kept(key), token);
     configs.set(key, await client(key).config().catch(said));
     return true;
+  };
+  /** A link opens its row for half an hour. A page left open longer opens it once more by itself, and asks again. */
+  const still = async <T>(door: Door, run: (at: PublicClient) => Promise<T>): Promise<T> => {
+    const key = keyOf(door);
+    try {
+      return await run(client(key));
+    } catch (error) {
+      const token = key === "customer" ? null : store.get(kept(key));
+      if (!(error instanceof PublicApiError) || error.code !== "PUBLIC_REF_NOT_FOUND" || token === null || !(await open(key, token))) return said(error);
+      return run(client(key)).catch(said);
+    }
   };
   for (const key of ["link", "supplier", "waiting"] as const) {
     const token = store.get(kept(key));
@@ -91,7 +101,7 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
       if (made.link !== null && made.link.key !== "customer") await open(made.link.key as KeyName, made.link.token);
       return { row: keyed(made.data), token: made.link?.token ?? null };
     },
-    change: async (door, id, patch) => keyed(await at(door).update<Row>(refOf(door), id, patch).catch(said)),
+    change: async (door, id, patch) => keyed(await still(door, (at) => at.update<Row>(refOf(door), id, patch))),
     room: async (programs) => {
       const all = await Promise.all(programs.map((under) => at("room").parentAvailability(refOf("room"), { under }).catch(said)));
       return new Map(all.flat().map((r): [string, Room] => [String(r.id), { state: r.state, left: r.left ?? null }]));
@@ -107,8 +117,8 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     },
     newLink: (booking) => client("customer").newLink(refOf("my_bookings"), booking).catch(said),
     canPay: async () => (await client(clients.has("link") ? "link" : "customer").payments.available().catch(() => ({ online: false }))).online,
-    pay: async (door, id) => (await at(door).payments.start(refOf(door), id).catch(said)).payUrl,
-    payment: async (door, id) => (await at(door).payments.state(refOf(door), id).catch(said)).state,
+    pay: async (door, id) => (await still(door, (at) => at.payments.start(refOf(door), id))).payUrl,
+    payment: async (door, id) => (await still(door, (at) => at.payments.state(refOf(door), id))).state,
     myData: async () => (await client("customer").downloadMyData().catch(said)).blob,
     forgetMe: async () => void (await client("customer").forgetMe().catch(said)),
     legal: async () => {
