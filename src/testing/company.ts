@@ -357,8 +357,8 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
     vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(base) });
     try {
-      const { customer = "", ...publicKeys } = keys;
-      await run((await livePublic({ baseUrl: base, publishableKey: customer, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: base } }) }))!);
+      const { publishableKey, publicKeys = {} } = ok(await new Caller(base).get<{ publishableKey: string; publicKeys?: Record<string, string> }>(`/apps/${KEY}/customer/surface-config.json`));
+      await run((await livePublic({ baseUrl: base, publishableKey, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: base } }) }))!);
     } finally {
       vi.unstubAllGlobals();
     }

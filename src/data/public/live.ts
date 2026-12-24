@@ -40,16 +40,6 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
   const offset = site.now === undefined ? 0 : Date.parse(site.now) - Date.now();
   const at = (door: Door) => client(keyOf(door));
 
-  const rows = async (door: Door, { where = [], order, limit = Number.POSITIVE_INFINITY }: DoorQuery = {}): Promise<Row[]> => {
-    const out: Row[] = [];
-    for (;;) {
-      const ask = Math.min(PAGE, limit - out.length);
-      const { data } = await still(door, (at) => at.list<Row>(refOf(door), { limit: ask, offset: out.length, ...(order === undefined ? {} : { order }), ...(where.length === 0 ? {} : { where: { and: [...where] } as never }) }));
-      out.push(...data.map(keyed));
-      if (data.length < ask || out.length >= limit) return out;
-    }
-  };
-  const [company = {}] = await rows("settings").catch(() => [] as Row[]);
   const open = async (key: KeyName, token: string): Promise<boolean> => {
     // A sign-in link by mail is one thing, the link a row carries another.
     const opened = await (key === "customer" ? client(key).openLink(token).then((home) => home !== false) : client(key).openShared(token).then((how) => how === "opened")).catch((error: unknown) => {
@@ -72,6 +62,21 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
       return run(client(key)).catch(said);
     }
   };
+
+  const rows = async (door: Door, { where = [], order, limit = Number.POSITIVE_INFINITY }: DoorQuery = {}): Promise<Row[]> => {
+    const out: Row[] = [];
+    for (;;) {
+      const ask = Math.min(PAGE, limit - out.length);
+      const { data } = await still(door, (at) => at.list<Row>(refOf(door), { limit: ask, offset: out.length, ...(order === undefined ? {} : { order }), ...(where.length === 0 ? {} : { where: { and: [...where] } as never }) }));
+      out.push(...data.map(keyed));
+      if (data.length < ask || out.length >= limit) return out;
+    }
+  };
+  const [company = {}] = await rows("settings").catch((error: unknown) => {
+    // A page that may not read them says nothing of the company; anything else is a fault, and is heard.
+    if (error instanceof Refused) return [] as Row[];
+    throw error;
+  });
   for (const key of ["link", "supplier", "waiting"] as const) {
     const token = store.get(kept(key));
     if (token !== null && config.publicKeys?.[key] !== undefined && !(await open(key, token).catch(() => true))) store.remove(kept(key));

@@ -74,17 +74,6 @@ for (const [engine, there] of ENGINES)
       }
       expect((await co.row("bookings", other.id))["state"]).toBe("booked");
     });
-    it("lets a page left open for an hour go on with its own booking", async () => {
-      const guest = await co.guestBooked(tour, { adults: 1 });
-      const token = await link("bookings", guest.id);
-      await co.inBrowser(async (page) => {
-        expect(await page.open("link", token)).toBe(true);
-        await co.later(co.now() + 1 * HOUR);
-        expect((await page.rows("own_booking")).map((b) => b["id"])).toEqual([String(guest.id)]);
-        await co.later(co.now() + 1 * HOUR);
-        expect(await page.change("own_booking", String(guest.id), { state: "moving" })).toMatchObject({ state: "moving" });
-      });
-    });
     it("books, moves and leaves the list through the port the pages use", async () => {
       const [day, next] = [await co.departure(96), await co.departure(120)];
       await co.inBrowser(async (page) => {
@@ -199,5 +188,17 @@ for (const [engine, there] of ENGINES)
       ok(await near.page.change(refOf("own_booking"), near.id, { state: "cancelled_part", cancelled_by: "guest" }));
       await co.until(async () => ((await co.told("cancelled", { booking_id: near.id })).length > 0 ? true : undefined), "the mail about the cancel", 90_000, 1_000);
       await co.later(co.now() + 1 * HOUR);
+    });
+    // Last: by then every page opened above has ended.
+    it("lets a page left open for an hour go on with its own booking", async () => {
+      const guest = await co.guestBooked(tour, { adults: 1 });
+      const token = await link("bookings", guest.id);
+      await co.inBrowser(async (page) => {
+        expect(await page.open("link", token)).toBe(true);
+        await co.later(co.now() + 1 * HOUR);
+        expect((await page.rows("own_booking")).map((b) => b["id"])).toEqual([String(guest.id)]);
+        await co.later(co.now() + 1 * HOUR);
+        expect(await page.change("own_booking", String(guest.id), { state: "moving" })).toMatchObject({ state: "moving" });
+      });
     });
   });
