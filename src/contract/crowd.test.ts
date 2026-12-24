@@ -11,18 +11,15 @@ const OTHERS = Number(process.env["CONTRACT_OTHERS"] ?? 5_000);
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
     const co = companyOn(engine, "crowd");
-    /** A file brought in; where too much was asked within a minute, a minute later. */
-    const file = async (ref: string, csv: string) => {
-      for (let tries = 0; ; tries += 1) {
-        const done = await co.root.bringIn(co.connection(), co.ids()[ref]!, csv);
-        if (done.statuses.at(-1) !== 429 || tries > 5) return done;
-        await new Promise((r) => setTimeout(r, 20_000));
-      }
-    };
+    /** A file brought in. One person may bring in ten an hour, so nothing here takes more than it needs. */
+    const file = async (ref: string, csv: string) => co.root.bringIn(co.connection(), co.ids()[ref]!, csv);
     /** Parties brought in many at a time, as the office would bring them from another system. */
-    const many = async (tour: Row, count: number, more: Row) => {
+    const many = async (tours: Row[], count: number, more: Row) => {
       const columns = ["program_id", "departure_id", "buyer_name", "email", "language", "seats", ...Object.keys(more)];
-      const csv = [columns.join(","), ...Array.from({ length: count }, (_, i) => [tour["program_id"], tour["id"], `Party ${String(i)}`, `p${String(i)}.${String(tour["id"])}@day-guests.dev`, "en-US", 1, ...Object.values(more)].join(","))].join("\n");
+      const csv = [columns.join(","), ...Array.from({ length: count }, (_, i) => {
+        const tour = tours[i % tours.length]!;
+        return [tour["program_id"], tour["id"], `Party ${String(i)}`, `p${String(i)}.${String(tour["id"])}@day-guests.dev`, "en-US", 1, ...Object.values(more)].join(",");
+      })].join("\n");
       const done = await file("bookings", csv);
       expect(done.inserted, JSON.stringify(done)).toBe(count);
     };
@@ -32,7 +29,7 @@ for (const [engine, there] of ENGINES)
     };
     /** The same, each with a ticket, paid and booked. Four people press, as nobody may ask more than three hundred times a minute. */
     const booked = async (tour: Row, count: number) => {
-      await many(tour, count, { state: "offered", offer_until: co.iso(co.now() + 30 * DAY) });
+      await many([tour], count, { state: "offered", offer_until: co.iso(co.now() + 30 * DAY) });
       const ids = (await co.rows("bookings")).filter((b) => String(b["departure_id"]) === String(tour["id"])).map((b) => b["id"]);
       await bringIn("booking_lines", ["booking_id", "price_id", "qty"], ids.map((id) => [id, co.at.adult["id"], 1]));
       await bringIn("payments", ["booking_id", "amount", "method", "till_receipt"], ids.map((id) => [id, "38.00", "till", `T-${String(id)}`]));
@@ -59,7 +56,8 @@ for (const [engine, there] of ENGINES)
       const waiting = async () => (await Promise.all(["offer", "booked"].map((kind) => co.told(kind)))).flat().filter((m) => m["state"] === "queued").length;
       await co.until(async () => ((await waiting()) === 0 ? true : undefined), "the mails of before to go", 40 * MINUTE, 5_000);
       // Five thousand holds end a minute before any of them is asked.
-      for (let left = OTHERS; left > 0; left -= 1_000) await many(await co.departure(300 + left, { places: 2_000 }), Math.min(left, 1_000), { state: "held" });
+      const old = await Promise.all([1, 2, 3].map((n) => co.departure(300 + n * 24, { places: 2_000 })));
+      await many(old, OTHERS, { state: "held" });
       await co.later(co.now() + 16 * MINUTE);
       const from = Date.now();
       ok(await co.change(co.staff.office.caller, "departures", boat["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
