@@ -6,7 +6,7 @@
  * The other files begin with a company that is set up. This one is here because that hides what a real first day trips over.
  */
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { yes } from "../data/rows.ts";
 import { addDays } from "../i18n/format.ts";
@@ -152,6 +152,10 @@ for (const [engine, there] of ENGINES)
     it("the page for guests opens on the same day, with what is on sale", async () => {
       ok(await co.root.put("/api/v1/public-api", { enabled: true }));
       const doc = ok(await co.root.get<{ baseUrl?: string; publishableKey: string; publicKeys?: Record<string, string> }>("/apps/tours/customer/surface-config.json"));
+      // The page keeps an opened link in its tab; here there is no tab.
+      const tab = new Map<string, string>();
+      const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
+      vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(co.base) });
       const page = (await livePublic({ baseUrl: co.base, publishableKey: doc.publishableKey, publicKeys: doc.publicKeys ?? {} }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: co.base } }) }))!;
       expect(page.company()).toMatchObject({ name: "Lotsenweg Touren" });
       expect((await page.rows("programs")).map((p) => p["slug"])).toEqual(["fjord-trip-with-fish-rolls"]);
@@ -162,6 +166,7 @@ for (const [engine, there] of ENGINES)
       const quote = await page.quote("book", { program_id: made.program["id"], departure_id: days[0]!["id"], buyer_name: "Lee Tan", email: "lee@example.com", seats: 2, acknowledged: true }, { booking_lines: [{ price_id: made.adult["id"], qty: 2 }] });
       expect([Number(quote.row["total"]), quote.room]).toEqual([98, true]);
       expect(await page.open("link", "AAAA2222BBBB3333")).toBe(false);
+      vi.unstubAllGlobals();
     });
     it("a day that cannot be sailed is called off by the office", async () => {
       await co.again("office");

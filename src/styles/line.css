@@ -852,6 +852,10 @@ body {
   border-top: 3px solid var(--accent);
 }
 .ln .time {
+  color: var(--fg);
+  border: 0;
+  text-align: start;
+  cursor: pointer;
   display: grid;
   grid-template-columns: 76px 1fr auto;
   align-items: center;

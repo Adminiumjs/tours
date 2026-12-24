@@ -22,8 +22,8 @@ export const PENDING: Pending[] = [
   {
     id: "parts-with-departure",
     what: "Rows below a row that takes a guide's or a boat's time, made in the same save or from a template",
-    where: ["tables/departures.ts, DEPARTURE_PARTS: `fromTemplate` over program_parts for a new departure", "staff/ports/office.ts, `withParts`: the second save goes", "src/contract/proofs.test.ts: what stands in `waitsFor('parts-with-departure', …)`"],
-    untilThen: "The office's port writes a hand-made departure and then its parts, each with its own retry key. A departure of the weekly plan gets its parts when the office opens it.",
+    where: ["tables/departures.ts, DEPARTURE_PARTS: `fromTemplate` over program_parts for a new departure", "staff/ports/office.ts, `fillParts` and the second save in `saveDeparture` go", "src/contract/proofs.test.ts: what stands in `waitsFor('parts-with-departure', …)`"],
+    untilThen: "The office's port writes a hand-made departure and then its parts, all of them or none. A departure of the weekly plan gets its parts when the office opens it.",
   },
   {
     id: "offline-page",

@@ -153,5 +153,7 @@
   "parts.name": "اسمك",
   "parts.mail": "بريدك الإلكتروني",
   "parts.tick": "لقد قرأت هذا",
-  "parts.pay": "ادفع {sum}"
+  "parts.pay": "ادفع {sum}",
+  "refused.full": "لم يعد هناك مكان.",
+  "common.language": "اللغة"
 }

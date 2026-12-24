@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import { Photos } from "../components/Photos.tsx";
 import { Offline, Refused } from "../components/States.tsx";
-import { Amount, Day, Days, DepRow, GuestRow, Know, Line, PartRow, PartyCount, Past, SkyHead, STATE_CHIPS, StateChip, Sum, Time, Times, Upright, Ways, widthOf, type DayFree, type StateOf } from "../components/tour.tsx";
+import { Amount, Day, Days, DepRow, GuestRow, Know, Line, PartRow, PartyCount, Past, SkyHead, STATE_CHIPS, StateChip, Sum, Times, Upright, Ways, widthOf, type DayFree, type StateOf } from "../components/tour.tsx";
 import { Btn, Empty, Say, SelectField, TextField, Tick } from "../components/ui.tsx";
 import { addDays } from "../i18n/format.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -92,7 +92,7 @@ function All() {
           </div>
         </Part>
         <Part letter="M" title={t("parts.past")}><Past events={[{ what: t("departures.called_off"), at: at("10", "07:40"), who: "Ole" }, { what: t("bookings.voucher"), at: at("10", "08:20"), who: "Kahl" }]} /></Part>
-        <Part letter="N" title={t("parts.noSignal")}><Say tone="warn" icon="wifi-off" title={t("state.noSignal")}>{rich("state.listFrom", { time: <Time>09:31</Time> })} {t("state.ticksWait", { n: 3 })}</Say></Part>
+        <Part letter="N" title={t("parts.noSignal")}><Say tone="warn" icon="wifi-off" title={t("state.noSignal")}>{rich("state.listFrom", { time: <Day>09:31</Day> })} {t("state.ticksWait", { n: 3 })}</Say></Part>
         <Part letter="O" title={t("parts.empty")}><Empty act={<Btn kind="main">{t("parts.first")}</Btn>}><b>{t("parts.none")}</b> {t("parts.noneSub")}</Empty></Part>
         <Part letter="P" title={t("parts.form")}>
           <TextField label={t("parts.name")} defaultValue="Lena Krause" autoComplete="name" />

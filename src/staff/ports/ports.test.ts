@@ -1,0 +1,96 @@
+/** The ports of the staff's screens on the made-up company, each as somebody who works there: the same calls as on a real Adminium, and the same refusals. */
+import { describe, expect, it } from "vitest";
+
+import { num } from "../../data/rows.ts";
+import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
+import { newKey } from "../port.ts";
+import { sampleStaff } from "../sample.ts";
+import { answersOf, callOff, goAhead, toDecide } from "./calloff.ts";
+import { leftOver, stepsDone } from "./figures.ts";
+import { countIn, guestList, myTours, takeBack } from "./guide.ts";
+import { confirm, holdAtDesk, takeAtTill } from "./money.ts";
+import { fillParts, giveTo, lackingIn, putOnSale, saveDeparture, saveProgram, toursBetween } from "./office.ts";
+
+const open = () => {
+  const world = sampleWorld();
+  const as = (id: string) => sampleStaff(world, SAMPLE_PEOPLE.find((p) => p.id === id)!);
+  return { world, as };
+};
+const why = (work: Promise<unknown>) => work.then(() => "taken", (e: { code?: string }) => e.code ?? String(e));
+
+describe("the office", () => {
+  it("keeps a program off sale until it has a price, a text and a place to meet", async () => {
+    const port = open().as("ole");
+    const bare = await saveProgram(port, { program: { name: "Lighthouse", slug: "lighthouse", minutes: 90, places: 10 } });
+    expect(lackingIn(bare)).toEqual(["price", "text", "meeting-point"]);
+    expect(await why(putOnSale(port, String(bare["id"])))).toBe("STATE_MOVE_REFUSED");
+    const point = (await port.rows("meeting_points", { limit: 1 }))[0]!;
+    const whole = await saveProgram(port, { program: { name: "Old town", slug: "old-town", minutes: 90, places: 10, meeting_point_id: point["id"] }, texts: [{ language: "en-US", title: "Old town" }], prices: [{ label: "Adult", price: "15.00" }] });
+    expect(lackingIn((await port.row("programs", String(whole["id"])))!)).toEqual([]);
+    expect(await putOnSale(port, String(whole["id"]))).toMatchObject({ state: "on_sale" });
+  });
+  it("makes a tour with its parts once, and gives no guide two tours at once", async () => {
+    const port = open().as("ole");
+    const program = (await port.rows("programs", { where: [{ column: "slug", op: "eq", value: "fjord-trip" }] }))[0]!;
+    const tour = await saveDeparture(port, { program, day: "2027-06-15", starts: "18:00", language: "en-US" });
+    expect((await fillParts(port, String(tour["id"]))).map((p) => [p["title"], p["state"]])).toEqual([["Boat with skipper", "to_ask"], ["Fish rolls", "to_ask"]]);
+    const [morning] = await toursBetween(port, "2027-06-15", "2027-06-15");
+    const same = await saveDeparture(port, { program, day: "2027-06-15", starts: "10:30", language: "en-US" });
+    expect(await why(giveTo(port, String(same["id"]), String(morning!["guide_id"])))).toBe("BOOKING_TAKEN");
+  });
+  it("decides the tour with six of eight, either way", async () => {
+    const [go, off] = [open().as("ole"), open().as("ole")];
+    const [tour] = await toDecide(go);
+    expect(await goAhead(go, String(tour!["id"]))).toMatchObject({ state: "going" });
+    expect(await callOff(off, String(tour!["id"]), "too_few", null)).toMatchObject({ state: "called_off" });
+  });
+  it("sees what the guests of a tour called off chose", async () => {
+    const port = open().as("ole");
+    const [tour] = await port.rows("departures", { where: [{ column: "state", op: "eq", value: "called_off" }] });
+    expect(await answersOf(port, String(tour!["id"]))).toMatchObject({ toChoose: 3, voucher: 1 });
+  });
+});
+describe("the desk", () => {
+  it("holds a party, takes its money at the till once, and books it", async () => {
+    const port = open().as("mats");
+    const [tour] = await toursBetween(port, "2027-06-12", "2027-06-12");
+    const prices = await port.rows("program_prices", { where: [{ column: "program_id", op: "eq", value: tour!["program_id"] }], order: "position.asc" });
+    const held = await holdAtDesk(port, { tour: tour!, name: "Lena Krause", language: "en-US", prices: [{ price: prices[0]!, qty: 2 }, { price: prices[1]!, qty: 1 }] });
+    const fresh = (await port.row("bookings", String(held["id"])))!;
+    expect(num(fresh["due"])).toBe(47);
+    expect(await why(confirm(port, String(held["id"])))).toBe("STATE_MOVE_REFUSED");
+    const key = newKey();
+    const [once, twice] = [await takeAtTill(port, fresh, "K-1", key), await takeAtTill(port, fresh, "K-1", key)];
+    expect(twice["id"]).toBe(once["id"]);
+    expect(await confirm(port, String(held["id"]))).toMatchObject({ state: "booked" });
+  });
+});
+describe("a guide", () => {
+  it("has the tours of their own, the party of four with three here, and no money", async () => {
+    const { world, as } = open();
+    const mine = world.rows.get("departures")!.find((t) => t["starts_at"] === "2027-06-11T08:00:00.000Z")!;
+    const guide = world.rows.get("guides")!.find((g) => g["id"] === mine["guide_id"])!;
+    const port = as(String(guide["user_id"]));
+    expect((await myTours(port)).every((t) => t["guide_id"] === guide["id"])).toBe(true);
+    const list = await guestList(port, String(mine["id"]));
+    expect(list.map((p) => [p.booking["buyer_name"], p.here])).toEqual([["Dora Lindqvist", 0], ["Jan Petersen", 0], ["Luca Marino", 3], ["Rima Khatib", 3]]);
+    for (const column of ["email", "total", "paid"]) expect(list[0]!.booking).not.toHaveProperty(column);
+    const luca = String(list[2]!.booking["id"]);
+    const tick = newKey();
+    await countIn(port, luca, 1, tick);
+    await countIn(port, luca, 1, tick);
+    expect((await guestList(port, String(mine["id"])))[2]!.here).toBe(4);
+    await takeBack(port, luca);
+    expect((await guestList(port, String(mine["id"])))[2]!.here).toBe(3);
+  });
+});
+describe("the figures", () => {
+  it("are the tour's own, and a company that is set up has done every step", async () => {
+    const port = open().as("ina");
+    expect(new Set(Object.values(await stepsDone(port)))).toEqual(new Set([true]));
+    const [past] = await port.rows("departures", { where: [{ column: "state", op: "eq", value: "settled" }], limit: 1 });
+    const left = leftOver(past!);
+    expect(left.profit).toBeCloseTo(left.sales - left.commissions - left.parts - left.pay, 2);
+    expect(left.sales).toBeGreaterThan(0);
+  });
+});

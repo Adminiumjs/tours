@@ -3,7 +3,7 @@
  * the guide who leads it. Every screen of the office saves through here.
  */
 import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
-import { idOf, num, str, type Row } from "../../data/rows.ts";
+import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import type { ChildRows, StaffPort } from "../port.ts";
 
 /** A program as its form holds it: the row, its words in each language, its prices, and what it is made of. */
@@ -68,8 +68,20 @@ export async function fillParts(port: StaffPort, departure: string): Promise<Row
   if (tour === null || !port.me().can("departure_parts", "create")) return there;
   const parts = await port.rows("program_parts", { where: [{ column: "program_id", op: "eq", value: tour["program_id"] }], order: "position.asc" });
   // Asked again right before: two people open a new tour within a second more often than one thinks.
-  if ((await port.rows("departure_parts", { where: mine, limit: 1 })).length === 0)
-    for (const part of parts) await port.save("departure_parts", { departure_id: departure, people: num(tour["booked"]) ?? 0, state: Number(part["needs_confirming"]) === 1 || part["needs_confirming"] === true ? "to_ask" : "not_needed", ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
+  if ((await port.rows("departure_parts", { where: mine, limit: 1 })).length === 0) {
+    const made: string[] = [];
+    try {
+      for (const part of parts) {
+        const state = yes(part["needs_confirming"]) ? "to_ask" : "not_needed";
+        const row = await port.save("departure_parts", { departure_id: departure, people: num(tour["booked"]) ?? 0, state, ...Object.fromEntries(COPIED.map((c) => [c, part[c] ?? null])) });
+        made.push(String(row["id"]));
+      }
+    } catch (error) {
+      // All of them or none: with half of them here, the next opening would take the tour for filled.
+      await Promise.allSettled(made.map((id) => port.remove("departure_parts", id)));
+      throw error;
+    }
+  }
   return port.rows("departure_parts", { where: mine, order: "position.asc" });
 }
 

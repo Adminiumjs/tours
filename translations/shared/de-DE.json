@@ -150,5 +150,7 @@
   "parts.mail": "Deine Mailadresse",
   "parts.tick": "Ich habe das gelesen",
   "parts.pay": "{sum} bezahlen",
-  "common.notYet": "Diese Seite gibt es noch nicht."
+  "common.notYet": "Diese Seite gibt es noch nicht.",
+  "refused.full": "Es ist kein Platz mehr frei.",
+  "common.language": "Sprache"
 }
