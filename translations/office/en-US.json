@@ -742,7 +742,7 @@
   "weekly.ended": "They end. Tours with guests stay.",
   "weekly.changed": "Changed from that day on.",
   "weekly.changeFrom": "Change them from {day}",
-  "weekly.none": "No weekly departures yet",
+  "weekly.none": "No weekly departures yet.",
   "weekly.tourFirst": "Make a tour first, then the days on which it runs.",
   "weekly.goneNow": "These weekly departures are over.",
   "guides.noneSub": "Add the first one with a mail address. Their questions and changes go there.",
@@ -1100,5 +1100,6 @@
   "part.off": "Not needed any more.",
   "part.offSub": "The tour is called off, or this part of it is. Please do not make anything for it.",
   "part.ended": "This link has ended.",
-  "part.endedSub": "The day it was for is over, or we sent you a newer mail. Please use the link in that one."
+  "part.endedSub": "The day it was for is over, or we sent you a newer mail. Please use the link in that one.",
+  "found.nameBad": "A name without digits and signs, please."
 }

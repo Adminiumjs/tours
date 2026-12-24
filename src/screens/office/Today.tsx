@@ -226,7 +226,7 @@ export default function Today({ port }: ScreenProps) {
   const me = port.me();
   const today = f.dayOf(new Date(port.now()).toISOString());
   const actions = (
-    <span className="o-two">
+    <span className="o-both">
       {me.can("departures", "update") ? <Btn icon="ban" onClick={() => goStaff("calloff", `day-${today}`)}>{t("today.callOff")}</Btn> : null}
       <Btn kind="main" icon="plus" onClick={() => goStaff("desk")}>{t("nav.desk")}</Btn>
     </span>

@@ -208,11 +208,13 @@ function Who({ port, page, onClose }: Props) {
   const orNull = (x: string) => (x.trim() === "" ? null : x.trim());
   const mailOk = v.email.trim() === "" || /^\S+@\S+\.\S+$/.test(v.email.trim());
   const locked = ["money_back", "voucher", "cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"].includes(String(b["state"]));
+  // Adminium takes no digits and no address in a name: it stands in mails and on lists others read.
+  const nameBad = v.name.trim() === "" ? t("programs.needsName") : /[\p{Nd}/@#<>=%]/u.test(v.name) ? t("found.nameBad") : undefined;
   const now: Row = { buyer_name: v.name.trim(), phone: orNull(v.phone), email: orNull(v.email), ...(locked ? {} : { language: v.language }) };
   const patch = Object.fromEntries(Object.entries(now).filter(([k, x]) => x !== (str(b[k]) ?? null)));
   return (
-    <Frame title={t("found.who")} label={t("common.save")} can={v.name.trim() !== "" && mailOk && Object.keys(patch).length > 0} said={t("programs.saved")} onClose={onClose} run={() => port.update("bookings", String(b["id"]), patch, undefined, Object.fromEntries(Object.keys(patch).map((k) => [k, b[k] ?? null])))}>
-      <TextField label={t("guides.name")} maxLength={120} autoComplete="off" value={v.name} error={v.name.trim() === "" ? t("programs.needsName") : undefined} onChange={(e) => set({ name: e.target.value })} />
+    <Frame title={t("found.who")} label={t("common.save")} can={nameBad === undefined && mailOk && Object.keys(patch).length > 0} said={t("programs.saved")} onClose={onClose} run={() => port.update("bookings", String(b["id"]), patch, undefined, Object.fromEntries(Object.keys(patch).map((k) => [k, b[k] ?? null])))}>
+      <TextField label={t("guides.name")} maxLength={120} autoComplete="off" value={v.name} error={nameBad} onChange={(e) => set({ name: e.target.value })} />
       <TextField label={t("guides.phone")} type="tel" maxLength={40} autoComplete="off" value={v.phone} onChange={(e) => set({ phone: e.target.value })} />
       <TextField label={t("guides.mail")} type="email" maxLength={254} autoComplete="off" value={v.email} error={mailOk ? undefined : t("guides.mailBad")} onChange={(e) => set({ email: e.target.value })} />
       {locked ? null : <SelectField label={t("suppliers.writeIn")} value={v.language} onChange={(e) => set({ language: e.target.value })} options={LANGUAGES.map((l) => ({ value: l, label: lang(l) }))} />}

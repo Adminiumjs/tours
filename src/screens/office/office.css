@@ -8,7 +8,6 @@
   padding-bottom: 5px;
 }
 .ln .o-today .o-h h2 { font-size: 24px; }
-.ln .o-count { font-size: 24px; }
 .ln .o-17 { font-size: 17px; }
 .ln .o-none { padding: 18px 0; }
 .ln .o-none.li { padding: 14px 0; }
@@ -72,7 +71,7 @@
 }
 .ln .o-who > li + li { border-top: 1px solid var(--border-strong); }
 .ln .o-who b { font-size: 17px; }
-.ln .o-two { display: flex; gap: 10px; }
+.ln .o-both { display: flex; gap: 10px; }
 .ln .o-go { display: block; color: inherit; font-weight: 400; text-decoration: none; }
 .ln .o-first {
   display: flex;
@@ -133,8 +132,8 @@
 @media (max-width: 899px) {
   .ln .o-today .p-head h1 { font-size: 26px; }
   .ln .o-side { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .ln .p-head .o-two { order: 4; flex-basis: 100%; }
-  .ln .o-two .btn { flex: 1; }
+  .ln .p-head .o-both { order: 4; flex-basis: 100%; }
+  .ln .o-both .btn { flex: 1; }
 }
 @media (max-width: 599px) {
   .ln .page { font-size: 16px; }
