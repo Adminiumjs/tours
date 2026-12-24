@@ -1,13 +1,204 @@
-/** The page for guests on a real Adminium: from the tours to a booking of their own, moved, cancelled, or chosen for after a call-off. */
-import { describe, it } from "vitest";
+/**
+ * The page for guests on a real Adminium: from the tours to a booking of their own, moved, cancelled, or chosen for after a
+ * call-off. Everything a guest does goes through the port and the steps the screens use; the office only does the office's part.
+ */
+import { describe, expect, it, vi } from "vitest";
 
-import { why } from "../testing/company.ts";
+import { BY_LINK, calledOff, cancel, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, type Booking, type Order } from "../data/public/booking.ts";
+import { refOf } from "../data/public/doors.ts";
+import { livePublic } from "../data/public/live.ts";
+import { isSignedOut, isSoldOut, type PublicPort } from "../data/public/port.ts";
+import { readDeparture, readNext, readShelf, type Tour } from "../data/public/tours.ts";
+import { num } from "../data/rows.ts";
+import { newKey } from "../staff/port.ts";
+import { companyOn, ok, why, type Row } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
+
+const MINUTE = 60_000;
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
-    // `companyOn(engine, "guest")` opens a company that is set up, with ports of this file's own.
-    it.todo("finds the tours, books a party and pays");
-    it.todo("moves the booking and cancels it by its private link");
-    it.todo("chooses after a call-off");
+    const co = companyOn(engine, "guest", { online: true });
+    const who = (name: string, mail: string) => ({ name, email: `${mail}.${engine}@day-guests.dev`, phone: "", acknowledged: true, news: false });
+    const tourOf = async (page: PublicPort): Promise<Tour> => (await readShelf(page, "en-US")).tours.find((x) => x.slug === "harbour-by-boat")!;
+    const orderOf = async (page: PublicPort, day: Row, adults: number, children = 0): Promise<Order> => {
+      const tour = await tourOf(page);
+      return { departure: { id: String(day["id"]), tour: tour.id }, prices: tour.prices, party: { [String(co.at.adult["id"])]: adults, [String(co.at.child["id"])]: children }, codes: [], language: "en-US" };
+    };
+    const mine = async (page: PublicPort): Promise<Booking> => (await readBooking(page, null))!;
+    const linkOf = async (id: unknown) => String((await co.row("bookings", id))["link_token"]);
+    /** On Adminium's own pay page, on the service that is only rehearsed. */
+    const pay = async (id: string) => co.checkout("link", refOf("own_booking"), id, await linkOf(id));
+    /**
+     * The page as somebody has it who rehearses paying: what they book there is a trial, and can be paid with no service. The
+     * page's own keys and the guest's own link decide what they may read and change, as for everybody.
+     */
+    const rehearsed = async (run: (page: PublicPort) => Promise<void>): Promise<void> => {
+      const tab = new Map<string, string>();
+      const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
+      vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(co.base) });
+      try {
+        const { customer, ...publicKeys } = co.keys();
+        const fetchImpl: typeof fetch = (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), ...co.root.sessionHeaders(init?.method ?? "GET"), origin: co.base } });
+        await run((await livePublic({ baseUrl: co.base, publishableKey: customer!, publicKeys }, { fetchImpl }))!);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    };
+    const refused = (work: Promise<unknown>) => work.then(() => null, (error: unknown) => error as { code?: string });
+    /** A tab of somebody who opened the link in their mail. */
+    const byLink = (id: unknown, run: (page: PublicPort) => Promise<void>) =>
+      co.inBrowser(async (page) => {
+        expect(await page.open("link", await linkOf(id))).toBe(true);
+        await run(page);
+      });
+
+    it("finds the tours, books a party and pays", async () => {
+      const day = await co.departure(200);
+      await rehearsed(async (page) => {
+        const tour = await tourOf(page);
+        expect([tour.name, tour.minutes, tour.prices.map((p) => [p.label, p.price, p.adults])]).toEqual(["Harbour by boat", 120, [["Adult", 38, 1], ["Child", 19, 0]]]);
+        expect((await readNext(page, tour.id)).find((d) => d.id === String(day["id"]))).toMatchObject({ state: "free" });
+        const order = await orderOf(page, day, 2, 1);
+        const quote = await priceOf(page, order);
+        expect([num(quote.row["total"]), quote.room]).toEqual([95, true]);
+        const lee = who("Lee Tan", "lee");
+        expect(await refused(hold(page, order, lee, { expect: "94.00", key: newKey(), terms: null }))).toMatchObject({ code: "PUBLIC_PRICE_CHANGED" });
+
+        // Pressed twice for one answer that got lost: one booking.
+        const key = newKey();
+        const [first, second] = [await hold(page, order, lee, { expect: "95.00", key, terms: null }), await hold(page, order, lee, { expect: "95.00", key, terms: null })];
+        expect(first["id"]).toBe(second["id"]);
+        const held = await mine(page);
+        expect([stateOf(held), num(held.row["due"]), held.lines.length, await standingOf(page, held)]).toEqual(["held", 95, 2, "unpaid"]);
+
+        expect(await page.canPay()).toBe(true);
+        expect(await page.pay("own_booking", held.id)).toContain("/pay/");
+        const till = await pay(held.id);
+        ok(await till.finish("succeeds"));
+        const paid = await co.until(async () => { const b = await mine(page); return stateOf(b) === "booked" ? b : undefined; }, "the booking to be paid", 60_000, 500);
+        expect([num(paid.row["paid"]), num(paid.row["due"]), paid.payments.length, await standingOf(page, paid)]).toEqual([95, 0, 1, "booked"]);
+        expect(String(paid.row["code"]).length).toBeGreaterThan(10);
+
+        // Another way in: the mail with the six figures, and everything of theirs behind it.
+        await page.sendLink(lee.email, "en-US");
+        const code = await co.until(async () => (await co.mails(lee.email)).map((m) => /(?<!\d)(\d{6})(?!\d)/.exec(m.text)?.[1]).find((c) => c !== undefined), "the mail with the figures", 60_000, 250);
+        expect(await page.enterCode(lee.email, code!)).toBe(true);
+        expect(page.holds("customer")).toBe(true);
+        const signed = await readBooking(page, paid.id);
+        expect([signed?.doors, signed?.id]).toEqual([SIGNED_IN, paid.id]);
+
+        // Half an hour later: the private link opens itself once more, the sign-in is asked for again, the tours stay on show.
+        await co.later(co.now() + 32 * MINUTE);
+        expect((await mine(page)).id).toBe(paid.id);
+        expect(isSignedOut(await refused(page.rows("my_bookings")))).toBe(true);
+        expect((await readShelf(page, "en-US")).tours.length).toBeGreaterThan(0);
+        expect((await readBooking(page, paid.id))?.doors).toBe(BY_LINK);
+      });
+    });
+
+    it("tells whoever is slower that the places are gone, and gives them back when nobody paid", async () => {
+      const day = await co.departure(210, { places: 3 });
+      const fast = await co.books(day, { adults: 3 });
+      ok(fast.reply, 201);
+      const slow = async (page: PublicPort, key: string) => hold(page, await orderOf(page, day, 1), who("Bo Slow", "bo"), { expect: "38.00", key, terms: null });
+      await co.inBrowser(async (page) => {
+        expect(isSoldOut(await refused(slow(page, newKey())))).toBe(true);
+        const tour = await tourOf(page);
+        await co.until(async () => ((await readDeparture(page, String(day["id"]), [tour.id]))?.state === "full" ? true : undefined), "the day to be full", 60_000, 1_000);
+      });
+      await co.later(co.now() + 16 * MINUTE);
+      await co.until(async () => ((await co.row("bookings", fast.id))["state"] === "lapsed" ? true : undefined), "the places to be let go", 90_000, 1_000);
+      await byLink(fast.id, async (page) => {
+        const over = await mine(page);
+        expect([stateOf(over), await standingOf(page, over)]).toEqual(["lapsed", "over"]);
+      });
+      await co.inBrowser(async (page) => expect((await slow(page, newKey()))["state"]).toBe("held"));
+    });
+
+    it("waits for a payment that lands after the fifteen minutes", async () => {
+      const day = await co.departure(220);
+      await rehearsed(async (page) => {
+        const row = await hold(page, await orderOf(page, day, 1), who("Mo Late", "mo"), { expect: "38.00", key: newKey(), terms: null });
+        const till = await pay(String(row["id"]));
+        await co.later(co.now() + 17 * MINUTE);
+        // The page asks whenever somebody looks; what it is told is never "over" while the payment is open.
+        expect(["checking", "confirming"]).toContain(await standingOf(page, await mine(page)));
+        ok(await till.finish("succeeds"));
+        await co.until(async () => (stateOf(await mine(page)) === "booked" ? true : undefined), "the late payment to book", 90_000, 1_000);
+      });
+    });
+
+    it("moves the booking by its private link, and leaves it on its day when the new one is full", async () => {
+      const [from, to, small] = [await co.departure(230), await co.departure(254), await co.departure(240, { places: 1 })];
+      const guest = await co.guestBooked(from, { adults: 2 });
+      await byLink(guest.id, async (page) => {
+        const b = await mine(page);
+        expect(await moveTo(page, b, String(small["id"]))).toBe("full");
+        const still = await mine(page);
+        expect([stateOf(still), still.row["departure_id"]]).toEqual(["booked", String(from["id"])]);
+        expect(await moveTo(page, still, String(to["id"]))).toBe("taken");
+        const there = await mine(page);
+        expect([stateOf(there), there.row["departure_id"], num(there.row["due"])]).toEqual(["booked", String(to["id"]), 0]);
+        // The code on their phone stays the same.
+        expect(there.row["code"]).toBe(b.row["code"]);
+      });
+      expect(num((await co.row("departures", from["id"]))["booked"])).toBe(0);
+    });
+
+    it("finishes a move by itself that stopped half way", async () => {
+      const [from, to] = [await co.departure(260), await co.departure(284)];
+      const guest = await co.guestBooked(from, { adults: 1 });
+      await byLink(guest.id, async (page) => {
+        const b = await mine(page);
+        await startMove(page, b);
+        expect(await takeDay(page, b, String(to["id"]))).toBe("taken");
+        // The page is closed here. Whoever comes back within the hold is offered to finish it.
+        const half = await mine(page);
+        expect([stateOf(half), half.row["departure_id"]]).toEqual(["moving", String(to["id"])]);
+        await co.later(co.now() + 17 * MINUTE);
+        await co.until(async () => { const x = await mine(page); return stateOf(x) === "booked" && x.row["departure_id"] === String(to["id"]) ? true : undefined; }, "the move to be finished", 90_000, 1_000);
+      });
+    });
+
+    it("is cancelled by its private link, for what the page said it costs", async () => {
+      const [far, near] = [await co.guestBooked(await co.departure(300), { adults: 2, children: 1 }), await co.guestBooked(await co.departure(18), { adults: 2, children: 1 })];
+      for (const [guest, move] of [[far, "cancelled"], [near, "cancelled_part"]] as const)
+        await byLink(guest.id, async (page) => {
+          const b = await mine(page);
+          const step = stepNow(b, page.now())!;
+          expect(step.move).toBe(move);
+          // A dearer or a cheaper step than the one that is open is refused.
+          expect(await refused(cancel(page, b, move === "cancelled" ? "cancelled_late" : "cancelled"))).not.toBeNull();
+          await cancel(page, b, step.move);
+          const after = await mine(page);
+          expect([stateOf(after), num(after.row["give_back"])]).toEqual([move, step.back]);
+          expect([step.back + step.kept, stepNow(after, page.now())]).toEqual([95, null]);
+        });
+    });
+
+    it("chooses after a call-off", async () => {
+      const day = await co.departure(310);
+      const guest = await co.guestBooked(day, { adults: 1 });
+      ok(await co.change(co.staff.office.caller, "departures", day["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
+      await byLink(guest.id, async (page) => {
+        const asked = await co.until(async () => { const b = await mine(page); return stateOf(b) === "to_choose" ? b : undefined; }, "the guest to be asked", 130_000, 1_000);
+        expect([calledOff(asked.row), stepNow(asked, page.now())]).toEqual([true, null]);
+        await page.change(asked.doors.booking, asked.id, { state: "money_back" });
+        const after = await mine(page);
+        expect([stateOf(after), num(after.row["give_back"])]).toEqual(["money_back", 38]);
+      });
+    });
+
+    it("opens nobody else's booking", async () => {
+      const [a, b] = [await co.guestBooked(await co.departure(320)), await co.guestBooked(await co.departure(321))];
+      await byLink(a.id, async (page) => {
+        expect((await page.rows("own_booking")).map((r) => String(r["id"]))).toEqual([String(a.id)]);
+        expect(await refused(page.change("own_booking", String(b.id), { state: "cancelled", cancelled_by: "guest" }))).not.toBeNull();
+      });
+      await co.inBrowser(async (page) => {
+        expect([await page.open("link", "AAAA2222BBBB3333"), await readBooking(page, String(b.id))]).toEqual([false, null]);
+      });
+      expect((await co.row("bookings", b.id))["state"]).toBe("booked");
+    });
   });
