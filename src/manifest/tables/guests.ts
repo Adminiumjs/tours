@@ -68,6 +68,7 @@ export const BOOKINGS: Table = table(
     fk("program_id", "programs", "Program"),
     // Which day changes only while the places are held for it, and only to a tour that is not called off.
     fk("departure_id", "departures", "Departure", true, {
+      index: true,
       rules: { changes: [{ while: { column: "state", in: ["held", "offered", "moving", "kept", "lapsed", "resold"] } }] },
     }),
     choice("way", "Booked through", WAYS, { default: "desk" }),

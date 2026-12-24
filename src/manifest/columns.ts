@@ -22,6 +22,8 @@ export interface Column {
   maxLength?: number;
   scale?: number | "currency";
   unique?: true;
+  /** On a link that a limit or a sum counts by: PostgreSQL makes no index for a link by itself. */
+  index?: true;
   rules?: Record<string, unknown>;
   label?: Labels;
 }

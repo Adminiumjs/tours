@@ -6932,6 +6932,7 @@
               "en-US": "Departure"
             },
             "nullable": true,
+            "index": true,
             "rules": {
               "changes": [
                 {
