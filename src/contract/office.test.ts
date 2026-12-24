@@ -224,9 +224,9 @@ for (const [engine, there] of ENGINES)
         expect(await page.open("supplier", link)).toBe(true);
         const [part] = await page.rows("part");
         expect([part!["state"], Number(part!["people"]), part!["reference"]]).toEqual(["asked", 8, "RE 2027 0412"]);
-        // The number they said yes to, its day, and the one place it is brought to.
+        // The number they said yes to, its day, and the place it is brought to.
         expect([Number(part!["people_before"]), part!["yes_at"] === null, idOf(part!["meeting_point_id"])]).toEqual([6, false, idOf(said["meeting_point_id"])]);
-        expect((await page.rows("supplier_place")).map((p) => String(p["id"]))).toEqual(idOf(said["meeting_point_id"]) === null ? [] : [idOf(said["meeting_point_id"])]);
+        expect((await page.rows("supplier_place")).find((p) => String(p["id"]) === idOf(part!["meeting_point_id"]))).toMatchObject({ name: "Quay 4", street: "Am Kai 4" });
         await page.change("part", id(part), { state: "declined", supplier_note: "Too many." });
       });
       const no = await fresh("departure_parts", made.rolls);

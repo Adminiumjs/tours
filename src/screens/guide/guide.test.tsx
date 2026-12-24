@@ -223,3 +223,19 @@ it("holds nothing of one guide when another signs in", async () => {
   const { page } = await openStaff("guestlist", { as: "jule", rest: WALK });
   expect(textOf(page)).not.toContain("Marino");
 });
+it("asks before a sign-out that would lose a tick, and keeps nothing of it on the phone afterwards", async () => {
+  const { page, world } = await openStaff("guestlist", { as: "tarek", rest: WALK });
+  const leave = vi.spyOn(staff.get().port!, "signOut");
+  await signal(false);
+  await press(control(page, "Dora Lindqvist: all here"));
+  await press(control(page, /^Menu: /));
+  await press(control(dialog(), "Sign out"));
+  expect(textOf(dialog())).toContain("not sent");
+  expect(leave).not.toHaveBeenCalled();
+  await press(control(dialog(), "Stay signed in"));
+  await press(control(dialog(), "Sign out"));
+  await press(control(dialog(), "Sign out and lose it"));
+  expect(leave).toHaveBeenCalledOnce();
+  await signal(true);
+  expect(booking(world, "Dora Lindqvist")["came"]).toBe(0);
+});

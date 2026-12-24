@@ -11,7 +11,7 @@ const OPEN: Record<"stranger" | "signed-in guest" | "guest by link" | "supplier"
   stranger: ["settings", "programs", "texts", "prices", "places", "departures"],
   "signed-in guest": ["settings", "programs", "texts", "prices", "places", "departures", "me", "my_bookings", "my_lines", "my_names", "my_payments"],
   "guest by link": ["own_booking", "own_lines", "own_names", "own_payments", "other_days", "bank"],
-  supplier: ["part", "supplier_settings"],
+  supplier: ["part", "supplier_place", "supplier_settings"],
   "on the list": ["place_on_list", "waiting_settings"],
 };
 const CREATES: readonly Door[] = ["book", "join_list", "ask_private", "room"];

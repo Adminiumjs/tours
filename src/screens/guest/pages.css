@@ -884,3 +884,6 @@ html[data-adminium-frame] .ln .gp-bar {
 .ln .gp-facts + .btn {
   margin-top: 8px;
 }
+.ln .gp-sect > .say + .btn {
+  margin-top: 14px;
+}
