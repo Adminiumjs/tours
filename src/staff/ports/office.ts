@@ -290,8 +290,31 @@ export async function addHelper(port: StaffPort, departure: string, guide: Row):
 }
 export const removeHelper = (port: StaffPort, helper: string): Promise<void> => port.remove("departure_guides", helper);
 export const writeNote = (port: StaffPort, departure: string, text: string): Promise<Row> => port.save("departure_notes", { departure_id: departure, text });
+/**
+ * Whoever was booked at the desk is on no list of guests, and a message to a whole tour goes to the guests on file: those
+ * parties are put on file first, under their address, or under their phone where that is all there is.
+ */
+export async function putOnFile(port: StaffPort, departure: string): Promise<void> {
+  if (!port.me().can("customers", "create")) return;
+  const parties = await port.rows("bookings", { where: [eq("departure_id", departure), among("state", ["offered", "awaiting_transfer", "booked", "moving"])] });
+  for (const b of parties) {
+    const [email, phone] = [str(b["email"])?.trim().toLowerCase() ?? null, str(b["phone"])];
+    if (idOf(b["customer_id"]) !== null || (email === null && phone === null)) continue;
+    const find = async (): Promise<Row | undefined> => (email === null ? undefined : (await port.rows("customers", { where: [eq("email", email)], limit: 1 }))[0]);
+    const guest = (await find()) ?? (await port.save("customers", { email, name: b["buyer_name"], phone, language: b["language"] }).catch(async (error: unknown) => {
+      // Somebody else put them there a moment ago.
+      const there = await find();
+      if (there === undefined) throw error;
+      return there;
+    }));
+    await port.update("bookings", String(b["id"]), { customer_id: guest["id"] });
+  }
+}
 /** One message to everybody booked. It goes out once, each party's copy by Adminium. */
-export const writeToAll = (port: StaffPort, tour: Row, subject: string, body: string, byText: boolean): Promise<Row> => port.save("broadcasts", { departure_id: tour["id"], kind: "message", subject, body, by_text: byText });
+export async function writeToAll(port: StaffPort, tour: Row, subject: string, body: string, byText: boolean): Promise<Row> {
+  await putOnFile(port, String(tour["id"]));
+  return port.save("broadcasts", { departure_id: tour["id"], kind: "message", subject, body, by_text: byText });
+}
 
 // ── what a supplier is asked ──
 /**

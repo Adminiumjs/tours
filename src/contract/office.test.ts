@@ -265,7 +265,7 @@ for (const [engine, there] of ENGINES)
       expect(await refusal(changeParty(ports.desk, await page(), count(13, 0)))).not.toBe("taken");
       expect(sums((await page()).booking)).toEqual(["booked", 4, 156, 58]);
       const less = await changeParty(ports.desk, await page(), count(1, 0));
-      expect([...sums(less), Number(less["give_back"])]).toEqual(["booked", 1, 49, 0, 49]);
+      expect([...sums(less), Number(less["give_back"])]).toEqual(["booked", 1, 49, -49, 49]);
     });
 
     it("cancels by the steps for the desk, and only the office cancels for the company", async () => {
@@ -289,9 +289,13 @@ for (const [engine, there] of ENGINES)
 
     it("writes to everybody of a tour once", async () => {
       const tour = await co.departure(4 * 24);
-      const parties = [await co.booked(tour, { adults: 1 }), await co.booked(tour, { adults: 1 })];
+      // Two booked at the desk, one of them by phone only; and one on the page, who is on file already.
+      const online = await co.guestBooked(tour, { adults: 1 });
+      const parties = [await co.booked(tour, { adults: 1 }), { email: online.email }];
+      await co.booked(tour, { adults: 1, more: { email: null, phone: "0170 0000 12" } });
       await writeToAll(ports.office, tour, "Bring a jacket", "It is windy on the water.", false);
       for (const p of parties) await co.until(async () => ((await co.mails(String(p["email"]))).some((m) => m.subject.includes("Bring a jacket")) ? true : undefined), "the mail to the party", 130_000, 1_000);
+      expect(await co.told("message")).toHaveLength(3);
     });
 
     it("shows each role what is theirs: no pay to the office, no money of a tour to desk and guide, no guests to a guide who does not lead", async () => {
