@@ -1,0 +1,83 @@
+/** What stands around paying, the same before a booking, on one that is held, and on an offer: the clock, the sum, what the law asks for, and the press itself. */
+import { type ReactNode } from "react";
+
+import { Know, Sum, Time, type SumRow } from "../../components/tour.tsx";
+import { Btn, Say, Tick } from "../../components/ui.tsx";
+import type { Cuts } from "../../data/public/booking.ts";
+import type { PublicPort } from "../../data/public/port.ts";
+import { num, wordsIn, yes } from "../../data/rows.ts";
+import { useI18n } from "../../i18n/index.tsx";
+import { useFormat } from "../../i18n/useFormat.tsx";
+import { companyName, To } from "./parts.tsx";
+import { ackText } from "./words.ts";
+
+/** "We hold 3 places for you until 14:22." */
+export function Held({ n, until }: { n: number; until: string }) {
+  const { rich } = useI18n();
+  const f = useFormat();
+  return <Say tone="n" icon="clock" title={rich("g.hold.line", { n, t: <Time>{f.time(until)}</Time> })} />;
+}
+/** What a share is called: half, all, nothing, or so many percent. */
+export function useKept(): (percent: number) => string {
+  const { t } = useI18n();
+  return (p) => (p >= 100 ? t("g.keep.all") : p === 50 ? t("g.keep.half") : p <= 0 ? t("g.keep.nothing") : t("g.keep.percent", { n: p }));
+}
+/** What a cancel costs, from now on: a step that is over is not said any more. */
+export function CutText({ cuts, now }: { cuts: Cuts; now: number }) {
+  const { t, rich } = useI18n();
+  const f = useFormat();
+  const kept = useKept();
+  const when = (at: number) => <b className="d">{f.when(new Date(at).toISOString())}</b>;
+  const { free, part, partKeep, lateKeep } = cuts;
+  if (free !== null && now < free)
+    return <>{rich("know.freeUntil", { when: when(free) })} {part === null ? t("g.cut.after", { x: kept(lateKeep) }) : <>{t("g.cut.then", { x: kept(partKeep) })} {rich("g.cut.from", { b: <span className="d">{f.when(new Date(part).toISOString())}</span>, x: kept(lateKeep) })}</>}</>;
+  if (part !== null && now < part) return <>{t("g.cut.notFree")} {rich("g.cut.until", { b: when(part), x: kept(partKeep) })} {t("g.cut.after", { x: kept(lateKeep) })}</>;
+  return <>{t("g.cut.notFree")} {t("g.cut.now", { x: kept(lateKeep) })}</>;
+}
+/** Open, right above the button, never behind a link: what a cancel costs, too few guests, no withdrawal, what is paid on the day. */
+export function GoodToKnow({ port, cuts, now, minimum, decideAt, onSite, served = "" }: { port: PublicPort; cuts: Cuts; now: number; minimum: number | null; decideAt: string | null; onSite: string; served?: string }) {
+  const { t, rich, locale } = useI18n();
+  const f = useFormat();
+  const more = wordsIn(port.company()["minimum_text"], locale);
+  const rows: { title: string; children: ReactNode }[] = [{ title: t("know.cancel"), children: <CutText cuts={cuts} now={now} /> }];
+  if (minimum !== null && decideAt !== null && Date.parse(decideAt) > now) rows.push({ title: t("know.few"), children: <>{rich("know.needs", { n: minimum, when: <b className="d">{f.when(decideAt)}</b> })}{more === "" ? null : ` ${more}`}</> });
+  if (yes(port.company()["eu_on"])) rows.push({ title: t("g.know.withdrawal"), children: t("g.know.noWithdrawal") });
+  rows.push({ title: t("know.onTheDay"), children: onSite === "" ? t("know.nothingToPay") : onSite });
+  if (served !== "") rows.push({ title: t("g.know.served"), children: <b>{served}</b> });
+  return (
+    <section className="gp-know">
+      <h2>{t("know.title")}</h2>
+      <div className="rule"><Know label={t("know.title")} rows={rows} /></div>
+    </section>
+  );
+}
+export function Acknowledge({ port, on, onChange, wrong = false }: { port: PublicPort; on: boolean; onChange: (on: boolean) => void; wrong?: boolean }) {
+  const { t, locale } = useI18n();
+  const words = ackText(port, locale);
+  if (words === "") return null;
+  return (
+    <div className={wrong ? "gp-tick bad-tick" : "gp-tick"}>
+      <Tick on={on} onChange={onChange} label={t("g.ack", { text: words })} />
+      {wrong ? <p className="bad" role="alert">{t("g.ack.missing")}</p> : null}
+    </div>
+  );
+}
+/** The last thing on the page: the sum on the button, and who is paid under it. */
+export function PayButton({ port, sum, busy, disabled = false, onPay }: { port: PublicPort; sum: number; busy: boolean; disabled?: boolean; onPay: () => void }) {
+  const { t, rich } = useI18n();
+  const f = useFormat();
+  const company = <bdi>{companyName(port)}</bdi>;
+  return (
+    <div className="col gp-pay">
+      <Btn kind="main" size="big" wide busy={busy} disabled={disabled} onClick={onPay}>{busy ? t(sum > 0 ? "g.pay.opening" : "g.pay.booking") : sum > 0 ? t("g.pay.go", { m: f.money(sum) }) : t("g.pay.free")}</Btn>
+      <p className="sm">{rich(sum > 0 ? "g.pay.who" : "g.pay.nothing", { company })} {rich("g.pay.terms", { terms: <To view="legal" rest="terms">{t("legal.terms")}</To> })}</p>
+    </div>
+  );
+}
+/** A sum as Adminium worked it out: its lines, what a code took off, and what is left to pay. */
+export function Money({ lines, discount, total, note, label }: { lines: readonly SumRow[]; discount: number; total: number; note?: ReactNode; label?: ReactNode }) {
+  const { t } = useI18n();
+  return <Sum rows={[...lines, ...(discount > 0 ? [{ label: t("g.sum.code"), amount: -discount }] : [])]} total={total} totalLabel={label ?? (discount > 0 ? t("g.sum.toPay") : t("party.total"))} note={note ?? t("party.taxIn")} />;
+}
+export const vatFree = (port: PublicPort): boolean => yes(port.company()["small_trader"]);
+export const amount = (v: unknown): number => num(v) ?? 0;

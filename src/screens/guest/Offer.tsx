@@ -1,6 +1,111 @@
-/** Your offer. */
-import { GuestUnbuilt } from "../../components/GuestUnbuilt.tsx";
+/** An offer the office made for a group: the price for all of them, how long it stands, and two ways to pay. The page names nobody: a link can be sent on. */
+import { useEffect, useState } from "react";
 
-export default function Offer() {
-  return <GuestUnbuilt title="guest.offer" />;
+import type { GuestProps } from "../../app/guestScreens.ts";
+import { Failed, useSaving } from "../../components/saving.tsx";
+import { StateChip } from "../../components/tour.tsx";
+import { Btn, Icon, Say } from "../../components/ui.tsx";
+import { at, calledOff, cutsIn, stateOf, wantsNames } from "../../data/public/booking.ts";
+import type { PublicPort } from "../../data/public/port.ts";
+import { num, str, yes } from "../../data/rows.ts";
+import { useI18n } from "../../i18n/index.tsx";
+import { useFormat } from "../../i18n/useFormat.tsx";
+import { goCustomer } from "../../state/customer.ts";
+import { createStore, useStore } from "../../state/store.ts";
+import { useAsync } from "../../state/useAsync.ts";
+import { Names } from "./Booking.tsx";
+import { checkout, linkProps, toPay } from "./checkout.ts";
+import { IntoCalendar, OwnBooking, OwnSky, paidOf, seatsOf, Transfer, type Own } from "./ownBooking.tsx";
+import { Ask, Bullets, CallUs, Page, Sect, To, useNow } from "./parts.tsx";
+import { Acknowledge, GoodToKnow, PayButton } from "./pay.tsx";
+import { ackText } from "./words.ts";
+
+export default function OfferPage({ port }: GuestProps) {
+  const { t } = useI18n();
+  return <OwnBooking port={port} title={t("guest.offer")} back={false} every={15_000}>{(own) => <Shown key={own.b.id} port={port} own={own} />}</OwnBooking>;
+}
+/** The price somebody has looked at, by booking: another one since then is said before it is paid. */
+const looked = createStore<Record<string, { price: number; seats: number }>>({});
+
+function Shown({ port, own }: { port: PublicPort; own: Own }) {
+  const { t, rich, locale } = useI18n();
+  const f = useFormat();
+  const now = useNow(port);
+  const saving = useSaving();
+  const online = useAsync(() => port.canPay(), [port]);
+  const { away, link } = useStore(checkout, (s) => s);
+  const before = useStore(looked, (s) => s[own.b.id]);
+  const [ack, setAck] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const { b } = own;
+  const { row } = b;
+  const state = stateOf(b);
+  const price = num(row["due"]) ?? 0;
+  const seats = seatsOf(b);
+  const until = at(b, "offer_until");
+  useEffect(() => {
+    if (state === "offered" && looked.get()[b.id] === undefined) looked.set({ [b.id]: { price, seats } });
+  }, [state, b.id, price, seats]);
+  const title = t("g.offer.title", { tour: own.title });
+  const head = (chip?: string) => <OwnSky own={own} title={title} bare chip={chip === undefined ? undefined : <StateChip of="bookings" state={chip} />} />;
+  if (state === "awaiting_transfer")
+    return (
+      <Page head={head("awaiting_transfer")}>
+        <Say tone="info" icon="hourglass" title={t("g.owed")}>{until === null ? t("g.owed.sub") : rich("g.offer.hold", { d: <span className="d">{f.day(new Date(until).toISOString())}</span> })}</Say>
+        <Transfer port={port} own={own} />
+      </Page>
+    );
+  if (["booked", "moving"].includes(state) && !calledOff(row))
+    return (
+      <Page head={head("booked")}>
+        <p className="gp-strong">{t("g.offer.paid", { m: f.money(paidOf(b)) })}</p>
+        <p>{t("g.offer.paidSub")}</p>
+        <Btn wide onClick={() => goCustomer("booking")}>{t("g.offer.see")}</Btn>
+        <IntoCalendar own={own} port={port} />
+      </Page>
+    );
+  if (state !== "offered" || calledOff(row) || (until !== null && now >= until))
+    return (
+      <Page head={own.starts === "" ? undefined : head()}>
+        {own.starts === "" ? <h1>{t("guest.offer")}</h1> : null}
+        <Say tone="danger" icon="clock" title={until === null ? t("g.offer.over") : rich("g.offer.ended", { d: <span className="d">{f.day(new Date(until).toISOString())}</span> })}>{t("g.over.nothing")}</Say>
+        <p>{t("g.offer.askAgain")}</p>
+        {own.tour?.privateOk === true ? <To view="request" rest={own.tour.slug} className="btn p big w">{t("g.offer.again")}</To> : <CallUs port={port} wide />}
+      </Page>
+    );
+  const changed = before !== undefined && (before.price !== price || before.seats !== seats);
+  const needs = ackText(port, locale) !== "";
+  const press = (pay: () => Promise<void>) => {
+    setPressed(true);
+    if (needs && !ack) return void setTimeout(() => document.querySelector<HTMLElement>(".bad-tick input")?.focus(), 0);
+    void saving.run(async () => {
+      looked.set({ [b.id]: { price, seats } });
+      await pay();
+    });
+  };
+  const pay = () => press(async () => { await toPay(port, { id: b.id, doors: b.doors }, price); own.reload(); });
+  const transfer = () => press(async () => { await port.change(b.doors.booking, b.id, { state: "awaiting_transfer" }); own.reload(); });
+  const included = own.tour === null || own.tour.included.length === 0 ? null : <Sect title={t("g.offer.in")}><Bullets rows={own.tour.included.map((words) => ({ icon: "check", words }))} /></Sect>;
+  const url = link !== null && link.id === b.id ? link.url : null;
+  return (
+    <Page head={head("offered")} side={included ?? undefined}>
+      {changed ? <Say tone="warn" icon="info" title={t("g.offer.changed")}>{t("g.offer.was", { a: f.money(before.price), n: before.seats })}</Say> : null}
+      {away ? <Say tone="warn" icon="triangle-alert" title={t("g.away")} /> : null}
+      <section>
+        <p className="gp-huge">{f.money(price)}</p>
+        <p className="gp-strong">{t("g.offer.upTo", { n: seats })}</p>
+        <p className="sm mut">{t("party.taxIn")}</p>
+      </section>
+      {until === null ? null : <p className="gp-mail"><Icon name="clock" size={21} /><b className="grow">{rich("g.offer.until", { d: <span className="d">{f.when(new Date(until).toISOString())}</span> })}</b></p>}
+      {wantsNames(row) ? <Names port={port} own={own} /> : null}
+      <GoodToKnow port={port} cuts={cutsIn(b)} now={now} minimum={null} decideAt={null} onSite={own.tour?.onSite ?? ""} served={own.tour?.served ?? ""} />
+      <Acknowledge port={port} on={ack} onChange={setAck} wrong={pressed && needs && !ack} />
+      <Failed saving={saving} />
+      {online.status === "ready" && online.value ? (
+        url === null ? <PayButton port={port} sum={price} busy={saving.busy} onPay={pay} /> : <div className="col gp-pay"><a className="btn p big w" {...linkProps(url)}><Icon name="external-link" size={22} /><span>{t("g.pay.go", { m: f.money(price) })}</span></a><p className="sm">{t("g.pay.newTab")}</p></div>
+      ) : online.status === "ready" && !yes(row["transfer_ok"]) ? <Ask port={port} title={t("g.book.offline")}>{t("g.offer.payUs")}</Ask> : null}
+      {yes(row["transfer_ok"]) ? <Btn wide icon="landmark" disabled={saving.busy} onClick={transfer}>{t("g.offer.transfer")}</Btn> : null}
+      <p className="sm mut">{t("g.offer.ref", { ref: str(row["ref"]) ?? "" })}</p>
+    </Page>
+  );
 }
