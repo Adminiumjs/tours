@@ -1,8 +1,4 @@
 /* The desk: what is typed on the left, the sum and the one button on the right; under each other on a phone. */
-.ln .m-h {
-  margin-bottom: 8px;
-  font-size: 19px;
-}
 .ln .m-sell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 304px;
@@ -70,19 +66,12 @@
 .ln .m-start .t { font: 700 19px/1.2 var(--font-heading); }
 .ln .m-start.on { border-top-color: transparent; background: var(--accent); color: var(--accent-fg); }
 .ln .m-start:focus-visible { outline-offset: -5px; box-shadow: none; }
-.ln .m-none { padding: 18px 12px; color: var(--fg-muted); }
 .ln .m-counts > div + div { border-top: 1px solid var(--border-strong); }
 .ln .m-counts .count { border: 0; }
 .ln .m-sell .bad {
   margin-top: 6px;
   color: var(--danger);
   font-weight: 600;
-}
-.ln .m-two {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 12px;
 }
 .ln .m-more {
   display: flex;
@@ -91,7 +80,6 @@
   gap: 12px;
 }
 .ln .m-more .fld { width: min(260px, 100%); }
-.ln .m-receipt { width: min(260px, 100%); }
 .ln .m-tick { padding-top: 10px; }
 .ln .m-known {
   display: flex;
@@ -123,15 +111,6 @@
 .ln .m-sum .sum { margin-top: 12px; }
 .ln .m-read { line-height: 1.5; }
 .ln .m-clock { align-items: flex-start; gap: 10px; }
-.ln .m-links > li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 6px 0;
-  border-top: 1px solid var(--border-strong);
-}
-.ln .m-links button.bare { min-height: 44px; }
 @media (max-width: 899px) {
   .ln .m-sell { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .ln .m-right { position: static; }
@@ -140,7 +119,6 @@
   .ln .m-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .ln .m-day:nth-child(5) { border-inline-start: 0; }
   .ln .m-day:nth-child(n + 5) { border-top: 1px solid var(--border-strong); }
-  .ln .m-two { grid-template-columns: minmax(0, 1fr); }
   .ln .m-start { grid-template-columns: 58px minmax(0, 1fr) auto 20px; padding-inline: 8px; }
   .ln .m-jump b { flex-basis: 100%; }
   .ln .m-date { flex: 1; }

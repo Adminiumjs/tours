@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
+import "../money/shared.css";
 import "./desk.css";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
