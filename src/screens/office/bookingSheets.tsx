@@ -13,7 +13,7 @@ import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { confirm, takeAtTill } from "../../staff/ports/money.ts";
-import { cancelBooking, cancelByUs, cancelStep, changeParty, chooseFor, daysFor, letMoveUntil, linkAgain, mayMove, moveBooking, today, type BookingPage } from "../../staff/ports/office.ts";
+import { cancelBooking, cancelByUs, cancelStep, changeParty, changeWho, chooseFor, daysFor, letMoveUntil, linkAgain, mayMove, moveBooking, today, type BookingPage } from "../../staff/ports/office.ts";
 import { changed, tell } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Num, useTyped, whole } from "./fields.tsx";
@@ -213,7 +213,7 @@ function Who({ port, page, onClose }: Props) {
   const now: Row = { buyer_name: v.name.trim(), phone: orNull(v.phone), email: orNull(v.email), ...(locked ? {} : { language: v.language }) };
   const patch = Object.fromEntries(Object.entries(now).filter(([k, x]) => x !== (str(b[k]) ?? null)));
   return (
-    <Frame title={t("found.who")} label={t("common.save")} can={nameBad === undefined && mailOk && Object.keys(patch).length > 0} said={t("programs.saved")} onClose={onClose} run={() => port.update("bookings", String(b["id"]), patch, undefined, Object.fromEntries(Object.keys(patch).map((k) => [k, b[k] ?? null])))}>
+    <Frame title={t("found.who")} label={t("common.save")} can={nameBad === undefined && mailOk && Object.keys(patch).length > 0} said={t("programs.saved")} onClose={onClose} run={() => changeWho(port, b, patch)}>
       <TextField label={t("guides.name")} maxLength={120} autoComplete="off" value={v.name} error={nameBad} onChange={(e) => set({ name: e.target.value })} />
       <TextField label={t("guides.phone")} type="tel" maxLength={40} autoComplete="off" value={v.phone} onChange={(e) => set({ phone: e.target.value })} />
       <TextField label={t("guides.mail")} type="email" maxLength={254} autoComplete="off" value={v.email} error={mailOk ? undefined : t("guides.mailBad")} onChange={(e) => set({ email: e.target.value })} />

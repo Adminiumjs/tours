@@ -290,6 +290,17 @@ export async function addHelper(port: StaffPort, departure: string, guide: Row):
 }
 export const removeHelper = (port: StaffPort, helper: string): Promise<void> => port.remove("departure_guides", helper);
 export const writeNote = (port: StaffPort, departure: string, text: string): Promise<Row> => port.save("departure_notes", { departure_id: departure, text });
+/** The guest on file under an address, put there when nobody is; one with a phone alone gets a row of their own. */
+async function guestOnFile(port: StaffPort, b: Row): Promise<Row> {
+  const email = str(b["email"])?.trim().toLowerCase() ?? null;
+  const find = async (): Promise<Row | undefined> => (email === null ? undefined : (await port.rows("customers", { where: [eq("email", email)], limit: 1 }))[0]);
+  return (await find()) ?? (await port.save("customers", { email, name: b["buyer_name"], phone: str(b["phone"]), language: b["language"] }).catch(async (error: unknown) => {
+    // Somebody else put them there a moment ago.
+    const there = await find();
+    if (there === undefined) throw error;
+    return there;
+  }));
+}
 /**
  * Whoever was booked at the desk is on no list of guests, and a message to a whole tour goes to the guests on file: those
  * parties are put on file first, under their address, or under their phone where that is all there is.
@@ -297,18 +308,21 @@ export const writeNote = (port: StaffPort, departure: string, text: string): Pro
 export async function putOnFile(port: StaffPort, departure: string): Promise<void> {
   if (!port.me().can("customers", "create")) return;
   const parties = await port.rows("bookings", { where: [eq("departure_id", departure), among("state", ["offered", "awaiting_transfer", "booked", "moving"])] });
-  for (const b of parties) {
-    const [email, phone] = [str(b["email"])?.trim().toLowerCase() ?? null, str(b["phone"])];
-    if (idOf(b["customer_id"]) !== null || (email === null && phone === null)) continue;
-    const find = async (): Promise<Row | undefined> => (email === null ? undefined : (await port.rows("customers", { where: [eq("email", email)], limit: 1 }))[0]);
-    const guest = (await find()) ?? (await port.save("customers", { email, name: b["buyer_name"], phone, language: b["language"] }).catch(async (error: unknown) => {
-      // Somebody else put them there a moment ago.
-      const there = await find();
-      if (there === undefined) throw error;
-      return there;
-    }));
-    await port.update("bookings", String(b["id"]), { customer_id: guest["id"] });
-  }
+  for (const b of parties) if (idOf(b["customer_id"]) === null && (str(b["email"]) !== null || str(b["phone"]) !== null)) await port.update("bookings", String(b["id"]), { customer_id: (await guestOnFile(port, b))["id"] });
+}
+/**
+ * Another name, phone, address or language of a party. Adminium writes to the guest on file, so a booking with a new address
+ * belongs to the guest of that address from then on, and whoever read the old one sees it no longer.
+ */
+export async function changeWho(port: StaffPort, booking: Row, patch: Row): Promise<Row> {
+  const id = String(booking["id"]);
+  const seen = Object.fromEntries(Object.keys(patch).map((k) => [k, booking[k] ?? null]));
+  const now = await port.update("bookings", id, patch, undefined, seen);
+  const guest = idOf(booking["customer_id"]);
+  if ("email" in patch) return str(patch["email"]) === null && guest === null ? now : port.update("bookings", id, { customer_id: str(patch["email"]) === null ? null : (await guestOnFile(port, { ...booking, ...patch }))["id"] });
+  const theirs = Object.fromEntries(Object.entries(patch).filter(([k]) => k === "phone" || k === "language"));
+  if (guest !== null && Object.keys(theirs).length > 0) await port.update("customers", guest, theirs);
+  return now;
 }
 /** One message to everybody booked. It goes out once, each party's copy by Adminium. */
 export async function writeToAll(port: StaffPort, tour: Row, subject: string, body: string, byText: boolean): Promise<Row> {

@@ -13,7 +13,7 @@ import { needsOf } from "../screens/office/needs.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
 import {
-  addHelper, anotherSupplier, answerFor, askAgain, askSupplier, cancelBooking, cancelByUs, cancelStep, changeParty, changeWeekly, copyProgram, daysFor, endWeekly, fillAhead, fillParts, findBookings, giveTo, handOver, lastToLead,
+  addHelper, anotherSupplier, answerFor, askAgain, askSupplier, cancelBooking, cancelByUs, cancelStep, changeParty, changeWeekly, changeWho, copyProgram, daysFor, endWeekly, fillAhead, fillParts, findBookings, giveTo, handOver, lastToLead,
   letMoveUntil, linkAgain, makeWeekly, mayMove, moveBooking, moveTour, ordersOf, partsAhead, putOnSale, readBooking, readPlan, readProgram, readToday, readTour, saveDeparture, savePrices, saveText, saveUnderSlug, setAway, setLeads,
   swapGuides, today, toursOfSlots, writeNote, writeToAll,
 } from "../staff/ports/office.ts";
@@ -285,6 +285,16 @@ for (const [engine, there] of ENGINES)
       const party = await co.booked(await co.departure(5 * 24), { adults: 2 });
       const ours = await cancelByUs(ports.office, (await ports.office.row("bookings", id(party)))!, 50);
       expect([ours["state"], Number(ours["kept_total"]), Number(ours["give_back"])]).toEqual(["cancelled_by_us", 38, 38]);
+    });
+
+    it("a wrong address is put right: the next mail goes to the new one, and the old one opens nothing more", async () => {
+      const party = await co.guestBooked(await co.departure(4 * 24 + 3), { adults: 1 });
+      const right = `right.${engine}@day-guests.dev`;
+      const now = await changeWho(ports.desk, (await ports.desk.row("bookings", String(party.id)))!, { email: right, phone: "0170 0000 13" });
+      expect([now["email"], now["phone"]]).toEqual([right, "0170 0000 13"]);
+      await linkAgain(ports.desk, String(party.id));
+      await co.until(async () => ((await co.mails(right)).length > 0 ? true : undefined), "the mail to the new address", 120_000, 1_000);
+      expect(await (await co.guest(party.email)).list("my_bookings")).toEqual([]);
     });
 
     it("writes to everybody of a tour once", async () => {
