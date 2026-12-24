@@ -111,6 +111,7 @@
   "back.mistake": "Called off by mistake?",
   "back.untilBooked": "Nobody had booked. You can put it back on.",
   "back.can": "You can put it back on. Whoever has not chosen yet is on it again.",
+  "back.allGone": "You can put it back on. Everybody has chosen already, so nobody is on it again.",
   "back.wait": "It can go back on as soon as everybody has been asked, in about ten minutes.",
   "back.do": "Put it back on",
   "back.not": "Leave it called off",

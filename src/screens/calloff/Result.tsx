@@ -149,7 +149,7 @@ function Answered({ port, o, onHold }: { port: StaffPort; o: OffTour; onHold: (o
         <Say tone="warn" icon="users" title={t("back.stuck", { n: stuck.length })} act={<Btn kind="main" onClick={() => setBack(true)}>{t("back.goOn")}</Btn>}>{t("back.stuckSub")}</Say>
       ) : !ahead || o.tour["state"] !== "called_off" ? null : (
         <Sect title={t("back.mistake")}>
-          <p className="c-in">{plan.ready ? t(plan.stay.length + plan.gone.length === 0 ? "back.untilBooked" : "back.can") : t("back.wait")}</p>
+          <p className="c-in">{plan.ready ? t(plan.stay.length > 0 ? "back.can" : plan.gone.length > 0 ? "back.allGone" : "back.untilBooked") : t("back.wait")}</p>
           <div className="c-acts c-in"><Btn icon="undo-2" disabled={!plan.ready} onClick={() => setBack(true)}>{t("back.do")}</Btn></div>
         </Sect>
       )}
