@@ -91,6 +91,19 @@ export const toursBetween = (port: StaffPort, from: string, to: string): Promise
 export const today = (port: StaffPort): string => dayIn(new Date(port.now()).toISOString(), port.zone());
 /** Another guide, or none; refused (`BOOKING_TAKEN`) when they lead another tour then. */
 export const giveTo = (port: StaffPort, departure: string, guide: string | null, seen?: Row): Promise<Row> => port.update("departures", departure, { guide_id: guide }, undefined, seen);
+/**
+ * A booking to another day. Adminium lets the tour change only while the booking is being moved, before the save and after
+ * it, so it is three saves; the place is taken by the second, and one that stops half way is booked by itself within minutes.
+ */
+export async function moveBooking(port: StaffPort, booking: string, departure: string): Promise<Row> {
+  await port.update("bookings", booking, { state: "moving" });
+  try {
+    await port.update("bookings", booking, { departure_id: departure });
+  } finally {
+    await port.update("bookings", booking, { state: "booked" });
+  }
+  return (await port.row("bookings", booking))!;
+}
 /** Who may lead tours in this app at all, tied to the account they sign in with. */
 export const tieSignIn = (port: StaffPort, guide: string, account: string | null): Promise<Row> => port.update("guides", guide, { user_id: account });
 /** Asks a supplier: Adminium writes them, with a link of its own. */

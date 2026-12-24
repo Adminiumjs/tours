@@ -1,7 +1,7 @@
 /**
- * DRAFTS OF THE LEGAL TEXTS A SHOP HAS TO WRITE. NOT LEGAL ADVICE, AND READ BY NO LAWYER YET. The owner copies one into
- * Admin, Legal texts, changes it to what the shop really does, and has it read before it is published. The app never
- * publishes one, and no customer sees one. `{hole}` is filled from the shop's settings; a bracket `[…]` is for the owner.
+ * DRAFTS OF THE LEGAL TEXTS A COMPANY HAS TO WRITE. NOT LEGAL ADVICE. The owner copies one into
+ * Admin, Legal texts, changes it to what the company really does, and has it read before it is published. The app never
+ * publishes one, and no guest sees one. `{hole}` is filled from the company's settings; a bracket `[…]` is for the owner.
  */
 export type DraftKind = "legal_notice" | "privacy" | "terms" | "accessibility";
 export interface Draft {

@@ -54,7 +54,8 @@ for (const [engine, there] of ENGINES)
       // Another guest moves meanwhile, and takes the new day's times.
       const next = await co.departure(200);
       ok(await moving.page.change(refOf("own_booking"), moving.id, { state: "moving" }));
-      ok(await moving.page.change(refOf("own_booking"), moving.id, { state: "booked", departure_id: next["id"] }));
+      ok(await moving.page.change(refOf("own_booking"), moving.id, { departure_id: next["id"] }));
+      ok(await moving.page.change(refOf("own_booking"), moving.id, { state: "booked" }));
       const moved = await co.row("bookings", moving.id);
       expect([moved["starts_at"], moved["free_until"]].map((t) => Date.parse(String(t)))).toEqual([next["starts_at"], next["free_until"]].map((t) => Date.parse(String(t))));
     }, 45 * MINUTE);

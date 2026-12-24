@@ -1,6 +1,6 @@
 /**
  * What Adminium works out on a row (a copy, a formula, a total), worked out for the sample from the manifest's own rules, so
- * the made-up shop adds up as a real one does. Only the parts of the rules this app uses are here; an unknown one throws.
+ * the made-up company adds up as a real one does. Only the parts of the rules this app uses are here; an unknown one throws.
  */
 import type { Column, Table } from "../manifest/columns.ts";
 import { groupBy, type Row } from "./rows.ts";

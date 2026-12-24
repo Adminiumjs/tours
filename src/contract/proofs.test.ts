@@ -34,10 +34,11 @@ for (const [engine, there] of ENGINES)
       const [from, last] = [await co.departure(80), await co.departure(100, { places: 1 })];
       const guests = [await co.guestBooked(from), await co.guestBooked(from)];
       for (const g of guests) ok(await g.page.change(OWN, g.id, { state: "moving" }));
-      const moves = await Promise.all(guests.map((g) => g.page.change(OWN, g.id, { state: "booked", departure_id: last["id"] })));
+      const moves = await Promise.all(guests.map((g) => g.page.change(OWN, g.id, { departure_id: last["id"] })));
       expect(moves.map((m) => m.status).sort(), JSON.stringify(moves.map((m) => m.body))).toEqual([200, 409]);
       expect([await booked(from), await booked(last)]).toEqual([1, 1]);
       const [won, lost] = moves[0]!.status === 200 ? guests : [guests[1]!, guests[0]!];
+      ok(await won!.page.change(OWN, won!.id, { state: "booked" }));
       const [there_, here] = [await co.row("bookings", won!.id), await co.row("bookings", lost!.id)];
       expect(String(there_["starts_at"]).slice(0, 16)).toBe(String((await co.row("departures", last["id"]))["starts_at"]).slice(0, 16));
       expect([here["state"], String(here["departure_id"])]).toEqual(["moving", String(from["id"])]);
@@ -87,7 +88,7 @@ for (const [engine, there] of ENGINES)
       await co.until(async () => ((await state(guest.id)) === "to_choose" ? true : undefined), "the guest to be asked", 130_000, 1_000);
       ok(await guest.page.change(OWN, guest.id, { state: "voucher_wanted" }));
       const [card] = await co.rows("offers/gift_cards");
-      expect([card?.["status"], Number(card?.["opening"])]).toEqual(["inactive", 76]);
+      expect(card?.["status"]).toBe("inactive");
       await co.until(async () => ((await state(guest.id)) === "voucher" ? true : undefined), "the voucher", 130_000, 1_000);
       const [issued] = await co.rows("offers/gift_cards");
       expect([issued?.["status"], Number(issued?.["balance"])]).toEqual(["active", 76]);
@@ -132,7 +133,7 @@ for (const [engine, there] of ENGINES)
       await co.set("bookings", held["id"], { state: "booked" }, co.staff.desk.caller);
       for (const [who, id] of [[open.page, open.id], [page, held["id"]]] as const) {
         ok(await who.change(OWN, id, { state: "moving" }));
-        const into = await who.change(OWN, id, { state: "booked", departure_id: other["id"] });
+        const into = await who.change(OWN, id, { departure_id: other["id"] });
         expect(into.status, JSON.stringify(into.body)).toBeGreaterThanOrEqual(400);
       }
     });

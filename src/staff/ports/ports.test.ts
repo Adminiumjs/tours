@@ -9,7 +9,7 @@ import { answersOf, callOff, goAhead, toDecide } from "./calloff.ts";
 import { leftOver, stepsDone } from "./figures.ts";
 import { countIn, guestList, myTours, takeBack } from "./guide.ts";
 import { confirm, holdAtDesk, takeAtTill } from "./money.ts";
-import { fillParts, giveTo, lackingIn, putOnSale, saveDeparture, saveProgram, toursBetween } from "./office.ts";
+import { fillParts, giveTo, lackingIn, moveBooking, putOnSale, saveDeparture, saveProgram, toursBetween } from "./office.ts";
 
 const open = () => {
   const world = sampleWorld();
@@ -37,6 +37,17 @@ describe("the office", () => {
     const [morning] = await toursBetween(port, "2027-06-15", "2027-06-15");
     const same = await saveDeparture(port, { program, day: "2027-06-15", starts: "10:30", language: "en-US" });
     expect(await why(giveTo(port, String(same["id"]), String(morning!["guide_id"])))).toBe("BOOKING_TAKEN");
+  });
+  it("moves a party to another day, and leaves it where it was when that one is full", async () => {
+    const { world, as } = open();
+    const port = as("ole");
+    const booking = world.rows.get("bookings")!.find((b) => b["buyer_name"] === "Uwe Kahl")!;
+    const [there] = await toursBetween(port, "2027-06-17", "2027-06-17").then((list) => list.filter((t) => t["title"] === "Fjord trip with fish rolls"));
+    expect(await moveBooking(port, String(booking["id"]), String(there!["id"]))).toMatchObject({ state: "booked", departure_id: there!["id"], starts_at: there!["starts_at"] });
+    const [full] = await toursBetween(port, "2027-06-19", "2027-06-19").then((list) => list.filter((t) => t["title"] === "Fjord trip with fish rolls"));
+    await port.update("departures", String(full!["id"]), { places: num(full!["booked"]) });
+    expect(await why(moveBooking(port, String(booking["id"]), String(full!["id"])))).toBe("CAPACITY_FULL");
+    expect(await port.row("bookings", String(booking["id"]))).toMatchObject({ state: "booked", departure_id: there!["id"] });
   });
   it("decides the tour with six of eight, either way", async () => {
     const [go, off] = [open().as("ole"), open().as("ole")];

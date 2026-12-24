@@ -457,13 +457,13 @@ export class World {
     }
     for (const set of t.unique ?? []) if (!set.some((c) => empty(row[c])) && others.some((r) => set.every((c) => alike(r[c], row[c])))) invalid(set.at(-1)!, "taken");
   }
-  /** A column that changes only while another says so, before and after. */
+  /** A column that changes only while another says so, before the change and as it leaves the row: a new day first, then the move back. */
   private guarded(t: Table, before: Row | null, row: Row): void {
     if (before === null) return;
     for (const c of t.columns) {
       const guards = c.rules?.["changes"] as { while: { column: string; in: unknown[] } }[] | undefined;
       if (guards === undefined || alike(before[c.ref], row[c.ref])) continue;
-      for (const { while: w } of guards) if (!w.in.some((v) => alike(v, before[w.column]))) refuse(403, "COLUMN_FORBIDDEN", `${c.ref} no longer changes.`, { table: t.ref, column: c.ref });
+      for (const { while: w } of guards) if (![before, row].every((r) => w.in.some((v) => alike(v, r[w.column])))) refuse(403, "COLUMN_FORBIDDEN", `${c.ref} no longer changes.`, { table: t.ref, column: c.ref });
     }
   }
   /** The places and the time a row takes. */

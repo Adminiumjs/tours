@@ -1,9 +1,9 @@
 /**
- * A label read by the camera: its picture in a video, looked at for a QR code several times a second. Where the browser
+ * A ticket read by the camera: its picture in a video, looked at for a QR code several times a second. Where the browser
  * reads QR codes itself (`BarcodeDetector`), that; elsewhere a small reader loaded the first time it is needed, so the
  * rest of the staff screens never carry it.
  *
- * A label holds its job's number and nothing else.
+ * A ticket holds the booking's code and nothing else.
  */
 
 export type CameraProblem = "blocked" | "none";

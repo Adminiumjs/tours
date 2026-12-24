@@ -1,7 +1,7 @@
 /**
  * The contract's Adminium: the BUILT server of an Adminium checkout (`ADMINIUM_REPO`), booted by its own e2e script on one
  * engine, and this repo's `manifest.json` and sample packed as an operator uploads them. Everything is spoken over HTTP,
- * as the dashboard and the shop's screens speak it: nothing reaches into the server's modules. Tests only.
+ * as the dashboard and the app's screens speak it: nothing reaches into the server's modules. Tests only.
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
@@ -105,7 +105,7 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
   return { ...bundle(files), key: manifest.key, version };
 }
 
-/** The example skin as a shop uploads its own; `edit` changes `skin.json` first, and `key` names it another's. */
+/** The example skin as a company uploads its own; `edit` changes `skin.json` first, and `key` names it another's. */
 export function skinBundle(options: { key?: string; edit?: (skin: { slots: Record<string, { c: unknown[] }> }) => void } = {}): Bundle {
   const at = join(REPO, "skins", "harbour");
   const manifest = JSON.parse(readFileSync(join(at, "manifest.json"), "utf8")) as { key: string; version: string; addOn: { skin: { assets: string[] } } };
