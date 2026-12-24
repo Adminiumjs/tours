@@ -183,6 +183,7 @@ for (const [engine, there] of ENGINES)
       const mira = await co.make("guides", { name: "Mira Tests", languages: ["en"], pay_tour: "45.00" });
       const bare = await co.departure(6, { guide_id: mira["id"] });
       await co.booked(bare, { adults: 2 });
+      await co.set("departures", bare["id"], { state: "going" });
       await co.later(Date.parse(String(bare["ends_at"])) + 25 * HOUR);
       const closed = await co.until(async () => { const now = await co.row("departures", bare["id"]); return now["state"] === "settled" ? now : undefined; }, "the tour to be closed", 200_000, 1_000);
       expect([num(closed["pay_waits"]), num(closed["code_due"]), num(closed["pay"])]).toEqual([1, 0, 45]);
@@ -196,10 +197,13 @@ for (const [engine, there] of ENGINES)
       await co.make("earnings/payees", { name: "Mira Tests", kind: "other", code: "MIRA" });
       const payee = (await payees(owner))!.find((p) => p["code"] === "MIRA")!;
       await owner.update("guides", String(mira["id"]), { payee_id: String(payee["id"]), payee_code: payee["code"] });
-      await co.until(async () => ((await co.row("departures", bare["id"]))["late_code"] === payee["code"] ? true : undefined), "the pay to go out", 200_000, 1_000);
+      // The rule looks every five minutes.
+      expect(await co.until(async () => (num((await co.row("departures", bare["id"]))["code_due"]) === 1 ? 1 : undefined), "the code to reach the tour", 30_000, 500)).toBe(1);
+      await co.later(co.now() + 6 * 60_000);
+      await co.until(async () => ((await co.row("departures", bare["id"]))["late_code"] === payee["code"] ? true : undefined), "the pay to go out", 100_000, 1_000);
       expect((await paid()).length).toBe(1);
       await co.later(co.now() + HOUR);
       expect((await paid()).length).toBe(1);
       expect((await readToday(office)).unpaid).toEqual([]);
-    });
+    }, 600_000);
   });

@@ -1,6 +1,6 @@
 /** What a guide does on the way: their tours, who comes, who is here. Every screen of the guide saves through here. */
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import type { StaffPort } from "../port.ts";
+import { refusalOf, type StaffPort } from "../port.ts";
 
 /** Their own tours from now on; Adminium gives a guide no others. */
 export const myTours = (port: StaffPort): Promise<Row[]> => port.rows("departures", { where: [{ column: "ends_at", op: "gte", value: new Date(port.now() - 24 * 3_600_000).toISOString() }], order: "starts_at.asc" });
@@ -56,9 +56,17 @@ const sum = (ticks: readonly Row[]): number => ticks.reduce((n, a) => n + (num(a
  * people back.
  *
  * Sent again after a lost answer it finds its own work done. Two phones in the same second both write: then the later of
- * the two takes back what is too much.
+ * the two takes back what is too much. A tick that the other one changed under our hands: the party is read again.
  */
-export async function bringTo(port: StaffPort, { booking, people, seen }: Count, clientKey: string, at?: number): Promise<number> {
+export async function bringTo(port: StaffPort, count: Count, clientKey: string, at?: number): Promise<number> {
+  for (let tries = 0; ; tries += 1)
+    try {
+      return await bringOnce(port, count, clientKey, at);
+    } catch (error) {
+      if (tries === 2 || refusalOf(error)?.code !== "ROW_CHANGED") throw error;
+    }
+}
+async function bringOnce(port: StaffPort, { booking, people, seen }: Count, clientKey: string, at?: number): Promise<number> {
   const before = await ticksOf(port, booking);
   let here = sum(before);
   const target = people < seen && here <= seen ? people : Math.max(people, here);

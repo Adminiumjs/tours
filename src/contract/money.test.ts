@@ -142,7 +142,11 @@ for (const [engine, there] of ENGINES)
     });
     it("lunch for eight, a bus for each twenty, a boat at one price for all", async () => {
       const tour = await departure(105);
-      const part = (values: Row) => co.make("departure_parts", { departure_id: tour["id"], people: 8, ...values }, undefined, co.staff.office.caller);
+      // Asked for so many: that is the number they are paid for.
+      const part = async ({ people = 8, ...values }: Row) => {
+        const made = await co.make("departure_parts", { departure_id: tour["id"], state: "to_ask", ...values }, undefined, co.staff.office.caller);
+        return co.set("departure_parts", made["id"], { state: "asked", people }, co.staff.office.caller);
+      };
       const lunch = await part({ title: "Lunch", kind: "food", cost_basis: "person", cost: "14.00" });
       const bus = await part({ title: "Bus", kind: "transport", cost_basis: "group", group_of: 20, cost: "300.00", people: 45 });
       expect([...sums(lunch, "cost_now"), ...sums(bus, "cost_now")]).toEqual([112, 900]);
