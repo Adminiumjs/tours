@@ -1,0 +1,27 @@
+/* The supplier's page: one question in big words, two answers of the same size, the rest is up to them. */
+.ln .s-part { display: grid; align-content: start; gap: 22px; padding-top: 0; }
+.ln .s-part > .s-ask { margin-inline: -16px; padding: 18px 16px 20px; }
+.ln .s-part .s-lead { font-size: 18px; }
+.ln .s-part h1 { padding: 6px 0 10px; font-size: 38px; line-height: 1.1; overflow-wrap: anywhere; }
+.ln .s-part .off h1 { text-decoration: line-through; }
+.ln .s-part .s-when { font-size: 21px; font-weight: 700; line-height: 1.35; }
+.ln .s-part .s-note { padding-top: 10px; font-size: 18px; white-space: pre-line; }
+.ln .s-part .s-body { display: grid; gap: 20px; }
+.ln .s-part .s-body > h2 { font-size: 26px; }
+.ln .s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ln .s-two > button { min-height: 84px; padding: 8px; background: var(--surface); border: 2px solid var(--border-control); border-radius: 12px; color: var(--fg); font-size: 19px; font-weight: 700; line-height: 1.25; }
+.ln .s-two > button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.ln .s-more { display: grid; gap: 16px; }
+.ln .s-more > h2 { font-size: 21px; }
+.ln .s-more input { min-height: 56px; }
+.ln .s-pills > .row > button { flex: 1; min-height: 52px; }
+.ln .s-said { display: grid; justify-items: start; gap: 12px; padding-top: 34px; font-size: 19px; }
+.ln .s-said > svg { color: var(--pos); }
+.ln .s-said > h1 { padding: 0; font-size: 28px; }
+.ln .s-said > .mut { font-size: 17px; }
+@media (min-width: 1000px) {
+  .ln .s-part { padding-top: 48px; }
+  .ln .s-part:has(.s-ask) { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); align-items: start; gap: 64px; }
+  .ln .s-part > .s-ask { margin: 0; padding: 30px 34px; }
+  .ln .s-part .s-ask h1 { font-size: 52px; }
+}
