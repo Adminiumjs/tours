@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { ALL_DOORS, keyOf, refOf, type Door, type KeyName } from "../data/public/doors.ts";
 import { companyOn, HOUR, ok, why, type Row } from "../testing/company.ts";
+import { newKey } from "../staff/port.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 /** Which doors each of them may read a row at, by the key their page holds. Every other door answers nothing. */
@@ -82,6 +83,27 @@ for (const [engine, there] of ENGINES)
         expect((await page.rows("own_booking")).map((b) => b["id"])).toEqual([String(guest.id)]);
         await co.later(co.now() + 1 * HOUR);
         expect(await page.change("own_booking", String(guest.id), { state: "moving" })).toMatchObject({ state: "moving" });
+      });
+    });
+    it("books, moves and leaves the list through the port the pages use", async () => {
+      const [day, next] = [await co.departure(96), await co.departure(120)];
+      await co.inBrowser(async (page) => {
+        const values = { program_id: day["program_id"], departure_id: day["id"], buyer_name: "Lee Tan", email: `port.${engine}@day-guests.dev`, language: "en-US", seats: 2, acknowledged: true };
+        const children = { booking_lines: [{ price_id: co.at.adult["id"], qty: 2 }] };
+        expect(Number((await page.quote("book", values, children)).row["total"])).toBe(76);
+        const made = await page.make("book", values, { children, expect: "76.00", clientKey: newKey() });
+        expect([made.row["state"], made.token === null, page.holds("link")]).toEqual(["held", false, true]);
+        const id = String(made.row["id"]);
+        await co.pays({ id });
+        await co.set("bookings", id, { state: "booked" }, co.staff.desk.caller);
+        for (const step of [{ state: "moving" }, { departure_id: next["id"] }, { state: "booked" }]) await page.change("own_booking", id, step);
+        expect((await page.rows("own_booking"))[0]).toMatchObject({ id, state: "booked", departure_id: String(next["id"]) });
+        const waits = await page.make("join_list", { departure_id: day["id"], email: `port.${engine}@day-guests.dev`, name: "Lee Tan", language: "en-US", seats: 1 });
+        // The way back to the place on the list is in the mail alone.
+        expect([waits.token, page.holds("waiting")]).toEqual([null, false]);
+        expect(await page.open("waiting", await link("waitlist", waits.row["id"]))).toBe(true);
+        const [place] = await page.rows("place_on_list");
+        expect(await page.change("place_on_list", String(place!["id"]), { state: "left" })).toMatchObject({ state: "left" });
       });
     });
     it("answers a wrong link like one that never was", async () => {
