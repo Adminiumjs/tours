@@ -250,3 +250,73 @@
   .ln .w-picks { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; }
   .ln .o-week .p-head > .btn:not(.sq) { flex-basis: 100%; }
 }
+
+/* ── one tour ── */
+.ln .o-tour .p-head {
+  padding: 14px var(--pad) 0;
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+}
+.ln .o-tour .p-head :is(.btn.q, .sub-line) { color: var(--accent-2-fg); }
+.ln .o-tour .p-head h1 { order: 5; flex: 1 0 100%; font-size: 32px; }
+.ln .o-tour .p-head > .btn.q:first-child { margin-inline-start: -10px; }
+.ln .o-tour .p-head .sub-line { order: 0; flex-basis: auto; }
+.ln .o-tour .p-head > .grow { display: block; }
+.ln .o-sky {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 56px;
+  margin: -18px calc(-1 * var(--pad)) 0;
+  padding: 10px var(--pad) 22px;
+}
+.ln .o-sky .t { font-size: 28px; }
+.ln .o-sky .line .where { padding-top: 4px; }
+.ln .o-sky dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; align-items: center; }
+.ln .o-sky dt { font-weight: 700; }
+.ln .o-sky dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-width: 0; }
+.ln .o-link { min-height: 44px; padding: 0 2px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ln .o-many { font: 800 24px/1 var(--font-heading); white-space: nowrap; }
+.ln .o-sky .o-many .t { font-size: 56px; }
+.ln .o-doing:empty { display: none; }
+.ln .o-two-cols { display: grid; grid-template-columns: minmax(0, 1fr) 480px; align-items: start; gap: 64px; }
+.ln .o-col { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.ln .o-guests .tbl th { padding-top: 9px; }
+.ln .o-guests .tbl td { padding-block: 0; height: 46px; }
+.ln .o-guests .tbl td:has(br) { padding-block: 6px; }
+.ln .o-name { padding-block: 12px; color: inherit; font-weight: 700; text-decoration: none; }
+.ln .o-name:hover { text-decoration: underline; }
+.ln .o-row { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; }
+.ln .o-kept { padding-top: 10px; }
+.ln .o-notes-in > li { padding: 12px 0; overflow-wrap: anywhere; white-space: pre-line; }
+.ln .o-notes-in > li + li, .ln .o-parts > li + li { border-top: 1px solid var(--border-strong); }
+.ln .o-part { display: grid; grid-template-columns: 1fr auto auto; align-items: start; gap: 6px 8px; padding: 12px 0; }
+.ln .o-part > .btn.sq { margin-block: -10px 0; }
+.ln .o-part > :is(.o-do, .say) { grid-column: 1 / -1; }
+.ln .o-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ln .o-do .grow { flex-basis: 180px; }
+.ln .o-money .rule { padding-top: 12px; }
+.ln .o-calls { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+@media (max-width: 1199px) {
+  .ln .o-two-cols { grid-template-columns: minmax(0, 1fr) 360px; gap: 36px; }
+  .ln .o-sky { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; column-gap: 28px; }
+}
+@media (max-width: 899px) {
+  .ln .o-tour .p-head { min-height: 0; padding: 6px 16px 0; }
+  .ln .o-tour .p-head h1 { order: 5; font-size: 26px; }
+  .ln .o-sky { grid-template-columns: minmax(0, 1fr); margin-top: -14px; padding-bottom: 16px; }
+  .ln .o-sky dt { align-self: start; padding-top: 1px; }
+  .ln .o-two-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* Guests, parts, money, notes, history: the order of the day, whatever column they stand in on a wide screen. */
+  .ln .o-two-cols { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+  .ln .o-two-cols > .o-col { display: contents; }
+  .ln .o-two-cols .o-notes { order: 2; }
+  .ln .o-two-cols .o-history { order: 3; }
+}
+/* A notice's buttons stand under its words where both do not fit beside each other. */
+.ln :is([class*="o-"], [class*="w-"]) .say { flex-wrap: wrap; }
+.ln :is([class*="o-"], [class*="w-"]) .say > :nth-child(2) { flex: 1 1 200px; min-width: 0; }
+@media print {
+  .ln .o-tour .p-head { display: flex; }
+  .ln .o-tour :is(.o-doing, .o-notes, .o-history, .o-money, .o-parts, .o-more, .say, .p-head .btn) { display: none; }
+}

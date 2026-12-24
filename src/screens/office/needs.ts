@@ -3,7 +3,7 @@ import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { instantIn } from "../../i18n/format.ts";
 import { nameOfTour, type Waiting } from "../../staff/ports/office.ts";
 import type { StaffPort } from "../../staff/port.ts";
-import { dayPart, firstName, isOn, nameOf, troublesOf, type Trouble } from "./plan.ts";
+import { dayPart, firstName, isOn, isSilent, nameOf, troublesOf, type Trouble } from "./plan.ts";
 
 export type Need =
   | { kind: "few"; at: number; tour: Row }
@@ -13,8 +13,6 @@ export type Need =
   | { kind: "silent" | "declined"; at: number; part: Row; tour: Row | null; supplier: string; phone: string | null }
   | { kind: "request"; at: number; request: Row }
   | { kind: "notMade"; at: number; refusal: Row; title: string };
-/** A supplier has three days to answer; after them somebody asks again, or calls. */
-const SILENT = 3 * 86_400_000;
 const at = (v: unknown): number => Date.parse(String(v));
 
 export function needsOf(port: StaffPort, w: Waiting, suppliers: readonly Row[]): Need[] {
@@ -49,7 +47,7 @@ export function needsOf(port: StaffPort, w: Waiting, suppliers: readonly Row[]):
     }
   for (const part of w.parts) {
     const no = part["state"] === "declined";
-    if (!no && !(str(part["asked_at"]) !== null && now - Math.max(at(part["asked_at"]), str(part["new_number_at"]) === null ? 0 : at(part["new_number_at"])) >= SILENT)) continue;
+    if (!no && !isSilent(part, now)) continue;
     const supplier = suppliers.find((s) => idOf(s["id"]) === idOf(part["supplier_id"]));
     out.push({ kind: no ? "declined" : "silent", at: at(part["starts_at"]), part, tour: tours.get(String(part["departure_id"])) ?? null, supplier: str(part["supplier_name"]) ?? str(supplier?.["name"]) ?? "", phone: str(supplier?.["phone"]) });
   }

@@ -212,3 +212,10 @@ export function amountTyped(text: string): string | null {
   const t = text.trim().replace(/\s/g, "").replace(/,(?=\d{1,2}$)/, ".");
   return /^\d{1,6}(\.\d{1,2})?$/.test(t) ? Number(t).toFixed(2) : null;
 }
+
+/** A supplier has three days to answer; after them somebody asks again, or calls. */
+const SILENT = 3 * 86_400_000;
+export function isSilent(part: Row, now: number): boolean {
+  const since = Math.max(...["asked_at", "new_number_at"].map((c) => Date.parse(String(part[c] ?? "")) || 0));
+  return part["state"] === "asked" && since > 0 && now - since >= SILENT;
+}

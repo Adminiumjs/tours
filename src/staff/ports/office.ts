@@ -223,12 +223,19 @@ export interface TourPage {
   helpers: Row[];
   broadcasts: Row[];
   suppliers: Row[];
+  place: Row | null;
   request: Row | null;
-  /** The messages of a call-off, by booking. */
+  /** The messages of a call-off and of a change of the day. */
   told: Row[];
   /** Where parties came from who were moved here, by the tour's id. */
   from: Row[];
   plan: Plan;
+}
+/** What costs by the head counts today's heads. Where a supplier was asked, the number they know stays until they get the new one. */
+function inStep(port: StaffPort, tour: Row, parts: Row[]): Promise<Row[]> {
+  const people = num(tour["booked"]) ?? 0;
+  if (!RUNNING.includes(String(tour["state"])) || !port.me().can("departure_parts", "update")) return Promise.resolve(parts);
+  return Promise.all(parts.map((p) => (["not_needed", "to_ask"].includes(String(p["state"])) && num(p["people"]) !== people ? port.update("departure_parts", String(p["id"]), { people }).catch(() => p) : p)));
 }
 export async function readTour(port: StaffPort, id: string): Promise<TourPage | null> {
   const tour = await port.row("departures", id);
@@ -246,11 +253,12 @@ export async function readTour(port: StaffPort, id: string): Promise<TourPage | 
     readPlan(port, day, day),
   ]);
   const cameFrom = idsOf(bookings.filter((b) => idOf(b["moving_from_id"]) !== id), "moving_from_id");
-  const [from, told] = await Promise.all([
+  const [from, told, places] = await Promise.all([
     cameFrom.length === 0 ? [] : port.rows("departures", { where: [among("id", cameFrom)] }),
-    tour["state"] === "called_off" && bookings.length > 0 ? readable(port, "messages", { where: [among("booking_id", idsOf(bookings)), among("kind", ["called_off", "called_off_text"])] }) : [],
+    bookings.length > 0 && (tour["state"] === "called_off" || cameFrom.length > 0) ? readable(port, "messages", { where: [among("booking_id", idsOf(bookings)), among("kind", ["called_off", "called_off_text", "moved"])] }) : [],
+    idOf(tour["meeting_point_id"]) === null ? [] : readable(port, "meeting_points", { where: [eq("id", tour["meeting_point_id"])] }),
   ]);
-  return { tour, parts, bookings, notes, helpers, broadcasts, suppliers, request: requests[0] ?? null, told, from, plan };
+  return { tour, parts: await inStep(port, tour, parts), bookings, notes, helpers, broadcasts, suppliers, place: places[0] ?? null, request: requests[0] ?? null, told, from, plan };
 }
 /** Two guides change places: each takes the other's tour. All of it or none: a step that is refused puts back what was. */
 export async function swapGuides(port: StaffPort, one: Row, other: Row): Promise<void> {

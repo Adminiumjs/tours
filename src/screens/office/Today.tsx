@@ -117,7 +117,7 @@ function Item({ item, now, phone, busy }: { item: Said; now: number; phone: bool
   const today = f.dayOf(at) === f.dayOf(new Date(now).toISOString());
   const late = item.at < now;
   const day = f.day(at).split(" ");
-  const [big, small] = today || late ? [late ? t("today.since", { time: f.time(at) }) : t("today.by", { time: f.time(at) }), today ? t("common.today") : f.day(at)] : [day[0]!, `${day.slice(1).join(" ")}${item.hour === true ? `, ${f.time(at)}` : ""}`];
+  const [big, small] = today || late ? [late ? t("today.since", { time: f.time(at) }) : t("today.by", { time: f.time(at) }), today ? t("common.today") : f.day(at)] : [day[0]!, item.hour === true && !phone ? `${day.slice(1).join(" ")}, ${f.time(at)}` : day.slice(1).join(" ")];
   const title = <b className={item.red === true ? "bad" : undefined}>{item.title}</b>;
   // On a phone what can wait is one line, and opens where it is dealt with.
   if (phone && !today && !late)
