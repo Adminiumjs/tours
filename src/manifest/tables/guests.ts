@@ -137,6 +137,10 @@ export const BOOKINGS: Table = table(
         },
       },
     }),
+    int("off_step", "Called off: who is to be told", {
+      default: 0,
+      rules: { formula: { if: [eq("state", "to_choose"), 3, { if: [eq("departure_state", "called_off"), { if: [eq("state", "booked"), 1, { if: [eq("state", "resold"), 2, 0] }] }, 0] }] } },
+    }),
     // ── offers, moves and the list they came from ──
     fk("request_id", "requests", "Request", true),
     fk("waitlist_id", "waitlist", "From the waiting list", true),

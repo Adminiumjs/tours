@@ -28,7 +28,7 @@ for (const [engine, there] of ENGINES)
     const party = async (tour: Row, { more = {}, pays = true, book = true, with_ = lines() }: { more?: Row; pays?: boolean; book?: boolean; with_?: Row[] } = {}) => {
       n += 1;
       const seats = with_.reduce((sum, l) => sum + Number(l["qty"]), 0);
-      const held = await co.make("bookings", { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: `Party ${String(n)}`, email: `party.${String(n)}.${engine}@example.com`, language: "en-US", seats, acknowledged: true, ...more }, { booking_lines: with_ }, co.staff.desk.caller);
+      const held = await co.make("bookings", { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: `Party ${String(n)}`, email: `party.${String(n)}.${engine}@day-guests.dev`, language: "en-US", seats, acknowledged: true, ...more }, { booking_lines: with_ }, co.staff.desk.caller);
       if (pays) await co.pays(held);
       if (book) await co.set("bookings", held["id"], { state: "booked" }, co.staff.desk.caller);
       return of(held["id"]);
@@ -121,8 +121,8 @@ for (const [engine, there] of ENGINES)
       expect(sums(await of(booking["id"]), "refunded")).toEqual([20]);
     });
     it("a reseller at 15 percent: what they collected, less their share, is ours; what we collected, their share is theirs", async () => {
-      const them = await co.make("resellers", { name: "Hotel am Kai", kind: "hotel", code: `KAI${engine.toUpperCase()}`, collects: "them", percent: "15.00", email: "kai@example.com" });
-      const us = await co.make("resellers", { name: "Tourist office", kind: "tourist_office", code: `INFO${engine.toUpperCase()}`, collects: "us", percent: "15.00", email: "info@example.com" });
+      const them = await co.make("resellers", { name: "Hotel am Kai", kind: "hotel", code: `KAI${engine.toUpperCase()}`, collects: "them", percent: "15.00", email: "kai@day-guests.dev" });
+      const us = await co.make("resellers", { name: "Tourist office", kind: "tourist_office", code: `INFO${engine.toUpperCase()}`, collects: "us", percent: "15.00", email: "info@day-guests.dev" });
       const tour = await departure(104);
       const sold = await party(tour, { more: { way: "reseller", reseller_code: them["code"], reseller_ref: "H-77" }, pays: false, book: false });
       await co.set("bookings", sold["id"], { state: "resold" }, co.staff.desk.caller);
@@ -161,7 +161,7 @@ for (const [engine, there] of ENGINES)
     it("thirteen people are too many online, and no matter at the desk", async () => {
       const tour = await departure(106);
       const page_ = await co.visitor();
-      const many = await page_.make(refOf("book"), { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: "Large party", email: `large.${engine}@example.com`, language: "en-US", seats: 13, acknowledged: true }, { booking_lines: [{ price_id: adult["id"], qty: 13 }] });
+      const many = await page_.make(refOf("book"), { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: "Large party", email: `large.${engine}@day-guests.dev`, language: "en-US", seats: 13, acknowledged: true }, { booking_lines: [{ price_id: adult["id"], qty: 13 }] });
       expect(many.status).toBeGreaterThanOrEqual(400);
       expect(sums(await party(tour, { with_: [{ price_id: adult["id"], qty: 13 }] }), "seats", "total")).toEqual([13, 637]);
     });

@@ -55,7 +55,7 @@ for (const [engine, there] of ENGINES)
     });
     it("the owner says who they are; nobody else may", async () => {
       expect(await refusal(saveSettings(ports.desk, { name: "Somebody else" }))).not.toBe("taken");
-      await saveSettings(ports.owner, { name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@example.com" });
+      await saveSettings(ports.owner, { name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@day-guests.dev" });
       await saveSettings(ports.owner, { phone: "0431 0000 42", decide_hours: 24 });
       expect(await readSettings(ports.office)).toMatchObject({ name: "Lotsenweg Touren", phone: "0431 0000 42" });
       expect(await co.rows("settings")).toHaveLength(1);
@@ -66,7 +66,7 @@ for (const [engine, there] of ENGINES)
       expect(await refusal(putOnSale(ports.office, String(bare["id"])))).toMatch(/prices|texts|meeting_point_id/);
       made.point = await ports.office.save("meeting_points", { name: "Seegarten pier 2", street: "Seegartenweg", postcode: "24103", town: "Kiel" });
       made.boat = await ports.office.save("vehicles", { name: "Lotte", kind: "boat", places: 12 });
-      const supplier = await ports.office.save("suppliers", { name: "Holm", kind: "food", email: `holm.${engine}@example.com`, language: "en-US" });
+      const supplier = await ports.office.save("suppliers", { name: "Holm", kind: "food", email: `holm.${engine}@day-guests.dev`, language: "en-US" });
       made.program = await saveProgram(ports.office, {
         program: { name: "Fjord trip with fish rolls", slug: "fjord-trip-with-fish-rolls", kind: "boat", minutes: 180, places: 12, minimum: 4, meeting_point_id: made.point["id"], tax_rate: "19.00", kept_back: 0 },
         texts: [{ language: "en-US", title: "Fjord trip with fish rolls", short: "Three hours on the water." }],
@@ -163,7 +163,7 @@ for (const [engine, there] of ENGINES)
       expect(days.length).toBeGreaterThanOrEqual(3);
       const room = await page.room([String(made.program["id"])]);
       expect(room.get(String(days[0]!["id"]))).toEqual({ state: "on", left: null });
-      const quote = await page.quote("book", { program_id: made.program["id"], departure_id: days[0]!["id"], buyer_name: "Lee Tan", email: "lee@example.com", seats: 2, acknowledged: true }, { booking_lines: [{ price_id: made.adult["id"], qty: 2 }] });
+      const quote = await page.quote("book", { program_id: made.program["id"], departure_id: days[0]!["id"], buyer_name: "Lee Tan", email: "lee@day-guests.dev", seats: 2, acknowledged: true }, { booking_lines: [{ price_id: made.adult["id"], qty: 2 }] });
       expect([Number(quote.row["total"]), quote.room]).toEqual([98, true]);
       expect(await page.open("link", "AAAA2222BBBB3333")).toBe(false);
       vi.unstubAllGlobals();

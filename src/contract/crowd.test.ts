@@ -14,14 +14,20 @@ for (const [engine, there] of ENGINES)
     /** Parties offered a place, brought in many at a time as the office would bring them from another system. */
     const many = async (tour: Row, count: number, more: Row = {}) => {
       const columns = ["program_id", "departure_id", "buyer_name", "email", "language", "seats", "state", ...Object.keys(more)];
-      const csv = [columns.join(","), ...Array.from({ length: count }, (_, i) => [tour["program_id"], tour["id"], `Party ${String(i)}`, `p${String(i)}.${String(tour["id"])}@example.com`, "en-US", 1, "offered", ...Object.values(more)].join(","))].join("\n");
+      const csv = [columns.join(","), ...Array.from({ length: count }, (_, i) => [tour["program_id"], tour["id"], `Party ${String(i)}`, `p${String(i)}.${String(tour["id"])}@day-guests.dev`, "en-US", 1, "offered", ...Object.values(more)].join(","))].join("\n");
       const done = await co.root.bringIn(co.connection(), co.ids()["bookings"]!, csv);
       expect(done.inserted, JSON.stringify(done)).toBe(count);
     };
-    /** The same, each booked: nothing is to be paid for them. Four people press, as nobody may ask more than three hundred times a minute. */
+    const bringIn = async (ref: string, columns: string[], rows: unknown[][]) => {
+      const done = await co.root.bringIn(co.connection(), co.ids()[ref]!, [columns.join(","), ...rows.map((r) => r.join(","))].join("\n"));
+      expect(done.inserted, JSON.stringify(done)).toBe(rows.length);
+    };
+    /** The same, each with a ticket, paid and booked. Four people press, as nobody may ask more than three hundred times a minute. */
     const booked = async (tour: Row, count: number) => {
       await many(tour, count, { offer_until: co.iso(co.now() + 30 * DAY) });
       const ids = (await co.rows("bookings")).filter((b) => String(b["departure_id"]) === String(tour["id"])).map((b) => b["id"]);
+      await bringIn("booking_lines", ["booking_id", "price_id", "qty"], ids.map((id) => [id, co.at.adult["id"], 1]));
+      await bringIn("payments", ["booking_id", "amount", "method", "till_receipt"], ids.map((id) => [id, "38.00", "till", `T-${String(id)}`]));
       const hands = [co.root, co.staff.owner.caller, co.staff.office.caller, co.staff.desk.caller];
       for (let from = 0; from < ids.length; from += 8)
         await Promise.all(ids.slice(from, from + 8).map(async (id, i) => {
@@ -38,19 +44,19 @@ for (const [engine, there] of ENGINES)
     };
 
     it("asks every guest of a tour called off within ten minutes, whatever else is due", async () => {
-      // Five thousand holds that ended long ago are due before any of them.
-      const old = await co.departure(300, { places: 2_000 });
-      for (let left = OTHERS; left > 0; left -= 1_000) await many(old, Math.min(left, 1_000), { offer_until: co.iso(co.now() - DAY) });
       const boat = await co.departure(60, { places: 400 });
       await booked(boat, PARTIES);
       const moving = await co.guestBooked(await co.departure(61));
+      // Five thousand holds that ended long ago are due before any of them.
+      for (let left = OTHERS; left > 0; left -= 1_000) await many(await co.departure(300 + left, { places: 2_000 }), Math.min(left, 1_000), { offer_until: co.iso(co.now() - DAY) });
       const from = Date.now();
       ok(await co.change(co.staff.office.caller, "departures", boat["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
       await co.until(async () => ((await inState(boat, "to_choose")) === PARTIES ? true : undefined), "every guest to be asked", 15 * MINUTE, 5_000);
+      const asked = (Date.now() - from) / MINUTE;
+      await co.until(async () => ((await co.told("called_off")).filter((m) => m["state"] === "sent").length >= PARTIES ? true : undefined), "a mail for each", 15 * MINUTE, 5_000);
       const minutes = (Date.now() - from) / MINUTE;
-      process.stderr.write(`[crowd] ${engine}: ${String(PARTIES)} guests asked after ${minutes.toFixed(1)} minutes, ${String(OTHERS)} other rows due\n`);
+      process.stderr.write(`[crowd] ${engine}: ${String(PARTIES)} guests asked after ${asked.toFixed(1)} minutes, each with the mail after ${minutes.toFixed(1)}; ${String(OTHERS)} other rows due\n`);
       expect(minutes).toBeLessThan(10);
-      await co.until(async () => ((await co.told("called_off")).length >= PARTIES ? true : undefined), "a mail for each", 10 * MINUTE, 5_000);
       // Another guest moves meanwhile, and takes the new day's times.
       const next = await co.departure(200);
       ok(await moving.page.change(refOf("own_booking"), moving.id, { state: "moving" }));

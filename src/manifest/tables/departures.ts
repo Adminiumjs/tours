@@ -117,6 +117,7 @@ export const DEPARTURES: Table = table(
     int("private", "Private tour", { default: 0, rules: { formula: { if: [{ isNull: "request_id" }, 0, 1] } } }),
     // Heard by the rule that lets a tour go ahead: a total alone tells nobody that it moved.
     int("enough", "Enough guests", { default: 0, rules: { announce: true, formula: { if: [{ isNull: "request_id" }, { if: [{ gte: [zero("booked"), zero("minimum")] }, 1, 0] }, 1] } } }),
+    flag("undecided", "Too few, and not decided", { and: [eq("state", "to_decide"), eq("enough", 0)] }),
     flag("may_be_off", "May be called off", { or: [eq("booked", 0), eq("enough", 0), { neq: ["off_cause", "too_few"] }] }),
     // Places for booking sites are a booking of their own, made with the departure.
     flag("keeps", "Keeps places back", { gt: [zero("kept_back"), 0] }),
@@ -204,6 +205,7 @@ export const DEPARTURE_PARTS: Table = table(
       },
     }),
     choice("state", "State", PART_STATES, { default: "not_needed", tones: { not_needed: "neutral", to_ask: "warn", asked: "info", confirmed: "pos", declined: "danger", cancelled: "neutral" } }),
+    flag("unasked", "Still to be asked", eq("state", "to_ask")),
     flag("open", "Not confirmed", among("state", "to_ask", "asked", "declined")),
     at("asked_at", "Asked", { ...opt, rules: stampNow("state", ["asked"]) }),
     at("answered_at", "Answered", { ...opt, rules: stampNow("state", ["confirmed", "declined"]) }),

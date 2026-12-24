@@ -4024,6 +4024,38 @@
             }
           },
           {
+            "ref": "undecided",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Too few, and not decided"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "to_decide"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "enough",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "may_be_off",
             "type": "int",
             "default": 0,
@@ -5406,6 +5438,28 @@
                   "declined": "danger",
                   "cancelled": "neutral"
                 }
+              }
+            }
+          },
+          {
+            "ref": "unasked",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Still to be asked"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "state",
+                      "to_ask"
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -7342,6 +7396,61 @@
                           }
                         ]
                       }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "off_step",
+            "type": "int",
+            "label": {
+              "en-US": "Called off: who is to be told"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "state",
+                      "to_choose"
+                    ]
+                  },
+                  3,
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "departure_state",
+                          "called_off"
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "state",
+                              "booked"
+                            ]
+                          },
+                          1,
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "state",
+                                  "resold"
+                                ]
+                              },
+                              2,
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      0
                     ]
                   }
                 ]
@@ -12795,6 +12904,7 @@
             "has_bookings",
             "private",
             "enough",
+            "undecided",
             "may_be_off",
             "keeps",
             "kept_as",
@@ -12856,6 +12966,7 @@
             "tax_rate",
             "tax_way",
             "wrong_tour",
+            "off_step",
             "request_id",
             "waitlist_id",
             "offer_until",
@@ -13669,6 +13780,7 @@
             "has_bookings",
             "private",
             "enough",
+            "undecided",
             "may_be_off",
             "keeps",
             "kept_as",
@@ -14438,6 +14550,7 @@
             "tax_rate",
             "tax_way",
             "wrong_tour",
+            "off_step",
             "request_id",
             "waitlist_id",
             "offer_until",
@@ -20726,17 +20839,10 @@
           "where": [
             {
               "left": {
-                "field": "state"
+                "field": "undecided"
               },
               "op": "is",
-              "right": "to_decide"
-            },
-            {
-              "left": {
-                "field": "enough"
-              },
-              "op": "is",
-              "right": 0
+              "right": 1
             },
             {
               "left": {
@@ -20799,17 +20905,10 @@
           "where": [
             {
               "left": {
-                "field": "state"
+                "field": "off_step"
               },
               "op": "is",
-              "right": "booked"
-            },
-            {
-              "left": {
-                "field": "departure_state"
-              },
-              "op": "is",
-              "right": "called_off"
+              "right": 1
             }
           ],
           "once": false
@@ -20858,17 +20957,10 @@
           "where": [
             {
               "left": {
-                "field": "state"
+                "field": "off_step"
               },
               "op": "is",
-              "right": "resold"
-            },
-            {
-              "left": {
-                "field": "departure_state"
-              },
-              "op": "is",
-              "right": "called_off"
+              "right": 2
             }
           ],
           "once": true
@@ -20919,10 +21011,10 @@
           "where": [
             {
               "left": {
-                "field": "state"
+                "field": "unasked"
               },
               "op": "is",
-              "right": "to_ask"
+              "right": 1
             },
             {
               "left": {
@@ -21550,10 +21642,10 @@
           "where": [
             {
               "left": {
-                "field": "state"
+                "field": "off_step"
               },
               "op": "is",
-              "right": "to_choose"
+              "right": 3
             },
             {
               "left": {

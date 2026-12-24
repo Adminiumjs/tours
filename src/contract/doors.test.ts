@@ -31,16 +31,16 @@ for (const [engine, there] of ENGINES)
     const link = async (table: string, id: unknown) => String((await co.row(table, id))["link_token"]);
     beforeAll(async () => {
       tour = await co.departure(80, { guide_id: co.at.jule["id"] });
-      mine = await co.guestBooked(tour, { adults: 2, children: 1, more: { email: `mine.${engine}@example.com` } });
-      other = await co.guestBooked(tour, { adults: 1, more: { email: `other.${engine}@example.com`, note: "A quiet place, please." } });
+      mine = await co.guestBooked(tour, { adults: 2, children: 1, more: { email: `mine.${engine}@day-guests.dev` } });
+      other = await co.guestBooked(tour, { adults: 1, more: { email: `other.${engine}@day-guests.dev`, note: "A quiet place, please." } });
       for (const g of [mine, other]) await co.make("booking_people", { booking_id: g.id, name: g === mine ? "Mia" : "Ole" });
-      const supplier = await co.make("suppliers", { name: "Holm", kind: "food", email: `holm.${engine}@example.com`, language: "en-US" });
+      const supplier = await co.make("suppliers", { name: "Holm", kind: "food", email: `holm.${engine}@day-guests.dev`, language: "en-US" });
       part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: supplier["id"], cost: "4.50", people: 4, state: "to_ask" }, undefined, co.staff.office.caller);
       part = await co.set("departure_parts", part["id"], { state: "asked" }, co.staff.office.caller);
-      const joined = await (await co.visitor()).make(refOf("join_list"), { departure_id: tour["id"], email: `waits.${engine}@example.com`, name: "Olga Petersen", language: "en-US", seats: 2 });
+      const joined = await (await co.visitor()).make(refOf("join_list"), { departure_id: tour["id"], email: `waits.${engine}@day-guests.dev`, name: "Olga Petersen", language: "en-US", seats: 2 });
       place = ok(joined, 201).data;
       pages["stranger"] = await co.visitor();
-      pages["signed-in guest"] = await co.guest(`mine.${engine}@example.com`);
+      pages["signed-in guest"] = await co.guest(`mine.${engine}@day-guests.dev`);
       pages["guest by link"] = mine.page;
       pages["supplier"] = await co.visitor("supplier", await link("departure_parts", part["id"]));
       pages["on the list"] = await co.visitor("waiting", await link("waitlist", place["id"]));
@@ -82,7 +82,7 @@ for (const [engine, there] of ENGINES)
     });
 
     it("keeps a private tour out of every list and every free place", async () => {
-      const asked = await co.make("requests", { program_id: co.at.harbour["id"], buyer_name: "School", email: `school.${engine}@example.com`, people: 8, wish_on: "2027-06-20" });
+      const asked = await co.make("requests", { program_id: co.at.harbour["id"], buyer_name: "School", email: `school.${engine}@day-guests.dev`, people: 8, wish_on: "2027-06-20" });
       const closed = await co.departure(90, { request_id: asked["id"] });
       for (const page of [pages["stranger"], mine.page]) for (const door of ["departures", "other_days"] as const) expect((await page.list(refOf(door))).map((d) => String(d["id"]))).not.toContain(String(closed["id"]));
       const room = await pages["stranger"].ask<{ id: string }[]>("GET", `availability/${refOf("room")}?under=${String(co.at.harbour["id"])}`);
@@ -99,7 +99,7 @@ for (const [engine, there] of ENGINES)
 
     it("works out the price itself: a price sent along, a lower total or another program's price gets nowhere", async () => {
       const page = await co.visitor();
-      const [ref, base] = [refOf("book"), { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: "Lee Tan", email: `lee.${engine}@example.com`, language: "en-US", seats: 1, acknowledged: true }];
+      const [ref, base] = [refOf("book"), { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: "Lee Tan", email: `lee.${engine}@day-guests.dev`, language: "en-US", seats: 1, acknowledged: true }];
       const line = { price_id: co.at.adult["id"], qty: 1 };
       expect((await page.make(ref, { ...base, total: "1.00" }, { booking_lines: [line] })).status).toBeGreaterThanOrEqual(400);
       expect((await page.make(ref, base, { booking_lines: [{ ...line, price: "1.00" }] })).status).toBeGreaterThanOrEqual(400);
@@ -111,7 +111,7 @@ for (const [engine, there] of ENGINES)
     });
     it("holds a party that says one place and brings three tickets for a quarter of an hour, and books it never", async () => {
       const page = await co.visitor();
-      const lie = await page.make(refOf("book"), { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: "Lee Tan", email: `lie.${engine}@example.com`, language: "en-US", seats: 1, acknowledged: true }, { booking_lines: [{ price_id: co.at.adult["id"], qty: 3 }] });
+      const lie = await page.make(refOf("book"), { program_id: tour["program_id"], departure_id: tour["id"], buyer_name: "Lee Tan", email: `lie.${engine}@day-guests.dev`, language: "en-US", seats: 1, acknowledged: true }, { booking_lines: [{ price_id: co.at.adult["id"], qty: 3 }] });
       if (lie.status !== 201) return;
       expect(Number(lie.body.data["not_right"])).toBe(1);
       const held = (lie.body as unknown as { link: { token: string } }).link.token;
@@ -150,7 +150,7 @@ for (const [engine, there] of ENGINES)
       ok(await page.change(refOf("place_on_list"), place["id"], { state: "left" }));
       expect((await co.row("waitlist", place["id"]))["state"]).toBe("left");
       const joins = async (email: string) => (await co.visitor()).make(refOf("join_list"), { departure_id: tour["id"], email, language: "en-US", seats: 1 });
-      const [first, second] = [await joins(`mine.${engine}@example.com`), await joins(`nobody.${engine}@example.com`)];
+      const [first, second] = [await joins(`mine.${engine}@day-guests.dev`), await joins(`nobody.${engine}@day-guests.dev`)];
       expect([first.status, Object.keys(first.body.data)]).toEqual([second.status, Object.keys(second.body.data)]);
     });
     it("asks for the company's own data at no door that opens without a key", async () => {

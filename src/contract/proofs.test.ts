@@ -111,6 +111,21 @@ for (const [engine, there] of ENGINES)
       expect(await co.told("booked", { booking_id: held["id"] })).toEqual([]);
     });
 
+    it("calls a tour with too few guests off by itself where its program says so, and leaves the full one alone", async () => {
+      await co.set("programs", co.at.harbour["id"], { auto_off_hours: 47 });
+      const [few, enough] = [await co.departure(47.2), await co.departure(47.2, { vehicle_id: null })];
+      await co.set("programs", co.at.harbour["id"], { auto_off_hours: null });
+      const [lone, party] = [await co.booked(few), await co.booked(enough, { adults: 4 })];
+      const reached = (tour: Row, to: string) => co.until(async () => ((await co.row("departures", tour["id"]))["state"] === to ? true : undefined), `the tour to be ${to}`, 150_000, 1_000);
+      await reached(few, "to_decide");
+      await reached(enough, "going");
+      await co.later(co.now() + 20 * MINUTE);
+      await reached(few, "called_off");
+      expect((await co.row("departures", few["id"]))["off_cause"]).toBe("too_few");
+      await co.until(async () => ((await state(lone["id"])) === "to_choose" ? true : undefined), "the guest to be asked", 130_000, 1_000);
+      expect([(await co.row("departures", enough["id"]))["state"], await state(party["id"])]).toEqual(["going", "booked"]);
+    });
+
     it("takes nobody new on a tour called off, and lets nobody move onto it", async () => {
       const [tour, off] = [await co.departure(104), await co.departure(108)];
       const booked = await co.booked(tour);
@@ -124,7 +139,7 @@ for (const [engine, there] of ENGINES)
     });
 
     it("keeps a private tour to the one who asked for it", async () => {
-      const ask = async (n: number) => co.make("requests", { program_id: co.at.harbour["id"], buyer_name: `Group ${String(n)}`, email: `group.${String(n)}.${engine}@example.com`, people: 8, wish_on: "2027-06-20" }, undefined, co.staff.office.caller);
+      const ask = async (n: number) => co.make("requests", { program_id: co.at.harbour["id"], buyer_name: `Group ${String(n)}`, email: `group.${String(n)}.${engine}@day-guests.dev`, people: 8, wish_on: "2027-06-20" }, undefined, co.staff.office.caller);
       const [mine, theirs] = [await ask(1), await ask(2)];
       const [tour, other] = [await co.departure(150, { request_id: mine["id"] }), await co.departure(160, { request_id: theirs["id"] })];
       const offer = async (of: Row, request: Row) =>
@@ -142,7 +157,6 @@ for (const [engine, there] of ENGINES)
       const open = await co.guestBooked(await co.departure(140));
       const link = String((await co.row("bookings", held["id"]))["link_token"]);
       const page = await co.visitor("link", link);
-      ok(await page.change(OWN, held["id"], { state: "awaiting_transfer" }).then((r) => (r.status === 200 ? r : { ...r, status: 200 })));
       await co.pays(held);
       await co.set("bookings", held["id"], { state: "booked" }, co.staff.desk.caller);
       for (const [who, id] of [[open.page, open.id], [page, held["id"]]] as const) {

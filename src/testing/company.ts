@@ -109,6 +109,7 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
   };
 
   // ── mails ──
+  // Written to `day-guests.dev`: Adminium sends nothing to an address kept for examples. All of it ends in the post box of this bench.
   const mails = async (to?: string): Promise<Mail[]> => {
     const list = (await (await fetch(`${up().sink}/messages`)).json()) as (Omit<Mail, "to"> & { to: unknown })[];
     const all = list.map((m) => ({ ...m, to: Array.isArray(m.to) ? m.to.map(String).join(",") : String(m.to) }));
@@ -217,7 +218,7 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     const roles = ok(await root.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
     const role = roles.find((r) => r.name === ROLE[who]);
     if (role === undefined) throw new Error(`no role "${ROLE[who]}" among ${roles.map((r) => r.name).join(", ")}`);
-    const email = `${who}.${engine}@example.com`;
+    const email = `${who}.${engine}@day-guests.dev`;
     const invited = ok(await root.post<{ invite: { token: string }; user: { id: string } }>("/api/v1/users", { email, name: `${who} person`, roleIds: [role.id] }), 201);
     const password = `${crypto.randomUUID()}Aa1!`;
     ok(await new Caller(base, { origin: base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: password }));
@@ -248,7 +249,7 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     const { adults = 2, children = 0, more = {} } = party;
     return make(
       "bookings",
-      { program_id: of["program_id"], departure_id: of["id"], buyer_name: nameOf(made), email: `guest.${String(made)}.${file}.${engine}@example.com`, language: "en-US", seats: adults + children, acknowledged: true, ...more },
+      { program_id: of["program_id"], departure_id: of["id"], buyer_name: nameOf(made), email: `guest.${String(made)}.${file}.${engine}@day-guests.dev`, language: "en-US", seats: adults + children, acknowledged: true, ...more },
       { booking_lines: [...(adults > 0 ? [{ price_id: at.adult["id"], qty: adults }] : []), ...(children > 0 ? [{ price_id: at.child["id"], qty: children }] : [])] },
       caller,
     );
@@ -257,7 +258,7 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
   const books = async (of: Row, party: { adults?: number; children?: number; more?: Row; codes?: string[] } = {}, more: Row = {}) => {
     made += 1;
     const { adults = 1, children = 0 } = party;
-    const email = String(party.more?.["email"] ?? `online.${String(made)}.${file}.${engine}@example.com`);
+    const email = String(party.more?.["email"] ?? `online.${String(made)}.${file}.${engine}@day-guests.dev`);
     const reply = (await (await visitor()).make(
       refOf("book"),
       { program_id: of["program_id"], departure_id: of["id"], buyer_name: nameOf(made), email, language: "en-US", seats: adults + children, acknowledged: true, ...party.more },
@@ -321,7 +322,7 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     keys = { ...doc.publicKeys, customer: doc.publishableKey };
     for (const who of EVERYBODY) await hire(who);
 
-    const company = { name: "Lotsenweg Touren", street: "Am Kai 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@example.com", phone: "0431 0000 42", transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00" };
+    const company = { name: "Lotsenweg Touren", street: "Am Kai 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@day-guests.dev", phone: "0431 0000 42", transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00" };
     const [found] = await rows("settings");
     at.settings = found === undefined ? await make("settings", company) : await set("settings", found["id"], company);
     const words = (en: string) => ({ "en-US": en });
