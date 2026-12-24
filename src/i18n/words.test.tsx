@@ -1,12 +1,14 @@
 /** Every language has every word and none English lacks; none says what the app must not. */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { EN } from "./en.ts";
 import { addWords, fill, speak, translator } from "./index.tsx";
 import { LANGUAGES } from "./locale.ts";
 import { MESSAGES, WORDS, wordsOf } from "./messages.ts";
-import { PARTS } from "./parts.ts";
+import { GUEST_PARTS, PARTS, STAFF_PARTS } from "./parts.ts";
 import { formsOf, type Form, type Word } from "./word.ts";
 
 const holes = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
@@ -78,10 +80,18 @@ describe("the words", () => {
         seen.set(key, part);
       }
   });
+  it("a side says only words it carries", () => {
+    const root = join(import.meta.dirname, "..");
+    const files = (folder: string) => (readdirSync(join(root, folder), { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.")).map((f) => join(folder, f));
+    const keys = (parts: readonly (typeof PARTS)[number][]) => new Set(parts.flatMap((part) => Object.keys(WORDS["en-US"]![part])));
+    const wrong = (folders: string[], theirs: ReadonlySet<string>) => folders.flatMap(files).flatMap((f) => [...readFileSync(join(root, f), "utf8").matchAll(/"([a-z]\w*(?:\.\w+)+)"/gi)].filter((m) => theirs.has(m[1]!)).map((m) => `${f}: ${m[1]!}`));
+    expect(wrong(["screens/guest", "screens/supplier", "skin", "components", "data/public"], keys(STAFF_PARTS))).toEqual([]);
+    expect(wrong(["staff", "screens/office", "screens/guide", "screens/desk", "screens/calloff", "screens/money", "screens/reseller", "screens/figures", "screens/setup", "components"], keys(GUEST_PARTS))).toEqual([]);
+  });
   it("never offers what the company's own till does, and has no dash for a comma in English", () => {
     const banned = /\bcash\b|bargeld|espèces|kontant|hotovost|نقد(?:ا|ً|ي)|现金|現金/i;
     for (const [tag, words] of Object.entries(MESSAGES)) for (const [k, word] of Object.entries(words)) for (const v of textsOf(word)) expect(banned.test(v), `${tag} ${k}: ${v}`).toBe(false);
-    for (const [k, word] of Object.entries(EN)) for (const v of textsOf(word)) expect(/ — /.test(v), k).toBe(false);
+    for (const [k, word] of Object.entries(MESSAGES["en-US"]!)) for (const v of textsOf(word)) expect(/ — /.test(v), k).toBe(false);
   });
   it("a language with no words reads English, never a key", () => {
     expect(translator("pt-PT")("app.name")).toBe("Tours");

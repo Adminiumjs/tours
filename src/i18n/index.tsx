@@ -6,8 +6,9 @@
 import { createContext, Fragment, isValidElement, useContext, useMemo, type ReactNode } from "react";
 
 import { useLanguage } from "./locale.ts";
-import { EN, type MessageKey } from "./en.ts";
-import { formOf, type Words } from "./word.ts";
+import shared from "../../translations/shared/en-US.json" with { type: "json" };
+import type { MessageKey } from "./en.ts";
+import { formOf, type Word, type Words } from "./word.ts";
 
 export type Params = Record<string, string | number>;
 export type T = (key: MessageKey, params?: Params) => string;
@@ -49,12 +50,16 @@ export function fill(raw: string, params?: Params): string {
   });
 }
 
+/** English, which every other language falls back to: the shared words, and those of the side that is open. */
+const english: Record<string, Word> = { ...shared };
+export const addEnglish = (words: Words): void => void Object.assign(english, words);
+
 const loaded = new Map<string, Words>();
 export const addWords = (locale: string, words: Words): void => void loaded.set(locale, words);
 export const hasWords = (locale: string): boolean => loaded.has(locale);
 const wordFor = (locale: string, key: MessageKey, n?: ReactNode): string => {
   const own = loaded.get(locale)?.[key];
-  return own === undefined ? formOf(EN[key], "en-US", manyOf(n)) : formOf(own, locale, manyOf(n));
+  return own === undefined ? formOf(english[key] ?? "", "en-US", manyOf(n)) : formOf(own, locale, manyOf(n));
 };
 
 export function translator(locale: string): T {

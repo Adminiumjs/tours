@@ -1,6 +1,8 @@
 /** Every shared part on one page (`?parts`, with `&theme=dark` and `&lang=ar`), for looking at them and for the sweep in a real browser. */
 import { useState, type ReactNode } from "react";
 
+import "../i18n/forGuests.ts";
+import "../i18n/forStaff.ts";
 import { Photos } from "../components/Photos.tsx";
 import { Offline, Refused } from "../components/States.tsx";
 import { Amount, Day, Days, DepRow, Know, Line, PartRow, PartyCount, Past, SkyHead, STATE_CHIPS, StateChip, Sum, Times, Upright, Ways, widthOf, type DayFree, type StateOf } from "../components/tour.tsx";

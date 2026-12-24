@@ -1,6 +1,7 @@
 /** The guests' side: the company's name and a language on top, the screen on show, the legal links under it. It carries no staff screen and no sample. */
 import { Suspense } from "react";
 
+import "../i18n/forGuests.ts";
 import { Loading } from "../components/States.tsx";
 import { Go } from "../components/ui.tsx";
 import { LEGAL_KINDS } from "../data/public/port.ts";

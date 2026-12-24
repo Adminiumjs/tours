@@ -1,6 +1,7 @@
 /** The staff side: the frame and the screen on show. A screen a person's role does not open sends them to their first one. */
 import { Suspense, useEffect } from "react";
 
+import "../i18n/forStaff.ts";
 import { Loading } from "../components/States.tsx";
 import { Empty } from "../components/ui.tsx";
 import { useI18n } from "../i18n/index.tsx";
