@@ -57,7 +57,7 @@ for (const [engine, there] of ENGINES)
       await co.until(async () => ((await waiting()) === 0 ? true : undefined), "the mails of before to go", 40 * MINUTE, 5_000);
       // Five thousand holds end a minute before any of them is asked.
       const old = await Promise.all([1, 2, 3].map((n) => co.departure(300 + n * 24, { places: 2_000 })));
-      await many(old, OTHERS, { state: "held" });
+      for (const half of [Math.ceil(OTHERS / 2), Math.floor(OTHERS / 2)]) await many(old, half, { state: "held" });
       await co.later(co.now() + 16 * MINUTE);
       const from = Date.now();
       ok(await co.change(co.staff.office.caller, "departures", boat["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));

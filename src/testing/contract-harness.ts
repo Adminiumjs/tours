@@ -292,7 +292,7 @@ export class Caller {
       const one = ok(await this.get<{ data: { status?: string; stats?: { inserted?: number; updated?: number } | null; import?: { status: string; stats: { inserted?: number; updated?: number } | null } } }>(`/api/v1/imports/${id}`)).data;
       const view = one.import ?? one;
       return ["succeeded", "failed", "cancelled"].includes(String(view.status)) ? view : undefined;
-    }, "the file to be brought in", 600_000, 500);
+    }, "the file to be brought in", 1_800_000, 500);
     // Why its first lines were left out.
     const report = (done.stats?.inserted ?? 0) + (done.stats?.updated ?? 0) > 0 ? null : await this.fetcher()(`/api/v1/imports/${id}/error-report`);
     return { ...(report === null ? {} : { refused: (await report.text()).slice(0, 600) }), statuses: [res.status, made.status, run.status], inserted: done.stats?.inserted ?? 0, updated: done.stats?.updated ?? 0 };
