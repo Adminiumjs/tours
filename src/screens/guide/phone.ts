@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { bringTo, guestList, myDays, noteOnce, notesOf, type Days, type Party } from "../../staff/ports/guide.ts";
+import { staff } from "../../staff/state.ts";
 import { createStore, useStore } from "../../state/store.ts";
 
 export interface List {
@@ -26,6 +27,8 @@ export interface List {
   gone: Party[];
 }
 export interface Phone {
+  /** Whose all this is: what one guide's phone held is nobody else's, not for a moment. */
+  whose: StaffPort | null;
   days: Days | null;
   daysAt: number | null;
   /** What went wrong with the last read of the days, while there are none to show. */
@@ -42,9 +45,9 @@ export interface Phone {
   /** What went out when the signal came back; it stays to be read until the next save. */
   back: { ticks: number; notes: number; at: number } | null;
 }
-const EMPTY: Phone = { days: null, daysAt: null, daysError: null, lists: {}, went: {}, errors: {}, lines: [], lost: false, signedOut: false, back: null };
+const EMPTY: Phone = { whose: null, days: null, daysAt: null, daysError: null, lists: {}, went: {}, errors: {}, lines: [], lost: false, signedOut: false, back: null };
 export const phone = createStore<Phone>(EMPTY);
-export const usePhone = <T,>(pick: (s: Phone) => T): T => useStore(phone, pick);
+export const usePhone = <T,>(pick: (s: Phone) => T): T => useStore(phone, (s) => pick(s.whose === staff.get().port ? s : EMPTY));
 
 // ── the queue over the staff's port ──
 const lostError = () => Object.assign(new Error("no answer"), { name: "LostReply" });
@@ -112,7 +115,7 @@ export function phoneOf(port: StaffPort): Promise<Queue> {
   if (opened?.port !== port) {
     for (const stop of opened?.stops ?? []) stop();
     opened = { port, queue: null, stops: [] };
-    phone.set(EMPTY);
+    phone.set({ ...EMPTY, whose: port });
   }
   const mine = opened;
   if (mine.queue !== null) return mine.queue;
