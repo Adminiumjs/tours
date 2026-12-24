@@ -1,0 +1,6 @@
+.ft{display:flex;flex-direction:column;gap:4px;align-items:flex-start;color:var(--fg);max-inline-size:1264px;margin-inline:auto;padding-block:16px 4px;padding-inline:32px}
+.k{margin:0;font-size:14px;font-weight:700;color:var(--fg-muted)}
+.a{color:var(--accent);font-weight:600;min-block-size:44px;display:inline-flex;align-items:center}
+@container line (max-width: 899px){
+.ft{padding-inline:16px}
+}

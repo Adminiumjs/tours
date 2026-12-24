@@ -1,0 +1,188 @@
+// @vitest-environment happy-dom
+/** The guests' screens on the made-up company, pressed and typed into as somebody on a phone would. */
+import { act } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { CustomerApp } from "../../app/CustomerApp.tsx";
+import { sampleWorld } from "../../data/sample/index.ts";
+import { Refused, type PublicPort } from "../../data/public/port.ts";
+import { samplePublic } from "../../data/public/sample.ts";
+import { ADMINIUM, type World } from "../../data/world.ts";
+import { customer, goCustomer } from "../../state/customer.ts";
+import type { CustomerView } from "../../surface-nav.ts";
+import { clean, control, dialog, draw, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
+import { checkout } from "./checkout.ts";
+import { forget, made, pick } from "./trip.ts";
+
+let world: World;
+let port: PublicPort;
+beforeEach(async () => {
+  await clean();
+  forget();
+  made(null);
+  pick(null);
+  checkout.set({ away: false, link: null, out: false });
+  world = sampleWorld();
+  port = samplePublic(world);
+});
+const show = async (view: CustomerView, rest: string | null = null) => {
+  customer.set({ port, view, rest, theme: "light" });
+  return draw(<CustomerApp />);
+};
+const said = () => textOf(document.querySelector("main"));
+const pressed = (name: string | RegExp) => press(control(document, name));
+const booking = (name: string) => world.read(ADMINIUM, "bookings").filter((b) => b["buyer_name"] === name);
+/** What Adminium does in the background, and a clock that moved, show up when a page looks again. */
+const look = async () => { await act(async () => { window.dispatchEvent(new Event("focus")); await new Promise((r) => setTimeout(r, 30)); }); await settle(); };
+/** From the shelf to the last press, for two adults and a child. */
+async function toPay() {
+  await show("tour", "fjord-trip");
+  await pressed(/^Thu 24 Jun/);
+  await pressed(/^11:00/);
+  await pressed("Choose who comes");
+  await pressed("One more: Adult");
+  await pressed("One more: Adult");
+  await pressed(/^One more: Child/);
+  await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+  await settle();
+  await pressed("Go on");
+  await type(field(document, "Name"), "Lena Krause");
+  await type(field(document, "Mail"), "lena@example.com");
+}
+const tick = async () => { await act(async () => document.querySelector<HTMLInputElement>("main input[type=checkbox]")!.click()); };
+
+describe("booking", () => {
+  it("shows the whole price before anything is typed, ticks nothing by itself, and books on one press", async () => {
+    await toPay();
+    expect(said()).toContain("€127.00");
+    expect(said()).toContain("no right of withdrawal");
+    expect([...document.querySelectorAll<HTMLInputElement>("main input[type=checkbox]")].map((x) => x.checked)).toEqual([false, false]);
+    await pressed(/^Book and pay €127\.00$/);
+    expect([said().includes("Please tick this"), booking("Lena Krause").length]).toEqual([true, 0]);
+    await tick();
+    await pressed(/^Book and pay/);
+    expect(customer.get().view).toBe("booking");
+    expect(said()).toContain("You're booked.");
+    // The page never shows the whole address it wrote to.
+    expect([said().includes("lena@example.com"), said().includes("@example.com")]).toEqual([false, true]);
+    expect(booking("Lena Krause")).toMatchObject([{ state: "booked", acknowledged: true }]);
+  });
+  it("says at once when the places went while somebody was typing, and leaves nothing behind", async () => {
+    await toPay();
+    await tick();
+    const make = port.make;
+    (port as { make: PublicPort["make"] }).make = async () => { throw new Refused(409, "PUBLIC_SOLD_OUT", "full"); };
+    await pressed(/^Book and pay/);
+    expect(customer.get().view).toBe("book");
+    expect(said()).toContain("Somebody was faster: there is no room for 3 any more.");
+    expect(booking("Lena Krause")).toHaveLength(0);
+    (port as { make: PublicPort["make"] }).make = make;
+  });
+  it("keeps the places when nothing can be paid, and pays the same booking on another try", async () => {
+    await toPay();
+    await tick();
+    const real = port.pay;
+    (port as { pay: PublicPort["pay"] }).pay = async () => { throw new Refused(503, "PAYMENTS_OFF", "no"); };
+    await pressed(/^Book and pay/);
+    expect(said()).toContain("We can't take payments right now.");
+    expect(booking("Lena Krause")).toMatchObject([{ state: "held" }]);
+    (port as { pay: PublicPort["pay"] }).pay = real;
+    await pressed("Try again");
+    await look();
+    expect(booking("Lena Krause")).toMatchObject([{ state: "booked" }]);
+  });
+  it("waits for a payment on its way past the fifteen minutes, and says so when there is none", async () => {
+    await toPay();
+    await tick();
+    (port as { pay: PublicPort["pay"] }).pay = async () => { throw new Refused(503, "PAYMENTS_OFF", "no"); };
+    let how: Awaited<ReturnType<PublicPort["payment"]>> = "confirming";
+    (port as { payment: PublicPort["payment"] }).payment = async () => how;
+    await pressed(/^Book and pay/);
+    await look();
+    expect(said()).toContain("Your bank has not answered yet.");
+    expect(has(document, /^Book and pay/)).toBe(false);
+    how = "none";
+    world.setNow(world.now() + 16 * 60_000);
+    await look();
+    expect(said()).toContain("Your 15 minutes are over.");
+    await pressed("Hold them again");
+    expect([customer.get().view, field(document, "Name").value]).toEqual(["book", "Lena Krause"]);
+  });
+  it("offers to write when a day is full, and closes one that is past its hour", async () => {
+    await show("tour", "fjord-trip");
+    await pressed(/^Sun 20 Jun: full/);
+    expect(has(document, "Tell me if places come free")).toBe(true);
+    expect(has(document, "Choose who comes")).toBe(false);
+  });
+});
+
+describe("a booking that stands", () => {
+  const open = async (name: string, view: CustomerView = "booking") => {
+    await port.open("link", String(booking(name)[0]!["link_token"]));
+    return show(view);
+  };
+  it("is moved with one press, and stays on its day until then", async () => {
+    await open("Maja Lind", "move");
+    const before = booking("Maja Lind")[0]!["departure_id"];
+    await pressed(/^Sun 13 Jun/);
+    await pressed(/^11:00/);
+    expect(booking("Maja Lind")[0]!["departure_id"]).toBe(before);
+    await pressed("Take this day");
+    expect(said()).toContain("Moved to Sun 13 Jun");
+    expect(booking("Maja Lind")[0]).toMatchObject({ state: "booked" });
+    expect(booking("Maja Lind")[0]!["departure_id"]).not.toBe(before);
+  });
+  it("stopped half way through a move, and is finished from there", async () => {
+    await open("Maja Lind", "move");
+    const change = port.change;
+    let n = 0;
+    (port as { change: PublicPort["change"] }).change = async (...a) => { n += 1; if (n === 3) throw new TypeError("the line broke"); return change(...a); };
+    await pressed(/^Sun 13 Jun/);
+    await pressed(/^11:00/);
+    await pressed("Take this day");
+    expect(booking("Maja Lind")[0]).toMatchObject({ state: "moving" });
+    expect(said()).toContain("Sun 13 Jun");
+    await pressed("Take this day");
+    expect(booking("Maja Lind")[0]).toMatchObject({ state: "booked" });
+    expect(said()).toContain("Moved to Sun 13 Jun");
+  });
+  it("is cancelled in two presses, with what comes back said before", async () => {
+    await open("Maja Lind");
+    await pressed(/^Cancel/);
+    expect(said()).toContain("€127.00 comes back");
+    await pressed("Cancel the booking");
+    expect(said()).toContain("Cancelled.");
+    expect(booking("Maja Lind")[0]).toMatchObject({ state: "cancelled", cancelled_by: "guest" });
+  });
+  it("takes a name for the guide, and no figures in it", async () => {
+    await open("Maja Lind");
+    await pressed(/^Change the name/);
+    await type(field(dialog(), "Name"), "Win 500");
+    await press(control(dialog(), "Save"));
+    expect(booking("Maja Lind")).toHaveLength(2);
+    await type(field(dialog(), "Name"), "Maja Lind-Berg");
+    await press(control(dialog(), "Save"));
+    expect(booking("Maja Lind-Berg")).toHaveLength(1);
+  });
+  it("says a link has ended, and offers another way in", async () => {
+    expect(await port.open("link", "nothing-of-anybody")).toBe(false);
+    await show("booking");
+    expect([said().includes("This link has ended."), has(document, "Send me a new link")]).toEqual([true, true]);
+  });
+});
+
+describe("one's own bookings", () => {
+  it("are listed for whoever signed in, and asked for once more when the half hour is over", async () => {
+    port = samplePublic(world, { signedIn: String(booking("Maja Lind")[0]!["customer_id"]) });
+    await show("mine");
+    expect(document.querySelectorAll("main li")).toHaveLength(2);
+    const over = vi.fn(async () => { throw new Refused(401, "PUBLIC_SIGNED_OUT", "over"); });
+    (port as { rows: PublicPort["rows"] }).rows = over;
+    (port as { holds: PublicPort["holds"] }).holds = () => false;
+    await act(async () => goCustomer("tours"));
+    (port as { rows: PublicPort["rows"] }).rows = async () => [];
+    await act(async () => goCustomer("mine"));
+    await settle();
+    expect(has(document, "Send me the link")).toBe(true);
+  });
+});

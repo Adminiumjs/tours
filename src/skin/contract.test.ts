@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { contractProblems, parseContract, screenKindOf, type SkinContract } from "@adminiumjs/skin-kit";
-import { assertAdditive, contractConformance } from "@adminiumjs/skin-kit/testing";
+import { assertAdditive, checkSkin, contractConformance } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
 import { ICONS } from "../components/icons.ts";
@@ -53,5 +53,22 @@ describe("the skin contract", () => {
   it("is the one the manifest says the customers' side speaks", () => {
     const sides = (buildManifest() as unknown as { frontends: { side: string; skin?: unknown }[] }).frontends;
     expect(sides.map((s) => [s.side, s.skin])).toEqual([["staff", undefined], ["customer", { contract: "1.0" }]]);
+  });
+});
+
+describe("the example skin", () => {
+  const files = read<{ addOn: { skin: { assets: string[] } } }>("skins/harbour/manifest.json").addOn.skin.assets;
+  type Drawing = { slots: Record<string, { c: { c?: unknown[] }[] }> };
+  const harbour = () => read<Drawing>("skins/harbour/skin.json");
+  it("fits", () => {
+    expect(checkSkin(contract, harbour(), files).problems).toEqual([]);
+  });
+  it("is not worn without a way to one's own language, or with a link the page does not know", () => {
+    const mute = harbour();
+    mute.slots["header"]!.c[0]!.c = mute.slots["header"]!.c[0]!.c!.filter((x) => (x as { t: string }).t !== "host");
+    expect(checkSkin(contract, mute, files).problems).not.toEqual([]);
+    const lost = harbour();
+    lost.slots["header"]!.c[0]!.c!.push({ t: "link", to: "elsewhere", text: "x" });
+    expect(checkSkin(contract, lost, files).problems).not.toEqual([]);
   });
 });
