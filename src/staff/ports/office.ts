@@ -498,17 +498,19 @@ export interface BookingPage {
   prices: Row[];
   reseller: Row | null;
   messages: Row[];
+  /** Who comes, by name, where the tour asks for names. */
+  people: Row[];
 }
 export async function readBooking(port: StaffPort, id: string): Promise<BookingPage | null> {
   const booking = await port.row("bookings", id);
   if (booking === null) return null;
   const under = { where: [eq("booking_id", id)] };
   const tour = idOf(booking["departure_id"]);
-  const [lines, payments, refunds, program, prices, tours, resellers, messages] = await Promise.all([
+  const [lines, payments, refunds, program, prices, tours, resellers, messages, people] = await Promise.all([
     readable(port, "booking_lines", under), readable(port, "payments", under), readable(port, "refunds", under), port.row("programs", String(booking["program_id"])), readable(port, "program_prices", { where: [eq("program_id", booking["program_id"])], order: "position.asc" }),
-    tour === null ? [] : port.rows("departures", { where: [eq("id", tour)] }), idOf(booking["reseller_id"]) === null ? [] : readable(port, "resellers", { where: [eq("id", booking["reseller_id"])] }), readable(port, "messages", under),
+    tour === null ? [] : port.rows("departures", { where: [eq("id", tour)] }), idOf(booking["reseller_id"]) === null ? [] : readable(port, "resellers", { where: [eq("id", booking["reseller_id"])] }), readable(port, "messages", under), readable(port, "booking_people", under),
   ]);
-  return { booking, lines, tour: tours[0] ?? null, program, payments, refunds, prices, reseller: resellers[0] ?? null, messages };
+  return { booking, lines, tour: tours[0] ?? null, program, payments, refunds, prices, reseller: resellers[0] ?? null, messages, people };
 }
 /** What a cancel now would cost, by the steps the guest agreed to: the state it leads to, and the share kept. */
 export type CancelStep = { state: "cancelled" | "cancelled_part" | "cancelled_late"; keep: number };
@@ -530,6 +532,13 @@ export const cancelBooking = (port: StaffPort, booking: Row, step: CancelStep): 
 export const cancelByUs = (port: StaffPort, booking: Row, keep: number): Promise<Row> => port.update("bookings", String(booking["id"]), { state: "cancelled_by_us", cancelled_by: "office", keep_typed: keep }, undefined, { state: booking["state"] });
 export const letMoveUntil = (port: StaffPort, booking: string, until: string): Promise<Row> => port.update("bookings", booking, { move_until: until });
 export const linkAgain = (port: StaffPort, booking: string): Promise<Row> => port.update("bookings", booking, { link_again_at: new Date(port.now()).toISOString() });
+/** Everybody of a tour that was called off, with what they chose. */
+export const partiesOfOff = (port: StaffPort, departure: string): Promise<Row[]> => port.rows("bookings", { where: [eq("departure_id", departure), among("state", ["to_choose", "voucher_wanted", "voucher", "money_back"])], order: "buyer_name.asc" });
+/** The days a party of so many could go on instead: the same tour, open, with room for them. */
+export async function daysFor(port: StaffPort, booking: Row): Promise<Row[]> {
+  const tours = await port.rows("departures", { where: [eq("program_id", idOf(booking["program_id"])), among("state", RUNNING), { column: "starts_at", op: "gt", value: new Date(port.now()).toISOString() }], order: "starts_at.asc", limit: 200 });
+  return tours.filter((t) => t["id"] !== idOf(booking["departure_id"]) && num(t["private"]) !== 1 && (num(t["booked"]) ?? 0) + (num(booking["seats"]) ?? 0) <= (num(t["places"]) ?? 0));
+}
 /** For somebody who called instead of choosing on their page. */
 export const chooseFor = (port: StaffPort, booking: string, what: "money_back" | "voucher_wanted"): Promise<Row> => port.update("bookings", booking, { state: what });
 export async function moveToChosen(port: StaffPort, booking: Row, departure: string): Promise<Row> {
