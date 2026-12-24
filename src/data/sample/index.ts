@@ -95,6 +95,8 @@ export function buildSample(): SampleBundle {
     ref,
     rows: s.tables.get(ref)!.map(({ label, row }) => {
       const out: Record<string, unknown> = named.has(label) ? { "@label": labelled(label) } : {};
+      // A company that has said who it is keeps its own words.
+      if (ref === "settings") out["@onlyIfEmpty"] = true;
       for (const [key, v] of Object.entries(row)) {
         const c = columnOf(ref, key);
         if (v === undefined || v === null || (v === c.default && c.type !== "bool")) continue;

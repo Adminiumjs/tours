@@ -95,7 +95,9 @@ for (const [engine, there] of ENGINES)
       // Never both: the money is spent on the voucher.
       const both = await guest.page.change(OWN, guest.id, { state: "money_back" });
       expect(both.status).toBeGreaterThanOrEqual(400);
-      await co.until(async () => ((await co.told("voucher", { booking_id: guest.id })).length === 1 ? true : undefined), "the mail with the voucher", 90_000, 1_000);
+      // The add-on that keeps the vouchers sends it; this app writes no second mail.
+      const email = String((await co.row("bookings", guest.id))["email"]);
+      await co.until(async () => ((await co.mails(email)).some((m) => m.text.includes(String(issued?.["code"]))) ? true : undefined), `the mail with the voucher among ${JSON.stringify((await co.mails(email)).map((m) => m.subject))}`, 90_000, 1_000);
     });
 
     it("takes a payment that lands after the call-off, and its guest chooses like everybody else", async () => {
@@ -107,6 +109,18 @@ for (const [engine, there] of ENGINES)
       await co.until(async () => ((await state(held["id"])) === "to_choose" ? true : undefined), "the guest to be asked", 130_000, 1_000);
       expect(Number((await co.row("bookings", held["id"]))["voucher_amount"])).toBe(76);
       expect(await co.told("booked", { booking_id: held["id"] })).toEqual([]);
+    });
+
+    it("takes nobody new on a tour called off, and lets nobody move onto it", async () => {
+      const [tour, off] = [await co.departure(104), await co.departure(108)];
+      const booked = await co.booked(tour);
+      ok(await co.change(co.staff.office.caller, "departures", off["id"], { state: "called_off", off_cause: "supplier", called_off_at: co.iso(co.now()) }));
+      const refused = async (work: Promise<unknown>) => String(await work.then(() => "taken", (e: Error) => e.message));
+      expect(await refused(co.booking(off))).toMatch(/expected 201, got 4\d\d/);
+      expect((await co.books(off)).reply.status).toBeGreaterThanOrEqual(400);
+      await co.set("bookings", booked["id"], { state: "moving" }, co.staff.desk.caller);
+      expect((await co.change(co.staff.desk.caller, "bookings", booked["id"], { departure_id: off["id"] })).status).toBeGreaterThanOrEqual(400);
+      await co.set("bookings", booked["id"], { state: "booked" }, co.staff.desk.caller);
     });
 
     it("keeps a private tour to the one who asked for it", async () => {

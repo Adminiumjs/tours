@@ -215,6 +215,7 @@ export class World {
       this.mayWrite(who, ref, "update", patch, row);
       for (const [column, was] of Object.entries(seen ?? {})) if (String(row[column] ?? "") !== String(was ?? "")) refuse(409, "ROW_CHANGED", "The row changed while you were changing it; look again.", { column });
       this.change(who, table(ref), row, patch, from);
+      this.agreed(table(ref), row);
       this.after(kept);
       return { ...row };
     });
@@ -298,6 +299,7 @@ export class World {
       if (state !== states.initial && !(states.starts ?? []).includes(state)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not start as ${state}.`, { column: states.column, to: state });
     }
     this.guarded(t, null, row);
+    if (!system) this.agreed(t, row);
     this.links(t, row, null);
     this.complete(t, row);
     this.takes(t, row, null);
@@ -465,6 +467,10 @@ export class World {
       if (guards === undefined || alike(before[c.ref], row[c.ref])) continue;
       for (const { while: w } of guards) if (![before, row].every((r) => w.in.some((v) => alike(v, r[w.column])))) refuse(403, "COLUMN_FORBIDDEN", `${c.ref} no longer changes.`, { table: t.ref, column: c.ref });
     }
+  }
+  /** What the public doors ask of a booking, and Adminium of everybody who saves one: a tour that is theirs, and still takes guests. */
+  private agreed(t: Table, row: Row): void {
+    if (t.ref === "bookings" && Number(row["wrong_tour"] ?? 0) !== 0) invalid("wrong_tour", "not-allowed");
   }
   /** The places and the time a row takes. */
   private takes(t: Table, row: Row, before: Row | null): void {

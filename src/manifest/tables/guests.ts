@@ -38,6 +38,7 @@ export const BOOKING_STATES = {
 /** Each takes its places on the tour. */
 export const COUNTED = ["held", "awaiting_transfer", "offered", "booked", "moving", "resold", "kept"];
 /** The guest is coming. */
+const CLOSED = among("departure_state", "called_off", "settled");
 const COMING = ["booked", "moving", "resold"];
 export const OVER = ["money_back", "voucher", "lapsed", "cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"];
 export const WAYS = { own_page: "Own page", desk: "Desk", reseller: "Reseller", site: "Booking site", request: "Private tour", kept: "Kept back" };
@@ -57,7 +58,7 @@ export const BOOKINGS: Table = table(
     fk("program_id", "programs", "Program"),
     // Which day changes only while the places are held for it, and only to a tour that is not called off.
     fk("departure_id", "departures", "Departure", true, {
-      rules: { changes: [{ while: { column: "state", in: ["held", "offered", "moving", "kept", "lapsed", "resold"] } }], linkable: { where: [{ column: "state", in: ["planned", "to_decide", "going", "done"] }] } },
+      rules: { changes: [{ while: { column: "state", in: ["held", "offered", "moving", "kept", "lapsed", "resold"] } }] },
     }),
     choice("way", "Booked through", WAYS, { default: "desk" }),
     // ── who ──
@@ -110,15 +111,28 @@ export const BOOKINGS: Table = table(
     int("party_max", "Largest party online", { ...opt, rules: taken("program_id", "max_party") }),
     decimal("tax_rate", "VAT, percent", 2, { ...opt, rules: taken("program_id", "tax_rate") }),
     choice("tax_way", "Tax", TAX_WAYS, { ...opt, rules: taken("program_id", "tax_way") }),
-    // A private tour takes only the booking of its own request. Online, a party has a limit.
+    // A private tour takes only the booking of its own request, and one called off or settled takes nobody new. Whoever is on
+    // it already goes on: a payment that lands late, and the way from it to another day. Online, a party has a limit.
     int("wrong_tour", "Not this guest's tour", {
       default: 0,
       rules: {
         formula: {
           if: [
-            { isNull: "departure_request_id" },
-            { if: [{ and: [eq("way", "own_page"), eq("state", "held"), { gt: ["seats", { coalesce: ["party_max", 60] }] }] }, 1, 0] },
-            { if: [{ same: ["request_id", "departure_request_id"] }, 0, 1] },
+            { and: [CLOSED, among("state", "held", "offered", "kept")] },
+            1,
+            {
+              if: [
+                { and: [CLOSED, eq("state", "moving")] },
+                { if: [{ same: ["moving_from_id", "departure_id"] }, 0, 1] },
+                {
+                  if: [
+                    { isNull: "departure_request_id" },
+                    { if: [{ and: [eq("way", "own_page"), eq("state", "held"), { gt: ["seats", { coalesce: ["party_max", 60] }] }] }, 1, 0] },
+                    { if: [{ same: ["request_id", "departure_request_id"] }, 0, 1] },
+                  ],
+                },
+              ],
+            },
           ],
         },
       },

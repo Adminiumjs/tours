@@ -6383,20 +6383,7 @@
                     ]
                   }
                 }
-              ],
-              "linkable": {
-                "where": [
-                  {
-                    "column": "state",
-                    "in": [
-                      "planned",
-                      "to_decide",
-                      "going",
-                      "done"
-                    ]
-                  }
-                ]
-              }
+              ]
             }
           },
           {
@@ -7221,18 +7208,25 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "departure_request_id"
-                  },
-                  {
-                    "if": [
+                    "and": [
                       {
-                        "and": [
+                        "or": [
                           {
                             "eq": [
-                              "way",
-                              "own_page"
+                              "departure_state",
+                              "called_off"
                             ]
                           },
+                          {
+                            "eq": [
+                              "departure_state",
+                              "settled"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "or": [
                           {
                             "eq": [
                               "state",
@@ -7240,32 +7234,114 @@
                             ]
                           },
                           {
-                            "gt": [
-                              "seats",
+                            "eq": [
+                              "state",
+                              "offered"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "kept"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "or": [
                               {
-                                "coalesce": [
-                                  "party_max",
-                                  60
+                                "eq": [
+                                  "departure_state",
+                                  "called_off"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "departure_state",
+                                  "settled"
                                 ]
                               }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "moving"
                             ]
                           }
                         ]
                       },
-                      1,
-                      0
-                    ]
-                  },
-                  {
-                    "if": [
                       {
-                        "same": [
-                          "request_id",
-                          "departure_request_id"
+                        "if": [
+                          {
+                            "same": [
+                              "moving_from_id",
+                              "departure_id"
+                            ]
+                          },
+                          0,
+                          1
                         ]
                       },
-                      0,
-                      1
+                      {
+                        "if": [
+                          {
+                            "isNull": "departure_request_id"
+                          },
+                          {
+                            "if": [
+                              {
+                                "and": [
+                                  {
+                                    "eq": [
+                                      "way",
+                                      "own_page"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "state",
+                                      "held"
+                                    ]
+                                  },
+                                  {
+                                    "gt": [
+                                      "seats",
+                                      {
+                                        "coalesce": [
+                                          "party_max",
+                                          60
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "same": [
+                                  "request_id",
+                                  "departure_request_id"
+                                ]
+                              },
+                              0,
+                              1
+                            ]
+                          }
+                        ]
+                      }
                     ]
                   }
                 ]
