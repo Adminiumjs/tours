@@ -120,7 +120,7 @@ export default function Desk({ port, rest }: ScreenProps) {
   const send = () => {
     setPressed(true);
     if (problems.length > 0 || tour === null || data === null) {
-      setTimeout(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], .bad button')?.focus(), 0);
+      setTimeout(() => form.current?.querySelector<HTMLElement>(["people", "adult", "room"].includes(problems[0]!) ? ".m-counts button:not(:disabled)" : '[aria-invalid="true"]')?.focus(), 0);
       return;
     }
     void saving.run(async () => {

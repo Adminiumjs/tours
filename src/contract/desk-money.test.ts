@@ -11,7 +11,7 @@ import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import { callOff } from "../staff/ports/calloff.ts";
 import {
-  agreeStatement, awaited, codeFor, confirm, declineRequest, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, owedOf, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
+  agreeStatement, awaited, codeFor, confirm, declineRequest, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, owedOf, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
   saveReseller, sellAtTill, sellForReseller, sendOffer, sendPayLink, sendStatement, settleStatement, takeBackOffer, voidPayment, writeRequest, type DeskParty, type OfferDraft, type Statement,
 } from "../staff/ports/money.ts";
 import { companyOn, DAY, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
@@ -60,14 +60,15 @@ for (const [engine, there] of ENGINES)
         },
       };
     };
-    const onAgain = async (...who: StaffKey[]) => { for (const w of who) await co.again(w); };
+    /** The page as somebody opens it, signed in. */
+    const opens = async (who: StaffKey | "trial") => {
+      const caller = who === "trial" ? co.root : co.staff[who].caller;
+      const load = async () => parseStaffConfig(ok(await caller.get("/apps/tours/staff/surface-config.json")));
+      ports[who] = { ...liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, caller.fetcher()), now: co.now };
+    };
 
     beforeAll(async () => {
-      for (const who of ["desk", "office", "money", "owner", "guide", "trial"] as const) {
-        const caller = who === "trial" ? co.root : co.staff[who].caller;
-        const load = async () => parseStaffConfig(ok(await caller.get("/apps/tours/staff/surface-config.json")));
-        ports[who] = { ...liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, caller.fetcher()), now: co.now };
-      }
+      for (const who of ["desk", "office", "money", "owner", "guide", "trial"] as const) await opens(who);
       const made = await co.make("programs", { name: "Fjord trip", slug: "fjord-trip", kind: "boat", minutes: 180, places: 45, minimum: 4, meeting_point_id: co.at.quay["id"], free_hours: 24, part_hours: 6, tax_rate: "19.00" });
       await co.make("program_texts", { program_id: made["id"], language: "en-US", title: "Fjord trip", short: "Three hours on the water." });
       await co.make("program_parts", { program_id: made["id"], title: "Fish rolls", kind: "food", cost_basis: "person", cost: "6.50" });
@@ -146,7 +147,8 @@ for (const [engine, there] of ENGINES)
       expect(roomOf(after.tours.find((t) => String(t["id"]) === String(tour["id"]))!, after.kept)).toEqual({ free: 0, kept: 3 });
       // Somebody else lowered them in the meantime: said, and not written over.
       expect(refusalOf(await lowerKept(ports.desk, kept, 2).catch((e: unknown) => e))?.code).toBe("ROW_CHANGED");
-      await lowerKept(ports.desk, await of(kept["id"]), 0);
+      // The last one of them goes with the office's right: the desk has none to let kept places go.
+      await lowerKept(ports.office, await of(kept["id"]), 0);
       expect((await of(kept["id"]))["state"]).toBe("let_go");
     });
     it("a wrong payment no longer counts, and the place can be paid again", async () => {
@@ -158,17 +160,27 @@ for (const [engine, there] of ENGINES)
     });
 
     // ── a link that is paid twice, late, or for nothing ──
-    it("paid twice: it is booked once, and the second sum is owed", async () => {
+    it("pressed twice, a link is paid once", async () => {
       const booking = await offered(await departure(86));
       const link = await linkOf(booking["id"]);
       const [one, two] = [await co.checkout("link", OWN, booking["id"], link), await co.checkout("link", OWN, booking["id"], link)];
       await one.finish();
       await two.finish();
-      const now = await reaches(booking["id"], "booked");
-      const paid = Number(now["paid"]);
-      const { owed } = await readOwed(ports.money);
-      expect(owed.find((o) => String(o.booking["id"]) === String(booking["id"]))?.owed ?? 0).toBe(paid - 127);
-      console.info(engine, "a link paid twice: in all", paid);
+      expect(sums(await reaches(booking["id"], "booked"), "paid", "give_back")).toEqual([127, 0]);
+    });
+    it("paid at the till and online at the same moment: booked once, and nothing more is taken", async () => {
+      const booking = await offered(await departure(86));
+      const pay = await co.checkout("link", OWN, booking["id"], await linkOf(booking["id"]));
+      await co.pays(booking);
+      await confirm(ports.desk, String(booking["id"]));
+      await pay.finish();
+      expect(sums(await of(booking["id"]), "paid", "give_back", "seats_live")).toEqual([127, 0, 3]);
+    });
+    it("a second sum that did arrive is owed", async () => {
+      const booking = await sellAtTill(ports.desk, family(await departure(86)), receipt(), newSale());
+      await noteTransfer(ports.money, String(booking["id"]), 127, crypto.randomUUID());
+      expect(sums(await of(booking["id"]), "paid", "give_back", "seats_live")).toEqual([254, 127, 3]);
+      expect((await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]))?.owed).toBe(127);
     });
     it("paid when the tour was called off already: nobody comes, and the money stands on the list", async () => {
       const tour = await departure(87);
@@ -176,10 +188,11 @@ for (const [engine, there] of ENGINES)
       const pay = await co.checkout("link", OWN, booking["id"], await linkOf(booking["id"]));
       await callOff(ports.office, String(tour["id"]), "weather", "A storm.");
       await pay.finish();
-      const now = await co.until(async () => { const b = await of(booking["id"]); return Number(b["paid"]) > 0 || b["state"] !== "offered" ? b : undefined; }, "the late payment", 60_000);
-      console.info(engine, "paid after the call-off:", now["state"], now["paid"], now["give_back"]);
-      expect(["booked", "to_choose", "lapsed", "money_back", "offered"]).toContain(now["state"]);
-      if (Number(now["paid"]) > 0 && now["state"] === "lapsed") expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).toContain(String(booking["id"]));
+      // Booked on a tour that is off: Adminium asks at once whether they want the money or a voucher, and gives them the time.
+      const now = await reaches(booking["id"], "to_choose");
+      expect(sums(now, "paid", "earned", "seats_live")).toEqual([127, 0, 0]);
+      ok(await (await co.visitor("link", await linkOf(booking["id"]))).change(OWN, booking["id"], { state: "money_back" }));
+      expect((await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]))?.owed).toBe(127);
     });
 
     // ── money that goes back ──
@@ -204,9 +217,12 @@ for (const [engine, there] of ENGINES)
       const entry = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]))!;
       expect(entry.owed).toBe(63.5);
       await giveBack(ports.money, String(booking["id"]), 63.5, true, "Cancelled late", entry.refunds, new Set());
-      const sent = await co.until(async () => (await co.rows("refunds")).find((r) => String(r["booking_id"]) === String(booking["id"]) && r["refund_state"] === "done"), "the refund to be sent", 60_000);
-      expect([sent["method"], Number(sent["amount"])]).toEqual(["online", 63.5]);
-      expect(owedOf(await of(booking["id"]), [sent])).toBe(0);
+      // The service has it; the bank takes its days.
+      const sent = await co.until(async () => (await co.rows("refunds")).find((r) => String(r["booking_id"]) === String(booking["id"]) && ["pending", "done"].includes(String(r["refund_state"]))), "the refund to be sent", 60_000);
+      expect([sent["method"], Number(sent["amount"]), String(sent["provider_ref"]).length > 5]).toEqual(["online", 63.5, true]);
+      const after = await readOwed(ports.money);
+      expect(after.owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
+      expect(sums(await of(booking["id"]), "refunded", "earned", "give_back")).toEqual([63.5, 63.5, 0]);
     });
     it("one that fails is owed again until it is sent another way", async () => {
       const booking = await sellAtTill(ports.desk, family(await departure(90)), receipt(), newSale());
@@ -217,7 +233,6 @@ for (const [engine, there] of ENGINES)
       await co.until(async () => (await co.rows("refunds")).find((r) => String(r["booking_id"]) === String(booking["id"]) && r["refund_state"] === "not-sent"), "the refund to fail", 60_000);
       const entry = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]));
       expect(entry?.owed).toBe(127);
-      console.info(engine, "after a refund that failed the booking says", await of(booking["id"]).then((b) => [b["refunded"], b["give_back"]]));
       await giveBack(ports.money, String(booking["id"]), 127, false, "By transfer", entry!.refunds, new Set());
       expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
     });
@@ -244,7 +259,7 @@ for (const [engine, there] of ENGINES)
       expect(page.helpers.map((h) => idOf(h["guide_id"]))).toEqual([idOf(co.at.tarek["id"])]);
       expect(sums(await of(offer["id"]), "total", "seats", "not_right", "wrong_tour")).toEqual([480, 28, 0, 0]);
       expect(await sendOffer(ports.owner, plan).then(() => null, (e: unknown) => refusalOf(e)?.code)).toBe("ROW_CHANGED");
-      ok(await (await co.visitor("link", await linkOf(offer["id"]))).change(OWN, offer["id"], { state: "awaiting_transfer", acknowledged: true }));
+      ok(await (await co.visitor("link", await linkOf(offer["id"]))).change(OWN, offer["id"], { state: "awaiting_transfer" }));
       expect((await awaited(ports.money)).map((b) => String(b["id"]))).toContain(String(offer["id"]));
       const part = await moneyIsHere(ports.money, await of(offer["id"]), 200, crypto.randomUUID());
       expect([part["state"], Number(part["due"])]).toEqual(["awaiting_transfer", 280]);
@@ -257,7 +272,7 @@ for (const [engine, there] of ENGINES)
     it("whoever keeps the books notes a transfer, and the office books it", async () => {
       const request = await asked(10, 7);
       const offer = await sendOffer(ports.office, await draft(request, { groups: [{ starts: "09:00", people: 10, guide: co.at.jule }], note: null, payBy: co.iso(co.now() + 5 * DAY) }));
-      ok(await (await co.visitor("link", await linkOf(offer["id"]))).change(OWN, offer["id"], { state: "awaiting_transfer", acknowledged: true }));
+      ok(await (await co.visitor("link", await linkOf(offer["id"]))).change(OWN, offer["id"], { state: "awaiting_transfer" }));
       const noted = await moneyIsHere(ports.money, await ports.money.row("bookings", String(offer["id"])) ?? {}, 480, crypto.randomUUID());
       expect(num(noted["due"])).toBe(0);
       if (noted["state"] !== "booked") await confirm(ports.office, String(offer["id"]));
@@ -265,7 +280,7 @@ for (const [engine, there] of ENGINES)
     });
     it("no transfer where nobody allowed one", async () => {
       const offer = await sendOffer(ports.office, await draft(await asked(10, 8), { groups: [{ starts: "09:00", people: 10, guide: co.at.jule }], note: null }));
-      expect((await (await co.visitor("link", await linkOf(offer["id"]))).change(OWN, offer["id"], { state: "awaiting_transfer", acknowledged: true })).status).toBeGreaterThanOrEqual(400);
+      expect((await (await co.visitor("link", await linkOf(offer["id"]))).change(OWN, offer["id"], { state: "awaiting_transfer" })).status).toBeGreaterThanOrEqual(400);
     });
     it("two people answer one request at once: one offer, one tour", async () => {
       const request = await asked(10, 9);
@@ -319,7 +334,6 @@ for (const [engine, there] of ENGINES)
       await co.until(async () => ((await co.told("statement", { statement_id: sent.row!["id"] })).length >= 1 ? true : undefined), "the statement's mail", 60_000);
       // The second tour is called off: they give the guest the money back, and we claim less.
       await callOff(ports.office, String(two["id"]), "weather", "A storm.");
-      await reaches(gone["id"], "cancelled_by_us").catch(() => of(gone["id"]));
       const same = await only(ports.money, them, june);
       expect([same.total, same.lines.length, same.since, Number(same.row!["amount"])]).toEqual([215.9, 2, -107.95, 215.9]);
       await sendStatement(ports.money, same);
@@ -361,15 +375,17 @@ for (const [engine, there] of ENGINES)
       const past = await departure(2);
       await co.later(co.now() + 2.2 * HOUR);
       await reaches(offer["id"], "lapsed");
-      await reaches(link["id"], "lapsed").catch(() => undefined);
+      await reaches(link["id"], "lapsed");
+      // Finished after the end: either no money is taken, or it is owed and stands on the list. Never kept in silence.
       await pay.finish();
       const late = await of(link["id"]);
-      console.info(engine, "paid after the link ran out:", late["state"], late["paid"], late["give_back"]);
-      if (late["state"] === "lapsed" && Number(late["paid"]) > 0) expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).toContain(String(link["id"]));
+      expect(late["state"]).toBe("lapsed");
+      expect((await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(link["id"]))?.owed ?? 0).toBe(Number(late["paid"]));
       const page = await co.until(async () => { const p = await readRequest(ports.office, String(request["id"])); return p?.request["state"] === "lapsed" ? p : undefined; }, "the request to run out", 60_000);
       expect(["planned", "to_decide", "going"]).toContain(page.tour?.["state"]);
       await co.later(co.now() + 2.7 * HOUR);
-      await onAgain("desk", "office");
+      await co.again("desk");
+      await opens("desk");
       const tour = await co.until(async () => { const d = await co.row("departures", past["id"]); return ["done", "called_off"].includes(String(d["state"])) ? d : undefined; }, "the tour to be over", 200_000, 1_000).catch(() => co.row("departures", past["id"]));
       const booking = await sellAtTill(ports.desk, family(tour, { email: null, name: "Came Late" }), receipt(), newSale());
       expect(booking["state"]).toBe("booked");
