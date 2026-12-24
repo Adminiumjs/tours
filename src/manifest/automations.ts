@@ -1,0 +1,56 @@
+/**
+ * What happens by itself, each rule one the owner can switch off. The ones that write are few and said in full; the rest tell
+ * staff. Nothing here calls a tour off in silence: that needs the program's own switch, and everybody booked is told.
+ */
+import { l } from "./labels.ts";
+import { MONEY, OFFICE, OWNER } from "./role-keys.ts";
+
+type Word = Record<string, unknown>;
+const node = (id: string, kind: string, title: string, more: Word = {}) => ({ id, kind, title: l(title), ...more });
+const is = (field: string, right: string | number) => ({ left: { field }, op: "is", right });
+const span = (field: string, op: "within_last" | "within_next" | "more_than_ago", amount: number, unit: "minutes" | "hours" | "days") => ({ left: { field }, op, right: { amount, unit } });
+const updated = (table: string, changedColumn: string, ...when: Word[]) => ({ kind: "record", event: "updated", table, changedColumn, when });
+const created = (table: string, ...when: Word[]) => ({ kind: "record", event: "created", table, ...(when.length === 0 ? {} : { when }) });
+const every = (everyMinutes: "5" | "15" | "60", table: string, once: boolean, ...where: Word[]) => ({ kind: "schedule", schedule: { kind: "interval", everyMinutes }, forEach: { table, where, once } });
+
+const rule = (key: string, name: string, trigger: Word, title: string, action: Word) => ({
+  key,
+  name: l(name),
+  enabled: true,
+  trigger,
+  graph: { version: 1, nodes: [node("t", "trigger", name), node("a", "action", title, { action })] },
+});
+const set = (values: Word) => ({ kind: "record.update", values });
+/** A number or a mark reads the same in every language, and Adminium wants title and message in the same ones. */
+const inEach = (title: Word, body: string) => ({ ...Object.fromEntries(Object.keys(title).map((tag) => [tag, body])), ...l(body) });
+const tell = (roles: string[], title: string, body?: string, urgent = false) => ({ kind: "notification", to: { roles }, title: l(title), ...(body === undefined ? {} : { body: inEach(l(title), body) }), ...(urgent ? { urgent: true } : {}) });
+
+const WHOEVER_PLANS = [OFFICE, OWNER];
+const NOW = { now: true };
+const TOUR = "{{record.title}}";
+const GO = "Let it go ahead";
+
+export const AUTOMATIONS = [
+  // ── moves ──
+  rule("enough-guests", "Enough guests came together", updated("departures", "enough", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
+  rule("enough-at-deciding", "Enough guests on the day of the decision", updated("departures", "state", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
+  rule("call-off-by-itself", "Too few guests, where the program calls off by itself", every("5", "departures", false, is("state", "to_decide"), is("enough", 0), span("auto_off_at", "within_last", 2, "days")), "Call it off", set({ state: "called_off", off_cause: "too_few", called_off_at: NOW })),
+  // A second way to every guest, beside the clock's: neither waits for the other.
+  rule("call-off-guests", "Guests of a tour called off may choose", every("5", "bookings", false, is("state", "booked"), is("departure_state", "called_off")), "Let them choose", set({ state: "to_choose" })),
+  rule("call-off-resellers", "Resellers of a tour called off are told", every("5", "bookings", true, is("state", "resold"), is("departure_state", "called_off")), "Tell the reseller", set({ reseller_told_at: NOW })),
+  rule("ask-suppliers", "Suppliers are asked in time", every("15", "departure_parts", false, is("state", "to_ask"), is("departure_on", 1), span("ask_at", "within_last", 60, "days")), "Ask, with today's number", set({ state: "asked", people: "{{record.departure_id.booked}}" })),
+  rule("ask-guide", "Another guide is asked first", updated("departures", "guide_id", is("ask_lead", "true"), is("state", "planned")), "Ask the guide", set({ lead_state: "asked" })),
+  rule("ask-guide-new", "The guide of a new tour is asked first", created("departures", is("ask_lead", "true")), "Ask the guide", set({ lead_state: "asked" })),
+  // ── told to staff ──
+  rule("tell-to-decide", "A tour has too few guests", updated("departures", "state", is("state", "to_decide"), is("enough", 0)), "Tell the office", tell(WHOEVER_PLANS, "Too few guests: decide", `${TOUR}: {{record.booked}}`)),
+  rule("tell-silent", "A supplier has not answered for three days", every("60", "departure_parts", true, is("state", "asked"), span("asked_at", "more_than_ago", 3, "days")), "Tell the office", tell(WHOEVER_PLANS, "A supplier has not answered", "{{record.title}}")),
+  rule("tell-declined", "A supplier says no", updated("departure_parts", "state", is("state", "declined")), "Tell the office", tell(WHOEVER_PLANS, "A supplier said no", "{{record.title}}", true)),
+  rule("tell-guide-no", "A guide says no", updated("departures", "lead_state", is("lead_state", "declined")), "Tell the office", tell(WHOEVER_PLANS, "A guide said no", TOUR, true)),
+  rule("tell-helper-no", "A further guide says no", updated("departure_guides", "state", is("state", "declined")), "Tell the office", tell(WHOEVER_PLANS, "A guide said no", "{{departure_id.title}}", true)),
+  rule("tell-request", "Somebody asks for a private tour", created("requests"), "Tell the office", tell(WHOEVER_PLANS, "A private tour is asked for", "{{record.tour}}: {{record.people}}")),
+  rule("tell-not-made", "A weekly departure could not be made", created("slot_refusals"), "Tell the office", tell(WHOEVER_PLANS, "A departure could not be made", "{{record.detail|-}}")),
+  rule("tell-licence", "A guide's licence runs out", every("60", "guides", true, span("licence_until", "within_next", 60, "days")), "Tell the office", tell(WHOEVER_PLANS, "A licence runs out soon", "{{record.name}}")),
+  rule("tell-not-chosen", "A guest has not chosen, and the time is nearly over", every("60", "bookings", true, is("state", "to_choose"), span("choose_until", "within_next", 12, "hours")), "Tell the office", tell(WHOEVER_PLANS, "A guest still has to choose", "{{record.ref}}")),
+  rule("tell-given-back", "Money is given back by hand", created("refunds", is("method", "bank")), "Tell the owner", tell([OWNER, MONEY], "Money was given back by hand", "{{booking_id.ref}}")),
+  rule("tell-statements", "Statements are due on the first", { kind: "schedule", schedule: { kind: "monthly", dayOfMonth: 1, time: "09:00" }, forEach: { table: "resellers", where: [is("active", "true")], once: false } }, "Tell the office", tell([MONEY, OWNER], "A statement is due", "{{record.name}}")),
+];

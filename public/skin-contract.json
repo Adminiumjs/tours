@@ -1,0 +1,234 @@
+{
+  "$comment": "The skin contract of Tours' page for guests: what a company's own skin package may draw. A minor only adds; skin-contracts/ keeps each released one. 1.0 (kit 1.3): the header, whose language picker is the page's own control, and the company's part of the footer. Prices, bookings, cancels and the legal links under the footer are the page's own, whatever a skin does.",
+  "app": "tours",
+  "contract": "1.0",
+  "kit": "1.3",
+  "container": "line",
+  "reservedFaces": [
+    "Overpass",
+    "Overpass Mono",
+    "Atkinson Hyperlegible Next",
+    "Noto Sans Arabic"
+  ],
+  "looks": [
+    {
+      "id": "line",
+      "name": "Line",
+      "author": "the Tours authors"
+    }
+  ],
+  "routes": [
+    "tours",
+    "my-bookings",
+    "own-tour",
+    "legal-notice",
+    "privacy",
+    "terms",
+    "accessibility"
+  ],
+  "icons": [
+    "archive",
+    "arrow-down",
+    "arrow-left",
+    "arrow-right",
+    "arrow-right-left",
+    "arrow-up",
+    "ban",
+    "banknote",
+    "bell",
+    "bell-off",
+    "bus",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "calendar-x",
+    "camera",
+    "chart-column",
+    "check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevron-up",
+    "circle-alert",
+    "circle-check",
+    "circle-help",
+    "circle-minus",
+    "circle-pause",
+    "circle-play",
+    "circle-plus",
+    "circle-x",
+    "clipboard-check",
+    "clipboard-list",
+    "clock",
+    "clock-alert",
+    "copy",
+    "corner-down-right",
+    "credit-card",
+    "download",
+    "ellipsis",
+    "euro",
+    "external-link",
+    "eye",
+    "eye-off",
+    "file-check",
+    "file-text",
+    "flag",
+    "footprints",
+    "globe",
+    "grip-vertical",
+    "hand",
+    "hand-coins",
+    "handshake",
+    "hourglass",
+    "house",
+    "id-card",
+    "image",
+    "inbox",
+    "info",
+    "key-round",
+    "landmark",
+    "languages",
+    "layers",
+    "link",
+    "list-checks",
+    "list-filter",
+    "loader-circle",
+    "lock",
+    "log-out",
+    "mail",
+    "mail-check",
+    "mail-x",
+    "map",
+    "map-pin",
+    "menu",
+    "message-square",
+    "minus",
+    "moon",
+    "navigation",
+    "package",
+    "pause",
+    "pencil",
+    "phone",
+    "phone-call",
+    "phone-off",
+    "play",
+    "plus",
+    "printer",
+    "qr-code",
+    "receipt",
+    "receipt-text",
+    "refresh-cw",
+    "repeat",
+    "reply",
+    "rotate-ccw",
+    "scroll-text",
+    "search",
+    "send",
+    "settings",
+    "shield-alert",
+    "shield-check",
+    "ship",
+    "sliders-horizontal",
+    "smartphone",
+    "square",
+    "star",
+    "sticky-note",
+    "store",
+    "sun",
+    "tag",
+    "thumbs-up",
+    "ticket",
+    "timer",
+    "trash-2",
+    "triangle-alert",
+    "truck",
+    "undo-2",
+    "upload",
+    "user",
+    "user-check",
+    "user-plus",
+    "user-round",
+    "user-search",
+    "users",
+    "users-round",
+    "utensils",
+    "wallet",
+    "wifi-off",
+    "x"
+  ],
+  "hosts": {
+    "language": {}
+  },
+  "slots": {
+    "header": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            }
+          }
+        }
+      },
+      "words": [
+        "home"
+      ],
+      "hosts": [
+        "language"
+      ],
+      "requiredHosts": [
+        [
+          "language"
+        ]
+      ]
+    },
+    "footer": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            }
+          }
+        },
+        "address": {
+          "kind": "text"
+        },
+        "phone": {
+          "kind": "target",
+          "optional": true
+        },
+        "phoneText": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "screens": {
+    "rules": [
+      "book",
+      "booking",
+      "move",
+      "cancel",
+      "choose",
+      "offer",
+      "request",
+      "part",
+      "waiting",
+      "mine",
+      "legal"
+    ],
+    "bare": []
+  },
+  "rulesSlots": [
+    "header",
+    "footer"
+  ],
+  "guards": [
+    "main#main"
+  ]
+}

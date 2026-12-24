@@ -1,0 +1,128 @@
+/**
+ * The life of each row: which move is allowed, from where, on which condition and until when, and the ones Adminium makes by
+ * itself when a moment has passed. A page only offers what stands here; it decides nothing.
+ */
+import { setting } from "./columns.ts";
+import { OFFICE, OWNER } from "./role-keys.ts";
+import { ON, PART_STATES } from "./tables/departures.ts";
+import { OVER } from "./tables/guests.ts";
+
+type Word = Record<string, unknown>;
+const is = (column: string, eq: string | number | boolean) => ({ column, eq });
+const to = (state: string, requires?: Word, more: Word = {}) => (requires === undefined ? { to: state, ...more } : { to: state, requires, ...more });
+const where = (...conditions: Word[]) => ({ where: conditions });
+
+/** Nobody booked, too few, or a cause that is not "too few guests": a storm calls off a full tour too. */
+const MAY_BE_OFF = to("called_off", where(is("may_be_off", 1)));
+const TOUR_ON = { column: "departure_state", in: ON };
+const RIGHT = is("not_right", 0);
+const PAID = { column: "due", lte: 0 };
+/** Until when a cancel costs nothing: after a big change until later than before. The later of the two counts. */
+const FREE = { column: "free_again_until", or: [{ column: "free_until" }], latest: true };
+
+export const STATES: Record<string, Word> = {
+  programs: {
+    column: "state",
+    initial: "draft",
+    moves: {
+      draft: [to("on_sale", where({ column: "prices", gte: 1 }, { column: "texts", gte: 1 }, { column: "meeting_point_id", isNull: false }, is("package_open", 0)))],
+      on_sale: ["paused", "ended"],
+      paused: [to("on_sale", where({ column: "prices", gte: 1 }, is("package_open", 0))), "ended"],
+      ended: [],
+    },
+  },
+  departures: {
+    column: "state",
+    initial: "planned",
+    moves: {
+      planned: ["to_decide", "going", MAY_BE_OFF],
+      to_decide: ["going", MAY_BE_OFF],
+      going: ["done", MAY_BE_OFF, to("planned", undefined, { undo: true })],
+      done: ["settled"],
+      settled: [],
+      // A wrong closure is taken back in one tap, while nobody is on the tour and it still lies ahead.
+      called_off: [to("planned", { ...where({ column: "booked", lte: 0 }), time: { before: { column: "starts_at" } } }, { undo: true, clears: ["called_off_at", "off_cause", "off_text"] })],
+    },
+    timed: [
+      { from: "planned", to: "to_decide", at: { column: "decide_at" } },
+      { from: "to_decide", to: "going", at: { column: "starts_at" } },
+      { from: "going", to: "done", at: { column: "ends_at" } },
+      { from: "done", to: "settled", at: { column: "ends_at", plus: { hours: setting("settle_hours") } } },
+    ],
+  },
+  departure_parts: {
+    column: "state",
+    initial: "not_needed",
+    moves: { not_needed: ["to_ask"], to_ask: ["asked", "confirmed", "cancelled", "not_needed"], asked: ["confirmed", "declined", "cancelled"], confirmed: ["asked", "cancelled"], declined: ["to_ask"], cancelled: ["to_ask"] } satisfies Partial<Record<keyof typeof PART_STATES, string[]>>,
+    starts: ["to_ask"],
+    timed: ["to_ask", "asked", "confirmed"].map((from) => ({ from, to: "cancelled", at: { column: "called_off_at" } })),
+  },
+  departure_guides: {
+    column: "state",
+    initial: "planned",
+    moves: { planned: ["worked", "asked"], asked: ["accepted", "declined", "planned"], accepted: ["worked", "declined"], declined: ["asked", "planned"], worked: [] },
+    timed: [
+      { from: "planned", to: "worked", at: { column: "ends_at" } },
+      { from: "accepted", to: "worked", at: { column: "ends_at" } },
+    ],
+  },
+  bookings: {
+    column: "state",
+    initial: "held",
+    starts: ["kept", "offered"],
+    moves: {
+      held: [to("booked", where(PAID, RIGHT)), to("lapsed", { noPaymentInFlight: true }), to("offered", where(RIGHT)), to("resold", where(is("collects", "them"), RIGHT))],
+      offered: [to("awaiting_transfer", where(is("transfer_ok", true))), to("booked", where(PAID, RIGHT)), "lapsed"],
+      awaiting_transfer: [to("booked", where(PAID, RIGHT)), "lapsed"],
+      // Three ways to cancel, each open for its own stretch of time on Adminium's clock: nobody reaches a better one late.
+      booked: [
+        to("to_choose", where(is("departure_state", "called_off"))),
+        to("cancelled", { ...where(TOUR_ON), time: { before: FREE } }),
+        to("cancelled_part", { ...where(TOUR_ON), time: { after: FREE, before: { column: "part_until" } } }),
+        to("cancelled_late", { ...where(TOUR_ON), time: { after: { column: "part_until", or: [{ column: "free_again_until" }, { column: "free_until" }], latest: true }, before: { column: "starts_at" } } }),
+        to("cancelled_by_us", undefined, { roles: [OFFICE, OWNER] }),
+        to("moving", { ...where(TOUR_ON), time: { before: { column: "move_until", or: [{ column: "free_again_until" }, { column: "free_until" }], latest: true } } }),
+      ],
+      moving: ["booked"],
+      to_choose: ["money_back", "voucher_wanted", "moving"],
+      voucher_wanted: ["voucher", "to_choose"],
+      resold: [to("cancelled_by_us", undefined, { roles: [OFFICE, OWNER] })],
+      kept: ["let_go"],
+      ...Object.fromEntries([...OVER, "let_go"].map((state) => [state, []])),
+    },
+    timed: [
+      // Never paid: the places are free again, and so is whoever typed their name.
+      { from: "held", to: "lapsed", at: { column: "held_until" }, waitsForPayment: true, set: { departure_id: null, buyer_name: null, email: null, phone: null } },
+      { from: "awaiting_transfer", to: "lapsed", at: { column: "called_off_at", or: [{ column: "pay_by" }] }, waitsForPayment: true },
+      { from: "offered", to: "lapsed", at: { column: "called_off_at", or: [{ column: "offer_until" }] }, waitsForPayment: true },
+      { from: "moving", to: "booked", at: { column: "held_until" } },
+      { from: "booked", to: "to_choose", at: { column: "called_off_at" } },
+      // Counted from the call-off, so looking at other days never buys more time.
+      { from: "to_choose", to: "money_back", at: { column: "called_off_at", plus: { hours: setting("choose_hours") } } },
+      { from: "voucher_wanted", to: "voucher", at: { column: "voucher_at" } },
+      { from: "kept", to: "let_go", at: { column: "kept_until" } },
+    ],
+    effects: [
+      { on: { to: "booked" }, via: "waitlist_id", set: { state: "claimed" } },
+      { on: { to: "lapsed" }, via: "waitlist_id", set: { state: "missed" } },
+      { on: { to: "booked" }, via: "request_id", set: { state: "booked" } },
+      { on: { to: "lapsed" }, via: "request_id", set: { state: "lapsed" } },
+    ],
+    lock: { when: OVER, except: ["buyer_name", "email", "phone"] },
+  },
+  waitlist: {
+    column: "state",
+    initial: "waiting",
+    moves: { waiting: ["offered", "left", "removed"], offered: ["claimed", "missed", "left"], claimed: [], missed: ["waiting"], left: [], removed: [] },
+  },
+  requests: {
+    column: "state",
+    initial: "new",
+    moves: { new: ["offered", "declined"], offered: ["booked", "lapsed", "declined"], booked: [], declined: [], lapsed: ["offered"] },
+  },
+  reseller_statements: {
+    column: "state",
+    initial: "draft",
+    moves: { draft: [to("sent", where(is("open_sum", 0)))], sent: ["agreed", "draft"], agreed: ["settled"], settled: [] },
+  },
+};

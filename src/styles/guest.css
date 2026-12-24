@@ -1,0 +1,62 @@
+/* The guests' page: one column a phone fills, and a frame of the company's name, a language and the legal links. */
+.ln.customer .g-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 6px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+}
+.ln .g-brand {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fg);
+  font: 800 19px/1.15 var(--font-heading);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ln .g-lang {
+  width: auto;
+}
+.ln .g-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 20px 16px 32px;
+}
+.ln .g-main:focus {
+  outline: none;
+  box-shadow: none;
+}
+.ln .g-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  padding: 10px 16px 18px;
+  border-top: 1px solid var(--border-strong);
+}
+.ln .g-legal a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ln .g-text {
+  display: grid;
+  gap: 14px;
+  max-width: 70ch;
+}
+.ln .g-text :is(ul, ol) {
+  padding-inline-start: 22px;
+  list-style: disc;
+}
+.ln .g-text ol {
+  list-style: decimal;
+}
+@media print {
+  .ln :is(.g-bar, .g-legal) {
+    display: none;
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "demo.note": "A made-up company in Kiel that leads day tours. Nothing here is sent or kept.",
+  "demo.persona.guest": "Guest",
+  "demo.persona.guide": "Guide",
+  "demo.persona.office": "Office",
+  "demo.persona.money": "Money",
+  "demo.persona.guest.who": "Books a tour on the company's page",
+  "demo.persona.guide.who": "Jule Harms leads. She sees no price and no address",
+  "demo.persona.office.who": "Ole Brandt plans the tours and decides",
+  "demo.persona.money.who": "Frauke Lorenzen keeps the figures",
+  "demo.screen.tours": "The tours",
+  "demo.screen.mytours": "My tours",
+  "demo.screen.today": "Today",
+  "demo.screen.decide": "To decide",
+  "demo.screen.week": "The week",
+  "demo.screen.profit": "Profit",
+  "demo.book.title": "Book the fjord trip",
+  "demo.tick.title": "Tick a party on the guide's phone",
+  "demo.few.title": "Six of eight: call it off",
+  "demo.choose.title": "Choose another day",
+  "demo.cheese.title": "What last Friday's cheese evening left over",
+  "demo.again": "Start over"
+}

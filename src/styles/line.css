@@ -1,0 +1,1173 @@
+/*
+ * LINE, the app's own look: its tokens, light and dark, and the small classes every screen is drawn from. Every pair of
+ * colours that may meet is AA in both themes (`line.test.ts` measures them).
+ *
+ * The faces are self-hosted under the SIL Open Font License 1.1; the licence texts are beside them in /fonts/.
+ */
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/overpass-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/overpass-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Overpass Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("/fonts/overpass-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Overpass Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("/fonts/overpass-mono-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/noto-sans-arabic-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+body {
+  margin: 0;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.ln {
+  --bg: #fbfcf8;
+  --surface: #ffffff;
+  --surface-2: #f3f6ec;
+  --surface-3: #e6ebda;
+  --border: #dfe4d2;
+  --border-strong: #c5ccb2;
+  --border-control: #79805f;
+  --fg: #1b1f10;
+  --fg-muted: #454b35;
+  --fg-subtle: #585f45;
+  --accent: #4a5713;
+  --accent-fg: #ffffff;
+  --accent-2: #bfe3f7;
+  --accent-2-fg: #10242f;
+  --pos: #00694a;
+  --warn: #8a4b00;
+  --danger: #b01e2e;
+  --info: #1a5a96;
+  --radius-card: 0px;
+  --radius-control: 12px;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+  --shadow: none;
+  --shadow-md: 0 8px 24px -8px rgba(27, 31, 16, .3);
+  --shadow-lg: 0 -12px 40px -8px rgba(27, 31, 16, .4);
+  --font-heading: "Overpass", "Arial", sans-serif;
+  --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-mono: "Overpass Mono", ui-monospace, monospace;
+  /* The guests' page is read on a phone in the sun; the office reads tables. */
+  --size: 17px;
+  --press: 48px;
+  --small: 15px;
+}
+.ln[data-theme="dark"] {
+  --bg: #11140b;
+  --surface: #191d11;
+  --surface-2: #202516;
+  --surface-3: #2b311f;
+  --border: rgba(255, 255, 255, .09);
+  --border-strong: rgba(255, 255, 255, .17);
+  --border-control: #8c9472;
+  --fg: #f2f5e8;
+  --fg-muted: #c3caaf;
+  --fg-subtle: #a9b194;
+  --accent: #c9d86f;
+  --accent-fg: #11140b;
+  --accent-2: #1f4860;
+  --accent-2-fg: #e6f4fc;
+  --pos: #56d3a2;
+  --warn: #ecb35c;
+  --danger: #ff8f8f;
+  --info: #8cc4f5;
+  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, .8);
+  --shadow-lg: 0 -12px 40px -8px rgba(0, 0, 0, .9);
+}
+/* What the browser draws itself (a calendar's icon, a list's arrow, scroll bars) is dark too. */
+.ln[data-theme="dark"] :is(input, select, textarea) {
+  color-scheme: dark;
+}
+.ln.of {
+  --size: 15px;
+  --press: 44px;
+  --small: 14px;
+}
+.ln {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--size);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+.ln[lang|="ar"] {
+  --font-text: "Noto Sans Arabic", "Atkinson Hyperlegible Next", sans-serif;
+  --font-heading: "Overpass", "Noto Sans Arabic", sans-serif;
+  line-height: 1.55;
+}
+.ln :is(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+.ln :is(p, li, dd, span) {
+  text-wrap-style: pretty;
+}
+.ln fieldset {
+  border: 0;
+  min-width: 0;
+}
+.ln :is(ul, ol) {
+  list-style: none;
+}
+.ln button {
+  font-family: inherit;
+}
+.ln a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.ln :is(h1, h2, h3) {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.012em;
+  text-wrap: balance;
+}
+.ln h1 {
+  font-size: 28px;
+}
+.ln h2 {
+  font-size: 21px;
+}
+.ln h3 {
+  font-size: 18px;
+}
+/* A figure in the text, a day that never breaks, and a time as the timetable writes it. */
+.ln .m {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: .96em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ln .d {
+  white-space: nowrap;
+}
+.ln .t {
+  position: relative;
+  top: .07em;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ln :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.ln .mut {
+  color: var(--fg-muted);
+}
+.ln .sub {
+  color: var(--fg-subtle);
+}
+.ln .sm {
+  font-size: var(--small);
+}
+.ln b {
+  font-weight: 700;
+}
+.ln .bad {
+  color: var(--danger);
+  font-weight: 700;
+}
+.ln .good {
+  color: var(--pos);
+  font-weight: 700;
+}
+.ln .wrn {
+  color: var(--warn);
+  font-weight: 700;
+}
+.ln .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ln .col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ln .grow {
+  flex: 1;
+  min-width: 0;
+}
+.ln .wrap {
+  flex-wrap: wrap;
+}
+.ln .end {
+  text-align: end;
+}
+.ln .vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ── what is pressed ── */
+.ln .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--press);
+  padding: 7px 18px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 var(--size)/1.2 var(--font-text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ln.of .btn {
+  padding-inline: 15px;
+}
+.ln .btn.p,
+.ln .btn.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.ln .btn.q {
+  padding-inline: 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+}
+.ln .btn.w {
+  width: 100%;
+}
+.ln .btn.big {
+  min-height: 56px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.ln .btn.pill {
+  border-radius: var(--radius-pill);
+}
+.ln .btn.sq {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.ln .btn:is([disabled], [aria-disabled="true"]) {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--fg-muted);
+  cursor: default;
+}
+.ln .bare {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ln .choices {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  gap: 8px;
+}
+.ln .choices .btn {
+  padding-inline: 10px;
+}
+.ln .stack .btn {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: start;
+}
+.ln .seg {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.ln .seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-inline-start: 1.5px solid var(--border-control);
+  background: transparent;
+  color: var(--fg);
+  font: 600 var(--small)/1 var(--font-text);
+  cursor: pointer;
+}
+.ln .seg button:first-child {
+  border-inline-start: 0;
+}
+.ln .seg button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.ln .seg button:focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
+}
+
+/* ── chips and notes ── */
+.ln .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  padding-inline-start: 8px;
+  border-radius: var(--radius-chip);
+  font-size: var(--small);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.ln .t-accent {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.ln .t-pos {
+  color: var(--pos);
+  background: color-mix(in srgb, var(--pos) 12%, var(--surface));
+}
+.ln .t-warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+}
+.ln .t-danger {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+.ln .t-info {
+  color: var(--info);
+  background: color-mix(in srgb, var(--info) 12%, var(--surface));
+}
+.ln .t-n {
+  color: var(--fg-muted);
+  background: var(--surface-3);
+}
+.ln .say {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  color: var(--fg);
+}
+.ln .say > svg {
+  margin-top: 1px;
+}
+.ln .say.pos {
+  background: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  border-inline-start: 4px solid var(--pos);
+}
+.ln .say.pos > svg {
+  color: var(--pos);
+}
+.ln .say.warn {
+  background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  border-inline-start: 4px solid var(--warn);
+}
+.ln .say.warn > svg {
+  color: var(--warn);
+}
+.ln .say.danger {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  border-inline-start: 4px solid var(--danger);
+}
+.ln .say.danger > svg {
+  color: var(--danger);
+}
+.ln .say.info {
+  background: color-mix(in srgb, var(--info) 12%, var(--surface));
+  border-inline-start: 4px solid var(--info);
+}
+.ln .say.info > svg {
+  color: var(--info);
+}
+.ln .say.n {
+  background: var(--surface-3);
+}
+/* The sky: the head of a tour, and the tour that is on now. */
+.ln .sky {
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+}
+.ln .sky :is(.mut, .sub, a) {
+  color: var(--accent-2-fg);
+}
+.ln .sky .chip {
+  background: var(--surface);
+}
+.ln .sky :focus-visible {
+  outline-color: var(--accent-2-fg);
+  box-shadow: 0 0 0 3px var(--accent-2);
+}
+.ln .head-sky {
+  padding: 16px;
+}
+.ln .head-sky h1 {
+  font-size: 23px;
+}
+.ln .head-sky .on {
+  margin: 3px 0 12px;
+  font-weight: 700;
+}
+
+/* ── what is typed ── */
+.ln :is(input, textarea, select) {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--fg);
+  /* Under 16 px a phone zooms into the field. */
+  font: 400 max(16px, var(--size))/1.4 var(--font-text);
+}
+.ln.of :is(input, textarea, select) {
+  min-height: 44px;
+}
+.ln textarea {
+  display: block;
+  padding: 10px 14px;
+  resize: vertical;
+}
+.ln :is(input, textarea)::placeholder {
+  color: var(--fg-subtle);
+  opacity: 1;
+}
+.ln select {
+  padding-inline: 14px 36px;
+  /* An arrow of our own: the browser's stands hard on the edge where a page runs from right to left. */
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 20px center, right 14px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+.ln select:dir(rtl) {
+  background-position: left 14px center, left 20px center;
+}
+.ln input[dir="ltr"]:dir(ltr):is([lang|="ar"] *) {
+  text-align: right;
+}
+.ln [aria-invalid="true"] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+.ln :is(label, .lbl) {
+  font-weight: 600;
+}
+.ln .lbl {
+  margin-bottom: 8px;
+}
+.ln .fld {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ln .hint {
+  font-size: var(--small);
+  font-weight: 400;
+  color: var(--fg-muted);
+}
+.ln .err {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--danger);
+  font-weight: 600;
+}
+.ln .box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 2px solid var(--border-control);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--accent-fg);
+}
+.ln .box.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.ln .vh:focus-visible + .box {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.ln .tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ln .ask {
+  padding: 10px 0;
+  border-top: 1px solid var(--border-strong);
+}
+.ln .yn {
+  min-width: 78px;
+  padding-inline: 6px;
+}
+
+/* ── the page's own lines: two pixels open a section, one parts its rows ── */
+.ln .rule {
+  border-top: 2px solid var(--fg);
+}
+.ln .li,
+.ln .rows > li + li {
+  border-top: 1px solid var(--border-strong);
+}
+.ln .rows > li {
+  padding: 12px 0;
+}
+.ln .card {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.ln .pad {
+  padding: 16px;
+}
+.ln .sect > h2 {
+  padding-bottom: 6px;
+}
+.ln .sect > .rule {
+  padding-top: 14px;
+}
+.ln .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 0;
+}
+.ln .sk {
+  display: block;
+  border-radius: 6px;
+  background: var(--surface-3);
+}
+.ln .tbl-in {
+  overflow-x: auto;
+}
+.ln .tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ln .tbl th {
+  padding: 0 12px 9px;
+  border-bottom: 2px solid var(--fg);
+  font-size: var(--small);
+  font-weight: 600;
+  text-align: start;
+  vertical-align: bottom;
+}
+.ln .tbl td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-strong);
+  vertical-align: middle;
+}
+.ln .tbl :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.ln .tbl :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+.ln .tbl .end {
+  text-align: end;
+}
+.ln .ini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--fg);
+  font: 600 13px/1 var(--font-text);
+}
+
+/* ── the shared parts of a tour ── */
+/* The line, from one time to another: as long as the tour, against the longest beside it. */
+.ln .line {
+  width: var(--long, 100%);
+  min-width: min(230px, 100%);
+}
+.ln .line .track {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ln .line .t,
+.ln .upright .t {
+  font-size: 26px;
+}
+.ln .line .bar-of {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin: 0 -10px;
+}
+.ln .line .bar-of > i {
+  flex: 1;
+  height: 3px;
+  background: currentColor;
+}
+.ln .line .bar-of > i + i {
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 11px);
+}
+.ln .line .bar-of > b {
+  display: flex;
+  gap: 4px;
+  margin: 0 5px;
+  transform: rotate(-14deg);
+}
+.ln .line .bar-of > b::before,
+.ln .line .bar-of > b::after {
+  content: "";
+  width: 3px;
+  height: 17px;
+  background: currentColor;
+}
+.ln .stop {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ln .stop.last {
+  border: 3px solid currentColor;
+  background: transparent;
+}
+.ln .off-time {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.ln .line .where {
+  margin-top: 5px;
+}
+.ln .upright {
+  display: grid;
+  grid-template-columns: auto 15px 1fr;
+  gap: 0 14px;
+}
+.ln .upright .rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 5px;
+}
+.ln .upright .rail > i {
+  flex: 1;
+  width: 3px;
+  min-height: 56px;
+  background: currentColor;
+}
+.ln .upright .at {
+  padding-bottom: 16px;
+}
+/* One departure in a list: when, what, and where it stands. */
+.ln .dep {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-strong);
+  color: inherit;
+  font-weight: 400;
+  text-decoration: none;
+}
+.ln .dep.sky {
+  margin-inline: -14px;
+  padding-inline: 14px;
+  border-top-color: transparent;
+}
+.ln .dep .t {
+  font-size: 23px;
+}
+.ln .dep .what {
+  line-height: 1.35;
+}
+.ln .dep .what > b {
+  font-size: 17px;
+}
+@media (max-width: 419px) {
+  .ln .dep {
+    grid-template-columns: 62px 1fr;
+  }
+  .ln .dep > :nth-child(3) {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+/* Fourteen days, and the times of the one that is picked. */
+.ln .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.ln .days.cells {
+  border-inline-end: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+.ln .days > span {
+  padding-bottom: 5px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.ln .cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 60px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--border-strong);
+  border-top: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+.ln .cell .t {
+  font-size: 21px;
+}
+.ln .cell .w {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--accent);
+}
+.ln .cell .w.few {
+  color: var(--warn);
+}
+.ln .cell :is(.w.full, .w.none) {
+  color: var(--fg-subtle);
+}
+.ln .cell[aria-disabled="true"] {
+  background: var(--surface-2);
+  color: var(--fg-subtle);
+  cursor: default;
+}
+.ln .cell[aria-disabled="true"] .w {
+  font-weight: 400;
+}
+.ln .cell[aria-pressed="true"],
+.ln .cell[aria-pressed="true"] .w {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.ln .cell:focus-visible {
+  z-index: 1;
+  outline-offset: -4px;
+  box-shadow: none;
+}
+@media (max-width: 379px) {
+  .ln .cell .w {
+    font-size: 12px;
+  }
+}
+.ln .times {
+  border-top: 3px solid var(--accent);
+}
+.ln .time {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 14px;
+  background: var(--surface);
+}
+.ln .time + .time {
+  border-top: 1px solid var(--border-strong);
+}
+.ln .time .t {
+  font-size: 25px;
+}
+.ln .time .left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.ln .time[aria-pressed="true"],
+.ln .time[aria-pressed="true"] .left {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.ln .time[aria-disabled="true"] {
+  color: var(--fg-subtle);
+  cursor: default;
+}
+.ln .time[aria-disabled="true"] .left {
+  color: inherit;
+}
+.ln .time:focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
+}
+/* How many of each price. */
+.ln .count {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.ln .count + .count {
+  border-top: 1px solid var(--border-strong);
+}
+.ln .count .many {
+  width: 40px;
+  font-size: 25px;
+  text-align: center;
+}
+.ln .sum {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 16px;
+}
+.ln .sum dd {
+  text-align: end;
+}
+.ln .sum .all {
+  margin-top: 4px;
+  padding-top: 9px;
+  border-top: 2px solid var(--fg);
+  font-size: 1.18em;
+  font-weight: 700;
+}
+/* The two halves of the thick line meet over the gap between them. */
+.ln .sum dt.all {
+  margin-inline-end: -16px;
+}
+.ln .sum dd.note {
+  grid-column: 1 / 3;
+  text-align: start;
+}
+.ln .know > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 2px 16px;
+  padding: 10px 0;
+}
+.ln .know > div + div {
+  border-top: 1px solid var(--border-strong);
+}
+.ln .know dt {
+  font-weight: 700;
+}
+@media (max-width: 519px) {
+  .ln .know > div {
+    grid-template-columns: 1fr;
+  }
+}
+/* Three ways, each as large as the others. */
+.ln .ways {
+  display: grid;
+  gap: 10px;
+}
+.ln .way {
+  overflow: hidden;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.ln .way > button {
+  display: grid;
+  grid-template-columns: 28px 1fr 22px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 100px;
+  padding: 10px 14px;
+}
+.ln .way b {
+  display: block;
+  font: 800 20px/1.2 var(--font-heading);
+}
+.ln .way > button:focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
+}
+.ln .way .more {
+  padding: 0 14px 14px;
+}
+/* A party in the guide's list: a field for a thumb in a glove. */
+.ln .guest {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 67px;
+  padding: 4px 10px 4px 16px;
+  background: var(--surface);
+}
+.ln[dir="rtl"] .guest {
+  padding: 4px 16px 4px 10px;
+}
+.ln .guest + .guest {
+  border-top: 1px solid var(--border-strong);
+}
+.ln .guest .who {
+  min-width: 0;
+  min-height: 56px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.ln .guest .who b {
+  font-size: 21px;
+}
+.ln .guest .some {
+  display: block;
+  font-size: 17px;
+}
+.ln .guest .here {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 2.5px solid var(--fg);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.ln .guest .here .t {
+  font-size: 27px;
+}
+.ln .guest .here[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.ln .guest .here.all {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.ln .part {
+  display: grid;
+  grid-template-columns: 1fr auto 90px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.ln .part + .part {
+  border-top: 1px solid var(--border-strong);
+}
+.ln .part .cost {
+  text-align: end;
+}
+@media (max-width: 419px) {
+  .ln .part {
+    grid-template-columns: 1fr auto;
+  }
+  .ln .part .cost {
+    grid-column: 2;
+  }
+}
+.ln .past > li {
+  padding: 9px 0;
+}
+.ln .past > li + li {
+  border-top: 1px solid var(--border-strong);
+}
+.ln .shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ln .shots figure {
+  position: relative;
+}
+.ln .shots img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.ln .shots .btn {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+}
+
+/* ── over the page ── */
+.ln .scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 20, 11, .55);
+}
+.ln .sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.ln .sheet:focus {
+  outline: none;
+}
+@media (max-width: 599px) {
+  .ln .scrim {
+    align-items: flex-end;
+  }
+  .ln .sheet {
+    width: 100%;
+    max-height: calc(100dvh - 40px);
+    padding: 20px 16px 18px;
+    border-radius: 20px 20px 0 0;
+  }
+}
+.ln .toast {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: 20px;
+  z-index: 12;
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 32px));
+  margin-inline: auto;
+  padding: 12px 18px;
+  border-radius: var(--radius-control);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+.ln .spin {
+  animation: ln-spin 1s linear infinite;
+}
+@keyframes ln-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ln.failed {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+[dir="rtl"] [data-flip] {
+  transform: scaleX(-1);
+}
+[lang|="ar"] * {
+  letter-spacing: 0 !important;
+}
+/* A choice on a phone: as many beside each other as their words have room for. */
+@media (max-width: 559px) {
+  .ln .choices:not(.stack) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .ln .choices:not(.stack) .btn {
+    flex: 1 1 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .ln {
+    background: #fff;
+    color: #000;
+  }
+}
