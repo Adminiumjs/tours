@@ -79,10 +79,12 @@ export function useSentences(languages: readonly string[]): (key: MessageKey, pa
 }
 /** One text for everybody, each language under the one before it: a tour has one sentence, whoever reads it. */
 export const joined = (languages: readonly string[], texts: Record<string, string>): string => languages.map((l) => (texts[l] ?? "").trim()).filter((x) => x !== "").join("\n\n");
+/** One subject for everybody: each language once, one beside the other. */
+export const subjectOf = (languages: readonly string[], of: (language: string) => string): string => [...new Set(languages.map(of))].filter((x) => x !== "").join(" / ").slice(0, 200);
 export const lacking = (languages: readonly string[], texts: Record<string, string>): string[] => languages.filter((l) => (texts[l] ?? "").trim() === "");
 
 /** A field for each language; one that is missing says who would read what instead. */
-export function Texts({ languages, texts, label, max, rows = 2, onChange }: { languages: readonly string[]; texts: Record<string, string>; label: string; max: number; rows?: number; onChange: (texts: Record<string, string>) => void }) {
+export function Texts({ languages, texts, label, max, rows = 2, tried = true, onChange }: { languages: readonly string[]; texts: Record<string, string>; label: string; max: number; rows?: number; /** Nothing typed yet is no mistake before the first press. */ tried?: boolean; onChange: (texts: Record<string, string>) => void }) {
   const { t } = useI18n();
   const lang = useLang();
   // Whoever finds nothing in their own language reads what is there.
@@ -91,7 +93,7 @@ export function Texts({ languages, texts, label, max, rows = 2, onChange }: { la
   return (
     <div className="c-stack">
       {languages.map((l) => (
-        <TextArea key={l} label={languages.length > 1 ? `${label}, ${lang(l)}` : label} rows={rows} lang={l} dir="auto" maxLength={each} value={texts[l] ?? ""} error={(texts[l] ?? "").trim() === "" ? read === undefined ? t("off.textNone") : t("off.textMissing", { language: lang(read) }) : undefined} onChange={(e) => onChange({ ...texts, [l]: e.target.value })} />
+        <TextArea key={l} label={languages.length > 1 ? `${label}, ${lang(l)}` : label} rows={rows} lang={l} dir="auto" maxLength={each} value={texts[l] ?? ""} error={(texts[l] ?? "").trim() === "" ? read === undefined ? (tried ? t("off.textNone") : undefined) : t("off.textMissing", { language: lang(read) }) : undefined} onChange={(e) => onChange({ ...texts, [l]: e.target.value })} />
       ))}
     </div>
   );

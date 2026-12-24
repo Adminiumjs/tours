@@ -155,7 +155,7 @@ export default function WaitingList({ port, rest }: ScreenProps) {
   };
   const shown = ready.lists.filter((l) => rest !== null || l.entries.length > 0);
   return (
-    <Page {...head} actions={port.me().can("waitlist", "create") ? <Btn icon="plus" onClick={() => setAdd(true)}>{t("wait.add")}</Btn> : undefined}>
+    <Page {...head} actions={port.me().can("waitlist", "create") ? <Btn icon="plus" aria-label={t("wait.add")} onClick={() => setAdd(true)}>{t("wait.addShort")}</Btn> : undefined}>
       <Failed saving={saving}>{refusalOf(saving.error)?.code === "ROW_CHANGED" ? t("wait.quicker") : undefined}</Failed>
       {shown.length === 0 ? <div className="o-none c-stack"><p className="row"><Icon name="circle-check" size={24} /><b className="o-17">{t("wait.none")}</b></p><p>{t("wait.noneSub")}</p></div> : null}
       {shown.map((l) => {
@@ -163,7 +163,7 @@ export default function WaitingList({ port, rest }: ScreenProps) {
         const others = l.entries.filter((e) => e["state"] !== "waiting");
         const off = l.tour["state"] === "called_off";
         return (
-          <Sect key={String(l.tour["id"])} title={<TourLink tour={l.tour} />} right={<b className={l.free > 0 && !off ? "good" : undefined}>{off ? t("wait.calledOff") : over(l.tour, now) ? t("wait.over") : t("wait.free", { n: l.free })}</b>}>
+          <Sect key={String(l.tour["id"])} title={<TourLink tour={l.tour} />} right={<b className={l.free > 0 && !off ? "good" : undefined}>{off ? t("wait.calledOff") : over(l.tour, now) ? t("wait.over") : l.free === 0 ? t("days.full") : t("wait.free", { n: l.free })}</b>}>
             {off && waiting.length > 0 ? <Say tone="info" icon="ban">{t("wait.calledOffSub")}</Say> : null}
             {l.entries.length === 0 ? <p className="c-in">{t("wait.nobody")}</p> : <ul>{waiting.map((e, i) => entryOf(l, e, i + 1))}{others.map((e) => entryOf(l, e, null))}</ul>}
           </Sect>

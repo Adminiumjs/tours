@@ -69,7 +69,7 @@ function Write({ port, onClose }: { port: StaffPort; onClose: () => void }) {
       {parties.status === "error" ? <NotRead error={parties.error} onRetry={parties.reload} /> : tour === undefined || parties.status === "loading" ? null : (
         <>
           <p>{t(languages.length > 1 ? "write.toMany" : "write.to", { n: heard.length })}</p>
-          <Texts languages={languages} texts={draft.texts} label={t("write.text")} max={1200} rows={3} onChange={(texts) => change({ texts })} />
+          <Texts languages={languages} texts={draft.texts} label={t("write.text")} max={1200} rows={3} tried={tried} onChange={(texts) => change({ texts })} />
           {texting ? <Tick on={draft.byText} onChange={(byText) => change({ byText })} label={t("write.byText")} sub={t("write.byTextSub")} /> : null}
           {deaf.length === 0 ? null : <section className="col"><h3>{t("sent.deaf", { n: deaf.length })}</h3><PhoneList people={deaf.map(person)} /></section>}
         </>
@@ -106,8 +106,7 @@ function PostRow({ port, post, acts }: { port: StaffPort; post: Post; acts: bool
           {message["state"] !== "failed" ? null : <><br /><span className="mut">{str(message["error"]) === null ? t("sent.noReason") : <bdi>{str(message["error"])}</bdi>}{str(booking?.["email"]) === null ? null : <>, <bdi dir="ltr">{str(booking?.["email"])}</bdi></>}</span></>}
           <Failed saving={saving} />
         </span>
-        <Chip tone={tone} icon={icon}>{t(`sent.is.${String(message["state"])}` as MessageKey)}</Chip>
-        {!acts ? <span /> : (
+        {!acts ? <Chip tone={tone} icon={icon}>{t(`sent.is.${String(message["state"])}` as MessageKey)}</Chip> : (
           <span className="o-acts">
             {again ? <Btn className="pill" busy={saving.busy} onClick={() => void saving.run(async () => { await linkAgain(port, id!); tell(t("sent.linkSent", { who: name ?? "" })); changed(); })}>{t("sent.link")}</Btn> : null}
             {id === null ? null : <Btn className="pill" onClick={() => goStaff("booking", id)}>{t("sent.fixMail")}</Btn>}
@@ -140,7 +139,7 @@ export default function Messages({ port }: ScreenProps) {
           <Sect title={t("sent.tours")}>
             <ul>{ready.broadcasts.map(({ row, tour }) => (
               <li key={String(row["id"])}>
-                <div className="c-sent">
+                <div className="c-sent wide">
                   <span className="mut"><Day>{f.when(String(row["created_at"]))}</Day></span>
                   <span><b><bdi>{str(row["subject"])}</bdi></b><br /><span className="c-words" dir="auto">{str(row["body"])}</span>{tour === null ? null : <><br /><span className="mut"><TourName tour={tour} /></span></>}</span>
                   <span>{t("sent.to", { n: num(row["count"]) ?? 0 })}{yes(row["by_text"]) ? <><br /><span className="mut">{t("sent.alsoText")}</span></> : null}</span>
@@ -151,11 +150,11 @@ export default function Messages({ port }: ScreenProps) {
           </Sect>
         )
       ) : ready.posts.length === 0 ? (
-        <div className="o-none c-stack"><p className="row"><Icon name="circle-check" size={24} /><b className="o-17">{t(tab === "missed" ? "sent.noneMissed" : "sent.none")}</b></p>{tab === "missed" ? <p>{t("sent.noneMissedSub")}</p> : null}</div>
+        <div className="o-none c-stack"><p className="row">{tab === "missed" ? <Icon name="circle-check" size={24} /> : null}<b className="o-17">{t(tab === "missed" ? "sent.noneMissed" : "sent.none")}</b></p>{tab === "missed" ? <p>{t("sent.noneMissedSub")}</p> : null}</div>
       ) : (
         <Sect title={t(tab === "missed" ? "sent.missed" : "sent.all")} right={tab === "missed" ? <b className="t">{ready.posts.length}</b> : undefined}>
           {tab === "missed" ? <p className="c-in">{t("sent.missedSub")}</p> : null}
-          <ul>{ready.posts.map((p) => <PostRow key={String(p.message["id"])} port={port} post={p} acts={p.open} />)}</ul>
+          <ul>{ready.posts.map((p) => <PostRow key={String(p.message["id"])} port={port} post={p} acts={tab === "missed"} />)}</ul>
           {tab === "all" && ready.posts.length >= limit ? <div className="c-in"><Btn onClick={() => setLimit(limit + 100)}>{t("sent.more")}</Btn></div> : null}
         </Sect>
       )}

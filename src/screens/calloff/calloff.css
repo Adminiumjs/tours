@@ -57,7 +57,8 @@
 .ln .c-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .ln .c-entry { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; min-height: 64px; padding: 10px 0; }
 .ln li + li > .c-entry { border-top: 1px solid var(--border-strong); }
-.ln .c-sent { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto auto; align-items: center; gap: 6px 18px; min-height: 58px; padding: 9px 0; }
+.ln .c-sent.wide { grid-template-columns: 130px minmax(0, 1fr) 170px 130px; }
+.ln .c-sent { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: 6px 18px; min-height: 58px; padding: 9px 0; }
 .ln li + li > .c-sent { border-top: 1px solid var(--border-strong); }
 .ln .c-sent > span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 1199px) {
@@ -78,7 +79,11 @@
   .ln .c-why .btn { min-height: 48px; }
   .ln .c-entry { grid-template-columns: 26px minmax(0, 1fr) auto; }
   .ln .c-entry > .o-acts { grid-column: 2 / -1; }
-  .ln .c-sent { grid-template-columns: minmax(0, 1fr) auto; }
+  .ln .c-sent, .ln .c-sent.wide { grid-template-columns: minmax(0, 1fr) auto; }
+  .ln .c-sent > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .ln .c-sent > .o-acts { grid-column: 1 / -1; grid-row: 3; }
+  .ln .c-sent > .chip { justify-self: end; }
+  .ln .c-sent.wide > :nth-child(3) { grid-row: 3; grid-column: 1; }
 }
 
 /* The guest's own page: the three ways, each as large as the others. */

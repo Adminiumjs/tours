@@ -6,6 +6,7 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Chip, Go, Icon, Say } from "../../components/ui.tsx";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
+import { formatFor } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -15,7 +16,7 @@ import type { StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Amount, Sect } from "../office/parts.tsx";
-import { Day, Does, joined, lacking, languagesOf, PhoneList, Texts, Time, useSentences, type Person } from "./parts.tsx";
+import { Day, Does, joined, lacking, languagesOf, PhoneList, subjectOf, Texts, Time, useSentences, type Person } from "./parts.tsx";
 
 const LOOK: Record<OffState, { tone: "n" | "pos" | "warn" | "danger" | "info"; icon: "ban" | "hourglass" | "loader-circle" | "circle-alert" }> = {
   off: { tone: "danger", icon: "ban" }, theirs: { tone: "danger", icon: "ban" }, working: { tone: "info", icon: "hourglass" }, waiting: { tone: "n", icon: "hourglass" }, on: { tone: "warn", icon: "circle-alert" }, refused: { tone: "warn", icon: "circle-alert" },
@@ -23,7 +24,6 @@ const LOOK: Record<OffState, { tone: "n" | "pos" | "warn" | "danger" | "info"; i
 
 function PutBack({ port, o, onClose }: { port: StaffPort; o: OffTour; onClose: () => void }) {
   const { t, list } = useI18n();
-  const f = useFormat();
   const saving = useSaving();
   const now = port.now();
   const plan = backOn(o, now);
@@ -36,9 +36,10 @@ function PutBack({ port, o, onClose }: { port: StaffPort; o: OffTour; onClose: (
   const [left, setLeft] = useState<Row[] | null>(null);
   const [unheard, setUnheard] = useState<Row[] | null>(null);
   const id = String(o.tour["id"]);
+  const subject = subjectOf(languages, (l) => say("back.subject", { tour: nameOfTour(o.tour), day: formatFor(l, port.zone(), "EUR").day(String(o.tour["starts_at"])) })[l]!);
   const go = () => void saving.run(async () => {
     const done = await putBackOn(port, id);
-    const told = done.back === 0 && stay.length === 0 ? null : await tellAll(port, id, { kind: "message", subject: t("back.subject", { tour: nameOfTour(o.tour), day: f.day(String(o.tour["starts_at"])) }), body: joined(languages, texts), byText: false });
+    const told = done.back === 0 && stay.length === 0 ? null : await tellAll(port, id, { kind: "message", subject, body: joined(languages, texts), byText: false });
     changed();
     if (done.left.length > 0) return setLeft(done.left);
     if (told !== null && told.missed.length > 0) return setUnheard(told.missed);

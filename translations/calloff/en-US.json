@@ -225,6 +225,7 @@
   "wait.quicker": "Somebody else was quicker. The list is up to date now.",
   "wait.offered": "The offer is on its way to {who}.",
   "wait.add": "Put somebody on the list",
+  "wait.addShort": "Add somebody",
   "wait.putOn": "Put on the list",
   "wait.added": "{who} is on the list and gets a mail.",
   "wait.notAdded": "That did not work. Is the tour still open?",

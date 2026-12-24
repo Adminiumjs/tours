@@ -21,7 +21,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Sect, useLang } from "../office/parts.tsx";
 import { boatClash, clashOf, firstName, nameOf, timeTyped } from "../office/plan.ts";
-import { Day, Does, joined, lacking, languagesOf, OnlyLook, PhoneList, Texts, useDraft, useSentences } from "./parts.tsx";
+import { Day, Does, joined, lacking, languagesOf, OnlyLook, PhoneList, subjectOf, Texts, useDraft, useSentences } from "./parts.tsx";
 
 const HOUR = 3_600_000;
 interface Read { o: OffTour; points: Row[]; broadcasts: Row[] }
@@ -114,9 +114,7 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
   const suppliers = o.parts.filter((p) => p["source"] === "supplier" && ["asked", "confirmed"].includes(String(p["state"])));
   const asked = [...new Set(suppliers.map((p) => str(p["supplier_name"]) ?? ""))].filter((x) => x !== "");
   const guides = o.guides.map((g) => g.name);
-  // One subject for everybody: each language once, one beside the other.
-  const subjects = languages.map((l) => say("chg.subject", { tour: nameOfTour(tour), day: formatFor(l, port.zone(), "EUR").day(old.starts) })[l]!).filter((x) => x !== "");
-  const subject = subjects.join(" / ").slice(0, 200);
+  const subject = subjectOf(languages, (l) => say("chg.subject", { tour: nameOfTour(tour), day: formatFor(l, port.zone(), "EUR").day(old.starts) })[l]!);
   const empty = heard.length > 0 && lacking(languages, texts).length === languages.length;
 
   const press = () => {

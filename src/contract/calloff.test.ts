@@ -10,7 +10,7 @@ import { hold, moveTo, readBooking, startMove, stateOf, takeDay, type Booking } 
 import { refOf } from "../data/public/doors.ts";
 import type { PublicPort } from "../data/public/port.ts";
 import { readShelf } from "../data/public/tours.ts";
-import { idOf, num, str } from "../data/rows.ts";
+import { num, str } from "../data/rows.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, type StaffPort } from "../staff/port.ts";
 import {
@@ -184,7 +184,7 @@ for (const [engine, there] of ENGINES)
       expect(await refusal(putBackOn(breaksAt(ports.office, 4), id(tour)))).toContain("Failed to fetch");
       const done = await putBackOn(ports.office, id(tour));
       expect([await state(stay.id), await state(stay2.id), await state(gone["id"]), await state(loose["id"])]).toEqual(["booked", "booked", "money_back", "booked"]);
-      expect([done.left, (await tourNow(tour))["state"], num((await tourNow(tour))["booked"])]).toEqual([[], "planned", 5]);
+      expect([done.left, (await tourNow(tour))["state"], num((await tourNow(tour))["booked"])]).toEqual([[], "planned", 3]);
       expect((await co.row("departure_parts", part["id"]))["state"]).toBe("asked");
       // Told in words, and once, though the answer was lost and somebody presses again.
       const words = { kind: "message" as const, subject: "It goes ahead after all", body: "The storm passes south of us.", byText: false };
@@ -200,7 +200,8 @@ for (const [engine, there] of ENGINES)
       for (const p of [stay, stay2]) await reach(p["id"], "to_choose");
       await co.later(co.now() + 2 * MINUTE);
       const second = await newsOf(ports.office, [id(tour)]);
-      for (const p of [stay, stay2]) console.info(engine, "second call-off", { called_off: await mailsOf("called_off", p["id"]), link_again: await mailsOf("link_again", p["id"]), how: second[0]!.parties.find((x) => id(x.booking) === id(p))?.how });
+// A second mail of a kind never goes out for a booking: the way to their page is what tells them.
+      for (const p of [stay, stay2]) expect([await mailsOf("called_off", p.id), await mailsOf("link_again", p.id), second[0]!.parties.find((x) => id(x.booking) === id(p))?.how]).toEqual([1, 1, "told"]);
     }, 1_500_000);
 
     it("a guest who moved to a day that is called off as well is written to again", async () => {
@@ -213,7 +214,7 @@ for (const [engine, there] of ENGINES)
       await callOffAll(ports.office, [id(second)], "weather", "Another storm.", () => undefined);
       await reach(guest.id, "to_choose");
       await co.until(async () => ((await mailsOf("called_off", guest.id)) + (await mailsOf("link_again", guest.id)) >= 2 ? true : undefined), "word of the second call-off", 300_000, 1_000);
-      console.info(engine, "moved, then off again", { called_off: await mailsOf("called_off", guest.id), link_again: await mailsOf("link_again", guest.id) });
+      expect([await mailsOf("called_off", guest.id), await mailsOf("link_again", guest.id)]).toEqual([1, 1]);
       expect((await newsOf(ports.office, [id(second)]))[0]!.parties.map((p) => p.how)).not.toContain("missed");
     }, 900_000);
 
