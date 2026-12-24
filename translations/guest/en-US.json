@@ -143,6 +143,7 @@
   "g.party.private": "Ask for a private tour",
   "g.party.alone": "A child cannot come alone.",
   "g.party.aloneSub": "Please add an adult.",
+  "g.party.faster": "Somebody was faster: there is no room for {n} any more.",
   "g.party.gone": {
     "one": "{n} left. Somebody was faster.",
     "other": "{n} left. Somebody was faster."

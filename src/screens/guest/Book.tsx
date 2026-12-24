@@ -84,6 +84,8 @@ function Steps(props: StepProps) {
   const main = useRef<HTMLDivElement>(null);
   const [pressed, setPressed] = useState(false);
   const [tell, setTell] = useState(false);
+  // The booking was refused for want of places; what is said to be free may lag behind that for a moment.
+  const [faster, setFaster] = useState(false);
   const [price, setPrice] = useState<{ was: number; now: number } | null>(null);
   const saving = useSaving();
   useEffect(() => {
@@ -145,6 +147,7 @@ function Steps(props: StepProps) {
     const count = (id: string, n: number) => {
       trip.set({ party: { ...party, [id]: Math.max(0, n) } });
       setPrice(null);
+      setFaster(false);
     };
     const ready = bad === null && !full;
     return (
@@ -162,7 +165,7 @@ function Steps(props: StepProps) {
       >
         <div ref={main} className="gp-stack">
           {changed ? <Say tone="warn" icon="info" title={t("g.party.changed")} act={<Btn onClick={() => trip.set({ seen: { starts: d.starts, point: where } })}>{t("g.party.seen")}</Btn>}>{rich("g.party.changedSub", { a: <Time>{f.time(d.starts)}</Time>, p: <b>{where}</b>, b: <Time>{f.time(seen.starts)}</Time> })}</Say> : null}
-          {full || bad === "left" ? <Say tone="danger" icon="circle-x" title={full && d.left === null ? t("g.party.goneAll") : t("g.party.gone", { n: d.left ?? 0 })} act={<Btn onClick={others}>{t("g.other.days")}</Btn>}>{t("g.party.goneSub")}</Say> : null}
+          {full || faster || bad === "left" ? <Say tone="danger" icon="circle-x" title={bad === "left" ? t("g.party.gone", { n: d.left ?? 0 }) : full && !faster ? t("g.party.goneAll") : t("g.party.faster", { n: seats })} act={<Btn onClick={others}>{t("g.other.days")}</Btn>}>{t("g.party.goneSub")}</Say> : null}
           {bad === "alone" ? <Say tone="danger" icon="circle-x" title={t("g.party.alone")}>{t("g.party.aloneSub")}</Say> : null}
           <section>
             <h2 tabIndex={-1}>{t("g.party.who")}</h2>
@@ -204,6 +207,7 @@ function Steps(props: StepProps) {
         }
         if (isSoldOut(error)) {
           // Somebody was faster: what is typed stays, and the first step says how many are left.
+          setFaster(true);
           anew({ step: "party" });
           again();
           cost.reload();
