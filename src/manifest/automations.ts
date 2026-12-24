@@ -7,11 +7,13 @@ import { MONEY, OFFICE, OWNER } from "./role-keys.ts";
 
 type Word = Record<string, unknown>;
 const node = (id: string, kind: string, title: string, more: Word = {}) => ({ id, kind, title: l(title), ...more });
+const empty = (field: string) => ({ left: { field }, op: "is_empty" });
+const filled = (field: string) => ({ left: { field }, op: "not_empty" });
 const is = (field: string, right: string | number) => ({ left: { field }, op: "is", right });
 const span = (field: string, op: "within_last" | "within_next" | "more_than_ago", amount: number, unit: "minutes" | "hours" | "days") => ({ left: { field }, op, right: { amount, unit } });
 const updated = (table: string, changedColumn: string, ...when: Word[]) => ({ kind: "record", event: "updated", table, changedColumn, when });
 const created = (table: string, ...when: Word[]) => ({ kind: "record", event: "created", table, ...(when.length === 0 ? {} : { when }) });
-/** A rule on the clock asks a number, never a word with a `_` in it: on SQLite Adminium 0.4.14 finds no row by such a word. */
+/** A rule on the clock asks a number, never a word with a `_` in it: on SQLite Adminium 0.4.15 finds no row by such a word. */
 const every = (everyMinutes: "5" | "15" | "60", table: string, once: boolean, ...where: Word[]) => ({ kind: "schedule", schedule: { kind: "interval", everyMinutes }, forEach: { table, where, once } });
 
 const rule = (key: string, name: string, trigger: Word, title: string, action: Word) => ({
@@ -42,6 +44,13 @@ export const AUTOMATIONS = [
   rule("ask-suppliers", "Suppliers are asked in time", every("15", "departure_parts", false, is("unasked", 1), is("departure_on", 1), span("ask_at", "within_last", 60, "days")), "Ask, with today's number", set({ state: "asked", people: "{{record.departure_id.booked}}" })),
   rule("ask-guide", "Another guide is asked first", updated("departures", "guide_id", is("ask_lead", "true"), is("state", "planned")), "Ask the guide", set({ lead_state: "asked" })),
   rule("ask-guide-new", "The guide of a new tour is asked first", created("departures", is("ask_lead", "true")), "Ask the guide", set({ lead_state: "asked" })),
+  // ── the parts of a tour count with who is booked, until a supplier is asked ──
+  rule("count-heads", "The parts of a tour count with the guests booked", updated("departures", "booked_now"), "Pass the number on", set({ heads: "{{record.booked}}" })),
+  // ── a guest is on file, whoever wrote the booking (`issues.ts` puts them there) ──
+  ...(["on_file_id", "by_phone_id"] as const).flatMap((found) => [
+    rule(`guest-known-${found === "on_file_id" ? "mail" : "phone"}`, "A booking for somebody on file is tied to them", created("bookings", empty("customer_id"), filled(found)), "Tie the booking to them", set({ customer_id: `{{record.${found}}}` })),
+    rule(`guest-found-${found === "on_file_id" ? "mail" : "phone"}`, "A booking whose guest is on file by now is tied to them", updated("bookings", found, empty("customer_id"), filled(found)), "Tie the booking to them", set({ customer_id: `{{record.${found}}}` })),
+  ]),
   // ── told to staff ──
   rule("tell-to-decide", "A tour has too few guests", updated("departures", "state", is("state", "to_decide"), is("enough", 0)), "Tell the office", tell(WHOEVER_PLANS, "Too few guests: decide", `${TOUR}: {{record.booked}}`)),
   rule("tell-silent", "A supplier has not answered for three days", every("60", "departure_parts", true, is("state", "asked"), span("asked_at", "more_than_ago", 3, "days")), "Tell the office", tell(WHOEVER_PLANS, "A supplier has not answered", "{{record.title}}")),

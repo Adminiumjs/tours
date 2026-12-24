@@ -53,7 +53,7 @@ export const REFUNDS: Table = table(
     createdAt,
     fk("payment_id", "payments", "Payment"),
     fk("booking_id", "bookings", "Booking", true, { rules: taken("payment_id", "booking_id") }),
-    fk("customer_id", "customers", "Guest", true, { rules: taken("payment_id", "customer_id") }),
+    guestVia("booking_id"),
     text("booking_ref", 16, "Booking's number", { ...opt, rules: taken("payment_id", "booking_ref") }),
     money("amount", "Amount", AMOUNT),
     choice("method", "How", { online: "Online", bank: "Bank transfer" }, { default: "bank" }),

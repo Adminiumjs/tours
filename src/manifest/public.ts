@@ -65,7 +65,7 @@ const SHELF: Word[] = [
 const BOOKING_SELECT = [
   "id", "ref", "state", "way", "program_id", "departure_id", "tour", "starts_at", "ends_at", "tour_language", "meeting_point_id", "departure_state", "off_cause", "off_text", "called_off_at", "choose_until",
   "buyer_name", "company", "address", "tax_id", "language", "seats", "came", "wants_names", "subtotal", "discount", "total", "paid", "refunded", "due", "not_right", "tax_way", "tax_rate",
-  "free_until", "part_until", "free_again_until", "move_until", "part_keep", "late_keep", "held_until", "offer_until", "pay_by", "transfer_ok", "give_back", "voucher_amount", "kept_total", "cancelled_at", "code",
+  "free_until", "part_until", "free_again_until", "move_until", "part_keep", "late_keep", "held_until", "offer_until", "pay_by", "transfer_ok", "give_back", "voucher_amount", "kept_total", "cancelled_at", "cancelled_text", "code",
 ];
 /** The ticket's code only once the booking stands. */
 const NO_CODE_YET = { withhold: { columns: ["code"], when: { where: [{ column: "code_open", eq: 0 }] } } };
@@ -187,12 +187,15 @@ export const PUBLIC_ACCESS: Word[] = [
     key: SUPPLIER,
     methods: ["GET", "PATCH"],
     claim: { by: "token", column: "link_token", own: true, address: "supplier_email" },
-    select: ["id", "tour", "title", "kind", "state", "starts", "starts_at", "people", "note", "reference", "confirmed_cost", "confirmed_basis", "supplier_note", "called_off_at"],
+    select: ["id", "tour", "title", "kind", "state", "starts", "starts_at", "people", "note", "meeting_point_id", "people_before", "yes_at", "reference", "confirmed_cost", "confirmed_basis", "supplier_note", "called_off_at"],
     writable: ["state", "reference", "confirmed_cost", "confirmed_basis", "supplier_note"],
     writableValues: { state: ["confirmed", "declined"], confirmed_basis: ["all", "person"] },
     writableWhen: { state: ["asked"] },
-    limits: { plainText: [{ column: "reference", digits: 4, max: 80 }, { column: "supplier_note", digits: 4, max: 200 }] },
+    // What another supplier said before them is not theirs to read.
+    withhold: { columns: ["yes_at"], when: { where: [{ column: "people_before", eq: 0 }] } },
   },
+  // Where they bring it; guests read the same.
+  { table: "meeting_points", key: SUPPLIER, methods: ["GET"], level: "verified", select: ["id", "name", "street", "postcode", "town"] },
   { table: "settings", key: SUPPLIER, methods: ["GET"], level: "verified", select: ["name", "email", "phone", "currency"] },
 
   // ── one place on the waiting list, by the link in its mail ──

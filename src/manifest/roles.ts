@@ -50,7 +50,7 @@ const ANSWERED: Record<string, string[]> = {
   payments: ["payment_ref", "provider", "currency", "card_balance_after"],
   refunds: ["provider_ref", "refund_state"],
   customers: ["forgotten_at"],
-  departures: ["slot_id", "slot_on", "usual_guide_id", "sales_close_at", "decide_at", "auto_off_at", "free_until", "part_until", "kept_until", "ask_at", "kept_as"],
+  departures: ["slot_id", "slot_on", "usual_guide_id", "sales_close_at", "decide_at", "auto_off_at", "free_until", "part_until", "kept_until", "ask_at", "kept_as", "heads"],
   slot_refusals: ["slot_id", "slot_on", "reason", "detail"],
 };
 const typed = (table: string, but: string[] = []) =>
@@ -64,6 +64,8 @@ const BACK_BY_HAND: Limit = { creatable: ["payment_id", "amount", "method", "rea
 
 // ── desk ─────────────────────────────────────────────────────────────────────
 const DEPARTURE_MONEY = ["sales", "commissions", "parts_cost", "pay_tour", "pay_hour", "pay_guest", "payee_code", "pay", "helpers_pay", "profit"];
+/** A cancel of the company's own: the share it keeps, and why. */
+const OURS = ["keep_typed", "cancelled_text"];
 /** The steps of a cancel, and never a share typed or a cancel of the company's own. */
 const DESK_STATES = ["held", "offered", "resold", "awaiting_transfer", "booked", "moving", "cancelled", "cancelled_part", "cancelled_late", "money_back", "voucher_wanted", "lapsed"];
 const DESK_READS = ["settings", ...OFFER, ...PLACES, "departures", "customers", "bookings", "booking_lines", "booking_people", "booking_codes", "arrivals", "payments", "refunds", "requests", "waitlist", "resellers", "messages"];
@@ -79,7 +81,7 @@ const DESK_PERMISSIONS = [
 const DESK_LIMITS: Record<string, Limit> = {
   settings: { readable: allBut("settings", ["refund_limit", "transfer_holder", "transfer_iban", "transfer_bic"]) },
   departures: { readable: allBut("departures", DEPARTURE_MONEY) },
-  bookings: { readable: allBut("bookings", ["commission", "to_settle", "settled", "share_percent", "reseller_email"]), writable: typed("bookings", ["keep_typed"]), writableValues: { state: DESK_STATES }, creatable: typed("bookings", ["keep_typed"]), creatableValues: { state: ["held", "offered"] } },
+  bookings: { readable: allBut("bookings", ["commission", "to_settle", "settled", "share_percent", "reseller_email"]), writable: typed("bookings", OURS), writableValues: { state: DESK_STATES }, creatable: typed("bookings", OURS), creatableValues: { state: ["held", "offered"] } },
   resellers: { readable: ["id", "name", "kind", "code", "collects", "active"] },
   payments: paidBy("till", "voucher"),
   arrivals: { writable: ["taken_back"] },

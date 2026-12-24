@@ -8,7 +8,7 @@
 import { addOnLink, among, at, bool, choice, clientKey, copied, createdAt, date, decimal, eq, fk, flag, followed, id, int, longText, money, opt, personal, setting, stampNow, stampWho, sum, table, taken, text, guestVia, KEPT_FOR_TAX, worked, zero, type Table } from "../columns.ts";
 import { OFFERS, VOUCHERS } from "../add-ons.ts";
 import { ANSWERS } from "./people.ts";
-import { DEPARTURE_STATES, OFF_CAUSES } from "./departures.ts";
+import { DEPARTURE_STATES, OFF_CAUSES, ON } from "./departures.ts";
 import { TAX_WAYS } from "./programs.ts";
 
 const email = (more: Record<string, unknown> = {}) => ({ ...personal, normalize: "email", validation: { format: "email" }, ...more });
@@ -24,6 +24,8 @@ export const CUSTOMERS: Table = table(
     text("name", 120, "Name", { ...opt, rules: personal }),
     text("phone", 40, "Phone", { ...opt, rules: personal }),
     text("language", 16, "Language", opt),
+    // A guest with a phone alone is found again by the booking that put them on file.
+    text("booked_ref", 16, "On file since booking", { ...opt, unique: true }),
     bool("news_ok", "May get news", false),
     at("forgotten_at", "Forgotten", opt),
   ],
@@ -55,6 +57,14 @@ export const BOOKINGS: Table = table(
     createdAt,
     text("ref", 16, "Number", { ...opt, unique: true, rules: { code: { length: 8, prefix: "TO-" } } }),
     fk("customer_id", "customers", "Guest", true),
+    // Whoever is on file under this address: a booking written by hand finds its guest by it.
+    fk("on_file_id", "customers", "On file under this address", true, { rules: { linkBy: { table: "customers", on: [{ column: "email", equals: "email" }] } } }),
+    fk("by_phone_id", "customers", "On file by phone", true, { rules: { linkBy: { table: "customers", on: [{ column: "booked_ref", equals: "ref" }] } } }),
+    // That there is an address or a phone, without saying which: what a rule may ask.
+    at("mail_since", "Has an address since", { ...opt, rules: { stamp: { set: "now", on: { column: "email", filled: true } } } }),
+    at("phone_since", "Has a phone since", { ...opt, rules: { stamp: { set: "now", on: { column: "phone", filled: true } } } }),
+    // 1: nobody is on file for it and there is an address; 2: there is a phone alone.
+    int("unfiled", "Guest not on file yet", { default: 0, rules: { formula: { if: [{ isNull: "customer_id" }, { if: [{ isNull: "mail_since" }, { if: [{ isNull: "phone_since" }, 0, 2] }, 1] }, 0] } } }),
     fk("program_id", "programs", "Program"),
     // Which day changes only while the places are held for it, and only to a tour that is not called off.
     fk("departure_id", "departures", "Departure", true, {
@@ -155,6 +165,7 @@ export const BOOKINGS: Table = table(
       tones: { held: "info", offered: "info", awaiting_transfer: "warn", booked: "pos", moving: "info", resold: "pos", kept: "neutral", to_choose: "warn", voucher_wanted: "info", voucher: "neutral", money_back: "neutral", cancelled: "neutral", cancelled_part: "neutral", cancelled_late: "neutral", cancelled_by_us: "danger", lapsed: "neutral", let_go: "neutral" },
     }),
     choice("cancelled_by", "Cancelled by", { guest: "The guest", office: "Us" }, opt),
+    text("cancelled_text", 500, "Why we cancelled, for the guest", { ...opt, rules: { personal: false } }),
     at("cancelled_at", "Cancelled on", { ...opt, rules: stampNow("state", ["cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"]) }),
     at("voucher_at", "Voucher asked for", { ...opt, rules: stampNow("state", ["voucher_wanted"]) }),
     // After a call-off: until when to choose, and when to remind.
@@ -294,7 +305,9 @@ export const ARRIVALS: Table = table(
     { ...clientKey, rules: { retryKey: true } },
     text("made_by", 120, "By", { ...opt, rules: stampWho }),
     at("came_at", "Came at", opt),
-    bool("taken_back", "Taken back", false),
+    choice("departure_state", "State of the tour", DEPARTURE_STATES, { ...opt, rules: followed("departure_id", "state") }),
+    // The pay is counted when the tour is closed: from then on nobody's tick changes any more.
+    bool("taken_back", "Taken back", false, { rules: { changes: [{ while: { column: "departure_state", in: [...ON, "done"] } }] } }),
   ],
   { belongs: [{ via: "departure_id" }, { via: "booking_id" }] },
 );

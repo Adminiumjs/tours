@@ -1,5 +1,5 @@
 /** A booking at the desk and the money of it: held, paid at the till or by transfer, booked. */
-import { num, type Row } from "../../data/rows.ts";
+import { num, str, type Row } from "../../data/rows.ts";
 import type { StaffPort } from "../port.ts";
 
 export interface DeskParty {
@@ -13,12 +13,28 @@ export interface DeskParty {
   note?: string | null;
   reseller?: { code: string; ref?: string };
 }
+/**
+ * The guest on file under an address, put there when nobody is; one with a phone alone gets a row of their own.
+ * Messages to a whole tour, "my data" and "forget me" all go by the file, so no booking is made without it.
+ */
+export async function guestOnFile(port: StaffPort, b: Row): Promise<Row> {
+  const email = str(b["email"])?.trim().toLowerCase() ?? null;
+  const find = async (): Promise<Row | undefined> => (email === null ? undefined : (await port.rows("customers", { where: [{ column: "email", op: "eq", value: email }], limit: 1 }))[0]);
+  return (await find()) ?? (await port.save("customers", { email, name: b["buyer_name"], phone: str(b["phone"]), language: b["language"] }).catch(async (error: unknown) => {
+    // Somebody else put them there a moment ago.
+    const there = await find();
+    if (there === undefined) throw error;
+    return there;
+  }));
+}
 /** The places are held for as long as the settings say; what it costs is Adminium's to work out. */
-export function holdAtDesk(port: StaffPort, { tour, name, email = null, phone = null, language, prices, note = null, reseller }: DeskParty): Promise<Row> {
+export async function holdAtDesk(port: StaffPort, { tour, name, email = null, phone = null, language, prices, note = null, reseller }: DeskParty): Promise<Row> {
   const taken = prices.filter((p) => p.qty > 0);
+  const guest = str(email) === null && str(phone) === null ? null : await guestOnFile(port, { email, phone, buyer_name: name, language });
   return port.save(
     "bookings",
     {
+      customer_id: guest?.["id"] ?? null,
       program_id: tour["program_id"], departure_id: tour["id"], buyer_name: name, email, phone, language, note, acknowledged: true, way: reseller === undefined ? "desk" : "reseller",
       seats: taken.reduce((sum, { price, qty }) => sum + qty * (num(price["seats"]) ?? 1), 0),
       ...(reseller === undefined ? {} : { reseller_code: reseller.code, reseller_ref: reseller.ref ?? null }),

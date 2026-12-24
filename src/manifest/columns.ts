@@ -195,8 +195,8 @@ export const personal = { personal: true } as const;
 
 /** Copied when the link is set, whatever is typed, and never again: what held at that moment. */
 export const taken = (via: string, from: string) => ({ copy: { via, from, mode: "always" } });
-/** A child's own way to its guest, read once from the row above it: keeping periods and an erasure follow it. */
-export const guestVia = (via: string): Column => fk("customer_id", "customers", "Guest", true, { rules: taken(via, "customer_id") });
+/** A child's own way to its guest, in step with the row above it: keeping periods and an erasure follow it. */
+export const guestVia = (via: string): Column => fk("customer_id", "customers", "Guest", true, { rules: followed(via, "customer_id") });
 export const zero = (column: string) => ({ coalesce: [column, 0] });
 export const eq = (column: string, value: string | number | boolean) => ({ eq: [column, value] });
 /** One of several values. */

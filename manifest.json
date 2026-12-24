@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.14",
+    "minAdminiumVersion": "0.4.15",
     "engines": [
       "sqlite",
       "postgres",
@@ -2588,34 +2588,6 @@
             "nullable": true
           },
           {
-            "ref": "photo",
-            "type": "text",
-            "maxLength": 64,
-            "nullable": true,
-            "semantic": "image",
-            "label": {
-              "en-US": "Photo"
-            },
-            "rules": {
-              "file": {
-                "accept": [
-                  "jpeg",
-                  "png",
-                  "webp"
-                ],
-                "maxBytes": 5242880
-              }
-            }
-          },
-          {
-            "ref": "about",
-            "type": "json",
-            "label": {
-              "en-US": "About"
-            },
-            "nullable": true
-          },
-          {
             "ref": "active",
             "type": "bool",
             "default": true,
@@ -3205,6 +3177,16 @@
               "en-US": "Language"
             },
             "nullable": true
+          },
+          {
+            "ref": "booked_ref",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "On file since booking"
+            },
+            "nullable": true,
+            "unique": true
           },
           {
             "ref": "news_ok",
@@ -3889,6 +3871,66 @@
             }
           },
           {
+            "ref": "going_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Goes ahead since"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "going"
+                  ]
+                },
+                "clearOnBack": true
+              }
+            }
+          },
+          {
+            "ref": "going_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Let go ahead by"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "going"
+                  ]
+                },
+                "clearOnBack": true
+              }
+            }
+          },
+          {
+            "ref": "settled_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Closed on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "settled"
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "booked",
             "type": "int",
             "default": 0,
@@ -3921,6 +3963,31 @@
                 }
               }
             }
+          },
+          {
+            "ref": "booked_now",
+            "type": "int",
+            "label": {
+              "en-US": "Booked, passed on"
+            },
+            "default": 0,
+            "rules": {
+              "announce": true,
+              "formula": {
+                "coalesce": [
+                  "booked",
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "heads",
+            "type": "int",
+            "label": {
+              "en-US": "Guests the parts count with"
+            },
+            "default": 0
           },
           {
             "ref": "open_parts",
@@ -4623,6 +4690,10 @@
               "action": "credit"
             },
             "needs": "pay",
+            "only": {
+              "column": "payee_code",
+              "set": true
+            },
             "post": {
               "on": {
                 "to": [
@@ -5206,6 +5277,39 @@
             }
           },
           {
+            "ref": "meeting_point_id",
+            "type": "fk",
+            "references": "meeting_points",
+            "label": {
+              "en-US": "Meeting point"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "meeting_point_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "booked_now",
+            "type": "int",
+            "label": {
+              "en-US": "Booked now"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "heads",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "people",
             "type": "int",
             "label": {
@@ -5216,6 +5320,48 @@
               "validation": {
                 "min": 0,
                 "max": 2000
+              }
+            }
+          },
+          {
+            "ref": "heads",
+            "type": "int",
+            "label": {
+              "en-US": "People counted"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "state",
+                          "not_needed"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "state",
+                          "to_ask"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "booked_now",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "people",
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -5266,7 +5412,11 @@
             },
             "nullable": true,
             "rules": {
-              "personal": false
+              "personal": false,
+              "plainText": {
+                "digits": 12,
+                "max": 80
+              }
             }
           },
           {
@@ -5278,7 +5428,11 @@
             },
             "nullable": true,
             "rules": {
-              "personal": false
+              "personal": false,
+              "plainText": {
+                "digits": 20,
+                "max": 200
+              }
             }
           },
           {
@@ -5310,12 +5464,7 @@
                               0
                             ]
                           },
-                          {
-                            "coalesce": [
-                              "people",
-                              0
-                            ]
-                          }
+                          "heads"
                         ]
                       },
                       {
@@ -5338,12 +5487,7 @@
                                 "ceil": [
                                   {
                                     "div": [
-                                      {
-                                        "coalesce": [
-                                          "people",
-                                          0
-                                        ]
-                                      },
+                                      "heads",
                                       {
                                         "coalesce": [
                                           "group_of",
@@ -5378,12 +5522,7 @@
                       {
                         "mul": [
                           "confirmed_cost",
-                          {
-                            "coalesce": [
-                              "people",
-                              0
-                            ]
-                          }
+                          "heads"
                         ]
                       },
                       "confirmed_cost"
@@ -5537,6 +5676,95 @@
                     "declined"
                   ]
                 }
+              }
+            }
+          },
+          {
+            "ref": "yes_people",
+            "type": "int",
+            "label": {
+              "en-US": "People they said yes to"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "copy": "people"
+                },
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "confirmed"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "yes_supplier_id",
+            "type": "fk",
+            "references": "suppliers",
+            "label": {
+              "en-US": "Supplier who said yes"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "copy": "supplier_id"
+                },
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "confirmed"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "yes_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Said yes on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "confirmed"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "people_before",
+            "type": "int",
+            "label": {
+              "en-US": "People before"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "same": [
+                      "yes_supplier_id",
+                      "supplier_id"
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "yes_people",
+                      0
+                    ]
+                  },
+                  0
+                ]
               }
             }
           },
@@ -6405,6 +6633,115 @@
               "en-US": "Guest"
             },
             "nullable": true
+          },
+          {
+            "ref": "on_file_id",
+            "type": "fk",
+            "references": "customers",
+            "label": {
+              "en-US": "On file under this address"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "customers",
+                "on": [
+                  {
+                    "column": "email",
+                    "equals": "email"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "by_phone_id",
+            "type": "fk",
+            "references": "customers",
+            "label": {
+              "en-US": "On file by phone"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "customers",
+                "on": [
+                  {
+                    "column": "booked_ref",
+                    "equals": "ref"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "mail_since",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Has an address since"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "email",
+                  "filled": true
+                }
+              }
+            }
+          },
+          {
+            "ref": "phone_since",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Has a phone since"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "phone",
+                  "filled": true
+                }
+              }
+            }
+          },
+          {
+            "ref": "unfiled",
+            "type": "int",
+            "label": {
+              "en-US": "Guest not on file yet"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "customer_id"
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "mail_since"
+                      },
+                      {
+                        "if": [
+                          {
+                            "isNull": "phone_since"
+                          },
+                          0,
+                          2
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
           },
           {
             "ref": "program_id",
@@ -7686,6 +8023,18 @@
                   }
                 }
               }
+            }
+          },
+          {
+            "ref": "cancelled_text",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Why we cancelled, for the guest"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -9408,7 +9757,8 @@
               "copy": {
                 "via": "booking_id",
                 "from": "customer_id",
-                "mode": "always"
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -9835,7 +10185,8 @@
               "copy": {
                 "via": "booking_id",
                 "from": "customer_id",
-                "mode": "always"
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -9927,7 +10278,8 @@
               "copy": {
                 "via": "booking_id",
                 "from": "customer_id",
-                "mode": "always"
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -10021,7 +10373,8 @@
               "copy": {
                 "via": "booking_id",
                 "from": "customer_id",
-                "mode": "always"
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -10091,11 +10444,72 @@
             "nullable": true
           },
           {
+            "ref": "departure_state",
+            "type": "enum",
+            "enum": [
+              "planned",
+              "to_decide",
+              "going",
+              "done",
+              "called_off",
+              "settled"
+            ],
+            "label": {
+              "en-US": "State of the tour"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "state",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "planned": {
+                    "en-US": "Planned"
+                  },
+                  "to_decide": {
+                    "en-US": "To decide"
+                  },
+                  "going": {
+                    "en-US": "It goes ahead"
+                  },
+                  "done": {
+                    "en-US": "Done"
+                  },
+                  "called_off": {
+                    "en-US": "Called off"
+                  },
+                  "settled": {
+                    "en-US": "Closed"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "taken_back",
             "type": "bool",
             "default": false,
             "label": {
               "en-US": "Taken back"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "departure_state",
+                    "in": [
+                      "planned",
+                      "to_decide",
+                      "going",
+                      "done"
+                    ]
+                  }
+                }
+              ]
             }
           }
         ],
@@ -10151,7 +10565,8 @@
               "copy": {
                 "via": "booking_id",
                 "from": "customer_id",
-                "mode": "always"
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -10493,9 +10908,10 @@
             "nullable": true,
             "rules": {
               "copy": {
-                "via": "payment_id",
+                "via": "booking_id",
                 "from": "customer_id",
-                "mode": "always"
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -12898,8 +13314,13 @@
             "kept_until",
             "ask_at",
             "state",
+            "going_at",
+            "going_by",
+            "settled_at",
             "booked",
             "came",
+            "booked_now",
+            "heads",
             "open_parts",
             "has_bookings",
             "private",
@@ -12918,6 +13339,11 @@
             "created_at",
             "ref",
             "customer_id",
+            "on_file_id",
+            "by_phone_id",
+            "mail_since",
+            "phone_since",
+            "unfiled",
             "program_id",
             "departure_id",
             "way",
@@ -12977,6 +13403,7 @@
             "held_until",
             "state",
             "cancelled_by",
+            "cancelled_text",
             "cancelled_at",
             "voucher_at",
             "choose_until",
@@ -13146,6 +13573,7 @@
             "name",
             "phone",
             "language",
+            "booked_ref",
             "news_ok"
           ],
           "writable": [
@@ -13153,6 +13581,7 @@
             "name",
             "phone",
             "language",
+            "booked_ref",
             "news_ok"
           ]
         },
@@ -13315,8 +13744,6 @@
             "pay_hour",
             "pay_guest",
             "payee_id",
-            "photo",
-            "about",
             "active"
           ],
           "rows": {
@@ -13705,8 +14132,6 @@
             "licence_until",
             "asks",
             "freelance",
-            "photo",
-            "about",
             "active"
           ],
           "writable": [
@@ -13719,8 +14144,6 @@
             "licence_until",
             "asks",
             "freelance",
-            "photo",
-            "about",
             "active"
           ],
           "creatable": [
@@ -13733,8 +14156,6 @@
             "licence_until",
             "asks",
             "freelance",
-            "photo",
-            "about",
             "active"
           ]
         },
@@ -13774,8 +14195,13 @@
             "kept_until",
             "ask_at",
             "state",
+            "going_at",
+            "going_by",
+            "settled_at",
             "booked",
             "came",
+            "booked_now",
+            "heads",
             "open_parts",
             "has_bookings",
             "private",
@@ -14184,6 +14610,7 @@
             "name",
             "phone",
             "language",
+            "booked_ref",
             "news_ok"
           ],
           "writable": [
@@ -14191,6 +14618,7 @@
             "name",
             "phone",
             "language",
+            "booked_ref",
             "news_ok"
           ]
         },
@@ -14329,6 +14757,7 @@
             "move_until",
             "state",
             "cancelled_by",
+            "cancelled_text",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -14360,6 +14789,7 @@
             "move_until",
             "state",
             "cancelled_by",
+            "cancelled_text",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -14506,6 +14936,11 @@
             "created_at",
             "ref",
             "customer_id",
+            "on_file_id",
+            "by_phone_id",
+            "mail_since",
+            "phone_since",
+            "unfiled",
             "program_id",
             "departure_id",
             "way",
@@ -14561,6 +14996,7 @@
             "held_until",
             "state",
             "cancelled_by",
+            "cancelled_text",
             "cancelled_at",
             "voucher_at",
             "choose_until",
@@ -15291,8 +15727,6 @@
             "pay_guest",
             "payee_id",
             "payee_code",
-            "photo",
-            "about",
             "active"
           ],
           "writable": [
@@ -15311,8 +15745,6 @@
             "pay_guest",
             "payee_id",
             "payee_code",
-            "photo",
-            "about",
             "active"
           ]
         },
@@ -15395,6 +15827,7 @@
             "name",
             "phone",
             "language",
+            "booked_ref",
             "news_ok"
           ],
           "writable": [
@@ -15402,6 +15835,7 @@
             "name",
             "phone",
             "language",
+            "booked_ref",
             "news_ok"
           ]
         },
@@ -15632,6 +16066,7 @@
             "move_until",
             "state",
             "cancelled_by",
+            "cancelled_text",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -15663,6 +16098,7 @@
             "move_until",
             "state",
             "cancelled_by",
+            "cancelled_text",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -15844,6 +16280,13 @@
         {
           "table": "bookings",
           "column": "note",
+          "holds": "details",
+          "via": "customer_id",
+          "evenIfKept": true
+        },
+        {
+          "table": "bookings",
+          "column": "cancelled_text",
           "holds": "details",
           "via": "customer_id",
           "evenIfKept": true
@@ -16700,6 +17143,7 @@
         "voucher_amount",
         "kept_total",
         "cancelled_at",
+        "cancelled_text",
         "code"
       ],
       "writable": [
@@ -17023,6 +17467,7 @@
         "voucher_amount",
         "kept_total",
         "cancelled_at",
+        "cancelled_text",
         "code"
       ],
       "writable": [
@@ -17230,6 +17675,9 @@
         "starts_at",
         "people",
         "note",
+        "meeting_point_id",
+        "people_before",
+        "yes_at",
         "reference",
         "confirmed_cost",
         "confirmed_basis",
@@ -17258,20 +17706,34 @@
           "asked"
         ]
       },
-      "limits": {
-        "plainText": [
-          {
-            "column": "reference",
-            "digits": 4,
-            "max": 80
-          },
-          {
-            "column": "supplier_note",
-            "digits": 4,
-            "max": 200
-          }
-        ]
+      "withhold": {
+        "columns": [
+          "yes_at"
+        ],
+        "when": {
+          "where": [
+            {
+              "column": "people_before",
+              "eq": 0
+            }
+          ]
+        }
       }
+    },
+    {
+      "table": "meeting_points",
+      "key": "supplier",
+      "methods": [
+        "GET"
+      ],
+      "level": "verified",
+      "select": [
+        "id",
+        "name",
+        "street",
+        "postcode",
+        "town"
+      ]
     },
     {
       "table": "settings",
@@ -17475,6 +17937,62 @@
         },
         "way": {
           "from": "kept_as"
+        }
+      }
+    },
+    {
+      "key": "guest-by-mail",
+      "when": {
+        "table": "bookings",
+        "column": "unfiled",
+        "to": [
+          1
+        ]
+      },
+      "make": "customers",
+      "per": [
+        "email"
+      ],
+      "values": {
+        "email": {
+          "from": "email"
+        },
+        "name": {
+          "from": "buyer_name"
+        },
+        "phone": {
+          "from": "phone"
+        },
+        "language": {
+          "from": "language"
+        }
+      }
+    },
+    {
+      "key": "guest-by-phone",
+      "when": {
+        "table": "bookings",
+        "column": "unfiled",
+        "to": [
+          2
+        ]
+      },
+      "make": "customers",
+      "per": [
+        "booked_ref"
+      ],
+      "values": {
+        "booked_ref": {
+          "from": "ref"
+        },
+        "name": {
+          "from": "buyer_name"
+        },
+        "phone": {
+          "from": "phone"
+        },
+        "language": {
+          "from": "language"
         }
       }
     }
@@ -21158,6 +21676,251 @@
               "kind": "record.update",
               "values": {
                 "lead_state": "asked"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "count-heads",
+      "name": {
+        "en-US": "The parts of a tour count with the guests booked"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "departures",
+        "changedColumn": "booked_now",
+        "when": []
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "The parts of a tour count with the guests booked"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Pass the number on"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "heads": "{{record.booked}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "guest-known-mail",
+      "name": {
+        "en-US": "A booking for somebody on file is tied to them"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "bookings",
+        "when": [
+          {
+            "left": {
+              "field": "customer_id"
+            },
+            "op": "is_empty"
+          },
+          {
+            "left": {
+              "field": "on_file_id"
+            },
+            "op": "not_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A booking for somebody on file is tied to them"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Tie the booking to them"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "customer_id": "{{record.on_file_id}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "guest-found-mail",
+      "name": {
+        "en-US": "A booking whose guest is on file by now is tied to them"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "bookings",
+        "changedColumn": "on_file_id",
+        "when": [
+          {
+            "left": {
+              "field": "customer_id"
+            },
+            "op": "is_empty"
+          },
+          {
+            "left": {
+              "field": "on_file_id"
+            },
+            "op": "not_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A booking whose guest is on file by now is tied to them"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Tie the booking to them"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "customer_id": "{{record.on_file_id}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "guest-known-phone",
+      "name": {
+        "en-US": "A booking for somebody on file is tied to them"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "bookings",
+        "when": [
+          {
+            "left": {
+              "field": "customer_id"
+            },
+            "op": "is_empty"
+          },
+          {
+            "left": {
+              "field": "by_phone_id"
+            },
+            "op": "not_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A booking for somebody on file is tied to them"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Tie the booking to them"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "customer_id": "{{record.by_phone_id}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "guest-found-phone",
+      "name": {
+        "en-US": "A booking whose guest is on file by now is tied to them"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "bookings",
+        "changedColumn": "by_phone_id",
+        "when": [
+          {
+            "left": {
+              "field": "customer_id"
+            },
+            "op": "is_empty"
+          },
+          {
+            "left": {
+              "field": "by_phone_id"
+            },
+            "op": "not_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A booking whose guest is on file by now is tied to them"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Tie the booking to them"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "customer_id": "{{record.by_phone_id}}"
               }
             }
           }

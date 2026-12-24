@@ -1,5 +1,5 @@
 /** Who leads, who helps, who is away, and who supplies. */
-import { addOnLink, at, bool, choice, createdAt, date, fk, followed, id, int, longText, money, opt, personal, photo, setting, staffUser, table, taken, text, words, type Table } from "../columns.ts";
+import { addOnLink, at, bool, choice, createdAt, date, fk, followed, id, int, longText, money, opt, personal, setting, staffUser, table, taken, text, type Table } from "../columns.ts";
 import { EARNINGS } from "../add-ons.ts";
 
 const RATE = { ...opt, rules: { validation: { min: 0, max: 100_000 } } };
@@ -11,7 +11,7 @@ export const GUIDES: Table = table(
   [
     id,
     createdAt,
-    // Guests read who leads them, so the name is the company's to show.
+    // It stands on the lists of everybody who works here.
     text("name", 120, "Name", { rules: { personal: false } }),
     staffUser("user_id", "Sign-in", { nullable: true, unique: true }),
     text("phone", 40, "Phone", { ...opt, rules: personal }),
@@ -27,8 +27,6 @@ export const GUIDES: Table = table(
     money("pay_guest", "Pay for a guest", RATE),
     addOnLink("payee_id", EARNINGS, "payees", "In Earnings"),
     text("payee_code", 40, "Code in Earnings", opt),
-    photo("photo", "Photo"),
-    words("about", "About", true),
     bool("active", "Works here", true),
   ],
   { keyField: "name", belongs: [{ column: "user_id" }] },

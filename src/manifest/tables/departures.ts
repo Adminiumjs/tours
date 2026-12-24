@@ -109,9 +109,16 @@ export const DEPARTURES: Table = table(
     at("kept_until", "Kept back until", opt),
     at("ask_at", "Suppliers are asked", opt),
     choice("state", "State", DEPARTURE_STATES, { default: "planned", tones: DEPARTURE_TONES }),
+    // Who let it go ahead, and when; and when its list was closed.
+    at("going_at", "Goes ahead since", { ...opt, rules: { stamp: { set: "now", on: { column: "state", values: ["going"] }, clearOnBack: true } } }),
+    text("going_by", 120, "Let go ahead by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "state", values: ["going"] }, clearOnBack: true } } }),
+    at("settled_at", "Closed on", { ...opt, rules: stampNow("state", ["settled"]) }),
     // ── who is on it ──
     sum("booked", "Booked", "bookings", "departure_id", "seats_live", {}, "int"),
     sum("came", "Came", "arrivals", "departure_id", "people", { where: { column: "taken_back", eq: false } }, "int"),
+    // The same number, heard by the rule that passes it on to the parts: a total alone tells nobody that it moved.
+    int("booked_now", "Booked, passed on", { default: 0, rules: { announce: true, formula: zero("booked") } }),
+    int("heads", "Guests the parts count with", { default: 0 }),
     count("open_parts", "Parts not confirmed", "departure_parts", "departure_id", { where: { column: "open", eq: 1 } }),
     flag("has_bookings", "Somebody is booked", { gt: ["booked", 0] }),
     int("private", "Private tour", { default: 0, rules: { formula: { if: [{ isNull: "request_id" }, 0, 1] } } }),
@@ -147,8 +154,9 @@ export const DEPARTURES: Table = table(
       { column: "guide_id", person: "user_id" },
       { through: { table: "departure_guides", link: "departure_id", on: "id", user: "user_id", while: { column: "state", in: ["planned", "asked", "accepted", "worked"] } } },
     ],
-    // Once, when the guest list is closed: the phone's arrivals are in by then.
-    postings: [{ id: "tour-pay", into: { addOn: EARNINGS, ledger: "earnings", action: "credit" }, needs: PAY, post: { on: { to: ["settled"] } }, map: { code: "payee_code", amount: "pay", on: "starts_at", kind: { value: "tour" }, label: "title" } }],
+    // Once, when the guest list is closed: the phone's arrivals are in by then. A guide without a code in Earnings is paid
+    // some other way, and their tour closes all the same: the page of the guides and a notice say so.
+    postings: [{ id: "tour-pay", into: { addOn: EARNINGS, ledger: "earnings", action: "credit" }, needs: PAY, only: { column: "payee_code", set: true }, post: { on: { to: ["settled"] } }, map: { code: "payee_code", amount: "pay", on: "starts_at", kind: { value: "tour" }, label: "title" } }],
   },
 );
 
@@ -186,20 +194,24 @@ export const DEPARTURE_PARTS: Table = table(
     text("supplier_email", 254, "Asked at", { ...opt, rules: { personal: true, ...taken("supplier_id", "email") } }),
     text("supplier_name", 120, "Supplier's name", { ...opt, rules: { personal: false, ...taken("supplier_id", "name") } }),
     text("supplier_language", 16, "Supplier's language", { ...opt, rules: taken("supplier_id", "language") }),
+    fk("meeting_point_id", "meeting_points", "Meeting point", true, { rules: followed("departure_id", "meeting_point_id") }),
+    int("booked_now", "Booked now", { ...opt, rules: followed("departure_id", "heads") }),
     // How many were booked when the supplier was asked; the office sees it differ from today's number.
     int("people", "People asked for", { ...opt, rules: { validation: { min: 0, max: 2_000 } } }),
+    // What a part is counted with: today's guests, and once a supplier was asked the number they know.
+    int("heads", "People counted", { default: 0, rules: { formula: { if: [among("state", "not_needed", "to_ask"), zero("booked_now"), zero("people")] } } }),
     money("confirmed_cost", "Price confirmed", { ...opt, rules: { validation: { min: 0, max: 100_000 } } }),
     choice("confirmed_basis", "Confirmed", { all: "For everything", person: "For each person" }, opt),
-    text("reference", 80, "Their reference", { ...opt, rules: { personal: false } }),
-    text("supplier_note", 300, "Their note", { ...opt, rules: { personal: false } }),
+    text("reference", 80, "Their reference", { ...opt, rules: { personal: false, plainText: { digits: 12, max: 80 } } }),
+    text("supplier_note", 300, "Their note", { ...opt, rules: { personal: false, plainText: { digits: 20, max: 200 } } }),
     money("cost_now", "Costs now", {
       ...opt,
       rules: {
         formula: {
           if: [
             { isNull: "confirmed_cost" },
-            { if: [eq("cost_basis", "person"), { mul: [zero("cost"), zero("people")] }, { if: [eq("cost_basis", "group"), { mul: [zero("cost"), { ceil: [{ div: [zero("people"), { coalesce: ["group_of", 1] }] }, 0] }] }, zero("cost")] }] },
-            { if: [eq("confirmed_basis", "person"), { mul: ["confirmed_cost", zero("people")] }, "confirmed_cost"] },
+            { if: [eq("cost_basis", "person"), { mul: [zero("cost"), "heads"] }, { if: [eq("cost_basis", "group"), { mul: [zero("cost"), { ceil: [{ div: ["heads", { coalesce: ["group_of", 1] }] }, 0] }] }, zero("cost")] }] },
+            { if: [eq("confirmed_basis", "person"), { mul: ["confirmed_cost", "heads"] }, "confirmed_cost"] },
           ],
         },
       },
@@ -209,6 +221,11 @@ export const DEPARTURE_PARTS: Table = table(
     flag("open", "Not confirmed", among("state", "to_ask", "asked", "declined")),
     at("asked_at", "Asked", { ...opt, rules: stampNow("state", ["asked"]) }),
     at("answered_at", "Answered", { ...opt, rules: stampNow("state", ["confirmed", "declined"]) }),
+    // What they last said yes to, and when. Another supplier on the same part is told nothing of it.
+    int("yes_people", "People they said yes to", { ...opt, rules: { stamp: { set: { copy: "people" }, on: { column: "state", values: ["confirmed"] } } } }),
+    fk("yes_supplier_id", "suppliers", "Supplier who said yes", true, { rules: { stamp: { set: { copy: "supplier_id" }, on: { column: "state", values: ["confirmed"] } } } }),
+    at("yes_at", "Said yes on", { ...opt, rules: stampNow("state", ["confirmed"]) }),
+    int("people_before", "People before", { default: 0, rules: { formula: { if: [{ same: ["yes_supplier_id", "supplier_id"] }, zero("yes_people"), 0] } } }),
     at("new_number_at", "New number sent", opt),
     // The supplier's own way in: another one each time they are asked.
     text("link_token", 40, "Link", { ...opt, unique: true, rules: { code: { length: 16, renew: { on: { column: "state", values: ["asked"] } } } } }),

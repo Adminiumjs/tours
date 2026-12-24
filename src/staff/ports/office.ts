@@ -5,6 +5,7 @@
 import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { refusalOf, type ChildRows, type Condition, type RowsQuery, type StaffPort } from "../port.ts";
+import { guestOnFile } from "./money.ts";
 
 /** A program as its form holds it: the row, its words in each language, its prices, and what it is made of. */
 export interface ProgramDraft {
@@ -290,20 +291,9 @@ export async function addHelper(port: StaffPort, departure: string, guide: Row):
 }
 export const removeHelper = (port: StaffPort, helper: string): Promise<void> => port.remove("departure_guides", helper);
 export const writeNote = (port: StaffPort, departure: string, text: string): Promise<Row> => port.save("departure_notes", { departure_id: departure, text });
-/** The guest on file under an address, put there when nobody is; one with a phone alone gets a row of their own. */
-async function guestOnFile(port: StaffPort, b: Row): Promise<Row> {
-  const email = str(b["email"])?.trim().toLowerCase() ?? null;
-  const find = async (): Promise<Row | undefined> => (email === null ? undefined : (await port.rows("customers", { where: [eq("email", email)], limit: 1 }))[0]);
-  return (await find()) ?? (await port.save("customers", { email, name: b["buyer_name"], phone: str(b["phone"]), language: b["language"] }).catch(async (error: unknown) => {
-    // Somebody else put them there a moment ago.
-    const there = await find();
-    if (there === undefined) throw error;
-    return there;
-  }));
-}
 /**
- * Whoever was booked at the desk is on no list of guests, and a message to a whole tour goes to the guests on file: those
- * parties are put on file first, under their address, or under their phone where that is all there is.
+ * A message to a whole tour goes to the guests on file. Every booking puts its guest there when it is made; one from before
+ * that, or whose guest was not put on file, is seen to here.
  */
 export async function putOnFile(port: StaffPort, departure: string): Promise<void> {
   if (!port.me().can("customers", "create")) return;

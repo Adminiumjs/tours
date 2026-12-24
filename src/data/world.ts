@@ -51,8 +51,9 @@ interface States {
   lock?: { when: string[]; except?: string[] };
 }
 interface Trigger { kind: string; event?: string; table?: string; changedColumn?: string; when?: Test[]; forEach?: { table: string; where: Test[]; once: boolean } }
-interface Test { left: { field: string }; op: string; right: unknown }
-interface Rule { key: string; trigger: Trigger; graph: { nodes: { action?: { kind: string; values?: Row } }[] } }
+interface Test { left: { field: string }; op: string; right?: unknown }
+interface Act { kind: string; table?: string; name?: string; values?: Row }
+interface Rule { key: string; trigger: Trigger; graph: { nodes: { action?: Act }[] } }
 interface HoursBefore { column: string; hoursBefore: { via?: string; table?: string; column: string }[]; neverEarlier?: true }
 interface Carry { byHand: string; columns: { column: string; from: string }[] }
 
@@ -95,6 +96,7 @@ export class World {
     this.zone = at.zone;
     this.offset = at.now - Date.now();
     this.ticked = at.now;
+    this.found();
     this.settle();
     // What a row is given when it is made, where the sample does not say it: its codes, and the hours before it starts.
     for (const t of TABLES)
@@ -319,6 +321,7 @@ export class World {
     this.givenOut(t, row, before);
     this.settle();
     this.stamp(who, t, row, before);
+    if (move?.undo === true) this.unstamp(t, row, String(before[states!.column]));
     this.times(t, row, before);
     this.settle();
     this.guarded(t, before, row);
@@ -405,6 +408,13 @@ export class World {
     for (const c of t.columns) {
       const rule = c.rules?.["stamp"] as { set: unknown; on: On | On[] } | undefined;
       if (rule !== undefined && [rule.on].flat().some(hits)) row[c.ref] = this.stamped(who, rule.set, row);
+    }
+  }
+  /** A step taken back takes back what it stamped. */
+  private unstamp(t: Table, row: Row, was: string): void {
+    for (const c of t.columns) {
+      const rule = c.rules?.["stamp"] as { clearOnBack?: true; on: { column?: string; values?: unknown[] } } | undefined;
+      if (rule?.clearOnBack === true && rule.on.values?.includes(was) === true) row[c.ref] = null;
     }
   }
   private stamped(who: Who, set: unknown, row: Row): unknown {
@@ -498,16 +508,17 @@ export class World {
   /** After a save: the rows made from rows, and the rules that listen to what has just changed. */
   private after(kept: Rows): void {
     this.settle();
+    this.found();
     for (let round = 0; round < 6; round += 1) {
       const seen = this.copy();
       this.issue();
       for (const { trigger, graph } of RULES) {
-        const values = graph.nodes[1]?.action?.kind === "record.update" ? graph.nodes[1].action.values! : null;
-        if (values === null || trigger.kind !== "record") continue;
+        const steps = this.saves(graph);
+        if (steps.length === 0 || trigger.kind !== "record") continue;
         for (const row of [...this.rows.get(trigger.table!)!]) {
           const was = kept.get(trigger.table!)!.find((r) => r["id"] === row["id"]);
           const heard = trigger.event === "created" ? was === undefined : was !== undefined && !alike(was[trigger.changedColumn!], row[trigger.changedColumn!]);
-          if (heard && (trigger.when ?? []).every((test) => this.passes(test, row))) this.tryTo(() => this.change(ADMINIUM, table(trigger.table!), row, this.filled(values, row)));
+          if (heard && (trigger.when ?? []).every((test) => this.passes(test, row))) this.tryTo(() => this.act(steps, trigger.table!, row));
         }
       }
       this.settle();
@@ -515,22 +526,52 @@ export class World {
       kept = seen;
     }
   }
+  /** What a rule saves; what it tells people is not in the sample. */
+  private saves(graph: Rule["graph"]): Act[] {
+    return graph.nodes.flatMap(({ action }) => (action !== undefined && ["record.update", "record.create"].includes(action.kind) ? [action] : []));
+  }
+  /** The steps of a rule, one after the other: the row itself changed, or another one made that later steps name. */
+  private act(steps: readonly Act[], ref: string, row: Row): void {
+    const made = new Map<string, Row>();
+    for (const { kind, table: into, name, values = {} } of steps) {
+      const next = this.filled(values, row, made);
+      if (kind === "record.update") this.change(ADMINIUM, table(ref), row, next);
+      else made.set(name ?? "", this.insert(ADMINIUM, into!, next, {}, true));
+    }
+    this.found();
+  }
+  /** Links Adminium finds by what two rows both hold, for the rows that have none yet. */
+  private found(): void {
+    for (const t of TABLES)
+      for (const c of t.columns) {
+        const by = c.rules?.["linkBy"] as { table: string; on: { column: string; equals: string }[] } | undefined;
+        if (by === undefined) continue;
+        const [{ column, equals }] = by.on as [{ column: string; equals: string }];
+        const there = new Map(this.rows.get(by.table)!.filter((r) => !empty(r[column])).map((r) => [String(r[column]).toLowerCase(), r["id"]]));
+        for (const row of this.rows.get(t.ref)!) row[c.ref] = there.get(String(row[equals] ?? "").toLowerCase()) ?? null;
+      }
+  }
   private issue(): void {
-    for (const { when, make, link, values } of ISSUES as readonly { when: { table: string; column: string; to: unknown[] }; make: string; link: string; values: Record<string, { from: string }> }[])
-      for (const row of [...this.rows.get(when.table)!])
-        if (when.to.some((v) => alike(v, row[when.column])) && !this.rows.get(make)!.some((r) => alike(r[link], row["id"]) && alike(r["way"], row[values["way"]?.from ?? ""])))
-          this.insert(ADMINIUM, make, { ...Object.fromEntries(Object.entries(values).map(([c, v]) => [c, row[v.from]])), [link]: row["id"] }, {}, true);
+    for (const { when, make, link, per, values } of ISSUES as readonly { when: { table: string; column: string; to: unknown[] }; make: string; link?: string; per?: string[]; values: Record<string, { from: string }> }[])
+      for (const row of [...this.rows.get(when.table)!]) {
+        if (!when.to.some((v) => alike(v, row[when.column]))) continue;
+        const next: Row = { ...Object.fromEntries(Object.entries(values).map(([c, v]) => [c, row[v.from]])), ...(link === undefined ? {} : { [link]: row["id"] }) };
+        const same = per ?? [link!, "way"];
+        if (!this.rows.get(make)!.some((r) => same.every((c) => alike(r[c], next[c])))) this.insert(ADMINIUM, make, next, {}, true);
+      }
+    this.found();
   }
   private passes({ left, op, right }: Test, row: Row): boolean {
     const v = row[left.field];
+    if (op === "is_empty" || op === "not_empty") return empty(v) === (op === "is_empty");
     if (op === "is") return alike(v, right) || (typeof v !== "string" && (right === "true" || right === "false") && !empty(v) && yes(v) === (right === "true"));
     const { amount, unit } = right as { amount: number; unit: string };
     const span = amount * ({ minutes: 60_000, hours: HOUR, days: 24 * HOUR }[unit] ?? 0);
     const ago = this.now() - Date.parse(String(v));
     return !empty(v) && (op === "within_last" ? ago >= 0 && ago <= span : op === "within_next" ? ago <= 0 && -ago <= span : ago > span);
   }
-  private filled(values: Row, row: Row): Row {
-    const fill = (v: unknown): unknown => (typeof v === "object" && v !== null && "now" in v ? iso(this.now()) : typeof v === "string" ? v.replace(/\{\{record\.(\w+)[^}]*\}\}/g, (_, c: string) => String(row[c] ?? "")) : v);
+  private filled(values: Row, row: Row, made: ReadonlyMap<string, Row> = new Map()): Row {
+    const fill = (v: unknown): unknown => (typeof v === "object" && v !== null && "now" in v ? iso(this.now()) : typeof v === "string" ? v.replace(/\{\{record\.(\w+)[^}]*\}\}/g, (_, c: string) => String(row[c] ?? "")).replace(/\{\{steps\.(\w+)\.(\w+)\}\}/g, (_, step: string, c: string) => String(made.get(step)?.[c] ?? "")) || null : v);
     return Object.fromEntries(Object.entries(values).map(([c, v]) => [c, fill(v)]));
   }
   /** One row that cannot move holds nobody else up. */
@@ -566,7 +607,7 @@ export class World {
           }
       }
       for (const { trigger, graph } of RULES) {
-        const values = graph.nodes[1]?.action?.kind === "record.update" ? graph.nodes[1].action.values! : null;
+        const values = this.saves(graph)[0]?.values ?? null;
         const each = trigger.forEach;
         if (values === null || each === undefined) continue;
         for (const row of [...this.rows.get(each.table)!]) {
