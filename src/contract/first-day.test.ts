@@ -70,7 +70,7 @@ for (const [engine, there] of ENGINES)
       made.program = await saveProgram(ports.office, {
         program: { name: "Fjord trip with fish rolls", slug: "fjord-trip-with-fish-rolls", kind: "boat", minutes: 180, places: 12, minimum: 4, meeting_point_id: made.point["id"], tax_rate: "19.00", kept_back: 0 },
         texts: [{ language: "en-US", title: "Fjord trip with fish rolls", short: "Three hours on the water." }],
-        prices: [{ label: "Adult", price: "49.00", seats: 1, is_adult: true }, { label: "Child", price: "29.00", seats: 1, is_adult: false }],
+        prices: [{ label: "Adult", price: "49.00", seats: 1, is_adult: 1 }, { label: "Child", price: "29.00", seats: 1, is_adult: 0 }],
         parts: [{ title: "Boat", kind: "transport", cost_basis: "tour", cost: "120.00" }, { title: "Fish rolls", kind: "food", source: "supplier", supplier_id: supplier["id"], cost_basis: "person", cost: "4.50", needs_confirming: true }],
       });
       const prices = await ports.office.rows("program_prices", { where: [{ column: "program_id", op: "eq", value: made.program["id"] }], order: "id.asc" });

@@ -448,6 +448,8 @@ export class World {
       const when = c.rules?.["requiredWhen"] as { column: string; in: unknown[] } | undefined;
       if (when !== undefined && empty(row[c.ref]) && when.in.some((v) => alike(v, row[when.column]))) invalid(c.ref, "required");
       const worked = ["formula", "rollup", "copy", "stamp"].some((rule) => c.rules?.[rule] !== undefined);
+      // PostgreSQL and MySQL take no yes for a number, whatever SQLite does.
+      if (typeof row[c.ref] === "boolean" && ["int", "money", "decimal"].includes(c.type)) invalid(c.ref, "not-a-number");
       if (c.nullable !== true && c.role === undefined && empty(row[c.ref]) && !worked) invalid(c.ref, "required");
       const may = c.rules?.["validation"] as { min?: number; max?: number } | undefined;
       if (may !== undefined && !empty(row[c.ref]) && (Number(row[c.ref]) < (may.min ?? -Infinity) || Number(row[c.ref]) > (may.max ?? Infinity))) invalid(c.ref, "out-of-range");
