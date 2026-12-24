@@ -10,6 +10,8 @@ export type CameraProblem = "blocked" | "none";
 
 export interface Scanner {
   stop(): void;
+  /** Puts the phone's light on or off, and says whether it is on; null where the camera has none. */
+  light: ((on: boolean) => Promise<boolean>) | null;
 }
 
 interface Detector {
@@ -105,7 +107,20 @@ export async function startScanner(video: HTMLVideoElement, onCode: (text: strin
     if (!stopped) timer = setTimeout(() => void tick(), 180);
   };
   void tick();
+  // Browsers that know of a light say so; the types of the web do not know it yet.
+  const [track] = stream.getVideoTracks();
+  const lamp = (track?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch === true;
   return {
+    light: !lamp
+      ? null
+      : async (on) => {
+          try {
+            await track!.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] });
+            return on;
+          } catch {
+            return false;
+          }
+        },
     stop() {
       stopped = true;
       if (timer !== null) clearTimeout(timer);
