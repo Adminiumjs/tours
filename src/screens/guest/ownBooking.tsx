@@ -1,6 +1,6 @@
 /** The booking somebody opened, with the tour it is for: read once for its page, another day, a cancel and an offer. */
 import qrcode from "qrcode-generator";
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useEvery, useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
@@ -11,11 +11,11 @@ import { labelIn, readShelf, type Place, type Tour } from "../../data/public/tou
 import { idOf, num, str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { goCustomer } from "../../state/customer.ts";
+import { goCustomer, useCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Page, Sky } from "./parts.tsx";
 import { SignIn } from "./SignIn.tsx";
-import { pick, picked } from "./trip.ts";
+import { goOwn, pick, picked } from "./trip.ts";
 
 export interface Own {
   b: Booking;
@@ -27,27 +27,38 @@ export interface Own {
   ends: string;
   reload: () => void;
 }
+/** An address of a booking that is not theirs: their own list says what is. */
+function Elsewhere() {
+  useEffect(() => {
+    pick(null);
+    goCustomer("mine");
+  }, []);
+  return null;
+}
 /** Reads it, and shows what there is to show until it is there. `every`: how often it is looked at again. */
 export function OwnBooking({ port, title, back = true, every = 30_000, children }: { port: PublicPort; title: string; back?: boolean; every?: number; children: (own: Own) => ReactNode }) {
   const { t, locale } = useI18n();
+  useCustomer((s) => s.rest);
+  const on = picked();
   const read = useKept(
     useAsync(async () => {
-      const b = await readBooking(port, picked());
+      const b = await readBooking(port, on);
       if (b === null) return null;
       const shelf = await readShelf(port, locale);
       const place = shelf.places.get(idOf(b.row["meeting_point_id"]) ?? "") ?? null;
       const tour = shelf.tours.find((x) => x.id === idOf(b.row["program_id"])) ?? null;
       return { b, tour, point: place ?? tour?.point ?? null, title: tour?.name ?? str(b.row["tour"]) ?? "" };
-    }, [port, locale]),
+    }, [port, locale, on]),
   );
   useEvery(every, read.reload);
-  const home = back ? { label: t("g.back.booking"), go: () => goCustomer("booking") } : undefined;
+  const home = back ? { label: t("g.back.booking"), go: () => goOwn("booking") } : undefined;
   if (read.status === "loading") return <Page back={home}><h1>{title}</h1><Loading /></Page>;
   if (read.status === "error") {
     if (isSignedOut(read.error)) return <SignIn port={port} over onDone={read.reload} />;
     return <Page back={home}><h1>{title}</h1><NotRead error={read.error} onRetry={read.reload} /></Page>;
   }
-  if (read.value === null) return <SignIn port={port} ended onDone={() => { pick(null); goCustomer("mine"); }} />;
+  if (read.value === null && on !== null && port.holds("customer")) return <Elsewhere />;
+  if (read.value === null) return <SignIn port={port} ended onDone={() => (on === null ? goCustomer("mine") : read.reload())} />;
   const { b } = read.value;
   return children({ ...read.value, starts: str(b.row["starts_at"]) ?? "", ends: str(b.row["ends_at"]) ?? "", reload: read.reload });
 }

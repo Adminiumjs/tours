@@ -10,7 +10,6 @@ import type { PublicPort } from "../../data/public/port.ts";
 import { num, str, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { goCustomer } from "../../state/customer.ts";
 import { createStore, useStore } from "../../state/store.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Names } from "./Booking.tsx";
@@ -19,6 +18,7 @@ import { IntoCalendar, OwnBooking, OwnSky, paidOf, seatsOf, Transfer, type Own }
 import { Ask, Bullets, CallUs, Page, Sect, To, useDesk, useNow } from "./parts.tsx";
 import { Acknowledge, GoodToKnow, PayButton } from "./pay.tsx";
 import { ackText } from "./words.ts";
+import { goOwn } from "./trip.ts";
 
 export default function OfferPage({ port }: GuestProps) {
   const { t } = useI18n();
@@ -61,7 +61,7 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
       <Page head={head("booked")}>
         <p className="gp-strong">{t("g.offer.paid", { m: f.money(paidOf(b)) })}</p>
         <p>{t("g.offer.paidSub")}</p>
-        <Btn wide onClick={() => goCustomer("booking")}>{t("g.offer.see")}</Btn>
+        <Btn wide onClick={() => goOwn("booking")}>{t("g.offer.see")}</Btn>
         <IntoCalendar own={own} port={port} />
       </Page>
     );

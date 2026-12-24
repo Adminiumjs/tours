@@ -97,7 +97,7 @@ export async function readBooking(port: PublicPort, picked: string | null): Prom
   const doors = picked !== null && port.holds("customer") ? SIGNED_IN : BY_LINK;
   if (doors === BY_LINK && !port.holds("link")) return null;
   const all = await port.rows(doors.booking);
-  const row = doors === SIGNED_IN ? all.find((r) => String(r["id"]) === picked) : all[0];
+  const row = picked === null ? all[0] : all.find((r) => String(r["id"]) === picked);
   if (row === undefined) return null;
   const id = String(row["id"]);
   const below = async (door: Door) => (await port.rows(door)).filter((r) => String(r["booking_id"]) === id);

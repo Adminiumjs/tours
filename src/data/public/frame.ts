@@ -9,7 +9,7 @@ import { readFrame, startFrame, type FrameLink } from "@adminiumjs/public-client
 import { pathForParam, pathForView } from "@adminiumjs/app-kit/url";
 
 import { CUSTOMER_NAV, CUSTOMER_PARAMS } from "../../app/address.ts";
-import { customer } from "../../state/customer.ts";
+import { customer, isOwn } from "../../state/customer.ts";
 import type { CustomerView } from "../../surface-nav.ts";
 import { baseOf } from "./base.ts";
 
@@ -18,9 +18,8 @@ export const FRAMED_SCREENS = ["tours", "tour", "book", "request"] as const;
 export const framed = (): boolean => readFrame() !== null;
 
 /** One's own booking opens by a mail in a tab of its own: the key it was made with stays in the frame. */
-const OWN: readonly CustomerView[] = ["booking", "move", "cancel", "choose", "offer"];
 const outsideOf = (view: CustomerView, rest: string | null): string => {
-  const to = OWN.includes(view) ? "mine" : view;
+  const to = isOwn(view) ? "mine" : view;
   const path = (rest === null || to !== view ? null : pathForParam(CUSTOMER_PARAMS, view, rest)) ?? pathForView(CUSTOMER_NAV, to) ?? "";
   return `/${path}`;
 };

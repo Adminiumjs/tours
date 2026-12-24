@@ -24,7 +24,7 @@ import { toPay } from "./checkout.ts";
 import { Ask, CallUs, companyName, Page, Sky, To, useNow } from "./parts.tsx";
 import { Acknowledge, amount, GoodToKnow, Money, PayButton, vatFree } from "./pay.tsx";
 import { TellMe } from "./Tour.tsx";
-import { anew, begin, made, pick, trip, useTrip } from "./trip.ts";
+import { anew, begin, goOwn, made, pick, trip, useTrip } from "./trip.ts";
 import { ackText } from "./words.ts";
 
 export default function Book({ port, rest }: GuestProps) {
@@ -45,7 +45,7 @@ function Party({ port, rest }: GuestProps) {
   useEvery(45_000, read.reload);
   // Come back to a party whose places are held already: that booking has its own page, with the clock and the way to pay.
   useEffect(() => {
-    if (!framed() && trip.get().held !== null && trip.get().departure === rest) goCustomer("booking");
+    if (!framed() && trip.get().held !== null && trip.get().departure === rest) goOwn("booking");
   }, [rest]);
   const back = { label: t("g.back.day"), go: () => goCustomer(read.status === "ready" && read.value.tour !== null ? "tour" : "tours", read.status === "ready" ? (read.value.tour?.slug ?? null) : null) };
   if (read.status === "loading") return <Page back={back}><h1>{t("guest.book")}</h1><Loading /></Page>;

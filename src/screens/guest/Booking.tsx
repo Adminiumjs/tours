@@ -24,7 +24,7 @@ import { shownState } from "./Mine.tsx";
 import { IntoCalendar, OwnBooking, OwnSky, paidOf, seatsOf, Ticket, Transfer, useOnline, type Own } from "./ownBooking.tsx";
 import { Act, Ask, CallUs, LinkBtn, Page, Picture, Sect, To, useNow } from "./parts.tsx";
 import { GoodToKnow, Held, Money, PayButton } from "./pay.tsx";
-import { anew, forget, justMade, made, pick, picked, trip } from "./trip.ts";
+import { anew, forget, goOwn, justMade, made, pick, picked, trip } from "./trip.ts";
 
 export default function BookingPage({ port }: GuestProps) {
   const { t } = useI18n();
@@ -34,7 +34,7 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
   const state = stateOf(own.b);
   // An offer has its own page: it is read before it is paid.
   useEffect(() => {
-    if (state === "offered") goCustomer("offer");
+    if (state === "offered") goOwn("offer");
   }, [state]);
   if (["held", "lapsed", "let_go"].includes(state)) return <Paying port={port} own={own} />;
   if (state === "awaiting_transfer") return <Owed port={port} own={own} />;
@@ -185,7 +185,7 @@ function Off({ own }: { own: Own }) {
   return (
     <Page back={useBackToList()} head={<OwnSky own={own} title={t("g.off.title")} bare off chip={<StateChip of="departures" state="called_off" />} />}>
       <p className="gp-strong">{rich("g.off.choose", { m: <b className="d">{f.money(paidOf(own.b))}</b> })}</p>
-      <Btn kind="main" size="big" wide onClick={() => goCustomer("choose")}>{t("g.off.do")}</Btn>
+      <Btn kind="main" size="big" wide onClick={() => goOwn("choose")}>{t("g.off.do")}</Btn>
     </Page>
   );
 }
@@ -219,7 +219,7 @@ function Stands({ port, own }: { port: PublicPort; own: Own }) {
     <Page back={back} head={<OwnSky own={own} chip={<StateChip of={booked.of} state={booked.state} />} />} side={<History own={own} />}>
       <Away />
       {over ? <p>{t("g.after.over")}</p> : null}
-      {stateOf(own.b) === "moving" ? <Say tone="info" icon="calendar-clock" title={t("g.move.unfinished")} act={<Btn onClick={() => goCustomer("move")}>{t("g.move.goOn")}</Btn>} /> : null}
+      {stateOf(own.b) === "moving" ? <Say tone="info" icon="calendar-clock" title={t("g.move.unfinished")} act={<Btn onClick={() => goOwn("move")}>{t("g.move.goOn")}</Btn>} /> : null}
       {over || code === null ? null : (
         <button type="button" className="bare gp-showcode" onClick={() => setScan(true)}>
           <Ticket code={code} size={56} label={t("g.code.label")} />
@@ -308,8 +308,8 @@ function Acts({ port, own, now, onName }: { port: PublicPort; own: Own; now: num
   const step = stepNow(own.b, now);
   return (
     <ul className="rule rows gp-acts">
-      <Act icon="calendar-days" title={t("g.act.move")} dead={late} onGo={() => goCustomer("move")}>{late ? (until === null ? t("g.act.moveNever") : rich("g.act.moveLate", { a: day(until) })) : until > (free ?? 0) ? rich("g.act.moveLonger", { a: day(until) }) : rich("g.act.moveFree", { a: day(until) })}</Act>
-      <Act icon="undo-2" title={t("guest.cancel")} dead={step === null} onGo={() => goCustomer("cancel")}>{step === null ? t("g.act.cancelLate") : step.kept === 0 ? t("g.act.cancelAll", { m: f.money(step.back) }) : t("g.act.cancelPart", { a: f.money(step.back), b: f.money(step.kept) })}</Act>
+      <Act icon="calendar-days" title={t("g.act.move")} dead={late} onGo={() => goOwn("move")}>{late ? (until === null ? t("g.act.moveNever") : rich("g.act.moveLate", { a: day(until) })) : until > (free ?? 0) ? rich("g.act.moveLonger", { a: day(until) }) : rich("g.act.moveFree", { a: day(until) })}</Act>
+      <Act icon="undo-2" title={t("guest.cancel")} dead={step === null} onGo={() => goOwn("cancel")}>{step === null ? t("g.act.cancelLate") : step.kept === 0 ? t("g.act.cancelAll", { m: f.money(step.back) }) : t("g.act.cancelPart", { a: f.money(step.back), b: f.money(step.kept) })}</Act>
       <Act icon="pencil" title={t("g.act.name")} onGo={onName}><bdi>{str(own.b.row["buyer_name"])}</bdi>{str(own.b.row["phone_shown"]) === null ? null : <>{comma}<bdi dir="ltr" className="d">{str(own.b.row["phone_shown"])}</bdi></>}</Act>
     </ul>
   );
@@ -353,8 +353,8 @@ function Changed({ port, own, onKeep }: { port: PublicPort; own: Own; onKeep: ()
       <h2>{t("g.changed.ask")}</h2>
       <div className="col gp-gap">
         <Btn wide icon="check" onClick={onKeep}>{t("g.changed.yes")}</Btn>
-        <Btn wide icon="calendar-days" onClick={() => goCustomer("move")}>{t("g.act.move")}</Btn>
-        {step === null ? null : <Btn wide icon="undo-2" onClick={() => goCustomer("cancel")}>{t("g.changed.cancel", { m: f.money(step.back) })}</Btn>}
+        <Btn wide icon="calendar-days" onClick={() => goOwn("move")}>{t("g.act.move")}</Btn>
+        {step === null ? null : <Btn wide icon="undo-2" onClick={() => goOwn("cancel")}>{t("g.changed.cancel", { m: f.money(step.back) })}</Btn>}
       </div>
       <p>{rich("g.changed.until", { a: <b className="d">{f.when(new Date(until).toISOString())}</b> })} {t("g.changed.silent")}</p>
     </Page>
@@ -451,7 +451,7 @@ function Ended({ port, own }: { port: PublicPort; own: Own }) {
   const kept = num(b.row["kept_total"]) ?? 0;
   const when = str(b.row["cancelled_at"]);
   let main: ReactNode;
-  if (state === "to_choose") main = <><p className="gp-strong">{rich("g.off.choose", { m: <b className="d">{f.money(paidOf(b))}</b> })}</p><Btn kind="main" size="big" wide onClick={() => goCustomer("choose")}>{t("g.off.do")}</Btn></>;
+  if (state === "to_choose") main = <><p className="gp-strong">{rich("g.off.choose", { m: <b className="d">{f.money(paidOf(b))}</b> })}</p><Btn kind="main" size="big" wide onClick={() => goOwn("choose")}>{t("g.off.do")}</Btn></>;
   else if (state === "voucher_wanted" || state === "voucher") main = <Say tone="info" icon="tag" title={t(state === "voucher" ? "g.end.voucher" : "g.end.voucherSoon")}>{t("g.end.voucherSub")}</Say>;
   else
     main = (

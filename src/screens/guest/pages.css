@@ -341,10 +341,6 @@
 .ln .gp-cal .gp-h2 {
   flex-wrap: nowrap;
 }
-.ln .gp-cal .time {
-  font: inherit;
-  text-align: start;
-}
 .ln .gp-cal .btn.sq {
   width: 40px;
 }
@@ -574,18 +570,6 @@
 .ln .gp-showcode svg {
   max-width: 100%;
   flex-shrink: 0;
-}
-/* On a phone what can be done about it stands under the words, not beside them. */
-@media (max-width: 599px) {
-  .ln .gp .say:has(> .btn) {
-    flex-wrap: wrap;
-  }
-  .ln .gp .say:has(> .btn) > .grow {
-    flex-basis: calc(100% - 32px);
-  }
-  .ln .gp .say > .btn {
-    margin-inline-start: 32px;
-  }
 }
 .ln .gp-meetbox {
   display: grid;

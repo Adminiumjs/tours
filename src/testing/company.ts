@@ -351,20 +351,37 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
     await booted?.stop();
   });
-  /** The port of the guests' page itself, in a tab of its own. */
-  const inBrowser = async (run: (page: PublicPort) => Promise<void>): Promise<void> => {
+  type Init = Parameters<typeof fetch>[1];
+  /** A tab of its own, with the port of the guests' page in it. A tab opened inside another gives that one its window back. */
+  const inTab = async (keysOf: () => Promise<{ publishableKey: string; publicKeys: Record<string, string> }>, headers: (init: Init) => Record<string, string>, run: (page: PublicPort) => Promise<void>): Promise<void> => {
     const tab = new Map<string, string>();
     const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
+    const outer = (globalThis as { window?: unknown }).window;
     vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(base) });
     try {
-      const { publishableKey, publicKeys = {} } = ok(await new Caller(base).get<{ publishableKey: string; publicKeys?: Record<string, string> }>(`/apps/${KEY}/customer/surface-config.json`));
-      await run((await livePublic({ baseUrl: base, publishableKey, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: base } }) }))!);
+      await run((await livePublic({ baseUrl: base, ...(await keysOf()) }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), ...headers(init), origin: base } }) }))!);
     } finally {
-      vi.unstubAllGlobals();
+      if (outer === undefined) vi.unstubAllGlobals();
+      else vi.stubGlobal("window", outer);
     }
   };
+  /** The guests' page as a stranger has it. */
+  const inBrowser = (run: (page: PublicPort) => Promise<void>): Promise<void> =>
+    inTab(async () => {
+      const { publishableKey, publicKeys = {} } = ok(await new Caller(base).get<{ publishableKey: string; publicKeys?: Record<string, string> }>(`/apps/${KEY}/customer/surface-config.json`));
+      return { publishableKey, publicKeys };
+    }, () => ({}), run);
+  /**
+   * The same page as somebody has it who rehearses paying: what they book there is a trial, and can be paid with no service. The
+   * page's own keys and the guest's own link decide what they may read and change, as for everybody.
+   */
+  const rehearsed = (run: (page: PublicPort) => Promise<void>): Promise<void> =>
+    inTab(() => {
+      const { customer, ...publicKeys } = keys;
+      return Promise.resolve({ publishableKey: customer!, publicKeys });
+    }, (init) => root.sessionHeaders(init?.method ?? "GET"), run);
   return {
-    base, server: up, inBrowser, root, at, staff, now, iso, later, url, rows, row, find, save, change, make, set, mails, told, visitor, checkout, guest, hire, again, departure, booking, books, guestBooked, pays, booked,
+    base, server: up, inBrowser, rehearsed, root, at, staff, now, iso, later, url, rows, row, find, save, change, make, set, mails, told, visitor, checkout, guest, hire, again, departure, booking, books, guestBooked, pays, booked,
     ids: () => ids, connection: () => connectionId, keys: () => keys, until,
   };
 }

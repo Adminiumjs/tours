@@ -17,7 +17,7 @@ import { useAsync } from "../../state/useAsync.ts";
 import { save } from "./ownBooking.tsx";
 import { Page, To, useNow } from "./parts.tsx";
 import { SignIn } from "./SignIn.tsx";
-import { pick } from "./trip.ts";
+import { goOwn, pick } from "./trip.ts";
 
 export default function Mine({ port }: GuestProps) {
   const [, again] = useState(0);
@@ -48,7 +48,7 @@ function Signed({ port }: { port: PublicPort }) {
   const sorted = [...real.filter((r) => ends(r) >= now).sort((a, b) => start(a) - start(b)), ...real.filter((r) => ends(r) < now).sort((a, b) => start(b) - start(a))];
   const open = (r: Row) => {
     pick(String(r["id"]));
-    goCustomer("booking");
+    goOwn("booking");
   };
   return (
     <Page className="gp-slim">

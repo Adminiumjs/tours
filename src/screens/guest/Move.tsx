@@ -15,10 +15,10 @@ import type { Departure } from "../../data/public/tours.ts";
 import { idOf } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { goCustomer } from "../../state/customer.ts";
 import { Calendar } from "./Calendar.tsx";
 import { IntoCalendar, OwnBooking, seatsOf, type Own } from "./ownBooking.tsx";
 import { Ask, Page, useLanguageName, useNow } from "./parts.tsx";
+import { goOwn } from "./trip.ts";
 
 export default function Move({ port }: GuestProps) {
   const { t } = useI18n();
@@ -47,11 +47,11 @@ function Days({ port, own }: { port: PublicPort; own: Own }) {
   const { b } = own;
   const seats = seatsOf(b);
   const state = stateOf(b);
-  const back = { label: t("g.back.booking"), go: () => (to === null || done ? goCustomer("booking") : setTo(null)) };
-  const see = <Btn wide onClick={() => goCustomer("booking")}>{t("g.move.see")}</Btn>;
+  const back = { label: t("g.back.booking"), go: () => (to === null || done ? goOwn("booking") : setTo(null)) };
+  const see = <Btn wide onClick={() => goOwn("booking")}>{t("g.move.see")}</Btn>;
   if (done)
     return (
-      <Page className="gp-slim" back={{ label: t("g.back.booking"), go: () => goCustomer("booking") }}>
+      <Page className="gp-slim" back={{ label: t("g.back.booking"), go: () => goOwn("booking") }}>
         <h1 className="gp-mid">{t("g.move.done", { d: `${f.day(own.starts)}${comma}${f.time(own.starts)}` })}</h1>
         <Strip on label={t("g.move.new")} starts={own.starts} ends={own.ends} />
         <p>{t("g.move.doneSub")}</p>
@@ -63,7 +63,7 @@ function Days({ port, own }: { port: PublicPort; own: Own }) {
   if (state === "moving") {
     const finish = () => void saving.run(async () => { await finishMove(port, b); own.reload(); setDone(true); });
     return (
-      <Page className="gp-slim" back={{ label: t("g.back.booking"), go: () => goCustomer("booking") }}>
+      <Page className="gp-slim" back={{ label: t("g.back.booking"), go: () => goOwn("booking") }}>
         <h1 className="gp-mid">{t("g.act.move")}</h1>
         <Say tone="info" icon="info" title={t("g.move.unfinished")}>{t("g.move.halfway")}</Say>
         <Strip on label={t("g.move.yours")} starts={own.starts} ends={own.ends} />
@@ -123,7 +123,7 @@ function Days({ port, own }: { port: PublicPort; own: Own }) {
           <Failed saving={saving} onRetry={take}>{isRefusal(saving.error) && saving.error.status === 429 ? t("g.book.often") : undefined}</Failed>
           <div className="col gp-gap">
             <Btn kind="main" size="big" wide busy={saving.busy} onClick={take}>{t("g.move.take")}</Btn>
-            <Btn wide onClick={() => goCustomer("booking")}>{t("g.move.keep")}</Btn>
+            <Btn wide onClick={() => goOwn("booking")}>{t("g.move.keep")}</Btn>
           </div>
         </>
       )}

@@ -2,11 +2,10 @@
  * The page for guests on a real Adminium: from the tours to a booking of their own, moved, cancelled, or chosen for after a
  * call-off. Everything a guest does goes through the port and the steps the screens use; the office only does the office's part.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { acknowledge, BY_LINK, calledOff, cancel, changedFrom, changeSelf, giveBack, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, wantsNames, type Booking, type Order } from "../data/public/booking.ts";
 import { refOf } from "../data/public/doors.ts";
-import { livePublic } from "../data/public/live.ts";
 import { isSignedOut, isSoldOut, type PublicPort } from "../data/public/port.ts";
 import { labelIn, readDeparture, readDepartures, readNext, readShelf, type Tour } from "../data/public/tours.ts";
 import { num, yes } from "../data/rows.ts";
@@ -30,22 +29,6 @@ for (const [engine, there] of ENGINES)
     const linkOf = async (id: unknown) => String((await co.row("bookings", id))["link_token"]);
     /** On Adminium's own pay page, on the service that is only rehearsed. */
     const pay = async (id: string) => co.checkout("link", refOf("own_booking"), id, await linkOf(id));
-    /**
-     * The page as somebody has it who rehearses paying: what they book there is a trial, and can be paid with no service. The
-     * page's own keys and the guest's own link decide what they may read and change, as for everybody.
-     */
-    const rehearsed = async (run: (page: PublicPort) => Promise<void>): Promise<void> => {
-      const tab = new Map<string, string>();
-      const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
-      vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(co.base) });
-      try {
-        const { customer, ...publicKeys } = co.keys();
-        const fetchImpl: typeof fetch = (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), ...co.root.sessionHeaders(init?.method ?? "GET"), origin: co.base } });
-        await run((await livePublic({ baseUrl: co.base, publishableKey: customer!, publicKeys }, { fetchImpl }))!);
-      } finally {
-        vi.unstubAllGlobals();
-      }
-    };
     const refused = (work: Promise<unknown>) => work.then(() => null, (error: unknown) => error as { code?: string });
     /** A tab of somebody who opened the link in their mail. */
     const byLink = (id: unknown, run: (page: PublicPort) => Promise<void>) =>
@@ -56,7 +39,7 @@ for (const [engine, there] of ENGINES)
 
     it("finds the tours, books a party and pays", async () => {
       const day = await co.departure(200);
-      await rehearsed(async (page) => {
+      await co.rehearsed(async (page) => {
         const tour = await tourOf(page);
         expect([tour.name, tour.minutes, tour.prices.map((p) => [p.label, p.price, p.adults])]).toEqual(["Harbour by boat", 120, [["Adult", 38, 1], ["Child", 19, 0]]]);
         expect((await readNext(page, tour.id)).find((d) => d.id === String(day["id"]))).toMatchObject({ state: "free" });
@@ -126,7 +109,7 @@ for (const [engine, there] of ENGINES)
 
     it("waits for a payment that lands after the fifteen minutes", async () => {
       const day = await co.departure(220);
-      await rehearsed(async (page) => {
+      await co.rehearsed(async (page) => {
         const row = await hold(page, await orderOf(page, day, 1), who("Mo Late", "mo"), { expect: "38.00", key: newKey(), terms: null });
         const till = await pay(String(row["id"]));
         await co.later(co.now() + 17 * MINUTE);

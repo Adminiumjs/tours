@@ -10,6 +10,10 @@ export interface CustomerState {
   rest: string | null;
   theme: "light" | "dark";
 }
+/** The pages of one booking. */
+const OWN = ["booking", "move", "cancel", "choose", "offer"] as const satisfies readonly CustomerView[];
+export type OwnView = (typeof OWN)[number];
+export const isOwn = (view: CustomerView): view is OwnView => (OWN as readonly CustomerView[]).includes(view);
 export const customer = createStore<CustomerState>({ port: null, view: "tours", rest: null, theme: "light" });
 export const useCustomer = <T,>(pick: (s: CustomerState) => T): T => useStore(customer, pick);
 export const goCustomer = (view: CustomerView, rest: string | null = null): void => {

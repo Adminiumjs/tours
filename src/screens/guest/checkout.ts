@@ -8,14 +8,14 @@ import { framed } from "../../data/public/frame.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { payFor, type Doors } from "../../data/public/booking.ts";
 import { pack } from "../../lib/pieces.tsx";
-import { goCustomer } from "../../state/customer.ts";
 import { createStore } from "../../state/store.ts";
+import { goOwn } from "./trip.ts";
 
 /** `away`: nothing can be paid right now. `link`: where to pay, for a page that stands in a frame. `out`: this tab was at the payment page. */
 export const checkout = createStore<{ away: boolean; link: { id: string; url: string } | null; out: boolean }>({ away: false, link: null, out: false });
 export const linkProps = payLinkProps;
 /** To the booking; in a frame it is drawn where it was made. */
-const home = (): void => (framed() ? undefined : goCustomer("booking"));
+const home = (): void => (framed() ? undefined : goOwn("booking"));
 
 /** Pays, or goes to where it is paid. The booking is on show either way: it says how things stand. */
 export async function toPay(port: PublicPort, b: { id: string; doors: Doors }, due: number): Promise<void> {

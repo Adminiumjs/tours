@@ -89,6 +89,12 @@ export const SURFACE_PARAMS = [
   guest("tour", "tour"),
   guest("book", "book"),
   guest("request", "request"),
+  // One of several bookings, for whoever signed in; a private link opens its own without a word more.
+  guest("booking", "b"),
+  guest("move", "b/move"),
+  guest("cancel", "b/cancel"),
+  guest("choose", "b/choose"),
+  guest("offer", "b/offer"),
   guest("legal", "legal"),
   staff("departure", "departures"),
   staff("booking", "booking"),

@@ -126,6 +126,60 @@ body {
   --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, .8);
   --shadow-lg: 0 -12px 40px -8px rgba(0, 0, 0, .9);
 }
+
+/*
+ * A company's own skin sets its colours, corners and faces on the page itself; the look above would cover them, so under a
+ * skin it takes them from there. What a skin leaves unsaid stays Line's.
+ */
+:root {
+  --app-font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --app-font-mono: "Overpass Mono", ui-monospace, monospace;
+}
+:root[data-kit-skin] {
+  --radius-card: 0px;
+  --radius-control: 12px;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+  --shadow: none;
+  --shadow-md: 0 8px 24px -8px var(--shadow-color);
+  --shadow-lg: 0 -12px 40px -8px var(--shadow-color);
+  --font-heading: "Overpass", "Arial", sans-serif;
+  --font-text: var(--app-font-text);
+  --font-mono: var(--app-font-mono);
+}
+:root[data-kit-skin] .ln {
+  --bg: inherit;
+  --surface: inherit;
+  --surface-2: inherit;
+  --surface-3: inherit;
+  --border: inherit;
+  --border-strong: inherit;
+  --border-control: inherit;
+  --fg: inherit;
+  --fg-muted: inherit;
+  --fg-subtle: inherit;
+  --accent: inherit;
+  --accent-fg: inherit;
+  --accent-2: inherit;
+  --accent-2-fg: inherit;
+  --pos: inherit;
+  --warn: inherit;
+  --danger: inherit;
+  --info: inherit;
+  --radius-card: inherit;
+  --radius-control: inherit;
+  --radius-chip: inherit;
+  --radius-pill: inherit;
+  --shadow: inherit;
+  --shadow-md: inherit;
+  --shadow-lg: inherit;
+}
+/* Arabic keeps the page's own face: a skin's rarely has its letters. */
+:root[data-kit-skin] .ln:not([lang|="ar"]) {
+  --font-heading: inherit;
+  --font-text: inherit;
+  --font-mono: inherit;
+}
 /* What the browser draws itself (a calendar's icon, a list's arrow, scroll bars) is dark too. */
 .ln[data-theme="dark"] :is(input, select, textarea) {
   color-scheme: dark;
@@ -425,6 +479,18 @@ body {
 }
 .ln .say > svg {
   margin-top: 1px;
+}
+/* On a phone what can be done about it stands under the words, not beside them. */
+@media (max-width: 599px) {
+  .ln .say:has(> .btn) {
+    flex-wrap: wrap;
+  }
+  .ln .say:has(> .btn) > .grow {
+    flex-basis: calc(100% - 32px);
+  }
+  .ln .say > .btn {
+    margin-inline-start: 32px;
+  }
 }
 .ln .say.pos {
   background: color-mix(in srgb, var(--pos) 12%, var(--surface));
@@ -852,6 +918,7 @@ body {
   border-top: 3px solid var(--accent);
 }
 .ln .time {
+  font: inherit;
   color: var(--fg);
   border: 0;
   text-align: start;

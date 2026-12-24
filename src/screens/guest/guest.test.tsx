@@ -195,6 +195,17 @@ describe("a booking that stands", () => {
 });
 
 describe("one's own bookings", () => {
+  it("have an address each, and one of somebody else's opens nothing", async () => {
+    const [mine] = booking("Maja Lind");
+    port = samplePublic(world, { signedIn: String(mine!["customer_id"]) });
+    await show("booking", String(mine!["id"]));
+    expect(said()).toContain(String(mine!["ref"]));
+    await pressed(/^Take another day/);
+    expect(customer.get()).toMatchObject({ view: "move", rest: String(mine!["id"]) });
+    const foreign = world.read(ADMINIUM, "bookings").find((b) => b["customer_id"] !== mine!["customer_id"])!;
+    await show("booking", String(foreign["id"]));
+    expect([customer.get().view, said().includes(String(foreign["ref"]))]).toEqual(["mine", false]);
+  });
   it("are listed for whoever signed in, and asked for once more when the half hour is over", async () => {
     port = samplePublic(world, { signedIn: String(booking("Maja Lind")[0]!["customer_id"]) });
     await show("mine");

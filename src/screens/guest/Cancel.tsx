@@ -9,9 +9,9 @@ import { isRefusal, type PublicPort } from "../../data/public/port.ts";
 import { num, str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { goCustomer } from "../../state/customer.ts";
 import { OwnBooking, OwnSky, paidOf, type Own } from "./ownBooking.tsx";
 import { Ask, Page, useNow } from "./parts.tsx";
+import { goOwn } from "./trip.ts";
 
 export default function Cancel({ port }: GuestProps) {
   const { t } = useI18n();
@@ -30,18 +30,18 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
   const first = useRef<Step | null>(step?.move ?? null);
   const seen = useRef(step?.until ?? null);
   const turned = step !== null && first.current !== null && first.current !== step.move;
-  const back = { label: t("g.back.booking"), go: () => goCustomer("booking") };
+  const back = { label: t("g.back.booking"), go: () => goOwn("booking") };
   const state = stateOf(b);
   if (done || state.startsWith("cancelled")) {
     // Its own page says what comes back and when.
-    if (state.startsWith("cancelled")) return <Gone go={() => goCustomer("booking")} own={own} />;
+    if (state.startsWith("cancelled")) return <Gone go={() => goOwn("booking")} own={own} />;
   }
   if (calledOff(b.row) || state !== "booked" || step === null)
     return (
       <Page back={back} head={<OwnSky own={own} level={2} />}>
         <h1 className="gp-mid">{t("g.cancel.title")}</h1>
         {state === "booked" && !calledOff(b.row) ? <Ask port={port} icon="clock" title={t("g.cancel.started")}>{t("g.cancel.startedSub")}</Ask> : <Ask port={port} title={t("g.cancel.not")} />}
-        <Btn wide onClick={() => goCustomer("booking")}>{t("g.move.see")}</Btn>
+        <Btn wide onClick={() => goOwn("booking")}>{t("g.move.see")}</Btn>
       </Page>
     );
   const paid = paidOf(b);
@@ -80,7 +80,7 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
       <Failed saving={saving} onRetry={go}>{isRefusal(saving.error) && saving.error.status !== 401 ? t("g.cancel.refused") : undefined}</Failed>
       <div className="col gp-gap">
         <Btn kind="main" size="big" wide busy={saving.busy} disabled={!plain} onClick={go}>{t("g.cancel.do")}</Btn>
-        <Btn wide onClick={() => goCustomer("booking")}>{t("g.cancel.keep")}</Btn>
+        <Btn wide onClick={() => goOwn("booking")}>{t("g.cancel.keep")}</Btn>
       </div>
     </Page>
   );

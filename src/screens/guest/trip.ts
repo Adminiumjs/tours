@@ -6,6 +6,7 @@ import { newKey } from "../../staff/port.ts";
 import type { Party, Who } from "../../data/public/booking.ts";
 import { carry } from "../../lib/pieces.tsx";
 import { createStore, useStore } from "../../state/store.ts";
+import { customer, goCustomer, isOwn, type OwnView } from "../../state/customer.ts";
 
 export interface Trip {
   /** The departure it is for; a party for one day is not kept for another tour. */
@@ -67,8 +68,13 @@ const write = (key: string, value: string | null): void => {
 };
 const [PICKED, NEW] = ["tours-booking", "tours-new"];
 /** Which of one's own bookings is on show, for somebody signed in; null: the one the private link opened. */
-export const picked = (): string | null => read(PICKED);
+export const picked = (): string | null => {
+  const { view, rest } = customer.get();
+  return (isOwn(view) ? rest : null) ?? read(PICKED);
+};
 export const pick = (id: string | null): void => write(PICKED, id);
+/** To a page of the booking on show; which one it is stands in the address, where there are several. */
+export const goOwn = (view: OwnView): void => goCustomer(view, picked());
 /** A booking made in this tab, and where its mail goes (never the whole address): the page then says "You're booked" once. */
 export interface JustMade { id: string; mail: string }
 export function justMade(): JustMade | null {
