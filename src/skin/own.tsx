@@ -2,6 +2,7 @@
 import { useEffect, type ComponentType } from "react";
 
 import { guestHref } from "../app/address.ts";
+import { Brand } from "../components/Brand.tsx";
 import { Go, Icon, IconBtn } from "../components/ui.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { LANGUAGES, NATIVE, setLanguage, type Language } from "../i18n/locale.ts";
@@ -24,11 +25,6 @@ export function LanguagePicker() {
       </select>
     </span>
   );
-}
-/** The company's name; from its second word on in the page's colour. */
-function Brand({ name }: { name: string }) {
-  const [first, ...more] = name.split(" ");
-  return <bdi>{first}{more.length === 0 ? null : <> <span>{more.join(" ")}</span></>}</bdi>;
 }
 function Header({ brand, t }: SlotProps["header"]) {
   const { t: say } = useI18n();

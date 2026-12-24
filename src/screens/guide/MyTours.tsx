@@ -13,7 +13,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { answerAsk, answerHelp } from "../../staff/ports/guide.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { bringPages, readDays, usePhone, usePhoneOf, useSignal } from "./phone.ts";
-import { Big, CallDesk, GuidePage, Mark, Sign, SignalLine } from "./Shell.tsx";
+import { Big, CallDesk, GuidePage, Mark, SignalLine } from "./Shell.tsx";
 
 const AHEAD = 14;
 const LICENCE = 60;
@@ -134,7 +134,7 @@ export default function MyTours({ port }: ScreenProps) {
     <>
       <SignalLine port={port} at={daysAt} />
       {marked.size > 0 ? <Say tone="info" icon="clock" title={t("phone.changed", { n: marked.size })}>{t("phone.changedSub")}</Say> : null}
-      {changes.away.map((at) => <div key={at} className="say n" role="status"><Sign name="user-minus" size={20} /><div className="grow"><b>{rich("phone.away", { when: <Day>{f.when(at)}</Day> })}</b> {t("phone.awaySub")}</div></div>)}
+      {changes.away.map((at) => <div key={at} className="say n" role="status"><Icon name="user-minus" size={20} /><div className="grow"><b>{rich("phone.away", { when: <Day>{f.when(at)}</Day> })}</b> {t("phone.awaySub")}</div></div>)}
       {licence !== null && licence <= addDays(today, LICENCE) ? <Say tone="warn" icon="id-card" title={rich(licence < today ? "phone.licenceOver" : "phone.licence", { day: <Day>{f.day(licence)}</Day> })}>{t("phone.licenceSub")}</Say> : null}
       {next === undefined && asked.length > 0 ? <h1 className="vh">{t("nav.mytours")}</h1> : null}
       {asked.map((d) => (

@@ -29,6 +29,7 @@ export const STAFF_SCREENS: Record<StaffView, ComponentType<ScreenProps>> = {
   // calloff
   decide: piece(() => import("../screens/calloff/Decide.tsx")),
   calloff: piece(() => import("../screens/calloff/CallOff.tsx")),
+  change: piece(() => import("../screens/calloff/Change.tsx")),
   waitlist: piece(() => import("../screens/calloff/WaitingList.tsx")),
   messages: piece(() => import("../screens/calloff/Messages.tsx")),
   // guide

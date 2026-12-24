@@ -15,7 +15,7 @@ import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import type { Party } from "../../staff/ports/guide.ts";
 import { goStaff } from "../../staff/state.ts";
 import { bringPages, count, hereOf, note, noteFor, readList, usePhone, usePhoneOf, useSignal, waits, type List } from "./phone.ts";
-import { BackArrow, Big, CallDesk, DeskNumber, GuidePage, HowMany, lastOf, lineOf, Name, Sign, SignalLine, SignIn } from "./Shell.tsx";
+import { BackArrow, Big, CallDesk, DeskNumber, GuidePage, HowMany, lastOf, lineOf, Name, SignalLine, SignIn } from "./Shell.tsx";
 
 const seatsOf = (p: Party): number => num(p.booking["seats"]) ?? 0;
 const idOfParty = (p: Party): string => String(p.booking["id"]);
@@ -217,7 +217,7 @@ function YourNote({ port, id, list }: { port: StaffPort; id: string; list: List 
       ) : (
         <div className="g-row">
           <p className="grow"><bdi>{mine.text}</bdi><br /><span className={mine.waits ? "wrn" : "good"}>{t(mine.waits ? "phone.noteWaits" : "phone.noteSent")}</span></p>
-          <button type="button" className="bare g-sq" aria-label={t(mine.waits ? "phone.noteChange" : "phone.noteMore")} onClick={() => setText(mine.waits ? mine.text : "")}><Sign name={mine.waits ? "pencil" : "plus"} /></button>
+          <button type="button" className="bare g-sq" aria-label={t(mine.waits ? "phone.noteChange" : "phone.noteMore")} onClick={() => setText(mine.waits ? mine.text : "")}><Icon name={mine.waits ? "pencil" : "plus"} size={24} /></button>
         </div>
       )}
       {text === null ? null : (

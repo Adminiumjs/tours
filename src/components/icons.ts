@@ -4,6 +4,7 @@ import {
   Download, Ellipsis, Euro, ExternalLink, Eye, EyeOff, FileCheck, FileText, Flag, Globe, GripVertical, Hand, HandCoins, Handshake, Hourglass, House, IdCard, Image, Inbox, Info, KeyRound, Landmark, Languages, Layers, Link, ListChecks, ListFilter, LoaderCircle, Lock, LogOut, Mail, MailCheck, MailX, MapPin, Menu, MessageSquare, Minus, Moon,
   Package, Pause, Pencil, Phone, PhoneCall, PhoneOff, Play, Plus, Printer, QrCode, Receipt, ReceiptText, RefreshCw, Repeat, Reply, RotateCcw, ScrollText, Search, Send, Settings, ShieldAlert, ShieldCheck, SlidersHorizontal, Smartphone, Square, Star, StickyNote, Store, Sun, Tag, ThumbsUp, Timer, Trash2, TriangleAlert, Truck, Undo2, Upload, User, UserCheck, UserPlus, UserRound, UserSearch, Users, UsersRound, Wallet, WifiOff, X, 
   Bus, Navigation, Ship, Ticket, Footprints, Utensils, Map,
+  CalendarOff, CheckCheck, Flashlight, FlashlightOff, History, Infinity as InfinityIcon, Keyboard, List, LogIn, Scale, ScanLine, School, UserMinus, UserX,
   type LucideIcon,
 } from "lucide-react";
 
@@ -13,8 +14,9 @@ export const ICONS = {
   "list-checks": ListChecks, "list-filter": ListFilter, "loader-circle": LoaderCircle, lock: Lock, "log-out": LogOut, mail: Mail, "mail-check": MailCheck, "mail-x": MailX, "map-pin": MapPin, menu: Menu, "message-square": MessageSquare, minus: Minus, moon: Moon, package: Package, pause: Pause, pencil: Pencil, phone: Phone, "phone-call": PhoneCall, "phone-off": PhoneOff, play: Play, plus: Plus, printer: Printer, "qr-code": QrCode,
   receipt: Receipt, "receipt-text": ReceiptText, "refresh-cw": RefreshCw, repeat: Repeat, reply: Reply, "rotate-ccw": RotateCcw, "scroll-text": ScrollText, search: Search, send: Send, settings: Settings, "shield-alert": ShieldAlert, "shield-check": ShieldCheck, "sliders-horizontal": SlidersHorizontal, smartphone: Smartphone, square: Square, star: Star, "sticky-note": StickyNote, store: Store, sun: Sun, tag: Tag, "thumbs-up": ThumbsUp, timer: Timer, "trash-2": Trash2, "triangle-alert": TriangleAlert, truck: Truck,
   "undo-2": Undo2, upload: Upload, user: User, "user-check": UserCheck, "user-plus": UserPlus, "user-round": UserRound, "user-search": UserSearch, users: Users, "users-round": UsersRound, wallet: Wallet, "wifi-off": WifiOff, x: X,   bus: Bus, footprints: Footprints, map: Map, navigation: Navigation, ship: Ship, ticket: Ticket, utensils: Utensils,
+  "calendar-off": CalendarOff, "check-check": CheckCheck, flashlight: Flashlight, "flashlight-off": FlashlightOff, history: History, infinity: InfinityIcon, keyboard: Keyboard, list: List, "log-in": LogIn, scale: Scale, "scan-line": ScanLine, school: School, "user-minus": UserMinus, "user-x": UserX,
 } satisfies Record<string, LucideIcon>;
 export type IconName = keyof typeof ICONS;
 
 /** Icons that point a way turn round when the page reads right to left. */
-export const FLIPPED: ReadonlySet<IconName> = new Set(["arrow-left", "arrow-right", "chevron-left", "chevron-right", "undo-2", "log-out", "corner-down-right", "reply", "send", "external-link"]);
+export const FLIPPED: ReadonlySet<IconName> = new Set(["arrow-left", "arrow-right", "chevron-left", "chevron-right", "undo-2", "log-out", "log-in", "list", "corner-down-right", "reply", "send", "external-link"]);

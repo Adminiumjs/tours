@@ -16,7 +16,7 @@ export type StaffView =
   // the office: the day, the plan, what is sold and what is offered
   | "today" | "week" | "departure" | "weekly" | "bookings" | "booking" | "programs" | "program" | "costs" | "suppliers" | "guides"
   // too few guests, a storm, a changed time, and whom to tell
-  | "decide" | "calloff" | "waitlist" | "messages"
+  | "decide" | "calloff" | "change" | "waitlist" | "messages"
   // the guide's phone
   | "mytours" | "guestlist" | "scan" | "mypay"
   // the desk and the money
@@ -94,6 +94,9 @@ export const SURFACE_PARAMS = [
   staff("booking", "booking"),
   staff("program", "tour"),
   staff("costs", "parts-and-costs"),
+  // A tour, or a tour and where it was dragged to: `<id>` or `<id>-<yyyy-mm-dd>T<hhmm>`.
+  staff("change", "change-time-or-place"),
+  // A tour, or all of a day: `<id>` or `day-<yyyy-mm-dd>`.
   staff("calloff", "call-off"),
   staff("guestlist", "guest-list"),
   staff("scan", "scan"),
@@ -103,6 +106,7 @@ export const SURFACE_PARAMS = [
   staff("suppliers", "suppliers"),
   staff("guides", "guides"),
   staff("weekly", "weekly"),
+  // The departure to book on.
   staff("desk", "desk"),
   staff("statements", "statements"),
   staff("resellers", "resellers"),
@@ -111,5 +115,6 @@ export const SURFACE_PARAMS = [
   staff("waitlist", "waiting-list"),
   staff("settings", "settings"),
   staff("decide", "to-decide"),
+  // The booking whose money it is about.
   staff("payments", "payments"),
 ] as const satisfies readonly SurfaceParamEntry<View>[];

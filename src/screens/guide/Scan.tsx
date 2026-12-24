@@ -14,7 +14,8 @@ import { lettersOf, partiesBy, type Party } from "../../staff/ports/guide.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { answerTo, type Answer } from "./answer.ts";
 import { count, hereOf, readList, usePhone, usePhoneOf, useSignal } from "./phone.ts";
-import { BackArrow, Big, CallDesk, GuidePage, HowMany, Name, Sign, SignalLine, type GuideIcon } from "./Shell.tsx";
+import { BackArrow, Big, CallDesk, GuidePage, HowMany, Name, SignalLine } from "./Shell.tsx";
+import type { IconName } from "../../components/icons.ts";
 
 /** So long without a code, and the camera goes off: it is the thirstiest part of a phone. */
 const REST = 90_000;
@@ -221,11 +222,11 @@ function useFocus<E extends HTMLElement>() {
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return ref;
 }
-function Panel({ tone, icon, title, text, children }: { tone: "danger" | "warn"; icon: GuideIcon; title: ReactNode; text: ReactNode; children: ReactNode }) {
+function Panel({ tone, icon, title, text, children }: { tone: "danger" | "warn"; icon: IconName; title: ReactNode; text: ReactNode; children: ReactNode }) {
   const head = useFocus<HTMLHeadingElement>();
   return (
     <section className={`g-panel ${tone}`} role={tone === "danger" ? "alert" : "status"}>
-      <div className="g-row"><Sign name={icon} size={34} /><h2 ref={head} tabIndex={-1}>{title}</h2></div>
+      <div className="g-row"><Icon name={icon} size={34} /><h2 ref={head} tabIndex={-1}>{title}</h2></div>
       <p>{text}</p>
       {children}
     </section>

@@ -244,7 +244,7 @@ export default function Departure({ port, rest }: ScreenProps) {
       <div className="row wrap o-doing">
         {me.can("bookings", "create") && running && !started && !me.can("broadcasts", "create") ? <Btn kind="main" icon="plus" onClick={() => goStaff("desk", id)}>{t("dep.newBooking")}</Btn> : null}
         {me.can("broadcasts", "create") && parties.length > 0 && (running || off) ? <Btn icon="mail" onClick={() => setSheet("write")}>{t("dep.writeToAll")}</Btn> : null}
-        {may && running && !started ? <><Btn icon="clock" onClick={() => goStaff("calloff", `change-${id}`)}>{t("dep.change")}</Btn><Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></> : null}
+        {may && running && !started ? <><Btn icon="clock" onClick={() => goStaff("change", id)}>{t("dep.change")}</Btn><Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></> : null}
         {!running && !off && parties.length > 0 ? <Btn icon="printer" onClick={() => window.print()}>{t("dep.print")}</Btn> : null}
       </div>
       <Alert port={port} page={page} onLead={() => setSheet("lead")} />

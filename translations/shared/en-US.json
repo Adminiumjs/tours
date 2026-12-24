@@ -13,6 +13,7 @@
   "nav.guides": "Guides",
   "nav.decide": "To decide",
   "nav.calloff": "Call off",
+  "nav.change": "Change time or place",
   "nav.waitlist": "Waiting list",
   "nav.messages": "Messages",
   "nav.mytours": "My tours",
@@ -69,6 +70,13 @@
   "staff.light": "Light",
   "staff.dark": "Dark",
   "staff.signOut": "Sign out",
+  "staff.signOutLose": "Sign out and lose it",
+  "staff.signOutStay": "Stay signed in",
+  "staff.notSent": {
+    "one": "{n} thing you did here is not sent yet.",
+    "other": "{n} things you did here are not sent yet."
+  },
+  "staff.notSentSub": "It goes out by itself when there is a signal. Sign out now, and it is gone.",
   "staff.noRole": "You have no role in this company yet",
   "staff.noRoleSub": "Whoever runs the company gives you one in Adminium, under Team.",
   "staff.secondFactor": "Your role needs a second step when you sign in. Until it is set up, nothing here opens.",

@@ -22,17 +22,21 @@ const COUNTS: readonly StaffRole[] = ["owner", "money"];
 export const OPENS: Record<StaffView, readonly StaffRole[]> = {
   today: FRONT, desk: FRONT, requests: FRONT, waitlist: FRONT, messages: FRONT, week: FRONT,
   departure: ALL.filter((r) => r !== "guide"), bookings: ALL.filter((r) => r !== "guide"), booking: ALL.filter((r) => r !== "guide"),
-  decide: PLANS, calloff: PLANS, weekly: PLANS, suppliers: PLANS, programs: PLANS, program: PLANS, costs: PLANS, points: PLANS, vehicles: PLANS, closures: PLANS,
+  decide: PLANS, calloff: PLANS, change: PLANS, weekly: PLANS, suppliers: PLANS, programs: PLANS, program: PLANS, costs: PLANS, points: PLANS, vehicles: PLANS, closures: PLANS,
   guides: ["owner", "office", "money"],
   guestlist: ALL.filter((r) => r !== "money"), scan: ALL.filter((r) => r !== "money"), mytours: ["guide"], mypay: ["guide"],
   payments: COUNTS, resellers: COUNTS, statements: COUNTS, profit: COUNTS, reports: COUNTS,
   setup: ["owner"], settings: ["owner"],
 };
-export type Group = "bar" | "money" | "more";
-/** The menu: words on the bar, then two that open. A phone has the first four at its bottom and the rest behind the face. */
+export type Group = "bar" | "within" | "money" | "more";
+/**
+ * The menu: a word of the bar for each page, and one word each for the money and for the set-up, whose pages share a strip
+ * under their title. `within`: pages that stand under a word of the bar and are named in the whole menu alone. A phone has
+ * the first four at its bottom and all of them behind the face.
+ */
 const MENU: Record<StaffRole, Partial<Record<Group, readonly StaffView[]>>> = {
-  owner: { bar: ["today", "week", "bookings", "requests", "programs", "suppliers", "guides", "messages"], money: ["profit", "statements", "payments", "resellers", "reports"], more: ["settings", "weekly", "points", "vehicles", "closures", "waitlist", "setup"] },
-  office: { bar: ["today", "week", "bookings", "requests", "programs", "suppliers", "guides", "messages"], more: ["weekly", "points", "vehicles", "closures", "waitlist"] },
+  owner: { bar: ["today", "week", "bookings", "requests", "programs", "suppliers", "guides", "messages"], within: ["weekly", "waitlist"], money: ["profit", "statements", "reports", "payments", "resellers"], more: ["settings", "points", "vehicles", "closures", "setup"] },
+  office: { bar: ["today", "week", "bookings", "requests", "programs", "suppliers", "guides", "messages"], within: ["weekly", "waitlist"], more: ["points", "vehicles", "closures"] },
   money: { bar: ["bookings", "payments", "profit", "statements", "resellers", "reports", "guides"] },
   desk: { bar: ["today", "week", "bookings", "requests", "waitlist", "messages"] },
   guide: { bar: ["mytours", "mypay"] },
@@ -41,13 +45,13 @@ const MENU: Record<StaffRole, Partial<Record<Group, readonly StaffView[]>>> = {
 export function menuOf(roles: readonly StaffRole[]): Record<Group, StaffItem[]> {
   const seen = new Set<StaffView>();
   const rows = (group: Group) => roles.flatMap((r) => MENU[r][group] ?? []).filter((v) => !seen.has(v) && seen.add(v)).map(item);
-  return { bar: rows("bar"), money: rows("money"), more: rows("more") };
+  return { bar: rows("bar"), within: rows("within"), money: rows("money"), more: rows("more") };
 }
 export const firstOf = (roles: readonly StaffRole[]): StaffView | undefined => menuOf(roles).bar[0]?.view;
 export const mayOpen = (me: Pick<StaffMe, "roles">, view: StaffView): boolean => OPENS[view].some((r) => me.roles.includes(r));
 
 /** The menu word a screen reached from another one stands under. */
-const UNDER: Partial<Record<StaffView, StaffView>> = { departure: "week", weekly: "week", booking: "bookings", desk: "bookings", program: "programs", costs: "programs", decide: "today", calloff: "today", guestlist: "mytours", scan: "mytours", waitlist: "bookings", setup: "settings" };
+const UNDER: Partial<Record<StaffView, StaffView>> = { departure: "week", weekly: "week", booking: "bookings", desk: "bookings", program: "programs", costs: "programs", decide: "today", calloff: "today", change: "week", guestlist: "mytours", scan: "mytours", waitlist: "bookings", setup: "settings" };
 export function underOf(roles: readonly StaffRole[], view: StaffView): StaffView {
   const menu = menuOf(roles);
   const has = (v: StaffView) => [...menu.bar, ...menu.money, ...menu.more].some((i) => i.view === v);

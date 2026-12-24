@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import { Photos } from "../components/Photos.tsx";
 import { Offline, Refused } from "../components/States.tsx";
-import { Amount, Day, Days, DepRow, GuestRow, Know, Line, PartRow, PartyCount, Past, SkyHead, STATE_CHIPS, StateChip, Sum, Times, Upright, Ways, widthOf, type DayFree, type StateOf } from "../components/tour.tsx";
+import { Amount, Day, Days, DepRow, Know, Line, PartRow, PartyCount, Past, SkyHead, STATE_CHIPS, StateChip, Sum, Times, Upright, Ways, widthOf, type DayFree, type StateOf } from "../components/tour.tsx";
 import { Btn, Empty, Say, SelectField, TextField, Tick } from "../components/ui.tsx";
 import { addDays } from "../i18n/format.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -27,7 +27,6 @@ function All() {
   const [time, setTime] = useState<string | null>("a");
   const [party, setParty] = useState([2, 1, 0]);
   const [way, setWay] = useState<string | null>(null);
-  const [rossi, setRossi] = useState(3);
   const [photos, setPhotos] = useState<File[]>([]);
   const [ok, setOk] = useState(false);
   const money = f.money(127);
@@ -70,13 +69,6 @@ function All() {
             <DepRow starts={at("11", "14:00")} title="Harbour walk" chip={<StateChip of="departures" state="going" />}><bdi>Tarek</bdi>, 9/20</DepRow>
             <DepRow starts={at("11", "11:00")} title="Fjord trip with fish rolls" chip={<StateChip of="departures" state="to_decide" />}><bdi>Birte</bdi>, 6/45</DepRow>
           </div>
-        </Part>
-        <Part letter="J" title={t("parts.guests")}>
-          <ul>
-            <GuestRow name="Brandt" seats={2} here={0} onOpen={() => undefined} onHere={() => undefined} />
-            <GuestRow name="Rossi" seats={4} here={rossi} onOpen={() => undefined} onHere={() => setRossi(rossi === 4 ? 3 : 4)} />
-            <GuestRow name="Al-Khatib" seats={3} here={3} onOpen={() => undefined} onHere={() => undefined} />
-          </ul>
         </Part>
         <Part letter="I" title={t("parts.ways")}>
           <Ways open={way} onOpen={setWay} ways={[

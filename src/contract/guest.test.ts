@@ -319,6 +319,8 @@ for (const [engine, there] of ENGINES)
     });
 
     it("opens nobody else's booking", async () => {
+      // All of this file comes from one address: a minute on, it may ask again.
+      await co.later(co.now() + 2 * MINUTE);
       const [a, b] = [await co.guestBooked(await co.departure(320)), await co.guestBooked(await co.departure(321))];
       await byLink(a.id, async (page) => {
         expect((await page.rows("own_booking")).map((r) => String(r["id"]))).toEqual([String(a.id)]);

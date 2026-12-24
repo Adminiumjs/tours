@@ -12,7 +12,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { findBookings, linkAgain, nameOfTour, partiesOfOff } from "../../staff/ports/office.ts";
-import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
+import { changed, goStaff, staff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync, type Async } from "../../state/useAsync.ts";
 import { Time } from "./parts.tsx";
 
@@ -81,7 +81,7 @@ export function BookingList({ port, list, on }: { port: StaffPort; list: Listing
         word.trim() === "" ? (
           <div className="o-none"><h2>{t("found.noneYet")}</h2><p>{t("found.noneYetSub")}</p></div>
         ) : (
-          <div className="col o-nobody"><h2>{t("found.nobody", { word: word.trim() })}</h2><p>{t("found.nobodySub")}</p>{mayOpen(port.me(), "desk") ? <div><Btn icon="plus" onClick={() => goStaff("desk")}>{t("nav.desk")}</Btn></div> : null}</div>
+          <div className="col o-nobody"><h2>{t("found.nobody", { word: word.trim() })}</h2><p>{t("found.nobodySub")}</p>{mayOpen(port.me(), "desk") ? <div><Btn icon="plus" onClick={() => { goStaff("desk"); staff.set({ word: word.trim() }); }}>{t("nav.desk")}</Btn></div> : null}</div>
         )
       ) : days.map((day) => <section key={day}><h2 className="o-when">{day === "" ? t("found.noDay") : f.day(day)}</h2><ul className="rule">{rows.filter((b) => (str(b["starts_at"]) === null ? "" : f.dayOf(String(b["starts_at"]))) === day).map(item)}</ul></section>)}
       {reachable.length === 0 || !port.me().can("bookings", "update") ? null : <div><Failed saving={saving} /><Btn icon="mail" busy={saving.busy} onClick={() => void saving.run(async () => { for (const b of reachable) await linkAgain(port, String(b["id"])); tell(t("found.reminded", { n: reachable.length })); changed(); })}>{t("found.remind", { n: reachable.length })}</Btn></div>}

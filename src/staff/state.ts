@@ -11,6 +11,8 @@ export interface StaffState {
   view: StaffView;
   /** The screen's own part of the address (a tour's id, a week), or null. */
   rest: string | null;
+  /** What was looked for on the page before, for the next one to begin with. Never in the address: it may be a name. */
+  word: string;
   /** The company's settings row; empty until somebody set it up. */
   company: Row;
   /** The guides who work here, and which of them is signed in, if any. */
@@ -26,11 +28,11 @@ export interface StaffState {
   /** Moves on after each write, so every read on the page is asked again. */
   version: number;
 }
-export const staff = createStore<StaffState>({ port: null, view: "today", rest: null, company: {}, guides: [], guide: null, texts: false, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
+export const staff = createStore<StaffState>({ port: null, view: "today", rest: null, word: "", company: {}, guides: [], guide: null, texts: false, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
 export const useStaff = <T,>(pick: (s: StaffState) => T): T => useStore(staff, pick);
 
 export const goStaff = (view: StaffView, rest: string | null = null): void => {
-  staff.set({ view, rest, menuOpen: false });
+  staff.set({ view, rest, word: "", menuOpen: false });
   if (typeof window !== "undefined") window.scrollTo?.(0, 0);
 };
 export const tell = (toast: ReactNode): void => staff.set({ toast });

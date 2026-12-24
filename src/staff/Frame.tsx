@@ -6,21 +6,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "./staff.css";
 
+import { Brand } from "../components/Brand.tsx";
 import { Sheet } from "../components/Sheet.tsx";
-import { Choose, classes, Go, Icon, IconBtn, Initials, SelectField } from "../components/ui.tsx";
+import { Choose, classes, Go, Btn, Icon, IconBtn, Initials, Say, SelectField } from "../components/ui.tsx";
 import { str } from "../data/rows.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { LANGUAGES, NATIVE, setLanguage, type Language } from "../i18n/locale.ts";
 import { hrefOf } from "../app/address.ts";
+import { heldHere, type Held } from "./leaving.ts";
 import { menuOf, underOf, type StaffItem } from "./nav.ts";
 import type { StaffMe } from "./port.ts";
 import { asksSecondFactor } from "./roles.ts";
 import { goStaff, staff, useStaff } from "./state.ts";
 
-function Brand() {
-  const { t } = useI18n();
-  return <bdi className="brand">{str(useStaff((s) => s.company)["name"]) ?? t("app.name")}</bdi>;
-}
 const Entry = ({ item, here, icon = false }: { item: StaffItem; here: boolean; icon?: boolean }) => {
   const { t } = useI18n();
   return (
@@ -30,37 +28,23 @@ const Entry = ({ item, here, icon = false }: { item: StaffItem; here: boolean; i
     </Go>
   );
 };
-/** Menu words behind a word of the bar. */
-function More({ label, items, at }: { label: string; items: readonly StaffItem[]; at: string }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: KeyboardEvent | MouseEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !(ref.current?.contains(e.target as Node) ?? false)) setOpen(false);
-    };
-    document.addEventListener("keydown", away);
-    document.addEventListener("mousedown", away);
-    return () => {
-      document.removeEventListener("keydown", away);
-      document.removeEventListener("mousedown", away);
-    };
-  }, [open]);
-  useEffect(() => setOpen(false), [at]);
+/** One word of the bar for several pages: it opens the first of them, and each of them shows the others under its title. */
+function Several({ label, items, at }: { label: string; items: readonly StaffItem[]; at: string }) {
+  const first = items[0]?.view;
+  return first === undefined ? null : <Go href={hrefOf(first)} onGo={() => goStaff(first)} aria-current={items.some((i) => i.view === at) ? "page" : undefined}>{label}</Go>;
+}
+/** The pages that share a word of the bar. Nothing on any other page, nor on one row's own page below them. */
+function Beside() {
+  const { t } = useI18n();
+  const { port, view, rest, embedded } = useStaff((s) => s);
+  if (port === null || embedded) return null;
+  const menu = menuOf(port.me().roles);
+  const [label, items] = menu.money.some((i) => i.view === view) ? (["nav.money", menu.money] as const) : (["nav.more", menu.more] as const);
+  if (items.length < 2 || !items.some((i) => i.view === view) || (rest !== null && view !== "settings")) return null;
   return (
-    <div className="office" ref={ref}>
-      <button type="button" aria-expanded={open} aria-current={items.some((i) => i.view === at) ? "true" : undefined} onClick={() => setOpen(!open)}>
-        {label}
-        <Icon name="chevron-down" />
-      </button>
-      {open ? (
-        <div className="card menu">
-          {items.map((i) => (
-            <Entry key={i.view} item={i} here={i.view === at} icon />
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <nav className="beside" aria-label={t(label)}>
+      {items.map((i) => <Go key={i.view} href={hrefOf(i.view)} onGo={() => goStaff(i.view)} aria-current={i.view === view ? "page" : undefined}>{t(i.label)}</Go>)}
+    </nav>
   );
 }
 function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
@@ -68,18 +52,36 @@ function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
   const { port, view, theme, embedded } = useStaff((s) => s);
   const menu = menuOf(embedded ? [] : me.roles);
   const at = underOf(me.roles, view);
+  const [held, setHeld] = useState<Held[] | null>(null);
+  const leave = async (all: readonly Held[]) => {
+    for (const h of all) await h.clear().catch(() => undefined);
+    await port?.signOut();
+  };
+  /** What was counted here and is not sent yet would be lost: that is said before, and once. */
+  const signOut = async () => {
+    const all = await heldHere();
+    if (all.some((h) => h.waiting > 0)) setHeld(all);
+    else await leave(all);
+  };
+  const waiting = (held ?? []).reduce((n, h) => n + h.waiting, 0);
+  if (held !== null)
+    return (
+      <Sheet title={t("staff.signOut")} onClose={onClose} foot={<><Btn onClick={() => void leave(held)}>{t("staff.signOutLose")}</Btn><Btn kind="main" onClick={() => setHeld(null)}>{t("staff.signOutStay")}</Btn></>}>
+        <Say tone="warn" icon="wifi-off" title={t("staff.notSent", { n: waiting })}>{t("staff.notSentSub")}</Say>
+      </Sheet>
+    );
   return (
     <Sheet title={me.name === "" ? t("common.menu") : me.name} onClose={onClose}>
       {me.roles.length > 0 ? <p className="mut">{me.roles.map((r) => t(`role.${r}`)).join(" · ")}</p> : null}
       <nav className="menu" aria-label={t("common.menu")}>
-        {[...menu.bar, ...menu.money, ...menu.more].map((i) => (
+        {[...menu.bar, ...menu.within, ...menu.money, ...menu.more].map((i) => (
           <Entry key={i.view} item={i} here={i.view === at} icon />
         ))}
       </nav>
       <SelectField label={t("staff.language")} value={locale} options={LANGUAGES.map((l) => ({ value: l, label: NATIVE[l] }))} onChange={(e) => void setLanguage(e.target.value as Language, true)} />
       <Choose label={t("staff.look")} value={theme} onPick={(next) => staff.set({ theme: next })} list={[{ value: "light", label: t("staff.light"), icon: "sun" }, { value: "dark", label: t("staff.dark"), icon: "moon" }]} />
       <div className="menu">
-        <button type="button" onClick={() => void port?.signOut()}>
+        <button type="button" onClick={() => void signOut()}>
           <Icon name="log-out" size={20} />
           {t("staff.signOut")}
         </button>
@@ -90,21 +92,21 @@ function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
 
 export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
   const { t, locale, dir } = useI18n();
-  const { view, embedded, theme, menuOpen } = useStaff((s) => s);
+  const { view, embedded, theme, menuOpen, company } = useStaff((s) => s);
   const menu = menuOf(me.roles);
   const at = underOf(me.roles, view);
   return (
     <div className="ln of staff" data-side="staff" data-role={me.roles[0]} data-theme={theme} data-embedded={embedded} dir={dir} lang={locale}>
       {embedded ? null : (
         <header className="top">
-          <Brand />
+          <Brand className="brand" name={str(company["name"]) ?? t("app.name")} />
           {menu.bar.length > 0 ? (
             <nav aria-label={t("common.menu")}>
               {menu.bar.map((i) => (
                 <Entry key={i.view} item={i} here={i.view === at} />
               ))}
-              {menu.money.length > 0 ? <More label={t("nav.money")} items={menu.money} at={at} /> : null}
-              {menu.more.length > 0 ? <More label={t("nav.more")} items={menu.more} at={at} /> : null}
+              <Several label={t("nav.money")} items={menu.money} at={at} />
+              <Several label={t(menu.more[0]?.view === "settings" ? "nav.settings" : "nav.more")} items={menu.more} at={at} />
             </nav>
           ) : null}
           <span className="grow" />
@@ -181,7 +183,7 @@ export function Page({ title, sub, actions, onBack, act, className, children }: 
           <Initials name={name} size={34} />
         </button>
       </header>
-      <div className="p-body">{children}</div>
+      <div className="p-body"><Beside />{children}</div>
       {act !== undefined ? <footer className="p-foot">{act}</footer> : null}
     </main>
   );

@@ -170,16 +170,17 @@ describe("a code", () => {
     expect(await answerTo(staff.get().port!, WALK, codeOf("Jan Petersen", WALK)(world))).toMatchObject({ is: "dropped" });
   });
   it("can be typed: four letters of the number, as somebody types them", async () => {
-    const { page } = await openStaff("scan", { as: "tarek", rest: WALK });
+    const { page, world } = await openStaff("scan", { as: "tarek", rest: WALK });
+    const letters = String(booking(world, "Luca Marino")["ref"]).slice(3, 7).toLowerCase();
     expect(textOf(page)).toContain("No camera was found.");
     await press(control(page, "Type it"));
-    await type(page.querySelector("input"), "to-aux4");
+    await type(page.querySelector("input"), `to-${letters}`);
     expect(textOf(page)).toContain("It can only be");
     await press(control(page, /Luca Marino/));
     await press(control(page, "4"));
     expect(counted(page)).toBe("7 of 10");
     await press(control(page, "Type it"));
-    await type(page.querySelector("input"), "aux4");
+    await type(page.querySelector("input"), letters);
     await press(control(page, /Luca Marino/));
     expect(textOf(page)).toContain("All 4 are here already. This adds nobody.");
     expect(() => field(page, "nothing")).toThrow();

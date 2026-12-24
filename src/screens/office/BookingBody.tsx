@@ -50,7 +50,7 @@ function Notices({ port, page, onOpen }: { port: StaffPort; page: BookingPage; o
   const failed = refunds.find((r) => r["refund_state"] === "not-sent");
   const onWay = refunds.some((r) => r["refund_state"] === "asked" || r["refund_state"] === "pending");
   const mail = [...messages].sort((x, y) => String(y["created_at"]).localeCompare(String(x["created_at"])))[0];
-  const toMoney = mayOpen(port.me(), "payments") ? <Btn onClick={() => goStaff("payments")}>{t("nav.payments")}</Btn> : undefined;
+  const toMoney = mayOpen(port.me(), "payments") ? <Btn onClick={() => goStaff("payments", String(b["id"]))}>{t("nav.payments")}</Btn> : undefined;
   const may = port.me().can("bookings", "update");
   const until = (column: string) => (str(b[column]) === null ? "" : f.when(String(b[column])));
   return (

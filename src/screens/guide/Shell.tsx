@@ -2,11 +2,11 @@
  * What the guide's four pages share: a page with a head of its own and one bar under the thumb, the line that says how the
  * signal stands, and the field of buttons a party is counted with. Read at arm's length in the sun, and pressed with one hand.
  */
-import { Flashlight, FlashlightOff, History, Keyboard, List, LogIn, ScanLine, UserMinus, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "./guide.css";
 
+import { Brand } from "../../components/Brand.tsx";
 import { Time } from "../../components/tour.tsx";
 import { classes, Icon, Say, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
@@ -16,17 +16,10 @@ import type { StaffPort } from "../../staff/port.ts";
 import { staff, useStaff } from "../../staff/state.ts";
 import { dismiss, usePhone, useSignal } from "./phone.ts";
 
-const MORE = { flashlight: Flashlight, "flashlight-off": FlashlightOff, history: History, keyboard: Keyboard, list: List, "log-in": LogIn, "scan-line": ScanLine, "user-minus": UserMinus } satisfies Record<string, LucideIcon>;
-export type GuideIcon = IconName | keyof typeof MORE;
-export function Sign({ name, size = 24 }: { name: GuideIcon; size?: number }) {
-  if (!(name in MORE)) return <Icon name={name as IconName} size={size} />;
-  const Glyph = MORE[name as keyof typeof MORE];
-  return <Glyph size={size} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0, display: "block" }} />;
-}
 /** A button for a thumb: 62 px. */
-export const Big = ({ icon, main = false, on, className, children, onPress, disabled }: { icon?: GuideIcon; main?: boolean; on?: boolean; className?: string; children: ReactNode; onPress: () => void; disabled?: boolean }) => (
+export const Big = ({ icon, main = false, on, className, children, onPress, disabled }: { icon?: IconName; main?: boolean; on?: boolean; className?: string; children: ReactNode; onPress: () => void; disabled?: boolean }) => (
   <button type="button" className={classes("btn big g-big", (main || on === true) && "p", className)} aria-pressed={on} disabled={disabled} onClick={onPress}>
-    {icon === undefined ? null : <Sign name={icon} size={25} />}
+    {icon === undefined ? null : <Icon name={icon} size={25} />}
     <span>{children}</span>
   </button>
 );
@@ -68,7 +61,7 @@ export function Mark() {
   const company = useStaff((s) => s.company);
   return (
     <header className="g-mark">
-      <bdi className="brand grow">{str(company["name"]) ?? t("app.name")}</bdi>
+      <Brand className="brand grow" name={str(company["name"]) ?? t("app.name")} />
       <button type="button" className="bare g-sq" aria-label={t("common.menu")} onClick={() => staff.set({ menuOpen: true })}>
         <Icon name="menu" size={27} />
       </button>
@@ -84,7 +77,7 @@ export function SignIn() {
   const { t } = useI18n();
   return (
     <button type="button" className="btn big g-big p" onClick={() => window.location.reload()}>
-      <Sign name="log-in" />
+      <Icon name="log-in" size={24} />
       <span>{t("phone.signIn")}</span>
     </button>
   );

@@ -198,23 +198,7 @@ export const Ways = ({ ways, open, onOpen }: { ways: readonly Way[]; open: strin
   </div>
 );
 
-// ── who is here ──
-export function GuestRow({ name, seats, here, note, onOpen, onHere }: { name: string; seats: number; here: number; note?: ReactNode; onOpen: () => void; onHere: () => void }) {
-  const { t } = useI18n();
-  const some = here > 0 && here < seats;
-  return (
-    <li className="guest">
-      <button type="button" className="bare who" onClick={onOpen}>
-        <b><bdi>{name}</bdi> · {seats}</b>
-        {some ? <span className="some wrn">{t("guests.some", { n: here, of: seats })}</span> : null}
-        {note === undefined ? null : <span className="some">{note}</span>}
-      </button>
-      <button type="button" className={classes("here", here >= seats && "all")} aria-pressed={here > 0} aria-label={here > 0 ? t("guests.takeBack", { name }) : t("guests.allHere", { name })} onClick={onHere}>
-        {here >= seats ? <Icon name="check" size={32} /> : here > 0 ? <span className="t">{here}</span> : null}
-      </button>
-    </li>
-  );
-}
+// ── a part, and what happened ──
 export const PartRow = ({ title, whose, chip, cost }: { title: ReactNode; whose: ReactNode; chip: ReactNode; cost: number | null }) => {
   const f = useFormat();
   return (
@@ -225,12 +209,12 @@ export const PartRow = ({ title, whose, chip, cost }: { title: ReactNode; whose:
     </div>
   );
 };
-export interface Event { what: ReactNode; at: string; who: ReactNode }
+export interface Event { what: ReactNode; at: string; /** Left out where nobody says who. */ who?: ReactNode }
 export function Past({ events }: { events: readonly Event[] }) {
   const f = useFormat();
   return (
     <ol className="past">
-      {events.map((e, i) => <li key={i}><b>{e.what}</b><br /><span className="sm"><Day>{f.when(e.at)}</Day> · {e.who}</span></li>)}
+      {events.map((e, i) => <li key={i}><b>{e.what}</b><br /><span className="sm"><Day>{f.when(e.at)}</Day>{e.who === undefined || e.who === null || e.who === "" ? null : <> · {e.who}</>}</span></li>)}
     </ol>
   );
 }

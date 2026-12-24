@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { bringTo, guestList, myDays, noteOnce, notesOf, type Days, type Party } from "../../staff/ports/guide.ts";
+import { beforeSignOut } from "../../staff/leaving.ts";
 import { staff } from "../../staff/state.ts";
 import { createStore, useStore } from "../../state/store.ts";
 
@@ -127,6 +128,14 @@ export function phoneOf(port: StaffPort): Promise<Queue> {
   });
   return queue;
 }
+
+// Beside a tick that waits stands a guest's name: nothing of it stays on the phone of somebody who signed out.
+beforeSignOut(async () => {
+  const { port } = staff.get();
+  if (port === null) return null;
+  const queue = await phoneOf(port);
+  return { waiting: queue.lines().filter((l) => l.state !== "sent").length, clear: () => queue.clear() };
+});
 
 // ── reading ──
 type Said = { ok: true } | { ok: false; error: unknown };

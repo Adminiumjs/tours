@@ -37,9 +37,9 @@ describe("the menu", () => {
   it("has a screen for every entry of Adminium's sidebar and of the app's own menu", () => {
     for (const { view } of staffNav) expect(VIEWS).toContain(view);
     for (const { key } of roles) {
-      const { bar, money, more } = menuOf([key]);
+      const { bar, within, money, more } = menuOf([key]);
       expect(bar.length, key).toBeGreaterThan(0);
-      for (const { view } of [...bar, ...money, ...more]) expect(OPENS[view], `${key} ${view}`).toContain(key);
+      for (const { view } of [...bar, ...within, ...money, ...more]) expect(OPENS[view], `${key} ${view}`).toContain(key);
     }
   });
   it("asks in Adminium's sidebar for what whoever opens it may read", () => {

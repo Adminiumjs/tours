@@ -20,11 +20,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ln .brand .more {
+  color: var(--accent);
+}
 .ln .top nav {
   display: flex;
   gap: 2px;
 }
-.ln .top nav :is(a, .office > button) {
+.ln .top nav a {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -39,7 +42,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.ln .top nav :is(a[aria-current], .office > button[aria-current]) {
+.ln .top nav a[aria-current] {
   color: var(--accent);
   border-bottom-color: var(--accent);
   font-weight: 700;
@@ -48,20 +51,7 @@
   outline-offset: -5px;
   box-shadow: none;
 }
-.ln .office {
-  position: relative;
-}
-.ln .office .menu {
-  position: absolute;
-  inset-inline-start: 0;
-  top: calc(100% - 6px);
-  z-index: 8;
-  min-width: 220px;
-  padding: 6px;
-  box-shadow: var(--shadow-md);
-}
-.ln .menu :is(a, button),
-.ln .top nav .office .menu a {
+.ln .menu :is(a, button) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -78,10 +68,34 @@
   text-decoration: none;
   cursor: pointer;
 }
-.ln .menu a[aria-current],
-.ln .top nav .office .menu a[aria-current] {
+.ln .menu a[aria-current] {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+/* The pages under one word of the bar. */
+.ln .beside {
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-strong);
+}
+.ln .beside a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 3px solid transparent;
+  color: inherit;
+  font: 600 var(--size)/1.2 var(--font-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ln .beside a[aria-current] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+.ln .beside a:focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
 }
 .ln .me {
   display: flex;
@@ -149,7 +163,7 @@
     gap: 12px;
     padding-inline: 20px;
   }
-  .ln .top nav :is(a, .office > button) {
+  .ln .top nav a {
     padding-inline: 8px;
   }
   .ln .brand {

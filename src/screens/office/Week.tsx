@@ -290,7 +290,7 @@ export default function Week({ port, rest }: ScreenProps) {
           <div className="col">
             {moved.parties > 0
               // Whoever has booked is told, and may have the right to leave: that is decided where a change is made.
-              ? <Btn kind="main" onClick={() => goStaff("calloff", `change-${String(moved.tour["id"])}-${moved.day}T${moved.starts.replace(":", "")}`)}>{t("week.goOn")}</Btn>
+              ? <Btn kind="main" onClick={() => goStaff("change", `${String(moved.tour["id"])}-${moved.day}T${moved.starts.replace(":", "")}`)}>{t("week.goOn")}</Btn>
               : <Btn kind="main" busy={saving.busy} onClick={() => void saving.run(async () => { await moveTour(port, moved.tour, moved.day, moved.starts); tell(t("week.moved")); changed(); stay(); })}>{t("week.moveIt")}</Btn>}
             <Btn onClick={stay}>{t("week.leave", { time: was })}</Btn>
           </div>
