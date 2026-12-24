@@ -114,7 +114,6 @@ for (const [engine, there] of ENGINES)
     it("calls a tour with too few guests off by itself where its program says so, and leaves the full one alone", async () => {
       await co.set("programs", co.at.harbour["id"], { auto_off_hours: 47 });
       const [few, enough] = [await co.departure(47.2), await co.departure(47.2, { vehicle_id: null })];
-      await co.set("programs", co.at.harbour["id"], { auto_off_hours: null });
       const [lone, party] = [await co.booked(few), await co.booked(enough, { adults: 4 })];
       const reached = (tour: Row, to: string) => co.until(async () => ((await co.row("departures", tour["id"]))["state"] === to ? true : undefined), `the tour to be ${to}`, 150_000, 1_000);
       await reached(few, "to_decide");
@@ -124,6 +123,7 @@ for (const [engine, there] of ENGINES)
       expect((await co.row("departures", few["id"]))["off_cause"]).toBe("too_few");
       await co.until(async () => ((await state(lone["id"])) === "to_choose" ? true : undefined), "the guest to be asked", 130_000, 1_000);
       expect([(await co.row("departures", enough["id"]))["state"], await state(party["id"])]).toEqual(["going", "booked"]);
+      await co.set("programs", co.at.harbour["id"], { auto_off_hours: null });
     });
 
     it("takes nobody new on a tour called off, and lets nobody move onto it", async () => {

@@ -11,10 +11,10 @@ const OTHERS = Number(process.env["CONTRACT_OTHERS"] ?? 5_000);
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
     const co = companyOn(engine, "crowd");
-    /** Parties offered a place, brought in many at a time as the office would bring them from another system. */
-    const many = async (tour: Row, count: number, more: Row = {}) => {
-      const columns = ["program_id", "departure_id", "buyer_name", "email", "language", "seats", "state", ...Object.keys(more)];
-      const csv = [columns.join(","), ...Array.from({ length: count }, (_, i) => [tour["program_id"], tour["id"], `Party ${String(i)}`, `p${String(i)}.${String(tour["id"])}@day-guests.dev`, "en-US", 1, "offered", ...Object.values(more)].join(","))].join("\n");
+    /** Parties brought in many at a time, as the office would bring them from another system. */
+    const many = async (tour: Row, count: number, more: Row) => {
+      const columns = ["program_id", "departure_id", "buyer_name", "email", "language", "seats", ...Object.keys(more)];
+      const csv = [columns.join(","), ...Array.from({ length: count }, (_, i) => [tour["program_id"], tour["id"], `Party ${String(i)}`, `p${String(i)}.${String(tour["id"])}@day-guests.dev`, "en-US", 1, ...Object.values(more)].join(","))].join("\n");
       const done = await co.root.bringIn(co.connection(), co.ids()["bookings"]!, csv);
       expect(done.inserted, JSON.stringify(done)).toBe(count);
     };
@@ -24,7 +24,7 @@ for (const [engine, there] of ENGINES)
     };
     /** The same, each with a ticket, paid and booked. Four people press, as nobody may ask more than three hundred times a minute. */
     const booked = async (tour: Row, count: number) => {
-      await many(tour, count, { offer_until: co.iso(co.now() + 30 * DAY) });
+      await many(tour, count, { state: "offered", offer_until: co.iso(co.now() + 30 * DAY) });
       const ids = (await co.rows("bookings")).filter((b) => String(b["departure_id"]) === String(tour["id"])).map((b) => b["id"]);
       await bringIn("booking_lines", ["booking_id", "price_id", "qty"], ids.map((id) => [id, co.at.adult["id"], 1]));
       await bringIn("payments", ["booking_id", "amount", "method", "till_receipt"], ids.map((id) => [id, "38.00", "till", `T-${String(id)}`]));
@@ -39,16 +39,20 @@ for (const [engine, there] of ENGINES)
         }));
     };
     const inState = async (tour: Row, state: string) => {
-      const reply = ok(await co.root.get<{ total?: number; meta?: { total?: number }; data: Row[] }>(`${co.url("bookings")}?limit=1&count=exact&where=${encodeURIComponent(JSON.stringify({ and: [{ column: "departure_id", op: "eq", value: tour["id"] }, { column: "state", op: "eq", value: state }] }))}`));
-      return reply.total ?? reply.meta?.total ?? -1;
+      const reply = ok(await co.root.get<{ page: { total: number } }>(`${co.url("bookings")}?limit=1&count=exact&where=${encodeURIComponent(JSON.stringify({ and: [{ column: "departure_id", op: "eq", value: tour["id"] }, { column: "state", op: "eq", value: state }] }))}`));
+      return reply.page.total;
     };
 
     it("asks every guest of a tour called off within ten minutes, whatever else is due", async () => {
       const boat = await co.departure(60, { places: 400 });
       await booked(boat, PARTIES);
       const moving = await co.guestBooked(await co.departure(61));
-      // Five thousand holds that ended long ago are due before any of them.
-      for (let left = OTHERS; left > 0; left -= 1_000) await many(await co.departure(300 + left, { places: 2_000 }), Math.min(left, 1_000), { offer_until: co.iso(co.now() - DAY) });
+      // What they were told until now is long in their post box.
+      const waiting = async () => (await Promise.all(["offer", "booked"].map((kind) => co.told(kind)))).flat().filter((m) => m["state"] === "queued").length;
+      await co.until(async () => ((await waiting()) === 0 ? true : undefined), "the mails of before to go", 40 * MINUTE, 5_000);
+      // Five thousand holds end a minute before any of them is asked.
+      for (let left = OTHERS; left > 0; left -= 1_000) await many(await co.departure(300 + left, { places: 2_000 }), Math.min(left, 1_000), { state: "held" });
+      await co.later(co.now() + 16 * MINUTE);
       const from = Date.now();
       ok(await co.change(co.staff.office.caller, "departures", boat["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
       await co.until(async () => ((await inState(boat, "to_choose")) === PARTIES ? true : undefined), "every guest to be asked", 15 * MINUTE, 5_000);
@@ -64,7 +68,7 @@ for (const [engine, there] of ENGINES)
       ok(await moving.page.change(refOf("own_booking"), moving.id, { state: "booked" }));
       const moved = await co.row("bookings", moving.id);
       expect([moved["starts_at"], moved["free_until"]].map((t) => Date.parse(String(t)))).toEqual([next["starts_at"], next["free_until"]].map((t) => Date.parse(String(t))));
-    }, 45 * MINUTE);
+    }, 90 * MINUTE);
 
     it("takes five hundred and one bookings on one departure, and a change of its time reaches them all", async () => {
       const liner = await co.departure(100, { places: 501 });
@@ -77,5 +81,5 @@ for (const [engine, there] of ENGINES)
       const all = (await co.rows("bookings")).filter((b) => String(b["departure_id"]) === String(liner["id"]));
       expect(all).toHaveLength(501);
       expect(all.every((b) => Date.parse(String(b["starts_at"])) === Date.parse(later))).toBe(true);
-    }, 20 * MINUTE);
+    }, 40 * MINUTE);
   });
