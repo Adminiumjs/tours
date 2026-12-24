@@ -189,6 +189,8 @@ export async function readDays(port: StaffPort, guide: string): Promise<void> {
 export function bringPages(): void {
   if (!online()) return;
   for (const load of [() => import("./GuestList.tsx"), () => import("./Scan.tsx"), () => import("jsqr")]) void load().catch(() => undefined);
+  // The letters of a booking number are first drawn where one is typed, and that may be without a signal.
+  void (document.fonts as FontFaceSet | undefined)?.load('600 16px "Overpass Mono"').catch(() => undefined);
 }
 
 // ── counting ──
