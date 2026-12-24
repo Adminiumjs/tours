@@ -12,6 +12,7 @@ Each file opens a company of its own with `companyOn(engine, file)` from `src/te
 | `proofs` | The last places, moves, holds, call-offs and vouchers, many at once |
 | `money` | The worked cases of what is kept, given back and shared, as real saves |
 | `doors`, `roles` | Who reads and writes what: at every public door, and in every role |
+| `on-file` | Whoever books by mail or phone is a guest on file, at the desk and by hand: messages, "my data" and "forget me" reach them |
 | `crowd` | Hundreds of bookings on one tour among thousands of other rows |
 | `guest`, `office`, `guide`, `calloff`, `desk-money`, `figures` | One a part of the app, with its screens |
 

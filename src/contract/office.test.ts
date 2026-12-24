@@ -223,13 +223,23 @@ for (const [engine, there] of ENGINES)
         expect(await page.open("supplier", before)).toBe(false);
         expect(await page.open("supplier", link)).toBe(true);
         const [part] = await page.rows("part");
-        expect([part!["state"], Number(part!["people"]), part!["reference"]]).toEqual(["asked", 8, "F-12"]);
+        expect([part!["state"], Number(part!["people"]), part!["reference"]]).toEqual(["asked", 8, "RE 2027 0412"]);
+        // The number they said yes to, its day, and the one place it is brought to.
+        expect([Number(part!["people_before"]), part!["yes_at"] === null, idOf(part!["meeting_point_id"])]).toEqual([6, false, idOf(said["meeting_point_id"])]);
+        expect((await page.rows("supplier_place")).map((p) => String(p["id"]))).toEqual(idOf(said["meeting_point_id"]) === null ? [] : [idOf(said["meeting_point_id"])]);
         await page.change("part", id(part), { state: "declined", supplier_note: "Too many." });
       });
       const no = await fresh("departure_parts", made.rolls);
       expect(needsOf(ports.office, await readToday(ports.office), [made.holm]).length).toBeGreaterThan(0);
       const other = await anotherSupplier(ports.office, no, id(made.ropes), 8);
       expect([other["state"], idOf(other["supplier_id"]), other["reference"], other["confirmed_cost"]]).toEqual(["asked", id(made.ropes), null, null]);
+      // Another supplier on the same part is told nothing of what the first one said.
+      const theirs = String((await co.row("departure_parts", other["id"]))["link_token"]);
+      await co.inBrowser(async (page) => {
+        expect(await page.open("supplier", theirs)).toBe(true);
+        const [part] = await page.rows("part");
+        expect([Number(part!["people_before"]), part!["yes_at"] ?? null]).toEqual([0, null]);
+      });
       expect((await answerFor(ports.office, other, "confirmed"))["state"]).toBe("confirmed");
     });
 
@@ -248,6 +258,9 @@ for (const [engine, there] of ENGINES)
       made.anna = await moveBooking(ports.desk, id(party), id(made.tour));
       expect([made.anna["state"], idOf(made.anna["departure_id"])]).toEqual(["booked", id(made.tour)]);
       expect(Number((await fresh("departures", made.tour))["booked"])).toBe(2);
+      // A part nobody was asked for counts with whoever is booked; the one a supplier knows a number of keeps that.
+      const count = async () => Object.fromEntries((await readTour(ports.office, id(made.tour)))!.parts.map((p) => [p["title"], Number(p["heads"])]));
+      expect(await co.until(async () => { const now = await count(); return now["Fuel"] === 2 ? now : undefined; }, "the parts to count two", 120_000, 1_000)).toEqual({ Fuel: 2, "Fish rolls": 8 });
     });
 
     it("more and fewer people: the places first, then the sum", async () => {
