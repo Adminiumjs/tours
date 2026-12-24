@@ -428,8 +428,8 @@ export function changeTour(port: StaffPort, tour: Row, { starts, point, big, wor
     undefined, { starts_at: tour["starts_at"], meeting_point_id: tour["meeting_point_id"] ?? null },
   );
 }
-/** A changed tour whose guests nobody has written to: the page was closed, or the line broke, between the two. */
-export const untold = (tour: Row, broadcasts: readonly Row[]): boolean => RUNNING.includes(stateOf(tour)) && str(tour["changed_at"]) !== null && !broadcasts.some((b) => b["kind"] === "change" && at(b["created_at"]) >= at(tour["changed_at"]) - MINUTE);
+/** A changed tour whose guests nobody has written to: the page was closed, or the line broke, between the two. Whoever booked since knows the new time. */
+export const untold = (tour: Row, broadcasts: readonly Row[], parties: readonly Row[]): boolean => parties.some((b) => at(b["created_at"]) < at(tour["changed_at"])) && RUNNING.includes(stateOf(tour)) && str(tour["changed_at"]) !== null && !broadcasts.some((b) => b["kind"] === "change" && at(b["created_at"]) >= at(tour["changed_at"]) - MINUTE);
 /** Suppliers of a tour that has another time or place, asked once more. One already asked since the change is left alone. */
 export async function askAfterChange(port: StaffPort, departure: string): Promise<number> {
   const tour = await port.row("departures", departure);
@@ -506,16 +506,36 @@ export const offList = (port: StaffPort, entry: Row): Promise<Row> => port.updat
 /** Missed their offer, and would like another one. */
 export const waitAgain = (port: StaffPort, entry: Row): Promise<Row> => port.update("waitlist", String(entry["id"]), { state: "waiting" }, undefined, { state: "missed" });
 
+/** Somebody on the phone who would come if a place gets free. */
+export const putOnList = (port: StaffPort, tour: Row, who: { name: string; email: string; seats: number; language: string }): Promise<Row> =>
+  port.save("waitlist", { departure_id: tour["id"], name: who.name.trim() === "" ? null : who.name.trim(), email: who.email.trim(), seats: who.seats, language: who.language });
+
 // ── what went out ──
-export interface Sent { messages: Row[]; bookings: Map<string, Row>; tours: Map<string, Row>; broadcasts: Row[] }
+export interface Post { message: Row; booking: Row | null; tour: Row | null; /** It never arrived, and nothing after it did. */ open: boolean }
+export interface Sent { posts: Post[]; broadcasts: { row: Row; tour: Row | null }[] }
 export async function readSent(port: StaffPort, { only, limit = 200 }: { only: "missed" | "all"; limit?: number }): Promise<Sent> {
   const [messages, broadcasts] = await Promise.all([
     port.rows("messages", { where: only === "missed" ? [eq("state", "failed"), { column: "created_at", op: "gte", value: iso(port.now() - 14 * 24 * HOUR) }] : [], order: "created_at.desc", limit }),
     readable(port, "broadcasts", { order: "id.desc", limit: 30 }),
   ]);
-  const bookings = byId(await under(port, "bookings", "id", idsOf(messages, "booking_id")));
-  const tours = byId(await under(port, "departures", "id", [...new Set([...idsOf(messages, "departure_id"), ...idsOf([...bookings.values()], "departure_id"), ...idsOf(broadcasts, "departure_id")])]));
-  return { messages, bookings, tours, broadcasts };
+  // A message to a whole tour names the guest and the message, not the booking.
+  const wide = byId(broadcasts);
+  const tourOf = (m: Row) => idOf(m["departure_id"]) ?? idOf(wide.get(String(m["broadcast_id"]))?.["departure_id"]);
+  const loose = messages.filter((m) => idOf(m["booking_id"]) === null && idOf(m["customer_id"]) !== null && tourOf(m) !== null);
+  const failed = messages.filter((m) => m["state"] === "failed");
+  const [own, byGuest, after] = await Promise.all([
+    under(port, "bookings", "id", idsOf(messages, "booking_id")),
+    loose.length === 0 ? [] : under(port, "bookings", "departure_id", [...new Set(loose.map((m) => tourOf(m)!))], [among("customer_id", idsOf(loose, "customer_id"))]),
+    under(port, "messages", "booking_id", idsOf(failed, "booking_id"), [among("state", ["queued", "sent"])]),
+  ]);
+  const bookings = byId(own);
+  const tours = byId(await under(port, "departures", "id", [...new Set([...messages.flatMap((m) => tourOf(m) ?? []), ...idsOf(own, "departure_id"), ...idsOf(broadcasts, "departure_id")])]));
+  const posts = messages.map((message): Post => {
+    const booking = bookings.get(String(message["booking_id"])) ?? byGuest.find((b) => idOf(b["customer_id"]) === idOf(message["customer_id"]) && idOf(b["departure_id"]) === tourOf(message)) ?? null;
+    const reached = after.some((m) => idOf(m["booking_id"]) === idOf(message["booking_id"]) && at(m["created_at"]) >= at(message["created_at"]) - MINUTE);
+    return { message, booking, tour: tours.get(String(tourOf(message) ?? idOf(booking?.["departure_id"]))) ?? null, open: message["state"] === "failed" && !reached };
+  });
+  return { posts: only === "missed" ? posts.filter((p) => p.open) : posts, broadcasts: broadcasts.map((row) => ({ row, tour: tours.get(String(row["departure_id"])) ?? null })) };
 }
 /** The tours somebody may write to everybody of: ahead or just over, with guests on them. */
 export async function toursWithGuests(port: StaffPort, from: string): Promise<Row[]> {

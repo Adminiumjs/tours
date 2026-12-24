@@ -77,7 +77,7 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
   const parties = partiesOn(o);
   const heard = partiesOn(o, "offered", "awaiting_transfer", "booked", "moving");
   // Saved, and nobody was told: what is left to do is the mail alone.
-  const half = untold(tour, broadcasts) && heard.length > 0;
+  const half = untold(tour, broadcasts, heard);
   const old = half ? { starts: str(tour["was_starts_at"]) ?? String(tour["starts_at"]), point: idOf(tour["was_point_id"]) ?? "" } : { starts: String(tour["starts_at"]), point: idOf(tour["meeting_point_id"]) ?? "" };
   const [draft, change, drop] = useDraft<Draft>(`change.${id}`, { day: f.dayOf(String(tour["starts_at"])), time: hhmm(f.time(String(tour["starts_at"]))), point: idOf(tour["meeting_point_id"]) ?? "", big: null, texts: {}, own: false, byText: false, ...(to ?? {}) });
   const [shown, setShown] = useState<string | null>(null);
@@ -94,6 +94,7 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
   const big = half ? str(tour["free_again_until"]) !== null && Date.parse(String(tour["free_again_until"])) > now : (draft.big ?? (far >= HOUR || point !== old.point));
   const until = big ? (half ? String(tour["free_again_until"]) : freeUntil(next, now)) : null;
   const languages = languagesOf(heard, [tour]);
+  const say = useSentences(languages);
   const said = useChangeText(languages, port.zone(), { starts: old.starts, point: pointName(old.point) }, { starts: next, point: pointName(point) }, until);
   const texts = draft.own ? draft.texts : said;
   const look = shown !== null && languages.includes(shown) ? shown : (languages.find((l) => l === locale) ?? languages[0]!);
@@ -113,7 +114,9 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
   const suppliers = o.parts.filter((p) => p["source"] === "supplier" && ["asked", "confirmed"].includes(String(p["state"])));
   const asked = [...new Set(suppliers.map((p) => str(p["supplier_name"]) ?? ""))].filter((x) => x !== "");
   const guides = o.guides.map((g) => g.name);
-  const subject = t("chg.subject", { tour: nameOfTour(tour), day: f.day(old.starts) });
+  // One subject for everybody: each language once, one beside the other.
+  const subjects = languages.map((l) => say("chg.subject", { tour: nameOfTour(tour), day: formatFor(l, port.zone(), "EUR").day(old.starts) })[l]!).filter((x) => x !== "");
+  const subject = subjects.join(" / ").slice(0, 200);
   const empty = heard.length > 0 && lacking(languages, texts).length === languages.length;
 
   const press = () => {
@@ -156,26 +159,31 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
             <section className={nothing ? "mut" : undefined}><b>{t("chg.new")}</b><br /><Day>{f.day(next)}</Day><Line from={next} to={endsWith(tour, next)} where={pointName(point)} /></section>
           </div>
           {half ? null : (
-            <div className="c-pair">
+            <div className="c-pair c-fields">
               <TextField label={t("chg.day")} type="date" value={draft.day} onChange={(e) => change({ day: e.target.value })} />
               <TextField label={t("chg.starts")} inputMode="numeric" value={draft.time} onChange={(e) => change({ time: e.target.value })} error={typed === null ? t("chg.timeBad") : past ? t("week.past") : undefined} />
+              <SelectField label={t("chg.point")} value={draft.point} onChange={(e) => change({ point: e.target.value })} options={points.filter((p) => yes(p["active"] ?? true) || idOf(p["id"]) === draft.point).map((p) => ({ value: String(p["id"]), label: str(p["name"]) ?? "" }))} />
             </div>
           )}
-          {half ? null : <SelectField label={t("chg.point")} value={draft.point} onChange={(e) => change({ point: e.target.value })} options={points.filter((p) => yes(p["active"] ?? true) || idOf(p["id"]) === draft.point).map((p) => ({ value: String(p["id"]), label: str(p["name"]) ?? "" }))} />}
           {clash === null ? null : <Say tone="danger" icon="triangle-alert" title={clash}>{t("chg.clashSub")}</Say>}
           {half || parties.length === 0 ? null : (
             <fieldset>
-              <legend className="lbl">{t("chg.isBig")}</legend>
+              <legend className="o-17"><b>{t("chg.isBig")}</b></legend>
               <div className="c-kind">
-                <Btn aria-pressed={!big} className={classes(!big && "on")} icon={big ? undefined : "check"} onClick={() => change({ big: false })}><b>{t("chg.small")}</b>{t("chg.smallSub")}</Btn>
-                <Btn aria-pressed={big} className={classes(big && "on")} icon={big ? "check" : undefined} onClick={() => change({ big: true })}><b>{t("chg.big")}</b>{rich("chg.bigSub", { n: FREE_FOR, until: <b className="d">{f.when(freeUntil(next, now))}</b> })}</Btn>
+                {([false, true] as const).map((x) => (
+                  <label key={String(x)} className={classes(big === x && "on")}>
+                    <input type="radio" name="big" className="vh" checked={big === x} onChange={() => change({ big: x })} />
+                    <i aria-hidden="true" />
+                    <span><b>{t(x ? "chg.big" : "chg.small")}</b><br />{x ? rich("chg.bigSub", { n: <>{FREE_FOR}</>, until: <b className="d">{f.when(freeUntil(next, now))}</b> }) : t("chg.smallSub")}</span>
+                  </label>
+                ))}
               </div>
             </fieldset>
           )}
         </div>
         <div className="c-stack wide">
           {heard.length === 0 ? null : (
-            <Sect title={t("chg.mail")} right={languages.length > 1 ? <span className="row" role="group" aria-label={t("chg.which")}>{languages.map(languageOf)}</span> : undefined}>
+            <Sect title={t("chg.mail")}>
               <div className="c-in c-stack">
                 {draft.own ? <Texts languages={[look]} texts={texts} label={t("chg.text")} max={1200} rows={5} onChange={(x) => change({ own: true, texts: { ...texts, ...x } })} /> : (
                   <div className="c-mail" lang={look} dir="auto">
@@ -185,7 +193,7 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
                   </div>
                 )}
                 {nothing || draft.own ? null : <div><Btn icon="pencil" onClick={() => change({ own: true, texts })}>{t("chg.edit")}</Btn></div>}
-                {languages.length > 1 ? <p className="mut">{t("chg.both", { languages: list(languages.map(lang)) })}</p> : null}
+                {languages.length > 1 ? <div className="row wrap"><span className="row" role="group" aria-label={t("chg.which")}>{languages.map(languageOf)}</span><span className="mut">{t("chg.both")}</span></div> : null}
                 {texting ? <Tick on={draft.byText} onChange={(on) => change({ byText: on })} label={t("write.byText")} sub={t("write.byTextSub")} /> : null}
               </div>
             </Sect>

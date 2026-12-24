@@ -171,24 +171,27 @@ for (const [engine, there] of ENGINES)
       const tour = await co.departure(60);
       const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", needs_confirming: true, state: "to_ask" });
       await askSupplier(ports.office, part, 4);
-      const [stay, stay2, gone] = [await co.booked(tour), await co.booked(tour), await co.booked(tour, { adults: 1 })];
+      // Two on their own page, and two written down in Adminium itself: Adminium leaves those without a guest on file.
+      const [stay, stay2, gone, loose] = [await co.guestBooked(tour), await co.guestBooked(tour), await co.booked(tour, { adults: 1 }), await co.booked(tour, { adults: 1 })];
       await callOffAll(ports.office, [id(tour)], "weather", "A storm.", () => undefined);
       // As long as Adminium has not asked everybody it cannot be put back; the page waits for that.
       const early = (await readOff(ports.office, { tours: [id(tour)] })).tours[0]!;
       if (early.parties.some((p) => p["state"] === "booked")) expect([backOn(early, ports.office.now()).ready, await refusal(putBackOn(ports.office, id(tour)))]).toEqual([false, expect.not.stringMatching("taken")]);
-      for (const p of [stay, stay2, gone]) await reach(p["id"], "to_choose");
+      for (const p of [stay, stay2, gone, loose]) await reach(p["id"], "to_choose");
       await co.until(async () => ((await co.row("departure_parts", part["id"]))["state"] === "cancelled" ? true : undefined), "the order to be called off", 200_000, 1_000);
       await choose(gone["id"], "money_back");
-      expect(backOn((await readOff(ports.office, { tours: [id(tour)] })).tours[0]!, ports.office.now())).toMatchObject({ ready: true, stay: [{ id: id(stay) }, { id: id(stay2) }], gone: [{ id: id(gone) }] });
+      expect(backOn((await readOff(ports.office, { tours: [id(tour)] })).tours[0]!, ports.office.now())).toMatchObject({ ready: true, stay: [{ id: id(stay) }, { id: id(stay2) }, { id: id(loose) }], gone: [{ id: id(gone) }] });
       expect(await refusal(putBackOn(breaksAt(ports.office, 4), id(tour)))).toContain("Failed to fetch");
       const done = await putBackOn(ports.office, id(tour));
-      expect([await state(stay["id"]), await state(stay2["id"]), await state(gone["id"])]).toEqual(["booked", "booked", "money_back"]);
-      expect([done.left, (await tourNow(tour))["state"], num((await tourNow(tour))["booked"])]).toEqual([[], "planned", 4]);
+      expect([await state(stay.id), await state(stay2.id), await state(gone["id"]), await state(loose["id"])]).toEqual(["booked", "booked", "money_back", "booked"]);
+      expect([done.left, (await tourNow(tour))["state"], num((await tourNow(tour))["booked"])]).toEqual([[], "planned", 5]);
       expect((await co.row("departure_parts", part["id"]))["state"]).toBe("asked");
       // Told in words, and once, though the answer was lost and somebody presses again.
-      console.info(engine, "on file", await Promise.all([stay, stay2, gone].map(async (p) => idOf((await booking(p["id"]))["customer_id"]))));
       const words = { kind: "message" as const, subject: "It goes ahead after all", body: "The storm passes south of us.", byText: false };
-      expect([(await tellAll(ports.office, id(tour), words)).again, (await tellAll(ports.owner, id(tour), words)).again]).toEqual([false, true]);
+      const [told, once] = [await tellAll(ports.office, id(tour), words), await tellAll(ports.owner, id(tour), words)];
+      expect([told.again, once.again]).toEqual([false, true]);
+      // Whoever it cannot reach is named, so that somebody calls.
+      expect([told.reached, told.missed.map(id)]).toEqual([2, [id(loose)]]);
       for (const p of [stay, stay2]) await co.until(async () => ((await heard("message", p["id"])) === 1 ? true : undefined), "the mail that it goes ahead", 200_000, 1_000);
 
       // And off again, truly this time: whoever had the mail before gets the way to their page once more.
@@ -270,10 +273,10 @@ for (const [engine, there] of ENGINES)
       expect([Date.parse(String(changed["starts_at"])), Date.parse(String(changed["was_starts_at"]))]).toEqual([Date.parse(starts), Date.parse(String(now["starts_at"]))]);
       expect(await refusal(changeTour(ports.owner, now, { starts: co.iso(Date.parse(starts) + HOUR), point: str(now["meeting_point_id"]), big: false, words: "x" }))).toBe("ROW_CHANGED");
       // The page was closed before the mail: it is seen, and the mail goes once.
-      expect(untold(changed, await ports.office.rows("broadcasts"))).toBe(true);
+      expect(untold(changed, await ports.office.rows("broadcasts"), await ports.office.rows("bookings", { where: [{ column: "departure_id", op: "eq", value: id(tour) }] }))).toBe(true);
       const words = { kind: "change" as const, subject: "Another time", body: "We start two hours later.", byText: false };
       await tellAll(ports.office, id(tour), words);
-      expect([(await tellAll(ports.office, id(tour), words)).again, untold(changed, await ports.office.rows("broadcasts"))]).toEqual([true, false]);
+      expect([(await tellAll(ports.office, id(tour), words)).again, untold(changed, await ports.office.rows("broadcasts"), await ports.office.rows("bookings", { where: [{ column: "departure_id", op: "eq", value: id(tour) }] }))]).toEqual([true, false]);
       expect([await askAfterChange(ports.office, id(tour)), await askAfterChange(ports.owner, id(tour))]).toEqual([1, 0]);
       await co.until(async () => ((await heard("changed", guest.id)) === 1 ? true : undefined), "the mail about the change", 200_000, 1_000);
       const until = String((await booking(guest.id))["free_again_until"]);
