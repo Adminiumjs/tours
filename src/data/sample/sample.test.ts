@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { TABLES } from "../../manifest/tables.ts";
 import { num, type Row } from "../rows.ts";
 import { tour } from "./company.ts";
 import { buildSample, memoryRows, SAMPLE_FILE, SAMPLE_MOMENT, sampleRows, sampleWorld } from "./index.ts";
@@ -16,6 +17,15 @@ const at = (ref: string, label: string): Row => rows(ref)[labels.get(ref)!.findI
 
 describe("the made-up company", () => {
   it("holds no row Adminium would refuse", () => expect(world.refused()).toEqual([]));
+  it("holds numbers where a number goes, within its bounds", () => {
+    const wrong: string[] = [];
+    for (const t of TABLES) for (const c of t.columns) {
+      if (!["int", "decimal", "money"].includes(String(c.type))) continue;
+      const { min = -Infinity, max = Infinity } = (c.rules?.["validation"] ?? {}) as { min?: number; max?: number };
+      for (const row of rows(t.ref) ?? []) if (row[c.ref] !== null && row[c.ref] !== undefined && !(Number(row[c.ref]) >= min && Number(row[c.ref]) <= max)) wrong.push(`${t.ref}.${c.ref}: ${String(row[c.ref])}`);
+    }
+    expect(wrong).toEqual([]);
+  });
   it("has five weeks of tours, no more guests than places, and no guide on two at once", () => {
     const tours = rows("departures");
     expect(tours.length).toBeGreaterThan(80);

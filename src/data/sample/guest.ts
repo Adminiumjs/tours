@@ -17,7 +17,7 @@ function pages(s: Sample): void {
   const both = (en: string, de: string) => ({ "en-US": en, "de-DE": de });
   s.change("settings", {
     ack_text: both("the deck and the old quays can be wet, and some steps are steep. Children stay with their adults.", "Deck und alte Kais können nass sein, und manche Stufen sind steil. Kinder bleiben bei ihren Erwachsenen."),
-    ack_version: "2027-05",
+    ack_version: 2,
     weather_text: both("We go in rain too. When the wind is too strong we call the tour off, and you choose: another day, a voucher or your money.", "Wir fahren auch bei Regen. Ist der Wind zu stark, sagen wir ab, und Sie wählen: anderer Tag, Gutschein oder Ihr Geld."),
   });
   s.change("program:fjord", {

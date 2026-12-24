@@ -69,7 +69,7 @@ const columnOf = (ref: string, column: string) => {
 /** Where a day of the sample falls: on itself, or moved to when somebody looks (the website's demo). */
 export type DayMove = (day: string) => string;
 /** The rows as a screen reads them: keys as text, moments as instants, a typed text in one language, each day where `on` puts it. */
-export function memoryRows(locale = "en-US", on: DayMove = (day) => day): Rows {
+export function memoryRows(locale = "en-US", on: DayMove = (day) => day, asFile = false): Rows {
   const s = sampleRows();
   const ids = new Map([...s.tables].flatMap(([, list]) => list.map((r, i) => [r.label, String(i + 1)] as const)));
   const instant = (moment: string) => instantIn(on(moment.slice(0, 10)), moment.slice(11, 16), SAMPLE_ZONE);
@@ -90,11 +90,13 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day): Rows {
         else if (isBoth(v, c.type === "json")) made[key] = v[locale.startsWith("de") ? 1 : 0];
         else made[key] = c.type === "timestamptz" ? instant(String(v)) : c.type === "date" ? on(String(v)) : v;
       }
-      return Object.assign(made, IN_MEMORY[label]);
+      return asFile ? made : Object.assign(made, IN_MEMORY[label]);
     }));
   }
   return out;
 }
+/** What the file alone brings: without the link and the codes that only the company in memory has. */
+export const fileWorld = (): World => new World(memoryRows(undefined, undefined, true), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
 export const sampleWorld = (now = SAMPLE_MOMENT, locale = "en-US"): World => new World(memoryRows(locale), { now, zone: SAMPLE_ZONE });
 
 export interface SampleBundle {
