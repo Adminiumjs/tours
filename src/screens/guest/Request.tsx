@@ -5,6 +5,7 @@ import type { GuestProps } from "../../app/guestScreens.ts";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, classes, Field, Say, SelectField, TextArea, TextField } from "../../components/ui.tsx";
+import { mailShown } from "../../data/hints.ts";
 import { isMail } from "../../data/public/booking.ts";
 import { isRefusal, type PublicPort } from "../../data/public/port.ts";
 import { readShelf, type Tour } from "../../data/public/tours.ts";
@@ -17,7 +18,7 @@ import { carry } from "../../lib/pieces.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { createStore, useStore } from "../../state/store.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { CallUs, Facts, masked, Page, To } from "./parts.tsx";
+import { CallUs, Facts, Page, To } from "./parts.tsx";
 
 interface Letter { tour: string; day: string; day2: string; people: string; language: string; name: string; email: string; phone: string; note: string }
 const EMPTY: Letter = { tour: "", day: "", day2: "", people: "", language: "", name: "", email: "", phone: "", note: "" };
@@ -78,7 +79,7 @@ function Write({ port, tours, first }: { port: PublicPort; tours: Tour[]; first:
         <h1 className="gp-mid">{t("g.ask.sent")}</h1>
         <p className="gp-lead">{t("g.ask.answer")} <b>{t("g.ask.nothing")}</b></p>
         <Facts rows={[[t("guest.tour"), sent.tour], [t("g.day"), f.day(sent.day)], sent.day2 === "" ? null : [t("g.ask.day2"), f.day(sent.day2)], [t("g.ask.people"), Number(sent.people)]]} />
-        <p>{t("g.ask.wrote", { a: masked(sent.email) })}</p>
+        <p>{t("g.ask.wrote", { a: (mailShown(sent.email) ?? "") })}</p>
         <To view="tours" className="btn w">{t("g.back.seeAll")}</To>
       </Page>
     );

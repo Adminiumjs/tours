@@ -11,7 +11,8 @@ import { ADMINIUM } from "../../data/world.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { customer } from "../../state/customer.ts";
 import { clean, control, draw, field, press, textOf, type } from "../../testing/render.tsx";
-import { askedAgain, DIGITS, plainEnough, priceTyped } from "./Part.tsx";
+import { plainEnough } from "../../data/plain.ts";
+import { askedAgain, DIGITS, priceTyped } from "./Part.tsx";
 
 afterEach(clean);
 const LINK = "abcdefgh12345678";

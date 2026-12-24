@@ -159,5 +159,3 @@ const KINDS: Record<string, IconName> = { walk: "footprints", boat: "ship", bus:
 /** The tour's own picture. A company that has none yet shows the kind of tour, on the sky. */
 export const Picture = ({ src, kind = "other", className }: { src: string | null; kind?: string; className?: string }) =>
   src === null ? <span className={classes("gp-pic none sky", className)} aria-hidden="true"><Icon name={KINDS[kind] ?? "ticket"} size={44} /></span> : <img className={classes("gp-pic", className)} src={src} alt="" loading="lazy" decoding="async" />;
-/** "l…@example.com": enough to know one's own address by, on a page a link opens. */
-export const masked = (mail: string): string => `${mail.trim().slice(0, 1)}…${mail.trim().slice(mail.trim().lastIndexOf("@"))}`;

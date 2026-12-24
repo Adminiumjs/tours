@@ -13,6 +13,7 @@ import { BY_LINK, cutsOf, exact, faultOf, faultsOf, hold, peopleOf, placesOf, pr
 import { framed } from "../../data/public/frame.ts";
 import { isOtherPrice, isRefusal, isSoldOut, type PublicPort } from "../../data/public/port.ts";
 import { labelIn, readDeparture, readShelf, type Departure, type Tour } from "../../data/public/tours.ts";
+import { mailShown } from "../../data/hints.ts";
 import { num, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -20,7 +21,7 @@ import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import BookingPage from "./Booking.tsx";
 import { toPay } from "./checkout.ts";
-import { Ask, CallUs, companyName, masked, Page, Sky, To, useNow } from "./parts.tsx";
+import { Ask, CallUs, companyName, Page, Sky, To, useNow } from "./parts.tsx";
 import { Acknowledge, amount, GoodToKnow, Money, PayButton, vatFree } from "./pay.tsx";
 import { TellMe } from "./Tour.tsx";
 import { anew, begin, made, pick, trip, useTrip } from "./trip.ts";
@@ -219,7 +220,7 @@ function Steps(props: StepProps) {
       }
       const id = String(row["id"]);
       pick(null);
-      made({ id, mail: masked(who.email) });
+      made({ id, mail: mailShown(who.email) ?? "" });
       trip.set({ held: id });
       await toPay(port, { id, doors: BY_LINK }, amount(row["due"]));
     });

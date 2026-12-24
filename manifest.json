@@ -3767,6 +3767,31 @@
             "nullable": true
           },
           {
+            "ref": "was_starts_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Started before"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "was_point_id",
+            "type": "fk",
+            "references": "meeting_points",
+            "label": {
+              "en-US": "Met before at"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "changed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Changed on"
+            },
+            "nullable": true
+          },
+          {
             "ref": "sales_close_at",
             "type": "timestamptz",
             "label": {
@@ -6858,6 +6883,30 @@
             }
           },
           {
+            "ref": "mail_shown",
+            "type": "text",
+            "maxLength": 100,
+            "label": {
+              "en-US": "Mail, as the guest's page shows it"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "phone_shown",
+            "type": "text",
+            "maxLength": 30,
+            "label": {
+              "en-US": "Phone, as the guest's page shows it"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
             "ref": "company",
             "type": "text",
             "maxLength": 160,
@@ -7053,6 +7102,20 @@
             "default": false,
             "label": {
               "en-US": "Acknowledged"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "state",
+                    "in": [
+                      "held",
+                      "offered",
+                      "kept"
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -7300,6 +7363,72 @@
               "copy": {
                 "via": "departure_id",
                 "from": "kept_until",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "changed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Tour changed"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "changed_at",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "was_starts_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Started before"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "was_starts_at",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "was_point_id",
+            "type": "fk",
+            "references": "meeting_points",
+            "label": {
+              "en-US": "Met before at"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "was_point_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "change_text",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "What changed"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "change_text",
                 "mode": "always",
                 "follow": true
               }
@@ -7899,6 +8028,45 @@
             }
           },
           {
+            "ref": "given_back",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Given back before it was paid"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "state",
+                    "in": [
+                      "held"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "ref": "given_back_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Given back on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "given_back",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "state",
             "type": "enum",
             "enum": [
@@ -8035,6 +8203,35 @@
             "nullable": true,
             "rules": {
               "personal": false
+            }
+          },
+          {
+            "ref": "leave_reason",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why the guest cancelled"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "plainText": {
+                "digits": 20,
+                "max": 300
+              },
+              "changes": [
+                {
+                  "while": {
+                    "column": "state",
+                    "in": [
+                      "booked",
+                      "cancelled",
+                      "cancelled_part",
+                      "cancelled_late"
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -9580,14 +9777,21 @@
               "from": "held",
               "to": "lapsed",
               "at": {
-                "column": "held_until"
+                "column": "given_back_at",
+                "or": [
+                  {
+                    "column": "held_until"
+                  }
+                ]
               },
               "waitsForPayment": true,
               "set": {
                 "departure_id": null,
                 "buyer_name": null,
                 "email": null,
-                "phone": null
+                "phone": null,
+                "mail_shown": null,
+                "phone_shown": null
               }
             },
             {
@@ -9709,7 +9913,9 @@
             "except": [
               "buyer_name",
               "email",
-              "phone"
+              "phone",
+              "mail_shown",
+              "phone_shown"
             ]
           }
         }
@@ -13306,6 +13512,9 @@
             "off_text",
             "free_again_until",
             "change_text",
+            "was_starts_at",
+            "was_point_id",
+            "changed_at",
             "sales_close_at",
             "decide_at",
             "auto_off_at",
@@ -13350,6 +13559,8 @@
             "buyer_name",
             "email",
             "phone",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -13379,6 +13590,10 @@
             "part_until",
             "free_again_until",
             "kept_until",
+            "changed_at",
+            "was_starts_at",
+            "was_point_id",
+            "change_text",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -13401,9 +13616,12 @@
             "remind_transfer_at",
             "move_until",
             "held_until",
+            "given_back",
+            "given_back_at",
             "state",
             "cancelled_by",
             "cancelled_text",
+            "leave_reason",
             "cancelled_at",
             "voucher_at",
             "choose_until",
@@ -13443,6 +13661,8 @@
             "buyer_name",
             "email",
             "phone",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -13459,8 +13679,10 @@
             "transfer_ok",
             "pay_by",
             "move_until",
+            "given_back",
             "state",
             "cancelled_by",
+            "leave_reason",
             "link_again_at",
             "reseller_code",
             "reseller_ref"
@@ -13489,6 +13711,8 @@
             "buyer_name",
             "email",
             "phone",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -13505,8 +13729,10 @@
             "transfer_ok",
             "pay_by",
             "move_until",
+            "given_back",
             "state",
             "cancelled_by",
+            "leave_reason",
             "link_again_at",
             "reseller_code",
             "reseller_ref"
@@ -14187,6 +14413,9 @@
             "off_text",
             "free_again_until",
             "change_text",
+            "was_starts_at",
+            "was_point_id",
+            "changed_at",
             "sales_close_at",
             "decide_at",
             "auto_off_at",
@@ -14237,6 +14466,9 @@
             "off_text",
             "free_again_until",
             "change_text",
+            "was_starts_at",
+            "was_point_id",
+            "changed_at",
             "state"
           ],
           "creatable": [
@@ -14260,6 +14492,9 @@
             "off_text",
             "free_again_until",
             "change_text",
+            "was_starts_at",
+            "was_point_id",
+            "changed_at",
             "state"
           ]
         },
@@ -14739,6 +14974,8 @@
             "buyer_name",
             "email",
             "phone",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -14755,9 +14992,11 @@
             "transfer_ok",
             "pay_by",
             "move_until",
+            "given_back",
             "state",
             "cancelled_by",
             "cancelled_text",
+            "leave_reason",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -14771,6 +15010,8 @@
             "buyer_name",
             "email",
             "phone",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -14787,9 +15028,11 @@
             "transfer_ok",
             "pay_by",
             "move_until",
+            "given_back",
             "state",
             "cancelled_by",
             "cancelled_text",
+            "leave_reason",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -14946,6 +15189,8 @@
             "way",
             "buyer_name",
             "email",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -14972,6 +15217,10 @@
             "part_until",
             "free_again_until",
             "kept_until",
+            "changed_at",
+            "was_starts_at",
+            "was_point_id",
+            "change_text",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -14994,9 +15243,12 @@
             "remind_transfer_at",
             "move_until",
             "held_until",
+            "given_back",
+            "given_back_at",
             "state",
             "cancelled_by",
             "cancelled_text",
+            "leave_reason",
             "cancelled_at",
             "voucher_at",
             "choose_until",
@@ -15891,6 +16143,9 @@
             "off_text",
             "free_again_until",
             "change_text",
+            "was_starts_at",
+            "was_point_id",
+            "changed_at",
             "state",
             "helpers_pay"
           ],
@@ -15915,6 +16170,9 @@
             "off_text",
             "free_again_until",
             "change_text",
+            "was_starts_at",
+            "was_point_id",
+            "changed_at",
             "state",
             "helpers_pay"
           ]
@@ -16048,6 +16306,8 @@
             "buyer_name",
             "email",
             "phone",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -16064,9 +16324,11 @@
             "transfer_ok",
             "pay_by",
             "move_until",
+            "given_back",
             "state",
             "cancelled_by",
             "cancelled_text",
+            "leave_reason",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -16080,6 +16342,8 @@
             "buyer_name",
             "email",
             "phone",
+            "mail_shown",
+            "phone_shown",
             "company",
             "address",
             "tax_id",
@@ -16096,9 +16360,11 @@
             "transfer_ok",
             "pay_by",
             "move_until",
+            "given_back",
             "state",
             "cancelled_by",
             "cancelled_text",
+            "leave_reason",
             "link_again_at",
             "keep_typed",
             "reseller_code",
@@ -16287,6 +16553,27 @@
         {
           "table": "bookings",
           "column": "cancelled_text",
+          "holds": "details",
+          "via": "customer_id",
+          "evenIfKept": true
+        },
+        {
+          "table": "bookings",
+          "column": "leave_reason",
+          "holds": "details",
+          "via": "customer_id",
+          "evenIfKept": true
+        },
+        {
+          "table": "bookings",
+          "column": "mail_shown",
+          "holds": "details",
+          "via": "customer_id",
+          "evenIfKept": true
+        },
+        {
+          "table": "bookings",
+          "column": "phone_shown",
           "holds": "details",
           "via": "customer_id",
           "evenIfKept": true
@@ -16743,6 +17030,8 @@
         "buyer_name",
         "email",
         "phone",
+        "mail_shown",
+        "phone_shown",
         "language",
         "seats",
         "note",
@@ -17036,6 +17325,7 @@
         "PATCH"
       ],
       "select": [
+        "id",
         "name",
         "email",
         "phone",
@@ -17112,7 +17402,15 @@
         "off_text",
         "called_off_at",
         "choose_until",
+        "changed_at",
+        "was_starts_at",
+        "was_point_id",
+        "change_text",
         "buyer_name",
+        "mail_shown",
+        "phone_shown",
+        "acknowledged",
+        "given_back",
         "company",
         "address",
         "tax_id",
@@ -17150,7 +17448,12 @@
         "state",
         "departure_id",
         "cancelled_by",
+        "leave_reason",
+        "acknowledged",
+        "given_back",
         "buyer_name",
+        "phone",
+        "phone_shown",
         "company",
         "address",
         "tax_id",
@@ -17166,6 +17469,12 @@
           "money_back",
           "voucher_wanted",
           "awaiting_transfer"
+        ],
+        "acknowledged": [
+          true
+        ],
+        "given_back": [
+          true
         ],
         "cancelled_by": [
           "guest"
@@ -17436,7 +17745,15 @@
         "off_text",
         "called_off_at",
         "choose_until",
+        "changed_at",
+        "was_starts_at",
+        "was_point_id",
+        "change_text",
         "buyer_name",
+        "mail_shown",
+        "phone_shown",
+        "acknowledged",
+        "given_back",
         "company",
         "address",
         "tax_id",
@@ -17474,7 +17791,12 @@
         "state",
         "departure_id",
         "cancelled_by",
+        "leave_reason",
+        "acknowledged",
+        "given_back",
         "buyer_name",
+        "phone",
+        "phone_shown",
         "company",
         "address",
         "tax_id",
@@ -17490,6 +17812,12 @@
           "money_back",
           "voucher_wanted",
           "awaiting_transfer"
+        ],
+        "acknowledged": [
+          true
+        ],
+        "given_back": [
+          true
         ],
         "cancelled_by": [
           "guest"

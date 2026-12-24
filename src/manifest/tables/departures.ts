@@ -100,6 +100,10 @@ export const DEPARTURES: Table = table(
     // ── a big change opens a free way out until then ──
     at("free_again_until", "Free to leave until", opt),
     text("change_text", 500, "What changed", opt),
+    // Where and when it was before, and when that ended, all written with the change: a guest reads them.
+    at("was_starts_at", "Started before", opt),
+    fk("was_point_id", "meeting_points", "Met before at", true),
+    at("changed_at", "Changed on", opt),
     // ── worked out from the start, never typed ──
     at("sales_close_at", "Booking closes", opt),
     at("decide_at", "Decided on", opt),

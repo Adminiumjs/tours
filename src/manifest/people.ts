@@ -21,6 +21,9 @@ export const PEOPLE = [
       // A wish typed with a booking is no part of the books.
       copy("bookings", "note", "details", { evenIfKept: true }),
       copy("bookings", "cancelled_text", "details", { evenIfKept: true }),
+      copy("bookings", "leave_reason", "details", { evenIfKept: true }),
+      copy("bookings", "mail_shown", "details", { evenIfKept: true }),
+      copy("bookings", "phone_shown", "details", { evenIfKept: true }),
       copy("booking_people", "name", "name"),
       copy("waitlist", "email", "email"),
       copy("waitlist", "name", "name"),

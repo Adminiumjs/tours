@@ -6,6 +6,7 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, classes, Icon, Say, TextArea, TextField } from "../../components/ui.tsx";
 import type { PublicPort } from "../../data/public/port.ts";
+import { plainEnough } from "../../data/plain.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -13,11 +14,8 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { useAsync } from "../../state/useAsync.ts";
 import "./part.css";
 
-/** What Adminium takes in these fields: words and some digits (`departure_parts`), no address of any kind. */
+/** How many digits Adminium takes in these fields (`departure_parts`). */
 export const DIGITS = { reference: 12, note: 20 };
-export function plainEnough(text: string, digits: number): boolean {
-  return /^[\p{L}\p{M}\p{Nd} \n.,'’()&\-!?:;"¿¡«»„“”，。、！？：；「」『』・،؛؟]*$/u.test(text) && (text.match(/\p{Nd}/gu)?.length ?? 0) <= digits && !/www\./i.test(text);
-}
 export function priceTyped(text: string): string | null {
   const t = text.trim().replace(/\s/g, "").replace(/,(?=\d{1,2}$)/, ".");
   return /^\d{1,6}(\.\d{1,2})?$/.test(t) ? Number(t).toFixed(2) : null;

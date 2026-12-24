@@ -1,4 +1,5 @@
 /** A booking at the desk and the money of it: held, paid at the till or by transfer, booked. */
+import { shownOf } from "../../data/hints.ts";
 import { num, str, type Row } from "../../data/rows.ts";
 import type { StaffPort } from "../port.ts";
 
@@ -35,7 +36,7 @@ export async function holdAtDesk(port: StaffPort, { tour, name, email = null, ph
     "bookings",
     {
       customer_id: guest?.["id"] ?? null,
-      program_id: tour["program_id"], departure_id: tour["id"], buyer_name: name, email, phone, language, note, acknowledged: true, way: reseller === undefined ? "desk" : "reseller",
+      program_id: tour["program_id"], departure_id: tour["id"], buyer_name: name, email, phone, ...shownOf({ email, phone }), language, note, acknowledged: true, way: reseller === undefined ? "desk" : "reseller",
       seats: taken.reduce((sum, { price, qty }) => sum + qty * (num(price["seats"]) ?? 1), 0),
       ...(reseller === undefined ? {} : { reseller_code: reseller.code, reseller_ref: reseller.ref ?? null }),
     },

@@ -9,7 +9,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Past, StateChip, type Event } from "../../components/tour.tsx";
 import { Btn, Chip, Icon, IconBtn, Say, TextField } from "../../components/ui.tsx";
-import { at, calledOff, cutsIn, freeUntil, moveUntil, standingOf, stateOf, stepNow, wantsNames, type Standing } from "../../data/public/booking.ts";
+import { at, calledOff, changedFrom, changeSelf, cutsIn, freeUntil, giveBack, moveUntil, standingOf, stateOf, stepNow, wantsNames, type Standing } from "../../data/public/booking.ts";
 import { framed, frameLink, outside } from "../../data/public/frame.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { labelIn, readDeparture } from "../../data/public/tours.ts";
@@ -93,6 +93,14 @@ function Paying({ port, own }: { port: PublicPort; own: Own }) {
   const due = num(row["due"]) ?? 0;
   const seats = seatsOf(own.b);
   const pay = () => void saving.run(() => toPay(port, { id, doors: own.b.doors }, due));
+  /** Another party, or another name: these places are free again before others are asked for. */
+  const other = () => void saving.run(async () => {
+    await giveBack(port, own.b);
+    const to = trip.get().departure;
+    anew({ step: "party" });
+    made(null);
+    goCustomer(to === null ? "tours" : "book", to);
+  });
   const url = link !== null && link.id === id ? link.url : null;
   const gone = stateOf(own.b) !== "held" || standing === "over" || standing === "gone";
   // A payment that is on its way is waited for, even past the fifteen minutes: Adminium frees no place under it.
@@ -130,7 +138,7 @@ function Paying({ port, own }: { port: PublicPort; own: Own }) {
               <p className="sm">{t("g.pay.newTab")}</p>
             </div>
           )}
-          <Btn kind="quiet" onClick={() => { const to = trip.get().departure; anew({ step: "party" }); made(null); goCustomer(to === null ? "tours" : "book", to); }}>{t("g.held.anew")}</Btn>
+          <Btn kind="quiet" disabled={saving.busy} onClick={other}>{t("g.held.anew")}</Btn>
         </>
       )}
     </Page>
@@ -202,11 +210,10 @@ function Stands({ port, own }: { port: PublicPort; own: Own }) {
   }, [own.b.id]);
   const back = useBackToList();
   if (scan && code !== null) return <Scan own={own} code={code} onClose={() => setScan(false)} />;
-  const again = at(own.b, "free_again_until");
   const over = Date.parse(own.ends) < now;
   const invoice = open === "invoice" ? <Invoice port={port} own={own} onClose={() => setOpen(null)} /> : null;
-  if (first) return <><Fresh port={port} own={own} mail={fresh?.mail ?? ""} code={code} onSee={() => { made(null); setFirst(false); window.scrollTo?.(0, 0); }} onInvoice={() => setOpen("invoice")} />{invoice}</>;
-  if (again !== null && again > now && !kept && stateOf(own.b) === "booked") return <Changed port={port} own={own} onKeep={() => setKept(true)} />;
+  if (first) return <><Fresh port={port} own={own} mail={str(row["mail_shown"]) ?? fresh?.mail ?? ""} code={code} onSee={() => { made(null); setFirst(false); window.scrollTo?.(0, 0); }} onInvoice={() => setOpen("invoice")} />{invoice}</>;
+  if (changedFrom(own.b, now) !== null && !kept && stateOf(own.b) === "booked") return <Changed port={port} own={own} onKeep={() => setKept(true)} />;
   const booked = shownState(row, now);
   return (
     <Page back={back} head={<OwnSky own={own} chip={<StateChip of={booked.of} state={booked.state} />} />} side={<History own={own} />}>
@@ -291,7 +298,7 @@ function Scan({ own, code, onClose }: { own: Own; code: string; onClose: () => v
   );
 }
 function Acts({ port, own, now, onName }: { port: PublicPort; own: Own; now: number; onName: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma } = useI18n();
   const f = useFormat();
   const day = (at: number) => <span className="d">{f.when(new Date(at).toISOString())}</span>;
   if (stateOf(own.b) === "resold") return <Ask port={port} tone="info" title={t("g.resold")}>{t("g.resold.sub")}</Ask>;
@@ -303,7 +310,7 @@ function Acts({ port, own, now, onName }: { port: PublicPort; own: Own; now: num
     <ul className="rule rows gp-acts">
       <Act icon="calendar-days" title={t("g.act.move")} dead={late} onGo={() => goCustomer("move")}>{late ? (until === null ? t("g.act.moveNever") : rich("g.act.moveLate", { a: day(until) })) : until > (free ?? 0) ? rich("g.act.moveLonger", { a: day(until) }) : rich("g.act.moveFree", { a: day(until) })}</Act>
       <Act icon="undo-2" title={t("guest.cancel")} dead={step === null} onGo={() => goCustomer("cancel")}>{step === null ? t("g.act.cancelLate") : step.kept === 0 ? t("g.act.cancelAll", { m: f.money(step.back) }) : t("g.act.cancelPart", { a: f.money(step.back), b: f.money(step.kept) })}</Act>
-      <Act icon="pencil" title={t("g.act.name")} onGo={onName}><bdi>{str(own.b.row["buyer_name"])}</bdi></Act>
+      <Act icon="pencil" title={t("g.act.name")} onGo={onName}><bdi>{str(own.b.row["buyer_name"])}</bdi>{str(own.b.row["phone_shown"]) === null ? null : <>{comma}<bdi dir="ltr" className="d">{str(own.b.row["phone_shown"])}</bdi></>}</Act>
     </ul>
   );
 }
@@ -325,8 +332,24 @@ function Changed({ port, own, onKeep }: { port: PublicPort; own: Own; onKeep: ()
   const now = useNow(port);
   const step = stepNow(own.b, now);
   const until = at(own.b, "free_again_until")!;
+  const was = changedFrom(own.b, now);
+  const places = useAsync(() => (was === null || was.point === null ? Promise.resolve(null) : port.row("places", was.point)), [port, was?.point]);
+  const before = places.status === "ready" ? str(places.value?.["name"]) : null;
+  const sameDay = was === null || was.starts === null || f.day(was.starts) === f.day(own.starts);
+  const spot = (starts: string, where: string | null) => {
+    const time = <b className="d">{sameDay ? f.time(starts) : f.when(starts)}</b>;
+    return where === null ? time : rich("g.changed.at", { t: time, p: <b><bdi>{where}</bdi></b> });
+  };
+  const moved = was !== null && (was.starts !== null || before !== null);
   return (
     <Page back={useBackToList()} head={<OwnSky own={own} title={t("g.changed")} />}>
+      {moved ? (
+        <dl className="gp-facts rule">
+          <div><dt>{t("g.changed.before")}</dt><dd>{spot(was.starts ?? own.starts, before ?? (was.point === null ? (own.point?.name ?? null) : null))}</dd></div>
+          <div><dt>{t("g.changed.now")}</dt><dd>{spot(own.starts, own.point?.name ?? null)}</dd></div>
+        </dl>
+      ) : null}
+      {was === null || was.words === "" ? null : <p dir="auto">{was.words}</p>}
       <h2>{t("g.changed.ask")}</h2>
       <div className="col gp-gap">
         <Btn wide icon="check" onClick={onKeep}>{t("g.changed.yes")}</Btn>
@@ -338,15 +361,17 @@ function Changed({ port, own, onKeep }: { port: PublicPort; own: Own; onKeep: ()
   );
 }
 function Rename({ port, own, onClose }: { port: PublicPort; own: Own; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, rich } = useI18n();
   const saving = useSaving();
   const [name, setName] = useState(str(own.b.row["buyer_name"]) ?? "");
+  const [phone, setPhone] = useState("");
+  const shown = str(own.b.row["phone_shown"]);
   const [bad, setBad] = useState<string | undefined>();
   const go = () => {
     if (name.trim() === "") return setBad(t("g.who.nameMissing"));
     if (/\d/.test(name)) return setBad(t("g.who.noDigits"));
     void saving.run(async () => {
-      await port.change(own.b.doors.booking, own.b.id, { buyer_name: name.trim() });
+      await changeSelf(port, own.b, { name, phone });
       own.reload();
       onClose();
     });
@@ -354,6 +379,7 @@ function Rename({ port, own, onClose }: { port: PublicPort; own: Own; onClose: (
   return (
     <Sheet title={t("g.act.name")} onClose={onClose} foot={<Btn kind="main" busy={saving.busy} onClick={go}>{t("common.save")}</Btn>}>
       <TextField label={t("g.who.name")} hint={t("g.act.nameSub")} autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setBad(undefined); }} error={bad} />
+      <TextField label={t(shown === null ? "g.who.phone" : "g.act.newPhone")} hint={shown === null ? t("g.who.phoneSub") : rich("g.act.phoneNow", { p: <bdi dir="ltr" className="d">{shown}</bdi> })} type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
       <Failed saving={saving} onRetry={go} />
     </Sheet>
   );
@@ -431,6 +457,7 @@ function Ended({ port, own }: { port: PublicPort; own: Own }) {
     main = (
       <>
         {when === null ? null : <p>{rich(state === "cancelled_by_us" ? "g.end.byUs" : "g.end.byYou", { a: <span className="d">{f.when(when)}</span> })}</p>}
+        {str(b.row["cancelled_text"]) === null ? null : <p dir="auto">{str(b.row["cancelled_text"])}</p>}
         {stuck ? <Say tone="warn" icon="landmark" title={t("g.end.stuck")}>{t("g.end.stuckSub")}</Say>
           : sent > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.onWay", { m: <span className="d">{f.money(sent)}</span> })}>{t("g.end.onWaySub")}</Say>
           : back > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.comes", { m: <span className="d">{f.money(back)}</span> })}>{t("g.end.comesSub")}</Say> : null}

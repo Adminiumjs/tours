@@ -5,7 +5,7 @@ import type { GuestProps } from "../../app/guestScreens.ts";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { StateChip } from "../../components/tour.tsx";
 import { Btn, Icon, Say } from "../../components/ui.tsx";
-import { at, calledOff, cutsIn, stateOf, wantsNames } from "../../data/public/booking.ts";
+import { acknowledge, at, calledOff, cutsIn, stateOf, wantsNames } from "../../data/public/booking.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { num, str, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -36,7 +36,7 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
   const online = useAsync(() => port.canPay(), [port]);
   const { away, link } = useStore(checkout, (s) => s);
   const before = useStore(looked, (s) => s[own.b.id]);
-  const [ack, setAck] = useState(false);
+  const [ack, setAck] = useState(yes(own.b.row["acknowledged"]));
   const [pressed, setPressed] = useState(false);
   const { b } = own;
   const { row } = b;
@@ -81,6 +81,7 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
     if (needs && !ack) return void setTimeout(() => document.querySelector<HTMLElement>(".bad-tick input")?.focus(), 0);
     void saving.run(async () => {
       looked.set({ [b.id]: { price, seats } });
+      if (needs) await acknowledge(port, b);
       await pay();
     });
   };

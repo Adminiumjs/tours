@@ -8,13 +8,14 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { StateChip } from "../../components/tour.tsx";
 import { Btn, Icon, Pieces, TextField } from "../../components/ui.tsx";
 import { isSignedOut, type PublicPort } from "../../data/public/port.ts";
+import { mailShown } from "../../data/hints.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { save } from "./ownBooking.tsx";
-import { masked, Page, To, useNow } from "./parts.tsx";
+import { Page, To, useNow } from "./parts.tsx";
 import { SignIn } from "./SignIn.tsx";
 import { pick } from "./trip.ts";
 
@@ -70,7 +71,7 @@ function Signed({ port }: { port: PublicPort }) {
           })}
         </ul>
       )}
-      <p>{t("g.mine.all", { a: masked(str(me["email"]) ?? "") })}</p>
+      <p>{t("g.mine.all", { a: mailShown(str(me["email"])) ?? "" })}</p>
       <div className="col gp-gap">
         <Btn wide icon="user-round" onClick={() => setMine(true)}>{t("g.mine.data")}</Btn>
         <Btn wide icon="log-out" onClick={() => void port.signOut().catch(() => undefined).then(() => { pick(null); goCustomer("tours"); })}>{t("staff.signOut")}</Btn>

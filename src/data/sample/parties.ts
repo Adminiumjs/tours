@@ -1,4 +1,5 @@
 /** One party as the sample writes it: the guest, the booking, its prices and what was paid, all saying the same. */
+import { mailShown } from "../hints.ts";
 import { PROGRAMS, priceLabel, tour, type ProgramKey } from "./company.ts";
 import { CLOCK, later, link, type Link, type Made, type Sample } from "./maker.ts";
 
@@ -40,7 +41,7 @@ export function party(s: Sample, p: PartyMade, label?: string): Link {
   const total = lines.reduce((sum, { x, qty }) => sum + qty * x.price, 0);
   const seats = lines.reduce((sum, { qty }) => sum + qty, 0);
   const booking = s.add("bookings", {
-    customer_id: who, program_id: link(`program:${program}`), departure_id: tour(program, day, starts), way, buyer_name: name, email: mailOf(name), language, note: p.note ?? null, seats, acknowledged: true, acknowledged_at: at, created_at: at, state, tour: PROGRAMS[program].name, ...p.more,
+    customer_id: who, program_id: link(`program:${program}`), departure_id: tour(program, day, starts), way, buyer_name: name, email: mailOf(name), mail_shown: mailShown(mailOf(name)), language, note: p.note ?? null, seats, acknowledged: true, acknowledged_at: at, created_at: at, state, tour: PROGRAMS[program].name, ...p.more,
   }, label);
   for (const { x, qty } of lines) s.add("booking_lines", { booking_id: booking, customer_id: who, program_id: link(`program:${program}`), price_id: link(priceLabel(program, x.key)), label: x.label, price: x.price, qty, seats_each: 1, is_adult: x.adult ? 1 : 0, tax_rate: 19, tax_way: "normal" });
   const paid = p.paid === undefined ? total : p.paid;

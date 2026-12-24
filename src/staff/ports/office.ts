@@ -2,6 +2,7 @@
  * What the office does beyond single rows: a program with its prices and parts, a weekly departure, a tour on one day, and
  * the guide who leads it. Every screen of the office saves through here.
  */
+import { shownOf } from "../../data/hints.ts";
 import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { refusalOf, type ChildRows, type Condition, type RowsQuery, type StaffPort } from "../port.ts";
@@ -298,7 +299,8 @@ export async function putOnFile(port: StaffPort, departure: string): Promise<voi
  * Another name, phone, address or language of a party. Adminium writes to the guest on file, so a booking with a new address
  * belongs to the guest of that address from then on, and whoever read the old one sees it no longer.
  */
-export async function changeWho(port: StaffPort, booking: Row, patch: Row): Promise<Row> {
+export async function changeWho(port: StaffPort, booking: Row, said: Row): Promise<Row> {
+  const patch: Row = { ...said, ...shownOf(said) };
   const id = String(booking["id"]);
   const seen = Object.fromEntries(Object.keys(patch).map((k) => [k, booking[k] ?? null]));
   const now = await port.update("bookings", id, patch, undefined, seen);

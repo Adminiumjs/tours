@@ -20,6 +20,9 @@ const PAID = { column: "due", lte: 0 };
 /** Until when a cancel costs nothing: after a big change until later than before. The later of the two counts. */
 const FREE = { column: "free_again_until", or: [{ column: "free_until" }], latest: true };
 
+/** Whoever only began to book is nobody again. */
+const NOBODY = { buyer_name: null, email: null, phone: null, mail_shown: null, phone_shown: null };
+
 export const STATES: Record<string, Word> = {
   programs: {
     column: "state",
@@ -92,7 +95,7 @@ export const STATES: Record<string, Word> = {
     },
     timed: [
       // Never paid: the places are free again, and so is whoever typed their name.
-      { from: "held", to: "lapsed", at: { column: "held_until" }, waitsForPayment: true, set: { departure_id: null, buyer_name: null, email: null, phone: null } },
+      { from: "held", to: "lapsed", at: { column: "given_back_at", or: [{ column: "held_until" }] }, waitsForPayment: true, set: { departure_id: null, ...NOBODY } },
       { from: "awaiting_transfer", to: "lapsed", at: { column: "called_off_at", or: [{ column: "pay_by" }] }, waitsForPayment: true },
       { from: "offered", to: "lapsed", at: { column: "called_off_at", or: [{ column: "offer_until" }] }, waitsForPayment: true },
       { from: "moving", to: "booked", at: { column: "held_until" } },
@@ -108,7 +111,7 @@ export const STATES: Record<string, Word> = {
       { on: { to: "booked" }, via: "request_id", set: { state: "booked" } },
       { on: { to: "lapsed" }, via: "request_id", set: { state: "lapsed" } },
     ],
-    lock: { when: OVER, except: ["buyer_name", "email", "phone"] },
+    lock: { when: OVER, except: ["buyer_name", "email", "phone", "mail_shown", "phone_shown"] },
   },
   waitlist: {
     column: "state",

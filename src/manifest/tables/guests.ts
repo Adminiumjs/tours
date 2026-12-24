@@ -75,6 +75,9 @@ export const BOOKINGS: Table = table(
     text("buyer_name", 120, "Name", { ...opt, rules: personal }),
     text("email", 254, "Mail", { ...opt, rules: email() }),
     text("phone", 40, "Phone", { ...opt, rules: personal }),
+    // What the guest's own page says of the two above: "m…@example.com". A link can be sent on, so they are never read there.
+    text("mail_shown", 100, "Mail, as the guest's page shows it", { ...opt, rules: personal }),
+    text("phone_shown", 30, "Phone, as the guest's page shows it", { ...opt, rules: personal }),
     text("company", 160, "Company", { ...opt, rules: personal }),
     text("address", 300, "Address", { ...opt, rules: personal }),
     text("tax_id", 40, "Tax number", { ...opt, rules: personal }),
@@ -89,7 +92,8 @@ export const BOOKINGS: Table = table(
     flag("not_right", "Places and lines differ", { or: [{ gt: ["seats", "line_seats"] }, { lt: ["seats", "line_seats"] }, { and: [{ gt: ["minors", 0] }, { lte: ["adults", 0] }] }] }),
     bool("wants_names", "Asks for names", null, { nullable: true, rules: taken("program_id", "names_wanted") }),
     // ── what was agreed ──
-    bool("acknowledged", "Acknowledged", false),
+    // Given before the booking stands, and kept as it was from then on.
+    bool("acknowledged", "Acknowledged", false, { rules: { changes: [{ while: { column: "state", in: ["held", "offered", "kept"] } }] } }),
     at("acknowledged_at", "Acknowledged on", { ...opt, rules: stampNow("acknowledged", [true]) }),
     int("ack_version", "Version acknowledged", { ...opt, rules: { default: { from: setting("ack_version") } } }),
     text("legal_version", 30, "Terms agreed to", { ...opt, rules: { personal: false, legalVersion: { acceptedAt: "terms_accepted_at" } } }),
@@ -108,6 +112,11 @@ export const BOOKINGS: Table = table(
     at("part_until", "Part back until", { ...opt, rules: followed("departure_id", "part_until") }),
     at("free_again_until", "Free to leave until", { ...opt, rules: followed("departure_id", "free_again_until") }),
     at("kept_until", "Kept back until", { ...opt, rules: followed("departure_id", "kept_until") }),
+    // A tour that changed in a way that counts: where and when it was before, and the company's words on it.
+    at("changed_at", "Tour changed", { ...opt, rules: followed("departure_id", "changed_at") }),
+    at("was_starts_at", "Started before", { ...opt, rules: followed("departure_id", "was_starts_at") }),
+    fk("was_point_id", "meeting_points", "Met before at", true, { rules: followed("departure_id", "was_point_id") }),
+    text("change_text", 500, "What changed", { ...opt, rules: followed("departure_id", "change_text") }),
     at("called_off_at", "Tour called off", { ...opt, rules: followed("departure_id", "called_off_at") }),
     choice("off_cause", "Why it was called off", OFF_CAUSES, { ...opt, rules: followed("departure_id", "off_cause") }),
     text("off_text", 500, "What the guest reads", { ...opt, rules: followed("departure_id", "off_text") }),
@@ -160,12 +169,17 @@ export const BOOKINGS: Table = table(
     at("remind_transfer_at", "Remind of the transfer on", { ...opt, rules: { stamp: { set: { moment: { column: "pay_by", minus: { days: 2 } } }, on: { columns: ["pay_by"] } } } }),
     at("move_until", "May change the day until", opt),
     at("held_until", "Held until", { ...opt, rules: { stamp: { set: { addMinutes: { minutes: setting("hold_minutes") } }, on: ["create", { column: "state", values: ["moving"] }] } } }),
+    // Places a guest does not want after all: the clock lets them go at its next look, as it does when the time is up.
+    bool("given_back", "Given back before it was paid", false, { rules: { changes: [{ while: { column: "state", in: ["held"] } }] } }),
+    at("given_back_at", "Given back on", { ...opt, rules: stampNow("given_back", [true]) }),
     choice("state", "State", BOOKING_STATES, {
       default: "held",
       tones: { held: "info", offered: "info", awaiting_transfer: "warn", booked: "pos", moving: "info", resold: "pos", kept: "neutral", to_choose: "warn", voucher_wanted: "info", voucher: "neutral", money_back: "neutral", cancelled: "neutral", cancelled_part: "neutral", cancelled_late: "neutral", cancelled_by_us: "danger", lapsed: "neutral", let_go: "neutral" },
     }),
     choice("cancelled_by", "Cancelled by", { guest: "The guest", office: "Us" }, opt),
     text("cancelled_text", 500, "Why we cancelled, for the guest", { ...opt, rules: { personal: false } }),
+    // Asked, never needed.
+    text("leave_reason", 300, "Why the guest cancelled", { ...opt, rules: { ...personal, plainText: { digits: 20, max: 300 }, changes: [{ while: { column: "state", in: ["booked", "cancelled", "cancelled_part", "cancelled_late"] } }] } }),
     at("cancelled_at", "Cancelled on", { ...opt, rules: stampNow("state", ["cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"]) }),
     at("voucher_at", "Voucher asked for", { ...opt, rules: stampNow("state", ["voucher_wanted"]) }),
     // After a call-off: until when to choose, and when to remind.

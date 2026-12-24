@@ -2,6 +2,8 @@
  * A party's way through the guests' pages, over the port alone: the price, the places held, paying, another day, cancelling.
  * What may be done and until when stands on the booking's own row as Adminium worked it out; Adminium checks it once more.
  */
+import { shownOf } from "../hints.ts";
+import { plainEnough } from "../plain.ts";
 import { idOf, num, str, yes, type Row } from "../rows.ts";
 import { isRefusal, isSoldOut, type Door, type PublicPort, type Quote } from "./port.ts";
 import type { Departure, Price, Tour } from "./tours.ts";
@@ -64,7 +66,7 @@ export const exact = (amount: unknown): string => (num(amount) ?? 0).toFixed(2);
 /** Holds the places for whoever books: from here on the clock runs. `key` belongs to this press, so a lost answer books nobody twice. */
 export async function hold(port: PublicPort, o: Order, who: Who, { expect, key, terms }: { expect: string; key: string; terms: string | null }): Promise<Row> {
   const values = {
-    ...valuesOf(o), buyer_name: who.name.trim(), email: who.email.trim(), ...(who.phone.trim() === "" ? {} : { phone: who.phone.trim() }),
+    ...valuesOf(o), buyer_name: who.name.trim(), email: who.email.trim(), ...(who.phone.trim() === "" ? {} : { phone: who.phone.trim() }), ...shownOf({ email: who.email, ...(who.phone.trim() === "" ? {} : { phone: who.phone }) }),
     ...(who.acknowledged ? { acknowledged: true } : {}), ...(who.news ? { news: true } : {}), ...(terms === null ? {} : { legal_version: terms }),
   };
   return (await port.make("book", values, { children: childrenOf(o), expect, clientKey: key })).row;
@@ -155,7 +157,44 @@ export function stepNow(b: Pick<Booking, "row">, now: number): CancelStep | null
   if (stateOf(b) !== "booked" || (starts !== null && now >= starts)) return null;
   return stepsOf(b).find((s) => s.until === null || now < s.until) ?? null;
 }
-export const cancel = (port: PublicPort, b: Pick<Booking, "id" | "doors">, step: Step): Promise<Row> => port.change(b.doors.booking, b.id, { state: step, cancelled_by: "guest" });
+/** `why` is the guest's to say or to leave. */
+export const cancel = (port: PublicPort, b: Pick<Booking, "id" | "doors">, step: Step, why = ""): Promise<Row> =>
+  port.change(b.doors.booking, b.id, { state: step, cancelled_by: "guest", ...(why.trim() === "" ? {} : { leave_reason: why.trim() }) });
+/** What the company may keep as plain words: no address of a page, and hardly a number. */
+export const plainWhy = (why: string): boolean => plainEnough(why, 20) && why.length <= 300;
+/**
+ * Places held and not wanted any more: they are free again at once, and within a minute whoever typed their name is nobody.
+ * While a payment is on its way nothing is given back: false, and the quarter of an hour decides.
+ */
+export async function giveBack(port: PublicPort, b: Pick<Booking, "id" | "doors">): Promise<boolean> {
+  try {
+    await port.change(b.doors.booking, b.id, { given_back: true, departure_id: null });
+    return true;
+  } catch (error) {
+    if (isRefusal(error)) return false;
+    throw error;
+  }
+}
+/** That somebody read what the law asks to be read, on an offer the office made: kept with its moment, before it is paid. */
+export const acknowledge = (port: PublicPort, b: Pick<Booking, "id" | "doors" | "row">): Promise<unknown> => (yes(b.row["acknowledged"]) ? Promise.resolve(null) : port.change(b.doors.booking, b.id, { acknowledged: true }));
+/** Another name, or another phone, which goes in whole and comes back as its last digits. A phone that is not typed stays. */
+export async function changeSelf(port: PublicPort, b: Pick<Booking, "id" | "doors">, { name, phone }: { name: string; phone: string }): Promise<void> {
+  const [said, number] = [name.trim(), phone.trim()];
+  await port.change(b.doors.booking, b.id, { buyer_name: said, ...(number === "" ? {} : { phone: number, ...shownOf({ phone: number }) }) });
+}
+
+export interface Before { starts: string | null; point: string | null; words: string }
+/**
+ * What the tour was before the office changed it, for a guest who was on it by then and may leave free of charge. Whoever
+ * booked it as it is now is told nothing: their places are held since after the change.
+ */
+export function changedFrom(b: Pick<Booking, "row">, now: number): Before | null {
+  const [until, changed, held] = [at(b, "free_again_until"), at(b, "changed_at"), at(b, "held_until")];
+  if (until === null || until <= now || (changed !== null && held !== null && held > changed + 15 * 60_000)) return null;
+  const starts = str(b.row["was_starts_at"]);
+  const point = idOf(b.row["was_point_id"]);
+  return { starts: starts === str(b.row["starts_at"]) ? null : starts, point: point === idOf(b.row["meeting_point_id"]) ? null : point, words: str(b.row["change_text"]) ?? "" };
+}
 
 // ── another day: three saves, and each may be the last one that went through ──
 export type Moved = "taken" | "full";

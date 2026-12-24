@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { BY_LINK, calledOff, cancel, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, wantsNames, type Booking, type Order } from "../data/public/booking.ts";
+import { acknowledge, BY_LINK, calledOff, cancel, changedFrom, changeSelf, giveBack, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, wantsNames, type Booking, type Order } from "../data/public/booking.ts";
 import { refOf } from "../data/public/doors.ts";
 import { livePublic } from "../data/public/live.ts";
 import { isSignedOut, isSoldOut, type PublicPort } from "../data/public/port.ts";
@@ -229,11 +229,103 @@ for (const [engine, there] of ENGINES)
       });
     });
 
+    it("keeps that an offer was read, with its moment, before it is paid and never after", async () => {
+      const offer = await co.booking(await co.departure(341), { adults: 1, more: { state: "offered", offer_until: co.iso(co.now() + 48 * 60 * MINUTE), transfer_ok: true, acknowledged: false } }, co.staff.office.caller);
+      await byLink(offer["id"], async (page) => {
+        const b = await mine(page);
+        expect([yes(b.row["acknowledged"]), (await co.row("bookings", b.id))["acknowledged_at"]]).toEqual([false, null]);
+        await acknowledge(page, b);
+        const kept = await co.row("bookings", b.id);
+        expect([yes(kept["acknowledged"]), kept["acknowledged_at"] === null]).toEqual([true, false]);
+        // What was read cannot be unread.
+        expect(await refused(page.change(b.doors.booking, b.id, { acknowledged: false }))).not.toBeNull();
+      });
+      const without = await co.booking(await co.departure(342), { adults: 1, more: { acknowledged: false } });
+      await co.pays(without);
+      await co.set("bookings", without["id"], { state: "booked" }, co.staff.desk.caller);
+      await byLink(without["id"], async (page) => expect(await refused(page.change("own_booking", String(without["id"]), { acknowledged: true }))).not.toBeNull());
+    });
+
+    it("says of a mail and a phone only what one knows them by, and takes another name and phone", async () => {
+      const day = await co.departure(343);
+      await co.inBrowser(async (page) => {
+        await hold(page, await orderOf(page, day, 1), { ...who("Kim Long", "kim"), phone: "+49 431 5550 418" }, { expect: "38.00", key: newKey(), terms: null });
+        const b = await mine(page);
+        expect([b.row["mail_shown"], b.row["phone_shown"], "email" in b.row, "phone" in b.row]).toEqual(["k…@day-guests.dev", "+49 … 418", false, false]);
+        await changeSelf(page, b, { name: "Kim Longer", phone: "+45 7010 2299" });
+        const after = await mine(page);
+        expect([after.row["buyer_name"], after.row["phone_shown"]]).toEqual(["Kim Longer", "+45 … 299"]);
+        expect((await co.row("bookings", b.id))["phone"]).toBe("+45 7010 2299");
+        // The address is what a link goes to: no page behind that link changes it.
+        expect(await refused(page.change("own_booking", b.id, { email: "someone@day-guests.dev" }))).not.toBeNull();
+        expect(await refused(page.rows("own_booking", { where: [{ column: "email", op: "eq", value: `kim.${engine}@day-guests.dev` }] }))).not.toBeNull();
+      });
+    });
+
+    it("gives held places back at once, and forgets who began to book", async () => {
+      const day = await co.departure(344, { places: 2 });
+      await co.inBrowser(async (page) => {
+        await hold(page, await orderOf(page, day, 2), who("Pia Two", "pia"), { expect: "76.00", key: newKey(), terms: null });
+        const b = await mine(page);
+        expect(await giveBack(page, b)).toBe(true);
+        // Somebody else, or the same guest with another party, has them within the same breath.
+        ok((await co.books(day, { adults: 2 })).reply, 201);
+        const gone = await co.until(async () => { const r = await co.row("bookings", b.id); return r["state"] === "lapsed" ? r : undefined; }, "the booking to be let go", 90_000, 1_000);
+        expect([gone["buyer_name"], gone["email"], gone["mail_shown"]]).toEqual([null, null, null]);
+      });
+      const paid = await co.guestBooked(await co.departure(345), { adults: 1 });
+      await byLink(paid.id, async (page) => {
+        expect(await giveBack(page, await mine(page))).toBe(false);
+        expect(stateOf(await mine(page))).toBe("booked");
+      });
+    });
+
+    it("tells whoever was on a tour what it was before it changed, and lets them go for nothing until it starts", async () => {
+      const day = await co.departure(30);
+      const before = await co.guestBooked(day, { adults: 1 });
+      const starts = Date.parse(String(day["starts_at"]));
+      await co.later(co.now() + 20 * MINUTE);
+      const patch = { starts_at: co.iso(starts - 2 * 60 * MINUTE), ends_at: co.iso(starts), meeting_point_id: co.at.quay["id"], time_by_hand: true, was_starts_at: day["starts_at"], was_point_id: day["meeting_point_id"], change_text: "The lock closes early.", changed_at: co.iso(co.now()), free_again_until: co.iso(starts - 2 * 60 * MINUTE) };
+      ok(await co.change(co.staff.office.caller, "departures", day["id"], patch));
+      await co.later(co.now() + 60 * MINUTE);
+      const late = await co.guestBooked(day, { adults: 1 });
+      await byLink(before.id, async (page) => {
+        const b = await mine(page);
+        const was = changedFrom(b, page.now());
+        expect([was === null ? null : Date.parse(String(was.starts)), was?.words]).toEqual([starts, "The lock closes early."]);
+        expect(stepNow(b, page.now())).toMatchObject({ move: "cancelled", kept: 0 });
+        await cancel(page, b, "cancelled", "Too early for us.");
+        const row = await co.row("bookings", b.id);
+        expect([row["state"], row["leave_reason"]]).toEqual(["cancelled", "Too early for us."]);
+        // Said once: a booking that is over is written to by nobody, and no page reads the reason back.
+        expect(await refused(page.change("own_booking", b.id, { leave_reason: "Another one." }))).not.toBeNull();
+        expect("leave_reason" in (await mine(page)).row).toBe(false);
+      });
+      await byLink(late.id, async (page) => expect(changedFrom(await mine(page), page.now())).toBeNull());
+    });
+
+    it("lets a guest who signed in change their own name and phone, and nobody else's", async () => {
+      const [a, b] = ["ada", "bea"].map((x) => `${x}.${engine}@day-guests.dev`);
+      await co.guestBooked(await co.departure(346), { adults: 1, more: { email: a, buyer_name: "Ada" } });
+      await co.guestBooked(await co.departure(347), { adults: 1, more: { email: b, buyer_name: "Bea" } });
+      const [ada, bea] = [await co.guest(a!), (await co.rows("customers")).find((c) => c["email"] === b)!];
+      const me = (await ada.list(refOf("me")))[0]!;
+      ok(await ada.change(refOf("me"), me["id"], { name: "Ada Berg", phone: "+49 431 5550 777" }));
+      expect(await co.row("customers", me["id"])).toMatchObject({ name: "Ada Berg", phone: "+49 431 5550 777" });
+      expect((await ada.change(refOf("me"), bea["id"], { name: "Not Bea" })).status).toBeGreaterThanOrEqual(400);
+      expect((await co.row("customers", bea["id"]))["name"]).toBe("Bea");
+      const stranger = await co.visitor();
+      expect((await stranger.change(refOf("me"), me["id"], { name: "Nobody" })).status).toBeGreaterThanOrEqual(400);
+    });
+
     it("opens nobody else's booking", async () => {
       const [a, b] = [await co.guestBooked(await co.departure(320)), await co.guestBooked(await co.departure(321))];
       await byLink(a.id, async (page) => {
         expect((await page.rows("own_booking")).map((r) => String(r["id"]))).toEqual([String(a.id)]);
         expect(await refused(page.change("own_booking", String(b.id), { state: "cancelled", cancelled_by: "guest" }))).not.toBeNull();
+        for (const patch of [{ phone: "+49 431 5550 999" }, { phone_shown: "… 999" }, { leave_reason: "Not mine." }, { acknowledged: true }, { given_back: true }]) expect(await refused(page.change("own_booking", String(b.id), patch)), Object.keys(patch)[0]).not.toBeNull();
+        const untouched = await co.row("bookings", b.id);
+        expect([untouched["phone"], untouched["leave_reason"], yes(untouched["given_back"])]).toEqual([null, null, false]);
       });
       await co.inBrowser(async (page) => {
         expect([await page.open("link", "AAAA2222BBBB3333"), await readBooking(page, String(b.id))]).toEqual([false, null]);

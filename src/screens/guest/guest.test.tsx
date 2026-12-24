@@ -150,13 +150,36 @@ describe("a booking that stands", () => {
     await open("Maja Lind");
     await pressed(/^Cancel/);
     expect(said()).toContain("€127.00 comes back");
+    await type(field(document, "Why? You need not say."), "See www.elsewhere.example");
+    expect(said()).toContain("Words only, please");
+    await type(field(document, "Why? You need not say."), "Mia has a cold.");
     await pressed("Cancel the booking");
     expect(said()).toContain("Cancelled.");
-    expect(booking("Maja Lind")[0]).toMatchObject({ state: "cancelled", cancelled_by: "guest" });
+    expect(booking("Maja Lind")[0]).toMatchObject({ state: "cancelled", cancelled_by: "guest", leave_reason: "Mia has a cold." });
+  });
+  it("takes another phone, and says no more of it than its end", async () => {
+    await open("Maja Lind");
+    await pressed(/^Change name or phone/);
+    await type(field(dialog(), "Phone"), "+49 431 5550 418");
+    await press(control(dialog(), "Save"));
+    expect(booking("Maja Lind")[0]).toMatchObject({ phone: "+49 431 5550 418", phone_shown: "+49 … 418" });
+    expect(said()).toContain("Maja Lind, +49 … 418");
+    expect(said()).not.toContain("5550 418");
+  });
+  it("says what a tour was before it changed, to whoever was on it by then", async () => {
+    const row = booking("Maja Lind")[0]!;
+    const tour = world.read(ADMINIUM, "departures").find((d) => d["id"] === row["departure_id"])!;
+    const before = tour["starts_at"];
+    const at = new Date(world.now()).toISOString();
+    world.update(ADMINIUM, "departures", String(tour["id"]), { was_starts_at: before, starts_at: new Date(Date.parse(String(before)) - 2 * 3_600_000).toISOString(), changed_at: at, free_again_until: tour["ends_at"], change_text: "The lock is closed at noon." });
+    await open("Maja Lind");
+    expect(said()).toMatch(/Your tour has moved\..*Before.*11:00.*Now.*09:00.*The lock is closed at noon\..*Does that suit you\?/);
+    await pressed("That suits me");
+    expect(said()).toContain("Show the code");
   });
   it("takes a name for the guide, and no figures in it", async () => {
     await open("Maja Lind");
-    await pressed(/^Change the name/);
+    await pressed(/^Change name or phone/);
     await type(field(dialog(), "Name"), "Win 500");
     await press(control(dialog(), "Save"));
     expect(booking("Maja Lind")).toHaveLength(2);

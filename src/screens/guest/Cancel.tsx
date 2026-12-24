@@ -3,8 +3,8 @@ import { useRef, useState } from "react";
 
 import type { GuestProps } from "../../app/guestScreens.ts";
 import { Failed, useSaving } from "../../components/saving.tsx";
-import { Btn, classes, Say } from "../../components/ui.tsx";
-import { calledOff, cancel, stateOf, stepNow, stepsOf, type Step } from "../../data/public/booking.ts";
+import { Btn, classes, Say, TextArea } from "../../components/ui.tsx";
+import { calledOff, cancel, plainWhy, stateOf, stepNow, stepsOf, type Step } from "../../data/public/booking.ts";
 import { isRefusal, type PublicPort } from "../../data/public/port.ts";
 import { num, str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -23,6 +23,7 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
   const now = useNow(port, 1_000);
   const saving = useSaving();
   const [done, setDone] = useState(false);
+  const [why, setWhy] = useState("");
   const { b } = own;
   const step = stepNow(b, now);
   /** The step the page was opened on: when another one is open by now, the sum has changed under somebody's eyes. */
@@ -44,8 +45,9 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
       </Page>
     );
   const paid = paidOf(b);
+  const plain = plainWhy(why);
   const go = () => void saving.run(async () => {
-    await cancel(port, b, step.move).catch((error: unknown) => {
+    await cancel(port, b, step.move, why).catch((error: unknown) => {
       own.reload();
       throw error;
     });
@@ -74,9 +76,10 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
         ))}
       </ul>
       {step.kept === 0 ? null : <p>{t("g.cancel.lower")} {mail === null ? t("g.cancel.tellUs") : <a href={`mailto:${mail}?subject=${encodeURIComponent(str(b.row["ref"]) ?? "")}`}>{t("g.cancel.write")}</a>}{mail === null ? null : "."}</p>}
+      <TextArea label={t("g.cancel.why")} rows={2} maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} error={plain ? undefined : t("g.cancel.plain")} />
       <Failed saving={saving} onRetry={go}>{isRefusal(saving.error) && saving.error.status !== 401 ? t("g.cancel.refused") : undefined}</Failed>
       <div className="col gp-gap">
-        <Btn kind="main" size="big" wide busy={saving.busy} onClick={go}>{t("g.cancel.do")}</Btn>
+        <Btn kind="main" size="big" wide busy={saving.busy} disabled={!plain} onClick={go}>{t("g.cancel.do")}</Btn>
         <Btn wide onClick={() => goCustomer("booking")}>{t("g.cancel.keep")}</Btn>
       </div>
     </Page>
