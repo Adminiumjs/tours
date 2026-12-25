@@ -5,11 +5,11 @@
  * changed link; lines and places have to agree before anything is paid. What a guest may still do is read from the clock and
  * from what the departure says, never from the page.
  */
-import { addOnLink, among, at, bool, choice, clientKey, copied, createdAt, date, decimal, eq, fk, flag, followed, id, int, longText, money, opt, personal, setting, stampNow, stampWho, sum, table, taken, text, guestVia, KEPT_FOR_TAX, worked, zero, type Table } from "../columns.ts";
+import { addOnLink, among, at, bool, choice, clientKey, copied, createdAt, date, decimal, eq, fk, flag, followed, id, int, longText, money, opt, personal, saidIn, setting, stampNow, stampWho, sum, table, taken, text, guestVia, KEPT_FOR_TAX, worked, zero, type Table } from "../columns.ts";
 import { OFFERS, VOUCHERS } from "../add-ons.ts";
 import { ANSWERS } from "./people.ts";
 import { DEPARTURE_STATES, OFF_CAUSES, ON } from "./departures.ts";
-import { TAX_WAYS } from "./programs.ts";
+import { MARGIN_WORDS, TAX_WAYS } from "./programs.ts";
 
 const email = (more: Record<string, unknown> = {}) => ({ ...personal, normalize: "email", validation: { format: "email" }, ...more });
 
@@ -201,10 +201,17 @@ export const BOOKINGS: Table = table(
     // ── money ──
     sum("subtotal", "Sum of the lines", "booking_lines", "booking_id", "amount"),
     decimal("discount", "Discount", "currency", opt),
+    // Whose discounts count, as it was when it was booked. Offers closes that with the booking, and one written by hand is put to
+    // its guest a minute later: so it is not the link to the guest itself.
+    fk("sold_to_id", "customers", "Guest it was sold to", true, { rules: { stamp: { set: { copy: "customer_id" }, on: "create" } } }),
     bool("customer_proved", "Address proved", null, opt),
     worked("total", "Total", { max: [0, { sub: [zero("subtotal"), zero("discount")] }] }),
     sum("paid", "Paid", "payments", "booking_id", "amount", { where: { column: "voided", eq: false } }),
-    sum("refunded", "Given back", "refunds", "booking_id", "amount"),
+    sum("refunded", "Given back", "refunds", "booking_id", "counted"),
+    sum("tax", "VAT in it", "booking_lines", "booking_id", "tax"),
+    // For an invoice: the net sum, and the rate only where VAT may be named.
+    worked("net", "Net", { sub: [zero("total"), zero("tax")] }),
+    decimal("rate_named", "VAT named on an invoice, percent", 2, { default: 0, rules: { formula: { if: [eq("tax_way", "margin"), 0, zero("tax_rate")] } } }),
     worked("due", "To pay", { if: [among("state", "held", "offered", "awaiting_transfer", "booked", "moving"), { add: [{ sub: [zero("total"), zero("paid")] }, zero("refunded")] }, 0] }),
     // The share the office keeps when it cancels itself.
     int("keep_typed", "Kept, percent", { ...opt, rules: { validation: { min: 0, max: 100 } } }),
@@ -240,7 +247,7 @@ export const BOOKINGS: Table = table(
       by: { addOn: OFFERS },
       needs: VOUCHERS,
       lines: [{ table: "booking_lines", via: "booking_id", price: "price", quantity: "qty", discount: "discount", what: [{ column: "price_id", as: "item" }, { column: "program_id", as: "category" }] }],
-      order: { discount: "discount", customer: { link: "customer_id", address: "email", proved: "customer_proved" }, currency: { setting: "currency" } },
+      order: { discount: "discount", customer: { link: "sold_to_id", address: "email", proved: "customer_proved" }, currency: { setting: "currency" } },
       codes: { table: "booking_codes", via: "booking_id", typed: "typed", code: "code_id", voucher: "voucher_id", removed: "removed_at" },
       uses: "uses",
       frozen: { to: OVER },
@@ -281,6 +288,10 @@ export const BOOKING_LINES: Table = table(
     choice("tax_way", "Tax", TAX_WAYS, { ...opt, rules: taken("booking_id", "tax_way") }),
     // Under the margin scheme no VAT is shown at all.
     worked("tax", "VAT", { if: [eq("tax_way", "margin"), 0, { round: [{ div: [{ mul: [{ sub: ["amount", zero("discount")] }, zero("tax_rate")] }, { add: [100, zero("tax_rate")] }] }, 2] }] }),
+    text("tour", 120, "Tour", { ...opt, rules: { personal: false, ...followed("booking_id", "tour") } }),
+    text("language", 16, "Language", { ...opt, rules: { personal: false, ...followed("booking_id", "language") } }),
+    // Under the line of an invoice: the tour, and the words the law asks for where VAT may not be shown.
+    text("on_paper", 240, "Under the line of an invoice", { ...opt, rules: { personal: false, formula: { if: [eq("tax_way", "margin"), saidIn("language", "tour", MARGIN_WORDS), "tour"] } } }),
     int("guide_sees", "The guide sees it", { ...opt, rules: followed("booking_id", "guide_sees") }),
     worked("net", "Net", { sub: [{ sub: ["amount", zero("discount")] }, zero("tax")] }),
   ],

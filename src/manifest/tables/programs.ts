@@ -4,6 +4,20 @@ import { PERCENT } from "./setup.ts";
 
 export const PROGRAM_KINDS = { walk: "Walk", boat: "Boat trip", bus: "Bus trip", tasting: "Tasting", workshop: "Workshop", other: "Other" };
 export const PROGRAM_STATES = { draft: "Draft", on_sale: "On sale", paused: "Paused", ended: "Ended" };
+/**
+ * What an invoice says in place of VAT under the margin scheme. The law fixes the words of each language, so they are
+ * written here and not left to a translation that may still be missing.
+ */
+export const MARGIN_WORDS = {
+  "en-US": "Margin scheme for travel agents",
+  "de-DE": "Sonderregelung für Reisebüros",
+  "fr-FR": "Régime particulier des agences de voyages",
+  "da-DK": "Fortjenstmargenordning for rejsebureauer",
+  "cs-CZ": "Zvláštní režim pro cestovní kanceláře",
+  "ar-EG": "نظام هامش الربح لوكالات السفر",
+  "zh-CN": "旅行社差额征税制度",
+  "zh-TW": "旅行社差額課稅制度",
+};
 export const TAX_WAYS = { normal: "Normal VAT", margin: "Margin scheme" };
 export const PART_KINDS = { guide: "Guide", transport: "Transport", entry: "Entry", food: "Food and drink", other: "Other" };
 export const SOURCES = { ours: "Ours", supplier: "From a supplier" };

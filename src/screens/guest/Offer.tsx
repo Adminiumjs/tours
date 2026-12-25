@@ -1,4 +1,7 @@
-/** An offer the office made for a group: the price for all of them, how long it stands, and two ways to pay. The page names nobody: a link can be sent on. */
+/**
+ * What the office offered: a private tour for a group, or places on a tour, sold by phone or freed for somebody who waited. The
+ * price for all of them, how long it stands, and two ways to pay. The page names nobody: a link can be sent on.
+ */
 import { useEffect, useState } from "react";
 
 import type { GuestProps } from "../../app/guestScreens.ts";
@@ -47,19 +50,21 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
   useEffect(() => {
     if (state === "offered" && looked.get()[b.id] === undefined) looked.set({ [b.id]: { price, seats } });
   }, [state, b.id, price, seats]);
-  const title = t("g.offer.title", { tour: own.title });
+  // Only a tour asked for is theirs alone; everything else is places among others.
+  const alone = row["way"] === "request";
+  const title = t(alone ? "g.offer.title" : "g.place.title", { tour: own.title });
   const head = (chip?: string) => <OwnSky own={own} title={title} bare dayOnly chip={chip === undefined ? undefined : <StateChip of="bookings" state={chip} />} />;
   if (state === "awaiting_transfer")
     return (
       <Page head={head("awaiting_transfer")}>
-        <Say tone="info" icon="hourglass" title={t("g.owed")}>{until === null ? t("g.owed.sub") : rich("g.offer.hold", { d: <span className="d">{f.day(new Date(until).toISOString())}</span> })}</Say>
+        <Say tone="info" icon="hourglass" title={t("g.owed")}>{until === null ? t("g.owed.sub") : rich(alone ? "g.offer.hold" : "g.place.hold", { d: <span className="d">{f.day(new Date(until).toISOString())}</span> })}</Say>
         <Transfer port={port} own={own} />
       </Page>
     );
   if (["booked", "moving"].includes(state) && !calledOff(row))
     return (
       <Page head={head("booked")}>
-        <p className="gp-strong">{t("g.offer.paid", { m: f.money(paidOf(b)) })}</p>
+        <p className="gp-strong">{t(alone ? "g.offer.paid" : "g.place.paid", { m: f.money(paidOf(b)) })}</p>
         <p>{t("g.offer.paidSub")}</p>
         <Btn wide onClick={() => goOwn("booking")}>{t("g.offer.see")}</Btn>
         <IntoCalendar own={own} port={port} />
@@ -70,8 +75,8 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
       <Page head={own.starts === "" ? undefined : head()}>
         {own.starts === "" ? <h1>{t("guest.offer")}</h1> : null}
         <Say tone="danger" icon="clock" title={until === null ? t("g.offer.over") : rich("g.offer.ended", { d: <span className="d">{f.day(new Date(until).toISOString())}</span> })}>{t("g.over.nothing")}</Say>
-        <p>{t("g.offer.askAgain")}</p>
-        {own.tour?.privateOk === true ? <To view="request" rest={own.tour.slug} className="btn p big w">{t("g.offer.again")}</To> : <CallUs port={port} wide />}
+        <p>{t(alone ? "g.offer.askAgain" : "g.place.askAgain")}</p>
+        {alone && own.tour?.privateOk === true ? <To view="request" rest={own.tour.slug} className="btn p big w">{t("g.offer.again")}</To> : <CallUs port={port} wide />}
       </Page>
     );
   const changed = before !== undefined && (before.price !== price || before.seats !== seats);
@@ -92,11 +97,11 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
   const url = link !== null && link.id === b.id ? link.url : null;
   return (
     <Page head={head("offered")} side={desk ? (included ?? undefined) : undefined}>
-      {changed ? <Say tone="warn" icon="info" title={t("g.offer.changed")}>{t("g.offer.was", { a: f.money(before.price), n: before.seats })}</Say> : null}
+      {changed ? <Say tone="warn" icon="info" title={t(alone ? "g.offer.changed" : "g.place.changed")}>{t(alone ? "g.offer.was" : "g.place.was", { a: f.money(before.price), n: before.seats })}</Say> : null}
       {away ? <Say tone="warn" icon="triangle-alert" title={t("g.away")} /> : null}
       <section>
         <p className="gp-huge">{f.money(price)}</p>
-        <p className="gp-strong">{t("g.offer.upTo", { n: seats })}</p>
+        <p className="gp-strong">{t(alone ? "g.offer.upTo" : "g.place.for", { n: seats })}</p>
         <p className="sm mut">{t("party.taxIn")}</p>
       </section>
       {until === null ? null : <p className="gp-mail"><Icon name="clock" size={21} /><b className="grow">{rich("g.offer.until", { d: <span className="d">{f.when(new Date(until).toISOString())}</span> })}</b></p>}
@@ -108,7 +113,7 @@ function Shown({ port, own }: { port: PublicPort; own: Own }) {
       {online.status === "ready" && online.value ? (
         url === null ? <PayButton port={port} sum={price} busy={saving.busy} onPay={pay}>{byTransfer}</PayButton> : <div className="col gp-pay"><a className="btn p big w" {...linkProps(url)}><Icon name="external-link" size={22} /><span>{t("g.pay.go", { m: f.money(price) })}</span></a>{byTransfer}<p className="sm">{t("g.pay.newTab")}</p></div>
       ) : online.status === "ready" && !yes(row["transfer_ok"]) ? <Ask port={port} title={t("g.book.offline")}>{t("g.offer.payUs")}</Ask> : byTransfer}
-      <p className="sm mut">{t("g.offer.ref", { ref: str(row["ref"]) ?? "" })}</p>
+      <p className="sm mut">{t(alone ? "g.offer.ref" : "g.place.ref", { ref: str(row["ref"]) ?? "" })}</p>
     </Page>
   );
 }

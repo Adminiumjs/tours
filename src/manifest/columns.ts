@@ -164,6 +164,20 @@ export function personalFlag(ref: string, label: string, condition: Record<strin
 export function heard(ref: string, label: string, condition: Record<string, unknown>): Column {
   return { ref, type: "int", default: 0, label: l(label), rules: { announce: true, formula: { if: [condition, 1, 0] } } };
 }
+/** `before`, a column of the row, and words behind it in the language `language` names; English for any other. */
+export function saidIn(language: string, before: string, words: Readonly<Record<string, string>> & { "en-US": string }): unknown {
+  const { "en-US": english, ...others } = words;
+  const behind = (word: string) => ({ join: [before, ` · ${word}`] });
+  // Halved and halved again: Adminium reads a formula only eight steps deep.
+  const pick = (list: [string, string][]): unknown => {
+    if (list.length === 0) return behind(english);
+    const [tag, word] = list[0]!;
+    if (list.length < 3) return { if: [eq(language, tag), behind(word), pick(list.slice(1))] };
+    const half = Math.ceil(list.length / 2);
+    return { if: [among(language, ...list.slice(0, half).map(([t]) => t)), pick(list.slice(0, half)), pick(list.slice(half))] };
+  };
+  return pick(Object.entries(others));
+}
 /** How many rows of `from` name this one. */
 export function count(ref: string, label: string, from: string, via: string, more: Record<string, unknown> = {}): Column {
   return { ref, type: "int", default: 0, label: l(label), rules: { rollup: { from, via, count: true, ...more } } };

@@ -294,7 +294,7 @@ describe("the guest's own page after a call-off", () => {
 describe("money on its way back", () => {
   it("leaves to the office only what came by transfer, and never what goes back by itself", async () => {
     await openStaff("today", { as: "ole" });
-    const booking: Row = { id: "b1", departure_id: OFF, state: "money_back", give_back: "48.00", buyer_name: "Mo" };
+    const booking: Row = { id: "b1", departure_id: OFF, state: "money_back", paid: "48.00", give_back: "48.00", buyer_name: "Mo" };
     const kept: Record<string, Row[]> = { bookings: [booking], refunds: [], payments: [{ id: "p1", booking_id: "b1", amount: "38.00", method: "online" }, { id: "p2", booking_id: "b1", amount: "10.00", method: "bank" }] };
     const written: Row[] = [];
     const { port } = staff.get();

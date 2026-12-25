@@ -11,7 +11,7 @@ import { refOf } from "../data/public/doors.ts";
 import { idOf, num } from "../data/rows.ts";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
-import { callOff } from "../staff/ports/calloff.ts";
+import { callOff, owedOf as owedOfTour } from "../staff/ports/calloff.ts";
 import {
   agreeStatement, awaited, codeFor, confirm, declineRequest, drawInvoice, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
   saveReseller, sellAtTill, sellForReseller, sendOffer, sendPayLink, sendStatement, settleStatement, takeBackOffer, voidPayment, writeRequest, type DeskParty, type OfferDraft, type Statement,
@@ -151,8 +151,8 @@ for (const [engine, there] of ENGINES)
       expect(roomOf(after.tours.find((t) => String(t["id"]) === String(tour["id"]))!, after.kept)).toEqual({ free: 0, kept: 3 });
       // Somebody else lowered them in the meantime: said, and not written over.
       expect(refusalOf(await lowerKept(ports.desk, kept, 2).catch((e: unknown) => e))?.code).toBe("ROW_CHANGED");
-      // The last one of them goes with the office's right: the desk has none to let kept places go.
-      await lowerKept(ports.office, await of(kept["id"]), 0);
+      // The last ones too: then nothing is kept any more.
+      await lowerKept(ports.desk, await of(kept["id"]), 0);
       expect((await of(kept["id"]))["state"]).toBe("let_go");
     });
     it("a wrong payment no longer counts, and the place can be paid again", async () => {
@@ -239,6 +239,57 @@ for (const [engine, there] of ENGINES)
       expect(entry?.owed).toBe(127);
       await giveBack(ports.money, String(booking["id"]), 127, false, "By transfer", entry!.refunds, new Set());
       expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
+    });
+
+    it("a tour called off with everybody on it: the page of the call-off and the list of payments say the same, to the cent", async () => {
+      const tour = await departure(91);
+      const id = String(tour["id"]);
+      const [them, us] = await Promise.all((["them", "us"] as const).map((collects) =>
+        saveReseller(ports.money, null, { name: `Harbour ${collects}`, kind: "hotel", email: `off.${collects}.${engine}@day-guests.dev`, language: "en-US", collects, percent: 15, code: codeFor(`Off ${collects} ${engine}`, []), active: true })));
+      const till = await sellAtTill(ports.desk, family(tour), receipt(), newSale());
+      const refused = await sellAtTill(ports.desk, family(tour), receipt(), newSale());
+      const web = await online(tour);
+      const theirs = await sellForReseller(ports.desk, family(tour, { email: null, reseller: { code: String(them!["code"]), ref: "HI-90" } }), newSale());
+      const ours = await sellAtTill(ports.desk, family(tour, { reseller: { code: String(us!["code"]) } }), receipt(), newSale());
+      const part = await offered(tour);
+      await noteTransfer(ports.money, String(part["id"]), 50, crypto.randomUUID());
+      const late = await sellAtTill(ports.desk, family(tour), receipt(), newSale());
+      await cancels(late["id"], "cancelled");
+      const both = async () => {
+        const [page, list] = [await owedOfTour(ports.office, id), await readOwed(ports.money)];
+        const here = list.owed.filter((o) => String(o.booking["departure_id"]) === id).map((o) => [String(o.booking["id"]), o.owed]);
+        const said = page.filter((o) => !o.byItself).map((o) => [String(o.booking["id"]), o.amount]);
+        expect(said.sort()).toEqual(here.sort());
+        return { owed: Object.fromEntries(said) as Record<string, number>, stuck: page.filter((o) => o.stuck).map((o) => String(o.booking["id"])) };
+      };
+      expect((await both()).owed).toEqual({ [String(late["id"])]: 127 });
+      await callOff(ports.office, id, "weather", "A storm.");
+      for (const b of [till, refused, web, ours]) await reaches(b["id"], "to_choose");
+      await reaches(part["id"], "lapsed");
+      // Whoever may still choose is owed nothing yet; what came in for a place never sold is.
+      expect((await both()).owed).toEqual({ [String(late["id"])]: 127, [String(part["id"])]: 50 });
+      for (const b of [till, refused, web, ours]) ok(await (await co.visitor("link", await linkOf(b["id"]))).change(OWN, b["id"], { state: "money_back" }));
+      const rest = { [String(late["id"])]: 127, [String(part["id"])]: 50, [String(till["id"])]: 127, [String(refused["id"])]: 127, [String(ours["id"])]: 127 };
+      expect((await both()).owed).toEqual(rest);
+      // What was paid online went back by itself; the reseller who collected gives its own guest the money.
+      await co.until(async () => (sums(await of(web["id"]), "refunded", "give_back").join() === "127,0" ? true : undefined), "the money of the guest who paid online", 60_000);
+      expect(sums(await of(theirs["id"]), "give_back", "earned", "to_settle")).toEqual([0, 0, 0]);
+      // A refund the service turns down has given nobody anything, on either page and in the booking itself.
+      const [payment] = (await co.rows("payments")).filter((p) => String(p["booking_id"]) === String(refused["id"]));
+      await ports.money.save("refunds", { payment_id: payment!["id"], amount: "127.00", method: "online", reason: "Called off" });
+      await co.until(async () => (await co.rows("refunds")).find((r) => String(r["booking_id"]) === String(refused["id"]) && r["refund_state"] === "not-sent"), "the refund to fail", 60_000);
+      expect(sums(await of(refused["id"]), "refunded", "give_back")).toEqual([0, 127]);
+      expect(await both()).toEqual({ owed: rest, stuck: [String(refused["id"])] });
+      // Half of one is sent: both pages say the other half.
+      const entry = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(till["id"]))!;
+      await giveBack(ports.money, String(till["id"]), 63.5, false, "Called off", entry.refunds, new Set());
+      expect((await both()).owed).toEqual({ ...rest, [String(till["id"])]: 63.5 });
+      for (const [booking, sum] of Object.entries({ ...rest, [String(till["id"])]: 63.5 })) {
+        const open = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === booking)!;
+        await giveBack(ports.money, booking, sum, false, "Called off", open.refunds, new Set());
+      }
+      expect((await both()).owed).toEqual({});
+      expect(sums(await co.row("departures", id), "sales")).toEqual([0]);
     });
 
     // ── a private tour ──

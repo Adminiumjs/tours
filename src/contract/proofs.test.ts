@@ -138,6 +138,24 @@ for (const [engine, there] of ENGINES)
       await co.set("bookings", booked["id"], { state: "booked" }, co.staff.desk.caller);
     });
 
+    it("counts a code that may be used once, gives it back with a cancel, and still finds the guest of a booking written by hand", async () => {
+      const tour = await co.departure(180);
+      const offer = await co.make("offers/offers", { name: "Summer", public_name: { "en-US": "Summer" }, gives: "percent", value: "10", trigger: "code", applies_to: "order" });
+      await co.set("offers/offers", offer["id"], { status: "active" });
+      const word = `SUMMER${engine.toUpperCase()}`;
+      await co.make("offers/codes", { offer_id: offer["id"], code: word, max_uses: 1, active: true });
+      const uses = async () => (await co.rows("offers/redemptions")).filter((r) => String(r["offer_id"]) === String(offer["id"])).map((r) => r["state"]);
+      const first = await co.guestBooked(tour, { adults: 2, codes: [word] });
+      expect(Number((await co.row("bookings", first["id"]))["discount"])).toBe(7.6);
+      expect((await co.books(tour, { adults: 1, codes: [word] })).reply.status).toBe(400);
+      expect(await uses()).toEqual(["counted"]);
+      await co.set("bookings", first["id"], { state: "cancelled", cancelled_by: "office" }, co.staff.owner.caller);
+      expect(await uses()).toEqual(["given_back"]);
+      expect((await co.books(tour, { adults: 1, codes: [word] })).reply.status).toBe(201);
+      // A price with Offers beside it stands once it is booked; whose booking it is may still be found afterwards.
+      const phone = await co.booked(tour, { adults: 1, more: { email: null, phone: "+49 431 5550102" } });
+      await co.until(async () => ((await co.row("bookings", phone["id"]))["customer_id"] === null ? undefined : true), "the guest to be found", 150_000, 1000);
+    }, 5 * MINUTE);
     it("keeps a private tour to the one who asked for it", async () => {
       const ask = async (n: number) => co.make("requests", { program_id: co.at.harbour["id"], buyer_name: `Group ${String(n)}`, email: `group.${String(n)}.${engine}@day-guests.dev`, people: 8, wish_on: "2027-06-20" }, undefined, co.staff.office.caller);
       const [mine, theirs] = [await ask(1), await ask(2)];

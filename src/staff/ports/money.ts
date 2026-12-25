@@ -8,6 +8,7 @@ import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { newKey, refusalOf, type Condition, type StaffPort } from "../port.ts";
 import { callOff } from "./calloff.ts";
+import { PAYING, partsOwed, sumOf, went } from "./owed.ts";
 import { addHelper, removeHelper, RUNNING, saveDeparture, toursBetween } from "./office.ts";
 
 const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
@@ -325,45 +326,26 @@ export async function moneyIsHere(port: StaffPort, booking: Row, amount: number,
   const now = (await port.row("bookings", id))!;
   return PAYING.includes(String(now["state"])) && (num(now["due"]) ?? 0) <= 0 && port.me().can("bookings", "update") ? confirm(port, id) : now;
 }
-export const PAYING = ["held", "offered", "awaiting_transfer"];
 export const voidPayment = (port: StaffPort, payment: string, reason: string): Promise<Row> => port.update("payments", payment, { voided: true, void_reason: reason }, undefined, { voided: false });
 
-/** Sent, or on its way; one that could not be sent counts for nothing. */
-const went = (r: Row): boolean => r["refund_state"] !== "not-sent";
-const sumOf = (rows: readonly Row[]): number => rows.reduce((sum, r) => sum + (num(r["amount"]) ?? 0), 0);
-/** While a guest still pays or still chooses, nothing is owed to them. */
-const OPEN = ["to_choose", "voucher_wanted", "voucher", ...PAYING];
-/**
- * What the company still has to give back. Counted from the refunds themselves: one that failed later has given nobody
- * anything, whatever the booking adds up.
- */
-export function owedOf(booking: Row, refunds: readonly Row[], digits = 2): number {
-  if (OPEN.includes(String(booking["state"]))) return 0;
-  const cents = Math.round(((num(booking["paid"]) ?? 0) - sumOf(refunds.filter(went)) - (num(booking["kept_total"]) ?? 0)) * 100);
-  // Half of ¥4,901: nobody can send half a yen, so the guest gets the whole one.
-  const least = 10 ** (2 - Math.min(2, digits));
-  return Math.max(0, Math.ceil(cents / least) * least) / 100;
-}
 export interface Owed {
   booking: Row;
   refunds: Row[];
   payments: Row[];
+  /** What somebody of the company has to send; what goes back by itself within the minute is no part of it. */
   owed: number;
 }
 /** Everybody who is still owed money, whoever waits longest first; and what is on its way to them. */
 export async function readOwed(port: StaffPort): Promise<{ owed: Owed[]; onWay: Row[] }> {
-  const [open, failed, onWay] = await Promise.all([
+  const [bookings, onWay] = await Promise.all([
     port.rows("bookings", { where: [{ column: "give_back", op: "gt", value: 0 }], order: "id.asc" }),
-    port.rows("refunds", { where: [eq("refund_state", "not-sent")] }),
     port.rows("refunds", { where: [among("refund_state", ["asked", "pending"])], order: "id.desc" }),
   ]);
-  const more = idsOf(failed, "booking_id").filter((id) => !open.some((b) => b["id"] === id));
-  const bookings = [...open, ...(more.length === 0 ? [] : await port.rows("bookings", { where: [among("id", more)] }))];
   if (bookings.length === 0) return { owed: [], onWay };
   const of = [among("booking_id", idsOf(bookings))];
   const [refunds, payments] = await Promise.all([port.rows("refunds", { where: of }), port.rows("payments", { where: of })]);
   const [back, came] = [groupBy(refunds, "booking_id"), groupBy(payments, "booking_id")];
-  const list = bookings.map((booking) => { const id = String(booking["id"]); return { booking, refunds: back.get(id) ?? [], payments: came.get(id) ?? [], owed: owedOf(booking, back.get(id) ?? [], digitsOf(port.currency())) }; });
+  const list = bookings.map((booking) => { const id = String(booking["id"]); return { booking, refunds: back.get(id) ?? [], payments: came.get(id) ?? [], owed: partsOwed(booking, came.get(id) ?? [], back.get(id) ?? [], digitsOf(port.currency())).hand }; });
   const since = (o: Owed) => at(o.booking["cancelled_at"] ?? o.booking["called_off_at"] ?? o.payments.at(-1)?.["paid_at"] ?? o.booking["created_at"]);
   return { owed: list.filter((o) => o.owed > 0).sort((a, b) => since(a) - since(b)), onWay };
 }
@@ -520,7 +502,7 @@ export function saleOfLine({ booking, amount }: StatementLine): number {
 }
 
 // ── a bill ──
-/** Drawn by the add-on Invoices from the booking as it is; asked for again, it is the same paper while nothing has changed. */
+/** Drawn by the add-on Invoices from the booking as it is, in the language of `locale`: its guest's; asked for again, it is the same paper while nothing has changed. */
 export const drawInvoice = (port: StaffPort, booking: string, locale: string): Promise<{ id: string; contentUrl: string; printUrl?: string | null }> =>
   port.call("POST", "/api/v1/apps/tours/documents/render", { ref: "bookings", kind: "invoice", pk: { id: booking }, locale });
 /**

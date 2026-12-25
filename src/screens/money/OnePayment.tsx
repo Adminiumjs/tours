@@ -11,7 +11,8 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { digitsOf, drawInvoice, owedOf, PAYING } from "../../staff/ports/money.ts";
+import { digitsOf, drawInvoice } from "../../staff/ports/money.ts";
+import { partsOwed, PAYING } from "../../staff/ports/owed.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { MoneyHere } from "../desk/Requests.tsx";
@@ -30,7 +31,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   const read = useKept(useAsync(async () => {
     const of = [{ column: "booking_id", op: "eq" as const, value: id }];
     const [booking, payments, refunds] = await Promise.all([port.row("bookings", id), port.rows("payments", { where: of, order: "id.asc" }), port.rows("refunds", { where: of, order: "id.asc" })]);
-    return booking === null ? null : { booking, payments, refunds, owed: owedOf(booking, refunds, digitsOf(port.currency())) };
+    return booking === null ? null : { booking, payments, refunds, owed: partsOwed(booking, payments, refunds, digitsOf(port.currency())).hand };
   }, [port, id, version]));
   const back = () => goStaff("payments");
   if (read.status === "error") return <Page title={t("nav.payments")} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;
@@ -39,9 +40,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   const { booking: b, payments, refunds, owed } = read.value;
   const n = (column: string) => num(b[column]) ?? 0;
   const [may, state] = [port.me(), String(b["state"])];
-  // A refund that failed counts in what the booking adds up; it asks nobody to pay twice.
-  const failed = refunds.filter((r) => r["refund_state"] === "not-sent").reduce((s, r) => s + (num(r["amount"]) ?? 0), 0);
-  const due = Math.max(0, Math.round((n("due") - failed) * 100) / 100);
+  const due = n("due");
   const gone = refunds.filter((r) => r["refund_state"] !== "not-sent").reduce((s, r) => s + (num(r["amount"]) ?? 0), 0);
   const kept = ["cancelled_part", "cancelled_late", "cancelled_by_us"].includes(state) ? Math.min(n("kept_total"), n("paid")) : 0;
   const sums: [string, number][] = [[t("pays.costs"), n("total")], [t("found.paidWord"), n("paid")], ...(gone > 0 ? [[t("pays.wentBack"), gone] as [string, number]] : []), ...(kept > 0 ? [[t("found.isKept"), kept] as [string, number]] : []), ...(due > 0 ? [[t("found.stillOpen"), due] as [string, number]] : []), ...(owed > 0 ? [[t("pays.owedWord"), owed] as [string, number]] : [])];
@@ -91,7 +90,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
           <div className="row wrap">
             {due > 0 && [...PAYING, "booked", "moving"].includes(state) && may.can("payments", "create") ? <Btn icon="landmark" onClick={() => setSheet("here")}>{t("pays.noteTransfer")}</Btn> : null}
             {mayOpen(may, "booking") ? <Btn icon="ticket" onClick={() => goStaff("booking", id)}>{t("desk.seeBooking")}</Btn> : null}
-            {port.addOns().includes("invoices") && n("total") > 0 ? <Invoice port={port} id={id} /> : null}
+            {port.addOns().includes("invoices") && n("total") > 0 ? <Invoice port={port} booking={b} /> : null}
           </div>
         </div>
       </div>
@@ -100,15 +99,15 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   );
 }
 
-/** Drawn by the add-on from the booking as it is, and opened beside this page. */
-export function Invoice({ port, id }: { port: StaffPort; id: string }) {
+/** Drawn by the add-on from the booking as it is, in its guest's language, and opened beside this page. */
+export function Invoice({ port, booking }: { port: StaffPort; booking: Row }) {
   const { t, locale } = useI18n();
   const saving = useSaving();
   const [made, setMade] = useState<string | null>(null);
   const code = refusalOf(saving.error);
   return (
     <>
-      <Btn icon="file-text" busy={saving.busy} onClick={() => void saving.run(async () => { const paper = await drawInvoice(port, id, locale); setMade(paper.contentUrl); })}>{t("pays.invoice")}</Btn>
+      <Btn icon="file-text" busy={saving.busy} onClick={() => void saving.run(async () => { const paper = await drawInvoice(port, String(booking["id"]), str(booking["language"]) ?? locale); setMade(paper.contentUrl); })}>{t("pays.invoice")}</Btn>
       {made === null ? null : <a className="btn" href={made} target="_blank" rel="noreferrer">{t("pays.invoiceOpen")}</a>}
       <Failed saving={saving}>{code === null ? undefined : t("pays.invoiceNot")}</Failed>
     </>

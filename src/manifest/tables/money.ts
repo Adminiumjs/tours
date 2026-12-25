@@ -1,5 +1,5 @@
 /** What came in, what went back, and what stands between the company and those who sell for it. */
-import { addOnLink, at, bool, choice, clientKey, createdAt, date, decimal, fk, guestVia, id, int, KEPT_FOR_TAX, longText, money, opt, stampNow, stampWho, sum, table, taken, text, worked, zero, type Table } from "../columns.ts";
+import { addOnLink, at, bool, choice, clientKey, createdAt, date, decimal, eq, fk, guestVia, id, int, KEPT_FOR_TAX, longText, money, opt, stampNow, stampWho, sum, table, taken, text, worked, zero, type Table } from "../columns.ts";
 import { OFFERS, VOUCHERS } from "../add-ons.ts";
 import { COLLECTS } from "./guests.ts";
 
@@ -59,6 +59,8 @@ export const REFUNDS: Table = table(
     choice("method", "How", { online: "Online", bank: "Bank transfer" }, { default: "bank" }),
     text("provider_ref", 64, "Reference", { ...opt, unique: true, rules: { personal: false } }),
     choice("refund_state", "State", { asked: "Asked", pending: "On its way", done: "Done", "not-sent": "Not sent" }, { ...opt, tones: { asked: "info", pending: "info", done: "pos", "not-sent": "danger" } }),
+    // One the bank or the service did not send has given nobody anything.
+    worked("counted", "Counts as given back", { if: [eq("refund_state", "not-sent"), 0, "amount"] }),
     longText("reason", "Why"),
     text("made_by", 120, "By", { ...opt, rules: stampWho }),
   ],

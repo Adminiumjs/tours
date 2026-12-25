@@ -384,6 +384,20 @@
   "g.offer.askAgain": "Ask again and we look whether the day is still free.",
   "g.offer.again": "Ask again",
   "g.offer.ref": "Offer {ref}",
+  "g.place.title": "Your booking: {tour}",
+  "g.place.for": {
+    "one": "for {n} person",
+    "other": "for {n} people"
+  },
+  "g.place.was": {
+    "one": "It was {a} for {n} person.",
+    "other": "It was {a} for {n} people."
+  },
+  "g.place.changed": "The office has changed this booking.",
+  "g.place.hold": "We hold your places until {d}.",
+  "g.place.paid": "Your {m} have arrived. Your places are booked.",
+  "g.place.askAgain": "Get in touch and we look whether there is still room.",
+  "g.place.ref": "Booking {ref}",
   "g.ask.title": "Ask for a private tour",
   "g.ask.none": "We don't offer private tours here. Get in touch with us.",
   "g.ask.which": "Which tour?",

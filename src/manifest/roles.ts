@@ -67,7 +67,7 @@ const DEPARTURE_MONEY = ["sales", "commissions", "parts_cost", "pay_tour", "pay_
 /** A cancel of the company's own: the share it keeps, and why. */
 const OURS = ["keep_typed", "cancelled_text"];
 /** The steps of a cancel, and never a share typed or a cancel of the company's own. */
-const DESK_STATES = ["held", "offered", "resold", "awaiting_transfer", "booked", "moving", "cancelled", "cancelled_part", "cancelled_late", "money_back", "voucher_wanted", "lapsed"];
+const DESK_STATES = ["held", "offered", "resold", "awaiting_transfer", "booked", "moving", "cancelled", "cancelled_part", "cancelled_late", "money_back", "voucher_wanted", "lapsed", "let_go"];
 const DESK_READS = ["settings", ...OFFER, ...PLACES, "departures", "customers", "bookings", "booking_lines", "booking_people", "booking_codes", "arrivals", "payments", "refunds", "requests", "waitlist", "resellers", "messages"];
 const DESK_PERMISSIONS = [
   "app:@:staff",

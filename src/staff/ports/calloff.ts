@@ -7,9 +7,9 @@ import { shownOf } from "../../data/hints.ts";
 import { addDays, instantIn } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { refusalOf, type Condition, type RowsQuery, type StaffPort } from "../port.ts";
-import { guestOnFile, noteRefund } from "./money.ts";
+import { digitsOf, exact, guestOnFile, noteRefund } from "./money.ts";
 import { askAgain, linkAgain, moveBooking, RUNNING, toursBetween } from "./office.ts";
-import type { Pending } from "../../manifest/pending.ts";
+import { goesByItself, partsOwed, went } from "./owed.ts";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -264,28 +264,14 @@ export async function newsOf(port: StaffPort, tours: readonly string[]): Promise
 
 // ── what they are owed ──
 export interface Owed { booking: Row; amount: number; /** Adminium asked the payment service, and it said no. */ stuck: boolean; /** On its way back the way it came: nobody sends anything. */ byItself: boolean }
-/** Part of a payment goes back by itself too. The type turns to `true`, and asks for it here, once `part-refund` is no longer pending. */
-const PARTS_GO_BACK: "part-refund" extends Pending["id"] ? false : true = false;
-/** Paid online by somebody who had a choice, and nothing of it gone back yet: Adminium sends that back whole by itself. The rest is sent by hand. */
-const goesByItself = (booking: Row, payment: Row, refunds: readonly Row[]): boolean => stateOf(booking) === "money_back" && payment["method"] === "online" && !yes(payment["voided"]) && (PARTS_GO_BACK || !refunds.some((r) => idOf(r["payment_id"]) === idOf(payment["id"])));
-const partsOwed = (booking: Row, payments: readonly Row[], refunds: readonly Row[]): { alone: number; hand: number } => {
-  const owed = num(booking["give_back"]) ?? 0;
-  const alone = Math.min(owed, sum(payments.filter((p) => idOf(p["booking_id"]) === idOf(booking["id"]) && goesByItself(booking, p, refunds)), (p) => num(p["amount"]) ?? 0));
-  return { alone, hand: Math.round((owed - alone) * 100) / 100 };
-};
-/** What is still owed: money that came by transfer or over the till, what a payment service refused to take back, and what is on its way by itself. */
+/** What is still owed for one tour, as the list of payments counts it: whoever chose the money, and whoever had cancelled before. */
 export async function owedOf(port: StaffPort, departure: string): Promise<Owed[]> {
-  const parties = await port.rows("bookings", { where: [eq("departure_id", departure), among("state", ["money_back", "lapsed", "cancelled_by_us"])], order: "buyer_name.asc" });
+  const parties = await port.rows("bookings", { where: [eq("departure_id", departure), { column: "give_back", op: "gt", value: 0 }], order: "buyer_name.asc" });
   const ids = idsOf(parties);
   const [payments, refunds] = await Promise.all([under(port, "payments", "booking_id", ids), under(port, "refunds", "booking_id", ids)]);
   return parties.flatMap((booking): Owed[] => {
-    const stuck = sum(refunds.filter((r) => r["refund_state"] === "not-sent" && idOf(r["booking_id"]) === idOf(booking["id"])), (r) => num(r["amount"]) ?? 0);
-    const { alone, hand } = partsOwed(booking, payments, refunds);
-    return [
-      ...(hand > 0 ? [{ booking, amount: hand, stuck: false, byItself: false }] : []),
-      ...(alone > 0 ? [{ booking, amount: alone, stuck: false, byItself: true }] : []),
-      ...(stuck > 0 ? [{ booking, amount: stuck, stuck: true, byItself: false }] : []),
-    ];
+    const { alone, hand, stuck } = partsOwed(booking, payments, refunds, digitsOf(port.currency()));
+    return [...(hand > 0 ? [{ booking, amount: hand, stuck, byItself: false }] : []), ...(alone > 0 ? [{ booking, amount: alone, stuck: false, byItself: true }] : [])];
   });
 }
 /**
@@ -296,15 +282,15 @@ export async function sentBack(port: StaffPort, booking: string, seen: number, r
   const fresh = await port.row("bookings", booking);
   if (fresh === null) return null;
   const [payments, refunds] = await Promise.all([port.rows("payments", { where: [eq("booking_id", booking)], order: "id.asc" }), port.rows("refunds", { where: [eq("booking_id", booking)] })]);
-  const owed = partsOwed(fresh, payments, refunds).hand;
+  const owed = partsOwed(fresh, payments, refunds, digitsOf(port.currency())).hand;
   if (owed <= 0 || Math.abs(owed - seen) > 0.004) return null;
-  const back = groupBy(refunds, "payment_id");
+  const back = groupBy(refunds.filter(went), "payment_id");
   let left = Math.round(owed * 100);
   // By transfer or over the till first: what came online goes back the way it came.
   for (const p of payments.filter((x) => !yes(x["voided"]) && !goesByItself(fresh, x, refunds)).sort((a, b) => Number(a["method"] === "online") - Number(b["method"] === "online"))) {
     const open = Math.min(left, Math.round(((num(p["amount"]) ?? 0) - sum(back.get(String(p["id"])) ?? [], (r) => num(r["amount"]) ?? 0)) * 100));
     if (open <= 0) continue;
-    await noteRefund(port, String(p["id"]), (open / 100).toFixed(2), reason);
+    await noteRefund(port, String(p["id"]), exact(port, open / 100), reason);
     left -= open;
   }
   return owed;

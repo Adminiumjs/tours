@@ -8818,6 +8818,23 @@
             "nullable": true
           },
           {
+            "ref": "sold_to_id",
+            "type": "fk",
+            "references": "customers",
+            "label": {
+              "en-US": "Guest it was sold to"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "copy": "customer_id"
+                },
+                "on": "create"
+              }
+            }
+          },
+          {
             "ref": "customer_proved",
             "type": "bool",
             "label": {
@@ -8886,7 +8903,76 @@
               "rollup": {
                 "from": "refunds",
                 "via": "booking_id",
-                "sum": "amount"
+                "sum": "counted"
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT in it"
+            },
+            "rules": {
+              "rollup": {
+                "from": "booking_lines",
+                "via": "booking_id",
+                "sum": "tax"
+              }
+            }
+          },
+          {
+            "ref": "net",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  {
+                    "coalesce": [
+                      "total",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "rate_named",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT named on an invoice, percent"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_way",
+                      "margin"
+                    ]
+                  },
+                  0,
+                  {
+                    "coalesce": [
+                      "tax_rate",
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -9596,7 +9682,7 @@
           "order": {
             "discount": "discount",
             "customer": {
-              "link": "customer_id",
+              "link": "sold_to_id",
               "address": "email",
               "proved": "customer_proved"
             },
@@ -10493,6 +10579,273 @@
                       2
                     ]
                   }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tour",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Tour"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "booking_id",
+                "from": "tour",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "booking_id",
+                "from": "language",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "on_paper",
+            "type": "text",
+            "maxLength": 240,
+            "label": {
+              "en-US": "Under the line of an invoice"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_way",
+                      "margin"
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "language",
+                              "de-DE"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "language",
+                              "fr-FR"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "language",
+                              "da-DK"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "language",
+                              "cs-CZ"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "de-DE"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "fr-FR"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "de-DE"
+                                ]
+                              },
+                              {
+                                "join": [
+                                  "tour",
+                                  " · Sonderregelung für Reisebüros"
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "fr-FR"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "tour",
+                                      " · Régime particulier des agences de voyages"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "tour",
+                                      " · Margin scheme for travel agents"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "da-DK"
+                                ]
+                              },
+                              {
+                                "join": [
+                                  "tour",
+                                  " · Fortjenstmargenordning for rejsebureauer"
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "cs-CZ"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "tour",
+                                      " · Zvláštní režim pro cestovní kanceláře"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "tour",
+                                      " · Margin scheme for travel agents"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "ar-EG"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "zh-CN"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "ar-EG"
+                                ]
+                              },
+                              {
+                                "join": [
+                                  "tour",
+                                  " · نظام هامش الربح لوكالات السفر"
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-CN"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "tour",
+                                      " · 旅行社差额征税制度"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "tour",
+                                      " · Margin scheme for travel agents"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "zh-TW"
+                                ]
+                              },
+                              {
+                                "join": [
+                                  "tour",
+                                  " · 旅行社差額課稅制度"
+                                ]
+                              },
+                              {
+                                "join": [
+                                  "tour",
+                                  " · Margin scheme for travel agents"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "tour"
                 ]
               }
             }
@@ -11428,6 +11781,28 @@
                   "done": "pos",
                   "not-sent": "danger"
                 }
+              }
+            }
+          },
+          {
+            "ref": "counted",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Counts as given back"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "refund_state",
+                      "not-sent"
+                    ]
+                  },
+                  0,
+                  "amount"
+                ]
               }
             }
           },
@@ -13845,10 +14220,14 @@
             "guide_sees",
             "subtotal",
             "discount",
+            "sold_to_id",
             "customer_proved",
             "total",
             "paid",
             "refunded",
+            "tax",
+            "net",
+            "rate_named",
             "due",
             "keep_typed",
             "keep_percent",
@@ -13909,7 +14288,8 @@
               "cancelled_late",
               "money_back",
               "voucher_wanted",
-              "lapsed"
+              "lapsed",
+              "let_go"
             ]
           },
           "creatable": [
@@ -15476,10 +15856,14 @@
             "guide_sees",
             "subtotal",
             "discount",
+            "sold_to_id",
             "customer_proved",
             "total",
             "paid",
             "refunded",
+            "tax",
+            "net",
+            "rate_named",
             "due",
             "keep_typed",
             "keep_percent",
@@ -18517,6 +18901,77 @@
       }
     ]
   },
+  "documents": [
+    {
+      "kind": "invoice",
+      "addOn": "invoices",
+      "table": "bookings",
+      "name": {
+        "en-US": "Invoice"
+      },
+      "feature": "invoices",
+      "mapping": {
+        "reference": {
+          "column": "ref"
+        },
+        "customerName": {
+          "column": "buyer_name"
+        },
+        "customerLines": {
+          "column": "address"
+        },
+        "customerTaxNumber": {
+          "column": "tax_id"
+        },
+        "customerEmail": {
+          "column": "email"
+        },
+        "serviceDate": {
+          "column": "starts_at"
+        },
+        "items": {
+          "collection": {
+            "table": "booking_lines",
+            "via": "booking_id",
+            "orderBy": "id",
+            "columns": {
+              "desc": "label",
+              "options": "on_paper",
+              "qty": "qty",
+              "rate": "price",
+              "discount": "discount",
+              "amount": "amount"
+            }
+          }
+        },
+        "subtotal": {
+          "column": "net"
+        },
+        "taxRate": {
+          "column": "rate_named"
+        },
+        "tax": {
+          "column": "tax"
+        },
+        "total": {
+          "column": "total"
+        },
+        "payments": {
+          "collection": {
+            "table": "payments",
+            "via": "booking_id",
+            "orderBy": "id",
+            "columns": {
+              "paidOn": "paid_at",
+              "method": "method",
+              "amount": "amount"
+            },
+            "unless": "voided"
+          }
+        }
+      }
+    }
+  ],
   "issues": [
     {
       "key": "kept-places",

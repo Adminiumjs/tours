@@ -8,6 +8,7 @@ import { emailTemplates } from "../manifest-words/emails.ts";
 import { textTemplates } from "../manifest-words/texts.ts";
 import { ADD_ONS, MODULES } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
+import { DOCUMENTS } from "./documents.ts";
 import { ISSUES } from "./issues.ts";
 import { l, unwritten } from "./labels.ts";
 import { OUTBOX } from "./outbox.ts";
@@ -67,6 +68,7 @@ export function buildManifest(): Record<string, unknown> {
     publicKeys: PUBLIC_KEYS,
     publicAccess: PUBLIC_ACCESS,
     payments: PAYMENTS,
+    documents: DOCUMENTS,
     issues: ISSUES,
     legal: LEGAL,
     points: POINTS,
