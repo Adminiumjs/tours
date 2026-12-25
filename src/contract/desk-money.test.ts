@@ -271,10 +271,12 @@ for (const [engine, there] of ENGINES)
       expect((await both()).owed).toEqual({ [String(late["id"])]: 127 });
       await callOff(ports.office, id, "weather", "A storm.");
       for (const b of [till, refused, web, ours]) await reaches(b["id"], "to_choose");
-      await reaches(part["id"], "lapsed");
-      // Whoever may still choose is owed nothing yet; what came in for a place never sold is.
-      expect((await both()).owed).toEqual({ [String(late["id"])]: 127, [String(part["id"])]: 50 });
-      for (const b of [till, refused, web, ours]) ok(await (await co.visitor("link", await linkOf(b["id"]))).change(OWN, b["id"], { state: "money_back" }));
+      // Whoever has paid a part chooses as everybody does, within five minutes.
+      await co.later(co.now() + 6 * 60_000);
+      await reaches(part["id"], "to_choose");
+      // Whoever may still choose is owed nothing yet.
+      expect((await both()).owed).toEqual({ [String(late["id"])]: 127 });
+      for (const b of [till, refused, web, ours, part]) ok(await (await co.visitor("link", await linkOf(b["id"]))).change(OWN, b["id"], { state: "money_back" }));
       const rest = { [String(late["id"])]: 127, [String(part["id"])]: 50, [String(till["id"])]: 127, [String(refused["id"])]: 127, [String(ours["id"])]: 127 };
       expect((await both()).owed).toEqual(rest);
       // What was paid online went back by itself; the reseller who collected gives its own guest the money.
@@ -533,6 +535,8 @@ for (const [engine, there] of ENGINES)
       const link = await offered(await departure(95));
       const pay = await co.checkout("link", OWN, link["id"], await linkOf(link["id"]));
       const past = await departure(2);
+      // Somebody is on it, or it would not run at all.
+      await sellAtTill(ports.desk, family(past), receipt(), newSale());
       await co.later(co.now() + 2.2 * HOUR);
       await reaches(offer["id"], "lapsed");
       await reaches(link["id"], "lapsed");
