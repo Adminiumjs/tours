@@ -42,6 +42,12 @@ export function peopleOf(file: FileName, options: CompanyOptions = {}) {
     const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1360, height: 900 }, timezoneId: "Europe/Berlin", locale: "en-US", acceptDownloads: true, reducedMotion: "reduce" });
     if (caller !== undefined) await context.addCookies(cookiesOf(caller, co.base));
     const page = await context.newPage();
+    // Paying is only rehearsed here, and only by one: whoever works there is told what they would be told with a real service.
+    if (options.online === true && home.endsWith("/staff/")) await page.route("**/surface-config.json", async (route) => {
+      const answer = await route.fetch();
+      const said = (await answer.json()) as { payments?: object | null };
+      await route.fulfill({ response: answer, json: { ...said, payments: { ...said.payments, online: true } } });
+    });
     page.setDefaultTimeout(60_000);
     page.on("console", (m) => m.type() === "error" && !EXPECTED.test(m.text()) && said.push(`${name}: ${m.text()}`));
     page.on("pageerror", (e) => said.push(`${name}: ${e.message}`));
