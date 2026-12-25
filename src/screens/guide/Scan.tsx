@@ -213,7 +213,7 @@ export default function Scan({ port, rest }: ScreenProps) {
             </p>
             <div className="g-two">
               {camera.lamp === null ? null : <Big icon={camera.lamp ? "flashlight" : "flashlight-off"} on={camera.lamp} onPress={() => void camera.light()}>{t(camera.lamp ? "phone.lightOn" : "phone.light")}</Big>}
-              <Big icon="keyboard" onPress={() => { setDone(null); setTyping(true); }}>{t("phone.type")}</Big>
+              <Big icon="keyboard" onPress={() => { setDone(null); setBlind(camera.eye === "starting"); setTyping(true); }}>{t("phone.type")}</Big>
             </div>
           </div>
         )
