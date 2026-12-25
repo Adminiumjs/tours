@@ -6,12 +6,13 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day, StateChip } from "../../components/tour.tsx";
 import { Btn, Chip, Empty, Say } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
+import { digitsOf } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { digitsOf, drawInvoice } from "../../staff/ports/money.ts";
+import { drawInvoice } from "../../staff/ports/money.ts";
 import { partsOwed, PAYING } from "../../staff/ports/owed.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -31,13 +32,15 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   const read = useKept(useAsync(async () => {
     const of = [{ column: "booking_id", op: "eq" as const, value: id }];
     const [booking, payments, refunds] = await Promise.all([port.row("bookings", id), port.rows("payments", { where: of, order: "id.asc" }), port.rows("refunds", { where: of, order: "id.asc" })]);
-    return booking === null ? null : { booking, payments, refunds, owed: partsOwed(booking, payments, refunds, digitsOf(port.currency())).hand };
+    if (booking === null) return null;
+    const { hand, alone } = partsOwed(booking, payments, refunds, digitsOf(port.currency()));
+    return { booking, payments, refunds, owed: hand, alone };
   }, [port, id, version]));
   const back = () => goStaff("payments");
   if (read.status === "error") return <Page title={t("nav.payments")} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;
   if (read.status !== "ready") return <Page title={t("nav.payments")} onBack={back}><Loading /></Page>;
   if (read.value === null) return <Page title={t("nav.payments")} onBack={back}><Empty>{t("found.gone")}</Empty></Page>;
-  const { booking: b, payments, refunds, owed } = read.value;
+  const { booking: b, payments, refunds, owed, alone } = read.value;
   const n = (column: string) => num(b[column]) ?? 0;
   const [may, state] = [port.me(), String(b["state"])];
   const due = n("due");
@@ -48,6 +51,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   return (
     <Page title={name} sub={<><bdi className="t">{str(b["ref"])}</bdi>, {str(b["tour"])}{str(b["starts_at"]) === null ? null : <>, <Day>{f.when(String(b["starts_at"]))}</Day></>}</>} actions={<StateChip of="bookings" state={state} />} onBack={back} className="m-money o-form">
       {owed > 0 ? <Say tone="warn" icon="undo-2" title={t("pays.weOwe", { m: coins.text(owed) })} act={may.can("refunds", "create") ? <Btn kind="main" onClick={() => setSheet("back")}>{t("pays.give")}</Btn> : undefined}>{why({ booking: b, refunds, payments, owed })}</Say> : null}
+      {alone > 0 ? <Say tone="info" icon="hourglass" title={coins.text(alone)}>{t("pays.alone")}</Say> : null}
       {PAYING.includes(state) && due <= 0 && n("paid") > 0 ? <Say tone="info" icon="info" title={t("pays.isIn")} /> : null}
       <div className="m-one-pay">
         <Sect title={t("pays.sum")}>

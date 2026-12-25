@@ -66,12 +66,20 @@ export function weekdayText(locale: string, day: string, width: "short" | "long"
 /** "October 2026", of any day in it. */
 export const monthText = (locale: string, day: string): string => formatter(latin(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(atNoon(day));
 
-const NO_CENTS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-/** "€119.00" · "119,00 €". */
+/** How many decimals a currency has: two for the euro, none for the yen. */
+export function digitsOf(currency: string): number {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+/** "€119.00" · "119,00 €" · "¥4,901". */
 export function moneyText(locale: string, currency: string, amount: number): string {
   const tag = english(locale) ? "en-GB" : latin(locale);
+  const digits = digitsOf(currency);
   try {
-    return new Intl.NumberFormat(tag, { style: "currency", currency, ...NO_CENTS }).format(amount).replace("-", "−");
+    return new Intl.NumberFormat(tag, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount).replace("-", "−");
   } catch {
     return `${amount.toFixed(2)} ${currency}`;
   }

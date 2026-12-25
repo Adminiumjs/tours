@@ -4,10 +4,10 @@
  * whatever follows a save is read from the rows again and goes on from there, whoever began it.
  */
 import { shownOf } from "../../data/hints.ts";
-import { addDays, instantIn } from "../../i18n/format.ts";
+import { addDays, digitsOf, instantIn } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { refusalOf, type Condition, type RowsQuery, type StaffPort } from "../port.ts";
-import { digitsOf, exact, guestOnFile, noteRefund } from "./money.ts";
+import { exact, guestOnFile, noteRefund } from "./money.ts";
 import { askAgain, linkAgain, moveBooking, RUNNING, toursBetween } from "./office.ts";
 import { goesByItself, partsOwed, went } from "./owed.ts";
 

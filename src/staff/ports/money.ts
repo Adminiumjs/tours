@@ -5,7 +5,7 @@
  */
 import { shownOf } from "../../data/hints.ts";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
+import { addDays, dayIn, digitsOf, instantIn } from "../../i18n/format.ts";
 import { newKey, refusalOf, type Condition, type StaffPort } from "../port.ts";
 import { callOff } from "./calloff.ts";
 import { PAYING, partsOwed, sumOf, went } from "./owed.ts";
@@ -20,14 +20,6 @@ const iso = (moment: number): string => new Date(moment).toISOString();
 const quicker = (): Error => Object.assign(new Error("The row changed while you were changing it; look again."), { status: 409, code: "ROW_CHANGED", details: null });
 
 // ── amounts ──
-/** How many decimals a currency has: two for the euro, none for the yen. */
-export function digitsOf(currency: string): number {
-  try {
-    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
-  } catch {
-    return 2;
-  }
-}
 /** An amount as a column of money takes it, in the company's own currency. */
 export const exact = (port: StaffPort, amount: number): string => amount.toFixed(digitsOf(port.currency()));
 const rounded = (port: StaffPort, amount: number): number => Number(exact(port, amount));
@@ -335,19 +327,21 @@ export interface Owed {
   /** What somebody of the company has to send; what goes back by itself within the minute is no part of it. */
   owed: number;
 }
-/** Everybody who is still owed money, whoever waits longest first; and what is on its way to them. */
-export async function readOwed(port: StaffPort): Promise<{ owed: Owed[]; onWay: Row[] }> {
+/** Everybody who is still owed money, whoever waits longest first; whose money Adminium is about to send (`alone`); and what is on its way. */
+export async function readOwed(port: StaffPort): Promise<{ owed: Owed[]; alone: Owed[]; onWay: Row[] }> {
   const [bookings, onWay] = await Promise.all([
     port.rows("bookings", { where: [{ column: "give_back", op: "gt", value: 0 }], order: "id.asc" }),
     port.rows("refunds", { where: [among("refund_state", ["asked", "pending"])], order: "id.desc" }),
   ]);
-  if (bookings.length === 0) return { owed: [], onWay };
+  if (bookings.length === 0) return { owed: [], alone: [], onWay };
   const of = [among("booking_id", idsOf(bookings))];
   const [refunds, payments] = await Promise.all([port.rows("refunds", { where: of }), port.rows("payments", { where: of })]);
   const [back, came] = [groupBy(refunds, "booking_id"), groupBy(payments, "booking_id")];
-  const list = bookings.map((booking) => { const id = String(booking["id"]); return { booking, refunds: back.get(id) ?? [], payments: came.get(id) ?? [], owed: partsOwed(booking, came.get(id) ?? [], back.get(id) ?? [], digitsOf(port.currency())).hand }; });
-  const since = (o: Owed) => at(o.booking["cancelled_at"] ?? o.booking["called_off_at"] ?? o.payments.at(-1)?.["paid_at"] ?? o.booking["created_at"]);
-  return { owed: list.filter((o) => o.owed > 0).sort((a, b) => since(a) - since(b)), onWay };
+  const list = bookings.map((booking) => { const id = String(booking["id"]); return { booking, refunds: back.get(id) ?? [], payments: came.get(id) ?? [] }; });
+  const since = (o: Omit<Owed, "owed">) => at(o.booking["cancelled_at"] ?? o.booking["called_off_at"] ?? o.payments.at(-1)?.["paid_at"] ?? o.booking["created_at"]);
+  const parts = list.map((o) => ({ o, ...partsOwed(o.booking, o.payments, o.refunds, digitsOf(port.currency())) }));
+  const those = (which: "hand" | "alone") => parts.filter((p) => p[which] > 0).map((p): Owed => ({ ...p.o, owed: p[which] })).sort((a, b) => since(a) - since(b));
+  return { owed: those("hand"), alone: those("alone"), onWay };
 }
 /** Offers whose guests said they would transfer the money, the first deadline on top. */
 export const awaited = (port: StaffPort): Promise<Row[]> => port.rows("bookings", { where: [eq("state", "awaiting_transfer")], order: "pay_by.asc" });

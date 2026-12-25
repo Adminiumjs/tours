@@ -312,7 +312,7 @@ export class World {
     if (!system) this.agreed(t, row);
     this.links(t, row, null);
     this.complete(t, row);
-    this.takes(t, row, null);
+    this.takes(who, t, row, null);
     return row;
   }
   /** One row changed, by a person, by the clock or by another row, under the same rules. */
@@ -345,7 +345,7 @@ export class World {
     }
     if (!timed) this.links(t, row, before);
     this.complete(t, row);
-    this.takes(t, row, before);
+    this.takes(who, t, row, before);
   }
   /** Whether this person may take this step at all, and the step; null when the state stays. */
   private move(who: Who, ref: string, states: States, before: Row, patch: Row, from: Row | undefined, timed: boolean): Move | null {
@@ -494,11 +494,14 @@ export class World {
     if (t.ref === "bookings" && Number(row["wrong_tour"] ?? 0) !== 0) invalid("wrong_tour", "not-allowed");
   }
   /** The places and the time a row takes. */
-  private takes(t: Table, row: Row, before: Row | null): void {
-    const capacity = t.capacity as { via: string; size: { column: string }; amount: string; window?: { closes: string }; countWhere: { column: string; values: string[] } } | undefined;
+  private takes(who: Who, t: Table, row: Row, before: Row | null): void {
+    const capacity = t.capacity as { via: string; size: { column: string }; amount: string; window?: { closes: string }; countWhere: { column: string; values: string[] }; reserved?: { states: string[] } } | undefined;
     if (capacity !== undefined && !empty(row[capacity.via])) {
-      const { via, size, amount, countWhere } = capacity;
-      const counts = (r: Row | null) => r !== null && countWhere.values.includes(String(r[countWhere.column]));
+      const { via, size, amount, countWhere, reserved } = capacity;
+      // Places kept back are taken for a guest, and still there for whoever sells at the desk.
+      const back = (r: Row) => (reserved?.states ?? []).includes(String(r[countWhere.column]));
+      const mayUse = who.id !== "" && !back(row);
+      const counts = (r: Row | null) => r !== null && countWhere.values.includes(String(r[countWhere.column])) && !(mayUse && back(r));
       const more = counts(row) && (!counts(before) || !alike(before![via], row[via]) || Number(row[amount]) > Number(before![amount]));
       const pool = this.one(t.columns.find((c) => c.ref === via)!.references!, String(row[via]));
       const taken = this.rows.get(t.ref)!.filter((r) => alike(r[via], row[via]) && counts(r)).reduce((sum, r) => sum + Number(r[amount] ?? 0), 0);

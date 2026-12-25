@@ -111,6 +111,8 @@ export const RESELLER_STATEMENTS: Table = table(
     worked("open_sum", "Not in the sum sent", { sub: [zero("amount"), zero("total_sent")] }),
     choice("state", "State", { draft: "Draft", sent: "Sent", agreed: "Agreed", settled: "Settled" }, { default: "draft", tones: { draft: "neutral", sent: "info", agreed: "pos", settled: "neutral" } }),
     at("sent_at", "Sent on", { ...opt, rules: stampNow("state", ["sent"]) }),
+    at("agreed_at", "Agreed on", { ...opt, rules: stampNow("state", ["agreed"]) }),
+    at("settled_at", "Settled on", { ...opt, rules: stampNow("state", ["settled"]) }),
   ],
   {
     unique: [["reseller_id", "month"]],

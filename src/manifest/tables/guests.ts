@@ -380,6 +380,7 @@ export const REQUESTS: Table = table(
     longText("answer_text", "What we answered"),
     text("tour", 120, "Tour", { ...opt, rules: { personal: false, ...taken("program_id", "name") } }),
     choice("state", "State", { new: "New", offered: "Offered", booked: "Booked", declined: "Declined", lapsed: "Ran out" }, { default: "new", tones: { new: "warn", offered: "info", booked: "pos", declined: "neutral", lapsed: "neutral" } }),
+    at("declined_at", "Declined on", { ...opt, rules: stampNow("state", ["declined"]) }),
   ],
   { keyField: "buyer_name" },
 );

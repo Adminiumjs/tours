@@ -196,7 +196,11 @@ for (const [engine, there] of ENGINES)
       const now = await reaches(booking["id"], "to_choose");
       expect(sums(now, "paid", "earned", "seats_live")).toEqual([127, 0, 0]);
       ok(await (await co.visitor("link", await linkOf(booking["id"]))).change(OWN, booking["id"], { state: "money_back" }));
-      expect((await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]))?.owed).toBe(127);
+      // Paid online, so Adminium sends it back: seen on the list, and nobody is asked to send it a second time.
+      const list = await readOwed(ports.money);
+      expect(list.owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
+      expect([...list.alone.map((o) => String(o.booking["id"])), ...list.onWay.map((r) => String(r["booking_id"]))]).toContain(String(booking["id"]));
+      await co.until(async () => (sums(await of(booking["id"]), "refunded", "give_back").join() === "127,0" ? true : undefined), "the money to go back", 60_000);
     });
 
     // ── money that goes back ──

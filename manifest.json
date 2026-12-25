@@ -3418,6 +3418,25 @@
                 }
               }
             }
+          },
+          {
+            "ref": "declined_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Declined on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "declined"
+                  ]
+                }
+              }
+            }
           }
         ],
         "keyField": "buyer_name",
@@ -12095,6 +12114,44 @@
                   "column": "state",
                   "values": [
                     "sent"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "agreed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Agreed on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "agreed"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "settled_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Settled on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "settled"
                   ]
                 }
               }

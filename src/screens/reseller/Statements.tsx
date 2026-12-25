@@ -120,6 +120,7 @@ function One({ port, s }: { port: StaffPort; s: Statement }) {
   const fixes = s.lines.filter((l) => l.correction);
   const older = s.lines.filter((l) => !l.correction && str(l.booking["starts_at"]) !== null && f.dayOf(String(l.booking["starts_at"])) < s.month);
   const sentOn = s.sent ? f.day(String(s.row!["sent_at"])) : "";
+  const dayOf = (column: string) => (str(s.row?.[column]) === null ? null : f.day(String(s.row![column])));
   const save = () => {
     const file = statementFile([t("stat.day"), t("stat.number"), t("desk.theirNumber"), t("stat.tour"), t("stat.places"), t("stat.sum"), t(weOwe(s) ? "stat.theirs" : "stat.ours")], s.lines, f.dayOf);
     const url = URL.createObjectURL(new Blob([file], { type: "text/csv;charset=utf-8" }));
@@ -130,8 +131,8 @@ function One({ port, s }: { port: StaffPort; s: Statement }) {
   return (
     <section className="col m-paper">
       <header><div className="row"><h2 className="grow"><bdi>{name}</bdi>, {word}</h2><Chip tone={tone} icon={icon}>{t(`stat.${state as "draft"}`)}</Chip></div><p>{owes(s)}</p></header>
-      {!s.sent || state === "settled" ? null : state === "agreed" ? <Say tone="pos" icon="check" title={t("stat.agreedSay")}>{s.total === 0 ? undefined : t(weDo ? "stat.thenPay" : "stat.thenWait", { m: coins.text(Math.abs(s.total)) })}</Say> : <Say tone="info" icon="send" title={t("stat.sentOn", { day: sentOn })}>{s.row!["state"] === "draft" ? t("stat.brokeOff") : t("stat.noAnswer")}</Say>}
-      {state !== "settled" ? null : <Say tone="n" icon="lock">{t("stat.settledSay")}</Say>}
+      {!s.sent || state === "settled" ? null : state === "agreed" ? <Say tone="pos" icon="check" title={dayOf("agreed_at") === null ? t("stat.agreedSay") : t("stat.agreedOn", { day: dayOf("agreed_at")! })}>{s.total === 0 ? undefined : t(weDo ? "stat.thenPay" : "stat.thenWait", { m: coins.text(Math.abs(s.total)) })}</Say> : <Say tone="info" icon="send" title={t("stat.sentOn", { day: sentOn })}>{s.row!["state"] === "draft" ? t("stat.brokeOff") : t("stat.noAnswer")}</Say>}
+      {state !== "settled" ? null : <Say tone="n" icon="lock" title={dayOf("settled_at") === null ? undefined : t("stat.settledOn", { day: dayOf("settled_at")! })}>{t("stat.settledSay")}</Say>}
       {fixes.length === 0 ? null : <Say tone="info" icon="history" title={t("stat.fixes", { n: fixes.length })}>{fixes.slice(0, 4).map((l) => <span key={String(l.booking["id"])} className="m-fix">{t(l.booking["departure_state"] === "called_off" ? "stat.fixOff" : "stat.fix", { tour: str(l.booking["tour"]) ?? "", day: str(l.booking["starts_at"]) === null ? "" : f.day(String(l.booking["starts_at"])), number: str(l.booking["ref"]) ?? "" })} {t(l.amount < 0 ? "stat.less" : "stat.moreNow", { m: coins.text(Math.abs(l.amount)) })} </span>)}</Say>}
       {older.length === 0 ? null : <Say tone="n" icon="info">{t("stat.older", { n: older.length, month: word })}</Say>}
       {s.lines.length === 0 ? <p className="m-none rule">{t("stat.empty")}</p> : <Lines port={port} s={s} />}

@@ -100,7 +100,7 @@ function One({ port, id }: { port: StaffPort; id: string }) {
   const contact = [str(r["email"]), str(r["phone"])].filter((x) => x !== null);
   const form = may && page.program !== null ? <OfferForm port={port} page={page} onNo={state === "lapsed" ? undefined : () => setNo(true)} /> : <Say tone="info" icon="info">{t("req.officeOffers")}</Say>;
   let body: ReactNode;
-  if (state === "declined") body = <><p>{t("req.declined")}</p><section><h3 className="m-h">{t("req.theyRead")}</h3><p className="m-words"><bdi>{str(r["answer_text"]) ?? t("req.noWords")}</bdi></p></section></>;
+  if (state === "declined") body = <><p>{str(r["declined_at"]) === null ? t("req.declined") : t("req.declinedOn", { day: f.day(String(r["declined_at"])) })}</p><section><h3 className="m-h">{t("req.theyRead")}</h3><p className="m-words"><bdi>{str(r["answer_text"]) ?? t("req.noWords")}</bdi></p></section></>;
   else if (offer !== null && (state === "booked" || offer["state"] === "booked")) body = <Booked offer={offer} />;
   else if (live && offer["state"] === "awaiting_transfer") body = <Waiting port={port} page={page} may={may} />;
   else if (live) body = <Open port={port} page={page} may={may} />;

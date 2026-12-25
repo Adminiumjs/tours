@@ -49,7 +49,7 @@ function All({ port }: { port: StaffPort }) {
   useEvery(60_000, read.reload);
   if (read.status === "error") return <Page title={t("nav.payments")}><NotRead error={read.error} onRetry={read.reload} /></Page>;
   if (read.status !== "ready") return <Page title={t("nav.payments")}><Loading /></Page>;
-  const { owed, onWay, waiting, names } = read.value;
+  const { owed, alone, onWay, waiting, names } = read.value;
   const sum = owed.reduce((s, o) => s + o.owed, 0);
   const tourOf = (b: Row) => <>{str(b["tour"])}{str(b["starts_at"]) === null ? null : <>, <Day>{f.day(String(b["starts_at"]))}</Day></>}</>;
   const open = (id: string) => ({ href: hrefOf("payments", id), onGo: () => goStaff("payments", id) });
@@ -84,9 +84,10 @@ function All({ port }: { port: StaffPort }) {
           </ul>
         </Sect>
       )}
-      {onWay.length === 0 ? null : (
+      {onWay.length + alone.length === 0 ? null : (
         <Sect title={t("pays.onWay")}>
           <ul className="m-rows two">
+            {alone.map((o) => <li key={`alone/${String(o.booking["id"])}`}><Go className="m-what" {...open(String(o.booking["id"]))}><b>{nameOf(o.booking, t("found.noName"))}</b><br /><span className="mut sm">{t("pays.alone")}</span></Go><b className="m-much"><Amount>{coins.text(o.owed)}</Amount></b></li>)}
             {onWay.map((r) => <li key={String(r["id"])}><Go className="m-what" {...open(String(r["booking_id"]))}><b>{nameOf(names.get(String(r["booking_id"])), str(r["booking_ref"]) ?? "")}</b><br /><span className="mut sm">{t("pays.sentOn", { when: f.when(String(r["created_at"])) })}</span></Go><b className="m-much"><Amount>{coins.text(num(r["amount"]) ?? 0)}</Amount></b></li>)}
           </ul>
         </Sect>
