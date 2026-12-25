@@ -35,8 +35,12 @@ function stories(s: Sample): void {
 export function guestRows(s: Sample): void {
   pages(s);
   stories(s);
+  ordinary(s, FIRST_DAY, LAST_DAY);
+}
+/** Whoever booked the tours between two days that no story is about. */
+export function ordinary(s: Sample, from: string, until: string): void {
   let n = 0;
-  for (let day = FIRST_DAY; day <= LAST_DAY; day = addDays(day, 1))
+  for (let day = from; day <= until; day = addDays(day, 1))
     for (const [program, p] of Object.entries(PROGRAMS) as [ProgramKey, (typeof PROGRAMS)[ProgramKey]][])
       for (const starts of p.week[weekdayOf(day)] ?? []) {
         if (TOLD.some((t) => `${program}:${day}:${starts}`.startsWith(t))) continue;

@@ -66,22 +66,25 @@ export function companyRows(s: Sample): void {
     for (const g of p.guides) s.add("program_guides", { program_id: link(`program:${key}`), guide_id: link(`guide:${g}`) });
     for (const [weekday, times] of Object.entries(p.week)) for (const starts of times) s.add("departure_slots", { program_id: link(`program:${key}`), weekday, starts, minutes: p.minutes, places: p.places, language: p.language, guide_id: link(`guide:${guideOf(p, weekday, starts)}`), vehicle_id: p.vehicle === null ? null : link(`vehicle:${p.vehicle}`), from_on: FIRST_DAY }, `slot:${key}:${weekday}:${starts}`);
   }
-  for (let day = FIRST_DAY; day <= LAST_DAY; day = addDays(day, 1))
-    for (const [key, p] of Object.entries(PROGRAMS) as [ProgramKey, Program][])
-      for (const starts of p.week[weekdayOf(day)] ?? []) {
-        const at = `${day} ${starts}`;
-        const ends = later(at, p.minutes);
-        const guide = link(`guide:${guideOf(p, weekdayOf(day), starts)}`);
-        const state = ends > CLOCK ? (day === TODAY ? "going" : "planned") : day >= addDays(TODAY, -1) ? "done" : "settled";
-        const label = `tour:${key}:${day}:${starts}`;
-        const past = (moment: string) => (moment <= CLOCK ? moment : null);
-        s.add("departures", {
-          slot_id: link(`slot:${key}:${weekdayOf(day)}:${starts}`), slot_on: day, program_id: link(`program:${key}`), title: p.name, starts_at: at, ends_at: ends, language: p.language, meeting_point_id: link(`point:${p.point}`), guide_id: guide, usual_guide_id: guide,
-          vehicle_id: p.vehicle === null ? null : link(`vehicle:${p.vehicle}`), places: p.places, minimum: p.minimum, kept_back: 0, state,
-          // Made three weeks ahead, in the night; decided two days before, where there is something to decide; closed a day after.
-          created_at: later(`${day} 02:00`, -21 * 1440), going_at: state === "planned" ? null : later(at, -2 * 1440), going_by: state === "planned" || p.minimum === null ? null : "Ole Brandt", settled_at: state === "settled" ? later(ends, 1440) : null,
-        }, label);
-        p.cost.forEach((c, i) => s.add("departure_parts", { departure_id: link(label), position: i, kind: c.kind, title: PARTS[c.key], source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true, state: past(later(at, -6 * 1440)) !== null ? "confirmed" : past(later(at, -7 * 1440)) !== null ? "asked" : "to_ask", asked_at: past(later(at, -7 * 1440)), answered_at: past(later(at, -6 * 1440)) }, `part:${label}:${c.key}`));
-      }
+  for (let day = FIRST_DAY; day <= LAST_DAY; day = addDays(day, 1)) toursOf(s, day);
+}
+/** Every tour of one day of the timetable, with what it is made of. */
+export function toursOf(s: Sample, day: string): void {
+  for (const [key, p] of Object.entries(PROGRAMS) as [ProgramKey, Program][])
+    for (const starts of p.week[weekdayOf(day)] ?? []) {
+      const at = `${day} ${starts}`;
+      const ends = later(at, p.minutes);
+      const guide = link(`guide:${guideOf(p, weekdayOf(day), starts)}`);
+      const state = ends > CLOCK ? (day === TODAY ? "going" : "planned") : day >= addDays(TODAY, -1) ? "done" : "settled";
+      const label = `tour:${key}:${day}:${starts}`;
+      const past = (moment: string) => (moment <= CLOCK ? moment : null);
+      s.add("departures", {
+        slot_id: link(`slot:${key}:${weekdayOf(day)}:${starts}`), slot_on: day, program_id: link(`program:${key}`), title: p.name, starts_at: at, ends_at: ends, language: p.language, meeting_point_id: link(`point:${p.point}`), guide_id: guide, usual_guide_id: guide,
+        vehicle_id: p.vehicle === null ? null : link(`vehicle:${p.vehicle}`), places: p.places, minimum: p.minimum, kept_back: 0, state,
+        // Made three weeks ahead, in the night; decided two days before, where there is something to decide; closed a day after.
+        created_at: later(`${day} 02:00`, -21 * 1440), going_at: state === "planned" ? null : later(at, -2 * 1440), going_by: state === "planned" || p.minimum === null ? null : "Ole Brandt", settled_at: state === "settled" ? later(ends, 1440) : null,
+      }, label);
+      p.cost.forEach((c, i) => s.add("departure_parts", { departure_id: link(label), position: i, kind: c.kind, title: PARTS[c.key], source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true, state: past(later(at, -6 * 1440)) !== null ? "confirmed" : past(later(at, -7 * 1440)) !== null ? "asked" : "to_ask", asked_at: past(later(at, -7 * 1440)), answered_at: past(later(at, -6 * 1440)) }, `part:${label}:${c.key}`));
+    }
 }
 const guideOf = (p: Program, weekday: string, starts: string): string => p.guides[(WEEKDAYS.indexOf(weekday) + (starts >= "12:00" ? 1 : 0)) % p.guides.length]!;

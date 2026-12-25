@@ -36,7 +36,7 @@ export class DemoCompany extends World {
   constructor(locale: string, today = dayNow(SAMPLE_ZONE)) {
     const day = fridayFor(today);
     const start = momentOn(day, AT, SAMPLE_ZONE);
-    super(memoryRows(locale, moveTo(WRITTEN_FOR, day)), { now: start, zone: SAMPLE_ZONE });
+    super(memoryRows(locale, moveTo(WRITTEN_FOR, day), { earlier: true }), { now: start, zone: SAMPLE_ZONE });
     [this.day, this.opened, this.locale] = [day, start, locale];
     // A row put together column by column is slow to read and to copy; read back from its text it is not.
     for (const list of this.rows.values()) list.splice(0, list.length, ...(JSON.parse(JSON.stringify(list)) as Row[]));

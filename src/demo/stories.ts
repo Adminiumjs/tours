@@ -72,11 +72,15 @@ const chooser = (s: Scene): { booking: Row; off: Row } => {
   const mine = own !== null && [own["departure_id"], own["moving_from_id"]].some((d) => idOf(d) === id(tour));
   return { booking: mine ? own : s.c.bookingOf("Chiara Rossi", tour), off: tour };
 };
+/** Whoever booked a tour first, also after they left it for another day. */
+const firstOn = ({ c }: Scene, tour: Row): Row => c.seek("bookings", (b) => [b["departure_id"], b["moving_from_id"]].some((d) => idOf(d) === id(tour)) && (num(b["paid"]) ?? 0) > 0, "guest on that tour");
 /** A guest of the boat that was called off for the storm; of yesterday's while it is not. */
 const stormy = (s: Scene): { booking: Row; off: Row } => {
   const tour = boat(s);
-  return off(tour) ? { booking: s.c.bookingOf("Maja Lind", tour), off: tour } : { booking: s.c.bookingOf("Ines Falk"), off: yesterday(s) };
+  return off(tour) ? { booking: firstOn(s, tour), off: tour } : { booking: s.c.bookingOf("Ines Falk"), off: yesterday(s) };
 };
+/** The tour whose guests were told: yesterday's, while this one still stands. */
+const told = (s: Scene, tour: Row): Row => (off(tour) ? tour : yesterday(s));
 const refund = (s: Scene, name: string): boolean => {
   const booking = id(s.c.bookingOf(name));
   return made(s, "refunds").some((r) => idOf(r["booking_id"]) === booking);
@@ -91,7 +95,7 @@ export const ROUND: Story = {
       at: (s) => {
         const own = ownBooking(s);
         const tour = own === null ? undefined : tourOf(s, own);
-        return tour === undefined || off(tour) ? staff("jule", "guestlist", id(walk(s))) : staff(leads(s, tour), "guestlist", id(tour));
+        return tour === undefined || off(tour) ? staff(leads(s, walk(s)), "guestlist", id(walk(s))) : staff(leads(s, tour), "guestlist", id(tour));
       },
       done: (s) => made(s, "arrivals").length > 0,
     },
@@ -113,8 +117,8 @@ export const STORIES: readonly Story[] = [
   {
     id: "tick", icon: "circle-check",
     steps: [
-      { at: (s) => staff("jule", "guestlist", id(walk(s))), done: (s) => allHere(s, "Luca Marino") },
-      { at: (s) => staff("jule", "guestlist", id(walk(s))), done: (s) => allHere(s, "Dora Lindqvist") },
+      { at: (s) => staff(leads(s, walk(s)), "guestlist", id(walk(s))), done: (s) => allHere(s, "Luca Marino") },
+      { at: (s) => staff(leads(s, walk(s)), "guestlist", id(walk(s))), done: (s) => allHere(s, "Dora Lindqvist") },
       { at: (s) => staff("ole", "departure", id(walk(s))) },
     ],
   },
@@ -130,7 +134,7 @@ export const STORIES: readonly Story[] = [
     steps: [
       { at: (s) => (few(s)["state"] === "to_decide" ? staff("ole", "decide") : staff("ole", "calloff", id(few(s)))), done: (s) => off(few(s)) },
       { at: (s) => link(chooser(s).booking, "choose"), who: (s) => nameOf(chooser(s).booking), done: (s) => ((x) => chose(x.booking, x.off))(chooser(s)) },
-      { at: (s) => staff("ole", "calloff", id(few(s))) },
+      { at: (s) => staff("ole", "calloff", id(told(s, few(s)))) },
     ],
   },
   {
@@ -138,7 +142,7 @@ export const STORIES: readonly Story[] = [
     steps: [
       { at: ({ c }) => staff("ole", "calloff", `day-${c.day}`), done: (s) => off(boat(s)) },
       { at: (s) => link(stormy(s).booking, "choose"), who: (s) => nameOf(stormy(s).booking), done: (s) => ((x) => chose(x.booking, x.off))(stormy(s)) },
-      { at: (s) => staff("ole", "calloff", id(boat(s))) },
+      { at: (s) => staff("ole", "calloff", id(told(s, boat(s)))) },
     ],
   },
   {
@@ -168,7 +172,7 @@ export const STORIES: readonly Story[] = [
     steps: [
       { at: (s) => staff("frauke", "profit", id(cheese(s))) },
       { at: () => staff("frauke", "profit") },
-      { at: () => staff("frauke", "reports") },
+      { at: ({ c }) => staff("frauke", "reports", telling(c.day)) },
     ],
   },
   {
@@ -183,6 +187,8 @@ export const STORIES: readonly Story[] = [
 function rolls(s: Scene): Row {
   return s.c.seek("departure_parts", (p) => idOf(p["departure_id"]) === id(few(s)) && p["kind"] === "food", "rolls on Sunday");
 }
+/** The month whose figures say something: in its first days that is the one before. */
+const telling = (day: string): string => (Number(day.slice(8)) > 9 ? day : addDays(day, -Number(day.slice(8)))).slice(0, 7);
 function mondayOf(day: string): string {
   return addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7));
 }

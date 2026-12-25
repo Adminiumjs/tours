@@ -116,7 +116,7 @@ function StoryStrip({ story, label }: { story: Story; label: string }) {
         </p>
         <p className="dm-text" role="status">
           {done && opened ? <Icon name="circle-check" size={20} /> : <b className="dm-no">{n + 1}</b>}
-          <span>{done && opened && last ? w("demo.end") : say(n)}{done && opened && story.steps[n]!.done !== undefined && !last ? <b className="dm-done"> {w("demo.done")}</b> : null}</span>
+          <span>{say(n)}{done && opened && story.steps[n]!.done !== undefined && !last ? <b className="dm-done"> {w("demo.done")}</b> : null}</span>
         </p>
       </div>
       <div className="dm-do">

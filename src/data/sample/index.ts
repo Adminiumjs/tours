@@ -16,7 +16,7 @@ import { fillsGap, type Rows } from "../worked.ts";
 import { World } from "../world.ts";
 import { calloffRows } from "./calloff.ts";
 import { companyRows, tour } from "./company.ts";
-import { figuresRows } from "./figures.ts";
+import { earlierRows } from "./figures.ts";
 import { guestRows } from "./guest.ts";
 import { guideRows } from "./guide.ts";
 import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, TODAY } from "./maker.ts";
@@ -37,9 +37,10 @@ const ORDER = [
   "settings", "meeting_points", "vehicles", "suppliers", "programs", "program_texts", "program_prices", "program_parts", "guides", "program_guides", "guide_absences", "departure_slots", "closures", "slot_refusals", "customers", "requests", "departures", "departure_parts", "departure_guides",
   "departure_notes", "resellers", "waitlist", "bookings", "booking_lines", "booking_people", "booking_codes", "arrivals", "payments", "refunds", "reseller_statements", "statement_lines", "broadcasts", "messages",
 ];
-export function sampleRows(): Sample {
+/** `earlier`: with the month before the sample's two weeks. */
+export function sampleRows(earlier = false): Sample {
   const s = new Sample();
-  for (const part of [companyRows, moneyRows, guestRows, officeRows, guideRows, calloffRows, figuresRows]) part(s);
+  for (const part of [companyRows, moneyRows, guestRows, officeRows, guideRows, calloffRows, ...(earlier ? [earlierRows] : [])]) part(s);
   countHeads(s);
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
   return s;
@@ -79,8 +80,8 @@ function inMonth(moment: string, today: string): string {
   return [`${day}${moment.slice(10)}`, moment.length > 10 ? now : today].sort()[0]!;
 }
 /** The rows as a screen reads them: keys as text, moments as instants, a typed text in one language, each day where `on` puts it. */
-export function memoryRows(locale = "en-US", on: DayMove = (day) => day, asFile = false): Rows {
-  const s = sampleRows();
+export function memoryRows(locale = "en-US", on: DayMove = (day) => day, { asFile = false, earlier = false } = {}): Rows {
+  const s = sampleRows(earlier);
   const ids = new Map([...s.tables].flatMap(([, list]) => list.map((r, i) => [r.label, String(i + 1)] as const)));
   const wall = (moment: string, months: boolean) => (months ? inMonth(moment, on(TODAY)) : `${on(moment.slice(0, 10))}${moment.slice(10)}`);
   const instant = (moment: string, months = false) => ((w) => instantIn(w.slice(0, 10), w.slice(11, 16), SAMPLE_ZONE))(wall(moment, months));
@@ -107,7 +108,7 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day, asFile 
   return out;
 }
 /** What the file alone brings: without the link and the codes that only the company in memory has. */
-export const fileWorld = (): World => new World(memoryRows(undefined, undefined, true), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
+export const fileWorld = (): World => new World(memoryRows(undefined, undefined, { asFile: true }), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
 export const sampleWorld = (now = SAMPLE_MOMENT, locale = "en-US"): World => new World(memoryRows(locale), { now, zone: SAMPLE_ZONE });
 
 export interface SampleBundle {
