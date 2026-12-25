@@ -3,7 +3,7 @@
  * added with every sum as the sample says it, an update with nothing changed, and the sample taken away again. Installing is
  * the owner's work, so the owner does it; what each role may do is in the other files.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { fileWorld } from "../data/sample/index.ts";
@@ -157,10 +157,13 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         ok(await owner.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: beside.map(({ key, version }) => ({ key, version })) }));
         const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
         ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX)).map((t) => [t.name.slice(PREFIX.length), t.id]));
+        // The pages ask where they stand.
+        vi.stubGlobal("window", { location: new URL(`${server.base}/apps/${KEY}/staff/`) });
         const load = async () => parseStaffConfig(ok(await owner.get(`/apps/${KEY}/staff/surface-config.json`)));
         port = { ...liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, owner.fetcher()), now: () => clock };
       }, 400_000);
       afterAll(async () => {
+        vi.unstubAllGlobals();
         await server?.stop();
       });
 
@@ -169,13 +172,13 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         expect(port.addOns()).toEqual(expect.arrayContaining(["invoices", "offers"]));
         for (let n = 0; n <= 10; n += 1) {
           await enter(port);
-          await Promise.all([readFirst(port, `/apps/${KEY}/staff/`), readToday(port), readTours(port, monthSpan("2027-06"))]);
+          await Promise.all([readFirst(port), readToday(port), readTours(port, monthSpan("2027-06"))]);
           await server.setClock((clock = NOW + n * 6 * 60_000));
           await new Promise((r) => setTimeout(r, 6_000));
         }
         expect((await rows("settings"))[0]).toMatchObject({ paper_as: null, voucher_as: null });
         // The first steps still ask who the company is.
-        expect(doneIn(await readFirst(port, `/apps/${KEY}/staff/`)).company).toBe(false);
+        expect(doneIn(await readFirst(port)).company).toBe(false);
         await remove();
         const left = await Promise.all(Object.keys(ids).sort().map(async (ref) => [ref, (await rows(ref)).length] as const));
         expect(left.filter(([, n]) => n > 0)).toEqual([]);
