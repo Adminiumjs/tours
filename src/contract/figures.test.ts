@@ -243,7 +243,8 @@ for (const [engine, there] of ENGINES) {
       }
       expect(ids).toHaveLength(starts.length);
       await file("departure_parts", ["departure_id", "title", "kind", "cost_basis", "cost", "state"], ids.flatMap((id) => [[id, "Boat", "transport", "tour", "120.00", "to_ask"], [id, "Rolls", "food", "person", "4.50", "to_ask"]]));
-      await file("bookings", ["program_id", "departure_id", "buyer_name", "email", "language", "seats", "state", "offer_until"], Array.from({ length: ids.length * 10 }, (_, i) => [co.at.harbour["id"], ids[i % ids.length], `Party ${String(i)}`, `p${String(i)}@day-guests.dev`, "en-US", 2, "offered", "2028-06-01T00:00:00Z"]));
+      // Without an address: twenty thousand offers would go out by mail first.
+      await file("bookings", ["program_id", "departure_id", "buyer_name", "language", "seats", "state", "offer_until"], Array.from({ length: ids.length * 10 }, (_, i) => [co.at.harbour["id"], ids[i % ids.length], `Party ${String(i)}`, "en-US", 2, "offered", "2028-06-01T00:00:00Z"]));
       await co.again("owner");
       owner = await portOf(co, "owner");
     }, 3_600_000);
