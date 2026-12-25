@@ -155,6 +155,10 @@
   background: var(--surface);
   border-top: 2px solid var(--fg);
 }
+/* Nobody to call: the company gave no number. */
+.ln .p-foot:empty {
+  display: none;
+}
 @media (max-width: 1199px) {
   .ln .page {
     --pad: 20px;
@@ -250,7 +254,7 @@
     box-shadow: none;
   }
   /* A page with a main act of its own has that at the bottom, and no menu under it. */
-  .ln:has(.p-foot) .tabs {
+  .ln:has(.p-foot:not(:empty)) .tabs {
     display: none;
   }
 }

@@ -179,7 +179,9 @@ describe("a code", () => {
     await press(control(page, /Luca Marino/));
     await press(control(page, "4"));
     expect(counted(page)).toBe("7 of 10");
-    await press(control(page, "Type it"));
+    // No camera works here: the next one is typed at once, in empty boxes, and who was counted is said.
+    expect(textOf(page)).toContain("Luca Marino, 4 of 4 are here. Next one.");
+    expect((page.querySelector("input") as HTMLInputElement).value).toBe("");
     await type(page.querySelector("input"), letters);
     await press(control(page, /Luca Marino/));
     expect(textOf(page)).toContain("All 4 are here already. This adds nobody.");

@@ -98,6 +98,8 @@ export default function Scan({ port, rest }: ScreenProps) {
   const [looking, setLooking] = useState(false);
   const [done, setDone] = useState<{ name: string; n: number; of: number } | null>(null);
   const [typing, setTyping] = useState(false);
+  // Whoever types because no camera works goes on typing, one guest after the other.
+  const [blind, setBlind] = useState(false);
   const [change, setChange] = useState(false);
   const busy = useRef(false);
   useEffect(() => {
@@ -127,6 +129,11 @@ export default function Scan({ port, rest }: ScreenProps) {
   const next = () => {
     camera.touch();
     setAnswer(null);
+    setTyping(blind);
+  };
+  const toCamera = () => {
+    setBlind(false);
+    setDone(null);
     setTyping(false);
   };
   const toList = () => goStaff("guestlist", id);
@@ -177,14 +184,15 @@ export default function Scan({ port, rest }: ScreenProps) {
     return <Panel tone={what.is === "unsure" ? "warn" : "danger"} icon="circle-help" title={t(what.is === "unsure" ? "phone.unsure" : "phone.unknown")} text={t(what.is === "unsure" ? "phone.unsureSub" : "phone.unknownSub")}>{more}<CallDesk /></Panel>;
   };
 
-  if (typing) return <TypeIt list={list.parties} head={head} looking={looking} answer={answer === null ? null : said(answer)} onAsk={(letters) => void ask(letters, true)} onCamera={next} />;
+  const counted = (d: NonNullable<typeof done>) => rich(d.of === 1 ? "phone.nextOne" : "phone.next", { name: <bdi>{d.name}</bdi>, n: d.n, of: d.of });
+  if (typing) return <TypeIt list={list.parties} head={head} looking={looking} answer={answer === null ? null : said(answer)} done={done === null ? null : counted(done)} onAsk={(letters) => void ask(letters, true)} onCamera={toCamera} />;
   if (camera.eye === "blocked" || camera.eye === "none")
     return (
       <GuidePage head={head}>
         <div className="g-msg">
           <h2>{t(camera.eye === "blocked" ? "phone.camOff" : "phone.camNone")}</h2>
           {camera.eye === "blocked" ? <ol className="rule g-todo">{(["phone.cam1", "phone.cam2", "phone.cam3"] as const).map((k, i) => <li key={k}><span className="t" aria-hidden="true">{i + 1}</span><span>{t(k)}</span></li>)}</ol> : <p>{t("phone.camNoneSub")}</p>}
-          <Big icon="keyboard" main onPress={() => setTyping(true)}>{t("phone.type")}</Big>
+          <Big icon="keyboard" main onPress={() => { setBlind(true); setTyping(true); }}>{t("phone.type")}</Big>
           <p>{t("phone.camElse")}</p>
           <Big icon="camera" onPress={camera.again}>{t("common.tryAgain")}</Big>
           <Big icon="list" onPress={toList}>{t("phone.toList")}</Big>
@@ -201,7 +209,7 @@ export default function Scan({ port, rest }: ScreenProps) {
           <div className="grow">
             <p role="status" className={classes("g-hint", done !== null && "good")}>
               {done !== null ? <Icon name="circle-check" size={26} /> : null}
-              <span>{looking ? t("phone.looking") : done !== null ? rich(done.of === 1 ? "phone.nextOne" : "phone.next", { name: <bdi>{done.name}</bdi>, n: done.n, of: done.of }) : t(resting ? "phone.rests" : camera.eye === "starting" ? "phone.starting" : "phone.hold")}</span>
+              <span>{looking ? t("phone.looking") : done !== null ? counted(done) : t(resting ? "phone.rests" : camera.eye === "starting" ? "phone.starting" : "phone.hold")}</span>
             </p>
             <div className="g-two">
               {camera.lamp === null ? null : <Big icon={camera.lamp ? "flashlight" : "flashlight-off"} on={camera.lamp} onPress={() => void camera.light()}>{t(camera.lamp ? "phone.lightOn" : "phone.light")}</Big>}
@@ -253,17 +261,25 @@ function Found({ party, here, tour, locale, onPick, onClose }: { party: Party; h
 }
 
 /** For a broken screen or a camera that is off: the letters under every code. Four of them tell the parties of a tour apart. */
-function TypeIt({ list, head, looking, answer, onAsk, onCamera }: { list: readonly Party[]; head: ReactNode; looking: boolean; answer: ReactNode; onAsk: (letters: string) => void; onCamera: () => void }) {
+function TypeIt({ list, head, looking, answer, done, onAsk, onCamera }: { list: readonly Party[]; head: ReactNode; looking: boolean; answer: ReactNode; /** Who was counted in just now. */ done: ReactNode; onAsk: (letters: string) => void; onCamera: () => void }) {
   const { t } = useI18n();
   const [typed, setTyped] = useState("");
   const letters = lettersOf(typed);
   const fits = partiesBy(list, letters);
-  const box = useFocus<HTMLInputElement>();
+  const box = useRef<HTMLInputElement>(null);
+  const asked = answer !== null;
+  // Each code begins with empty boxes.
+  useEffect(() => {
+    if (asked) return;
+    setTyped("");
+    box.current?.focus({ preventScroll: true });
+  }, [asked]);
   const shown = fits.length <= 4 || letters.length >= FOUR ? fits : [];
   if (answer !== null) return <GuidePage head={head} className="g-scan typed">{answer}</GuidePage>;
   return (
     <GuidePage head={head} foot={<Big icon="scan-line" onPress={onCamera}>{t("phone.camera")}</Big>}>
       <div className="g-msg">
+        {done === null ? null : <p role="status" className="g-hint good"><Icon name="circle-check" size={26} /><span>{done}</span></p>}
         <h2>{t("phone.typeTitle")}</h2>
         <p id="g-letters">{t("phone.typeSub")}</p>
         <div className="g-four">
