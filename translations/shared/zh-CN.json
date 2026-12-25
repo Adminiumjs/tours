@@ -1,7 +1,7 @@
 {
   "app.name": "行程",
   "nav.today": "今天",
-  "nav.week": "本周",
+  "nav.week": "周历",
   "nav.departure": "场次",
   "nav.weekly": "每周场次",
   "nav.bookings": "预订",
