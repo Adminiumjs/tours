@@ -64,7 +64,9 @@
   .ln .m-rows > li,
   .ln .m-rows.two > li { grid-template-columns: minmax(0, 1fr) auto; }
   .ln .m-rows > li > :nth-child(3) { grid-column: 1 / -1; justify-self: stretch; }
-  .ln .m-rows > li > .chip:nth-child(3) { justify-self: start; }
+  .ln .m-rows > li > .chip:nth-child(3),
+  .ln .m-rows > li > .btn.q:nth-child(3) { justify-self: start; }
+  .ln .m-rows > li > .btn.q:nth-child(3) { padding-inline-start: 0; }
   .ln .m-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ln .m-filter > :last-child { grid-column: 1 / -1; }
   .ln .m-came a { grid-template-columns: auto minmax(0, 1fr) auto; }

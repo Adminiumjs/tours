@@ -107,8 +107,10 @@ export default function Desk({ port, rest }: ScreenProps) {
   // One start that day needs no press; of several the first that has room.
   useEffect(() => {
     if (tour === null && tours.length > 0 && data !== null && done === null) {
-      const open = tours.filter((x) => saleTime(x, port.now()) === "open" && roomOf(x, data.kept).free > 0);
-      if (open[0] !== undefined) desk.set((s) => ({ typed: { ...s.typed, day, tour: String(open[0]!["id"]) } }));
+      const room = tours.filter((x) => roomOf(x, data.kept).free > 0);
+      // None left to book by link: the one about to start, for whoever stands at the till.
+      const next = room.find((x) => saleTime(x, port.now()) === "open") ?? room.find((x) => saleTime(x, port.now()) === "closed");
+      if (next !== undefined) desk.set((s) => ({ typed: { ...s.typed, day, tour: String(next["id"]) } }));
     }
   }, [tour, tours, data, done, day, port]);
 
