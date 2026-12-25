@@ -17,6 +17,8 @@ describe.skipIf(why !== null)("a boat is called off", () => {
   };
 
   it("the office sees who is told and what could go back, and calls it off", async () => {
+    await staff("owner");
+    await co.until(async () => ((await co.rows("settings"))[0]!["voucher_as"] === null ? undefined : true), "the name to be handed over", 30_000, 500);
     const boat = await co.departure(26, { guide_id: co.at.jule["id"] });
     await co.departure(98);
     for (const buyer_name of PARTIES) parties.push(await co.guestBooked(boat, { adults: 2, more: { buyer_name } }));
@@ -60,6 +62,8 @@ describe.skipIf(why !== null)("a boat is called off", () => {
     await reaches(1, "voucher");
     const mail = await co.until(async () => (await co.mails(parties[1]!.email)).find((m) => /GC-/.test(m.text)), "the voucher", 200_000, 1_000);
     expect(mail.text).toContain("€76.00");
+    // The add-on that sends it has the company's name from the settings here, since the owner was in.
+    expect(mail.text).toContain(String((await co.rows("settings"))[0]!["name"]));
   });
 
   it("one wants the money back, and the office sends it once", async () => {
