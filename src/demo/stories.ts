@@ -119,7 +119,7 @@ export const STORIES: readonly Story[] = [
     steps: [
       { at: (s) => staff(leads(s, walk(s)), "guestlist", id(walk(s))), done: (s) => allHere(s, "Luca Marino") },
       { at: (s) => staff(leads(s, walk(s)), "guestlist", id(walk(s))), done: (s) => allHere(s, "Dora Lindqvist") },
-      { at: (s) => staff("ole", "departure", id(walk(s))) },
+      { at: (s) => staff("ole", "guestlist", id(walk(s))) },
     ],
   },
   {

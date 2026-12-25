@@ -40,6 +40,10 @@ export class DemoCompany extends World {
     [this.day, this.opened, this.locale] = [day, start, locale];
     // A row put together column by column is slow to read and to copy; read back from its text it is not.
     for (const list of this.rows.values()) list.splice(0, list.length, ...(JSON.parse(JSON.stringify(list)) as Row[]));
+    // Who came was counted by who led them: the office reads it beside each party.
+    const leads = new Map(this.rows.get("departures")!.map((d) => [String(d["id"]), idOf(d["guide_id"])]));
+    const names = new Map(this.rows.get("guides")!.map((g) => [String(g["id"]), String(g["name"])]));
+    for (const a of this.rows.get("arrivals")!) a["made_by"] ??= names.get(String(leads.get(String(idOf(a["departure_id"]))))) ?? null;
     this.post = new Post(this.rows, () => this.now());
   }
   /** The clock runs, and stands still before the first tour of the day leaves: a page left open overnight is where it was. */
