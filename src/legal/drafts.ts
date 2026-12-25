@@ -1,8 +1,12 @@
 /**
- * DRAFTS OF THE LEGAL TEXTS A COMPANY HAS TO WRITE. NOT LEGAL ADVICE. The owner copies one into
- * Admin, Legal texts, changes it to what the company really does, and has it read before it is published. The app never
+ * DRAFTS OF THE LEGAL TEXTS A COMPANY HAS TO WRITE. NOT LEGAL ADVICE, AND CHECKED BY NOBODY: each says so in its first line.
+ * The owner copies one into Admin, Legal texts, changes it to what the company really does, and has it read before it is published. The app never
  * publishes one, and no guest sees one. `{hole}` is filled from the company's settings; a bracket `[…]` is for the owner.
  */
+import { ARABIC } from "./drafts/ar.ts";
+import { SIMPLIFIED_CHINESE } from "./drafts/zh-cn.ts";
+import { TRADITIONAL_CHINESE } from "./drafts/zh-tw.ts";
+
 export type DraftKind = "legal_notice" | "privacy" | "terms" | "accessibility";
 export interface Draft {
   kind: DraftKind;
@@ -10,4 +14,9 @@ export interface Draft {
   language: string;
   body: string;
 }
-export const DRAFTS: readonly Draft[] = [];
+/** `{company}`, `{address}`, `{phone}` and `{email}` are the only holes. One line a language, one file each in `drafts/`. */
+export const DRAFTS: readonly Draft[] = [
+  ...ARABIC,
+  ...SIMPLIFIED_CHINESE,
+  ...TRADITIONAL_CHINESE,
+];
