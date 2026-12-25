@@ -169,13 +169,13 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         expect(port.addOns()).toEqual(expect.arrayContaining(["invoices", "offers"]));
         for (let n = 0; n <= 10; n += 1) {
           await enter(port);
-          await Promise.all([readFirst(port), readToday(port), readTours(port, monthSpan("2027-06"))]);
+          await Promise.all([readFirst(port, `/apps/${KEY}/staff/`), readToday(port), readTours(port, monthSpan("2027-06"))]);
           await server.setClock((clock = NOW + n * 6 * 60_000));
           await new Promise((r) => setTimeout(r, 6_000));
         }
         expect((await rows("settings"))[0]).toMatchObject({ paper_as: null, voucher_as: null });
         // The first steps still ask who the company is.
-        expect(doneIn(await readFirst(port)).company).toBe(false);
+        expect(doneIn(await readFirst(port, `/apps/${KEY}/staff/`)).company).toBe(false);
         await remove();
         const left = await Promise.all(Object.keys(ids).sort().map(async (ref) => [ref, (await rows(ref)).length] as const));
         expect(left.filter(([, n]) => n > 0)).toEqual([]);

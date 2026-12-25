@@ -7,7 +7,7 @@ export const MADE_UP = {
 } as const;
 const SAID = Object.entries(MADE_UP);
 
-/** Nobody has typed their own company over it yet. */
-export const isMadeUp = (company: Row): boolean => company["name"] === MADE_UP.name && (["street", "email", "tax_id"] as const).some((c) => company[c] === MADE_UP[c]);
+/** Nobody has typed their own company over it yet: the name, and an address or a mail that nobody has. */
+export const isMadeUp = (company: Row): boolean => company["name"] === MADE_UP.name && (["street", "email"] as const).some((c) => company[c] === MADE_UP[c]);
 /** What the made-up company says and nobody has typed over, emptied: an address, a tax number, an account. */
 export const emptied = (company: Row): Row => (!isMadeUp(company) ? {} : Object.fromEntries(SAID.filter(([c, v]) => company[c] === v).map(([c]) => [c, null])));

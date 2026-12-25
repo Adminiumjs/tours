@@ -436,5 +436,6 @@
   "pays.paperOld": "Le nom et l’adresse de l’entreprise ne sont pas encore arrivés sur les factures.",
   "pays.paperOwner": "La direction le saisit à cet endroit.",
   "pays.toCompany": "Ouvrir les réglages de l’entreprise",
-  "req.onlyTransfer": "Paiement par virement : personne ne peut encore payer en ligne."
+  "req.onlyTransfer": "Paiement par virement : personne ne peut encore payer en ligne.",
+  "pays.paperSample": "C’est encore l’entreprise fictive de l’exemple, il n’y a donc pas de factures. Elles commencent avec votre propre entreprise."
 }

@@ -454,5 +454,6 @@
   "pays.paperOld": "Název a adresa firmy se zatím nedostaly na faktury.",
   "pays.paperOwner": "Vyplní to tam majitel.",
   "pays.toCompany": "Otevřít nastavení firmy",
-  "req.onlyTransfer": "Zaplatí převodem: online zatím nikdo platit nemůže."
+  "req.onlyTransfer": "Zaplatí převodem: online zatím nikdo platit nemůže.",
+  "pays.paperSample": "Tohle je pořád smyšlená firma z ukázky, takže faktury nejsou. Začnou s vaší vlastní firmou."
 }

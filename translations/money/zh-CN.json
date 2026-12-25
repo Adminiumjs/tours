@@ -382,5 +382,6 @@
   "pays.paperOld": "公司名称和地址尚未同步到发票。",
   "pays.paperOwner": "请由老板在设置中填写。",
   "pays.toCompany": "打开公司设置",
-  "req.onlyTransfer": "对方以转账付款：目前还不能在线付款。"
+  "req.onlyTransfer": "对方以转账付款：目前还不能在线付款。",
+  "pays.paperSample": "这还是示例里的虚构公司，所以没有发票。填入自己的公司后才会有。"
 }

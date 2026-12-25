@@ -66,9 +66,9 @@ export async function switchPaying(port: StaffPort): Promise<void> {
 /** Takes the made-up rows out again; what somebody changed in them stays. */
 export const removeSample = (port: StaffPort): Promise<unknown> => port.call("POST", `/api/v1/apps/${APP}/sample-data/remove`, { keepChanged: true });
 
-export async function readFirst(port: StaffPort): Promise<First> {
+export async function readFirst(port: StaffPort, pathname?: string): Promise<First> {
   const [company, all, page, paying, money, mails, texts, sample] = await Promise.all([
-    readSettings(port), port.rows("programs", { where: [{ column: "state", op: "neq", value: "ended" }], order: "id.asc" }), port.customerPage(), readPaying(port), port.money(), port.mails(), port.published(), readSample(port),
+    readSettings(port), port.rows("programs", { where: [{ column: "state", op: "neq", value: "ended" }], order: "id.asc" }), port.customerPage(), readPaying(port, pathname), port.money(), port.mails(), port.published(), readSample(port),
   ]);
   // The made-up company is nobody's "Who you are": what is still its own is asked for, the country too.
   const settings = company === null || port.source === "sample" ? company : { ...company, ...emptied(company), ...(isMadeUp(company) ? { country: null } : {}) };

@@ -14,6 +14,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { drawInvoice } from "../../staff/ports/money.ts";
+import { isMadeUp } from "../../data/sample/made-up.ts";
 import { lackingOnPaper, paperReady } from "../../staff/ports/paper.ts";
 import { partsOwed, PAYING } from "../../staff/ports/owed.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
@@ -113,12 +114,13 @@ export function Invoice({ port, booking }: { port: StaffPort; booking: Row }) {
   const code = refusalOf(saving.error);
   const company = useStaff((s) => s.company);
   const lacking = lackingOnPaper(company);
+  const madeUp = isMadeUp(company);
   const owner = port.me().can("settings", "update");
   // Without who sends it, it is no invoice.
   if (port.source === "live" && (lacking.length > 0 || !paperReady(company)))
     return (
       <p className="mut m-all">
-        {lacking.length > 0 ? t("pays.paperLacks", { what: list(lacking.map((c) => t(`set.f.${c}`))) }) : t("pays.paperOld")}{" "}
+        {madeUp ? t("pays.paperSample") : lacking.length > 0 ? t("pays.paperLacks", { what: list(lacking.map((c) => t(`set.f.${c}`))) }) : t("pays.paperOld")}{" "}
         {owner ? <Go className="o-link" href={hrefOf("settings", "company")} onGo={() => goStaff("settings", "company")}>{t("pays.toCompany")}</Go> : t("pays.paperOwner")}
       </p>
     );

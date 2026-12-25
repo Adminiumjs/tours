@@ -436,5 +436,6 @@
   "pays.paperOld": "Name und Adresse der Firma sind noch nicht bei den Rechnungen angekommen.",
   "pays.paperOwner": "Das trägt der Inhaber dort ein.",
   "pays.toCompany": "Einstellungen der Firma öffnen",
-  "req.onlyTransfer": "Sie bezahlen per Überweisung: Online kann noch niemand bezahlen."
+  "req.onlyTransfer": "Sie bezahlen per Überweisung: Online kann noch niemand bezahlen.",
+  "pays.paperSample": "Das ist noch die erfundene Firma aus dem Beispiel, deshalb gibt es keine Rechnungen. Sie beginnen mit der eigenen Firma."
 }

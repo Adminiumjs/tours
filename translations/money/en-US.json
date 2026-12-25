@@ -436,5 +436,6 @@
   "pays.paperOld": "The company's name and address have not reached the invoices yet.",
   "pays.paperOwner": "The owner enters it there.",
   "pays.toCompany": "Open the company's settings",
-  "req.onlyTransfer": "They pay by transfer: nobody can pay online yet."
+  "req.onlyTransfer": "They pay by transfer: nobody can pay online yet.",
+  "pays.paperSample": "This is still the made-up company of the sample, so there are no invoices. They start with your own company."
 }

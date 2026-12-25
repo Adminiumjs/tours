@@ -436,5 +436,6 @@
   "pays.paperOld": "Firmaets navn og adresse er ikke nået frem til fakturaerne endnu.",
   "pays.paperOwner": "Det skriver ejeren der.",
   "pays.toCompany": "Åbn firmaets indstillinger",
-  "req.onlyTransfer": "De betaler med overførsel: Ingen kan betale online endnu."
+  "req.onlyTransfer": "De betaler med overførsel: Ingen kan betale online endnu.",
+  "pays.paperSample": "Det her er stadig det opdigtede firma fra eksemplet, så der er ingen fakturaer. De begynder med jeres eget firma."
 }
