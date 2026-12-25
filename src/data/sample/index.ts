@@ -106,15 +106,12 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day, { asFil
       return asFile ? made : Object.assign(made, IN_MEMORY[label]);
     }));
   }
+  if (!asFile) drawInto(out);
   return out;
 }
 /** What the file alone brings: without the link and the codes that only the company in memory has. */
 export const fileWorld = (): World => new World(memoryRows(undefined, undefined, { asFile: true }), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
-export const sampleWorld = (now = SAMPLE_MOMENT, locale = "en-US"): World => {
-  const rows = memoryRows(locale);
-  drawInto(rows);
-  return new World(rows, { now, zone: SAMPLE_ZONE });
-};
+export const sampleWorld = (now = SAMPLE_MOMENT, locale = "en-US"): World => new World(memoryRows(locale), { now, zone: SAMPLE_ZONE });
 
 export interface SampleBundle {
   format: typeof SAMPLE_FORMAT;

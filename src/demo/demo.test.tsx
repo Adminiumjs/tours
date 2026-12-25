@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { memoryRows } from "../data/sample/index.ts";
 import { idOf, num, str, yes, type Row } from "../data/rows.ts";
 import { TEAM } from "../data/sample/team.ts";
 import { addDays, dayIn, timeIn } from "../i18n/format.ts";
@@ -45,6 +46,10 @@ afterEach(async () => {
 });
 
 describe("its days", () => {
+  it("has a drawing for every tour and every meeting point, in each language", () => {
+    for (const tag of ["en-US", "de-DE", "ar-EG", "zh-TW"])
+      for (const table of ["programs", "meeting_points"]) for (const row of memoryRows(tag, undefined, { earlier: true }).get(table)!) expect(typeof row["photo"], `${tag} ${String(row["name"])}`).toBe("string");
+  });
   it("plays on the Friday to come, away from Christmas and the new year, whichever day it is opened", () => {
     for (let day = "2026-12-01", i = 0; i < 1500; i += 1, day = addDays(day, 1)) {
       const friday = fridayFor(day);
