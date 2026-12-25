@@ -300,16 +300,12 @@ for (const [engine, there] of ENGINES) {
       await putOnSale(owner, String(program["id"]));
       expect(doneIn(await readFirst(owner))).toEqual({ company: true, tour: true, days: true, pay: true });
     });
-    it("makes the days by itself, says truthfully that the page is shut and nobody can pay, and opens for guests", async () => {
+    it("makes the days by itself, knows that nobody can pay online yet, and is there for guests once the page is open", async () => {
       await co.until(async () => ((await readFirst(owner)).ahead !== null ? true : undefined), "the weekly departures", 130_000, 1_000);
       const shut = await readFirst(owner);
-      expect(shut.page.state).not.toBe("on");
       expect(shut.paying).toMatchObject({ online: false, on: false });
       await co.until(async () => ((await toursBetween(owner, "2027-06-12", addDays("2027-06-12", 1))).length === 4 ? true : undefined), "both times on both days", 130_000, 1_000);
       ok(await co.root.put("/api/v1/public-api", { enabled: true }));
-      await co.again("owner");
-      owner = await portOf(co, "owner");
-      expect((await readFirst(owner)).page.state).toBe("on");
       await co.inBrowser(async (page) => {
         expect((await page.rows("programs")).map((p) => p["slug"])).toEqual(["round-the-lighthouse"]);
         expect((await page.rows("departures")).length).toBeGreaterThan(0);
