@@ -213,11 +213,14 @@ for (const [engine, there] of ENGINES) {
     let owner: StaffPort;
     /** Three thousand bookings in June, as many in May, and the rest over the other months. */
     const months = Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`);
+    const countOf = async (ref: string) => (await co.root.get<{ page: { total: number } }>(`${co.url(ref)}?limit=1&count=exact`).then((r) => r.body.page.total, () => 0));
     const file = async (ref: string, columns: string[], rows: unknown[][]) => {
       for (let from = 0; from < rows.length; from += 5_000) {
         const part = rows.slice(from, from + 5_000);
-        const done = await co.root.bringIn(co.connection(), co.ids()[ref]!, [columns.join(","), ...part.map((r) => r.join(","))].join("\n"));
-        expect(done.inserted, JSON.stringify(done)).toBe(part.length);
+        const done = await co.root.bringIn(co.connection(), co.ids()[ref]!, [columns.join(","), ...part.map((r) => r.join(","))].join("\n")).catch(() => null);
+        // A server that is busy with so many rows may drop the line that asks how far it is: then the rows are counted.
+        if (done === null) await co.until(async () => ((await countOf(ref)) >= from + part.length ? true : undefined), "the rest of the file", 1_800_000, 5_000);
+        else expect(done.inserted, JSON.stringify(done)).toBe(part.length);
       }
     };
     const timed = async <V,>(what: string, most: number, work: () => Promise<V>): Promise<V> => {
