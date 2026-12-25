@@ -1,1 +1,23 @@
-{}
+{
+  "demo.note": "Et opdigtet firma i Kiel, der fører endagsture. Intet her bliver sendt eller gemt.",
+  "demo.persona.guest": "Gæst",
+  "demo.persona.guide": "Guide",
+  "demo.persona.office": "Kontor",
+  "demo.persona.money": "Bogholderi",
+  "demo.persona.guest.who": "Booker en tur på firmaets side",
+  "demo.persona.guide.who": "Jule Harms fører turen. Hun ser ingen priser og ingen adresser",
+  "demo.persona.office.who": "Ole Brandt planlægger turene og beslutter",
+  "demo.persona.money.who": "Frauke Lorenzen holder styr på tallene",
+  "demo.screen.tours": "Turene",
+  "demo.screen.mytours": "Mine ture",
+  "demo.screen.today": "I dag",
+  "demo.screen.decide": "Skal afgøres",
+  "demo.screen.week": "Ugen",
+  "demo.screen.profit": "Overskud",
+  "demo.book.title": "Book fjordturen",
+  "demo.tick.title": "Kryds et selskab af på guidens telefon",
+  "demo.few.title": "Seks af otte: aflys",
+  "demo.choose.title": "Vælg en anden dag",
+  "demo.cheese.title": "Hvad der blev tilbage af sidste fredags osteaften",
+  "demo.again": "Begynd forfra"
+}

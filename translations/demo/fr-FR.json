@@ -1,1 +1,23 @@
-{}
+{
+  "demo.note": "Une entreprise inventée à Kiel, qui organise des sorties à la journée. Rien n’est envoyé ni conservé ici.",
+  "demo.persona.guest": "Client",
+  "demo.persona.guide": "Guide",
+  "demo.persona.office": "Bureau",
+  "demo.persona.money": "Comptabilité",
+  "demo.persona.guest.who": "Réserve une sortie sur la page de l’entreprise",
+  "demo.persona.guide.who": "Jule Harms guide. Elle ne voit ni prix ni adresses",
+  "demo.persona.office.who": "Ole Brandt planifie les sorties et décide",
+  "demo.persona.money.who": "Frauke Lorenzen tient les chiffres",
+  "demo.screen.tours": "Les sorties",
+  "demo.screen.mytours": "Mes sorties",
+  "demo.screen.today": "Aujourd’hui",
+  "demo.screen.decide": "À décider",
+  "demo.screen.week": "La semaine",
+  "demo.screen.profit": "Résultat",
+  "demo.book.title": "Réserver la sortie dans le fjord",
+  "demo.tick.title": "Pointer un groupe sur le téléphone du guide",
+  "demo.few.title": "Six sur huit : annuler",
+  "demo.choose.title": "Choisir un autre jour",
+  "demo.cheese.title": "Ce que la soirée fromage de vendredi dernier a laissé",
+  "demo.again": "Recommencer"
+}
