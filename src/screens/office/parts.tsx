@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from "react";
 
 import "./office.css";
 
-import { classes, Icon, IconBtn, Btn, type Choice } from "../../components/ui.tsx";
+import { classes, Icon, IconBtn, Btn, useInSight, type Choice } from "../../components/ui.tsx";
 import { Amount, Day, Time } from "../../components/tour.tsx";
 import type { Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -32,8 +32,9 @@ export function Pills<V extends string>({ label, list, value, onPick, hidden = f
   );
 }
 export function Tabs<V extends string>({ label, list, value, onPick }: { label: string; list: readonly { value: V; label: string }[]; value: V; onPick: (v: V) => void }) {
+  const row = useInSight(value);
   return (
-    <nav className="o-tabs" aria-label={label}>
+    <nav className="o-tabs" aria-label={label} ref={row}>
       {list.map((x) => <button key={x.value} type="button" aria-current={x.value === value ? "page" : undefined} onClick={() => onPick(x.value)}>{x.label}</button>)}
     </nav>
   );

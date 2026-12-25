@@ -90,3 +90,8 @@
 .ln .c-cols > .o-sect > .o-h, .ln .c-cols .c-stack > .o-sect:first-child > .o-h { min-height: 49px; }
 @media (max-width: 700px) { .ln .c-was { grid-template-columns: minmax(0, 1fr); } }
 .ln .c-words { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 379px) {
+  .ln .c-entry { grid-template-columns: 26px minmax(0, 1fr); }
+  .ln .c-entry > :is(.good, .mut, .chip) { grid-column: 2; justify-self: start; }
+  .ln .c-fields > :last-child { grid-column: 1 / -1; }
+}

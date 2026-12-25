@@ -7,7 +7,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { DepRow, StateChip } from "../../components/tour.tsx";
 import { Btn, Field, Go, Icon, SelectField } from "../../components/ui.tsx";
 import { groupBy, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { addDays, instantIn, weekdayText } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -86,12 +86,12 @@ export function ProgramDays({ port, page }: { port: StaffPort; page: ProgramPage
     <>
       <Sect title={t("programs.weekly")} right={may ? <Btn className="pill" icon="plus" onClick={() => goStaff("weekly", `new-${id}`)}>{t("week.new")}</Btn> : undefined}>
         {lines.length === 0 ? <p className="o-none">{t("programs.noWeeklySub")}</p> : (
-          <ul className="o-lines">{lines.map((l) => <li key={l.key}><Go className="o-line" href={hrefOf("weekly", l.id)} onGo={() => goStaff("weekly", l.id)}><b className="t o-17">{l.starts}</b><span className="grow"><b>{l.days}</b><br /><span className="mut">{l.guide === "" ? t("weekly.noGuide") : l.guide}, {l.span}</span></span><Icon name="chevron-right" size={20} /></Go></li>)}</ul>
+          <ul className="o-lines">{lines.map((l) => <li key={l.key}><Go className="o-line" href={hrefOf("weekly", l.id)} onGo={() => goStaff("weekly", l.id)}><b className="t o-17">{l.starts}</b><span className="grow"><b>{l.days}</b><br /><span className="mut">{l.guide === "" ? t("weekly.noGuide") : l.guide}<Comma />{l.span}</span></span><Icon name="chevron-right" size={20} /></Go></li>)}</ul>
         )}
       </Sect>
       <Sect title={t("programs.next")} right={may ? <Btn className="pill" icon="calendar-plus" onClick={() => setOne(true)}>{t("programs.oneDay")}</Btn> : undefined}>
         {next.length === 0 ? <p className="o-none">{t("programs.noNext")}</p> : (
-          <ul className="o-deps">{next.slice(0, 12).map((x) => <li key={String(x["id"])}><Go className="o-go" href={hrefOf("departure", String(x["id"]))} onGo={() => goStaff("departure", String(x["id"]))}><DepRow starts={String(x["starts_at"])} title={<Day>{f.day(String(x["starts_at"]))}</Day>} chip={<StateChip of="departures" state={String(x["state"])} />}>{firstName(nameOf(guides, x["guide_id"])) || t("plan.noGuideSmall")}, {t("office.nOf", { n: num(x["booked"]) ?? 0, of: num(x["places"]) ?? 0 })}</DepRow></Go></li>)}</ul>
+          <ul className="o-deps">{next.slice(0, 12).map((x) => <li key={String(x["id"])}><Go className="o-go" href={hrefOf("departure", String(x["id"]))} onGo={() => goStaff("departure", String(x["id"]))}><DepRow starts={String(x["starts_at"])} title={<Day>{f.day(String(x["starts_at"]))}</Day>} chip={<StateChip of="departures" state={String(x["state"])} />}>{firstName(nameOf(guides, x["guide_id"])) || t("plan.noGuideSmall")}<Comma />{t("office.nOf", { n: num(x["booked"]) ?? 0, of: num(x["places"]) ?? 0 })}</DepRow></Go></li>)}</ul>
         )}
         {next.length > 12 ? <p className="mut">{t("programs.andMore", { n: next.length - 12 })}</p> : null}
       </Sect>

@@ -88,10 +88,16 @@
   "g.trip.where": "Wo wir uns treffen",
   "g.trip.who": "Wer mitkommen kann",
   "g.trip.everyone": "Alle können mitkommen.",
-  "g.trip.fromAge": "Alle ab {n} Jahren.",
+  "g.trip.fromAge": {
+    "one": "Alle ab einem Jahr.",
+    "other": "Alle ab {n} Jahren."
+  },
   "g.trip.noChildAlone": "Kinder nicht allein: Zu jeder Gruppe gehört ein Erwachsener.",
   "g.trip.weather": "Das Wetter",
-  "g.trip.least": "Mindestens {n} Gäste.",
+  "g.trip.least": {
+    "one": "Mindestens ein Gast.",
+    "other": "Mindestens {n} Gäste."
+  },
   "g.trip.decided": {
     "one": "Wir entscheiden {n} Stunde vorher.",
     "other": "Wir entscheiden {n} Stunden vorher."
@@ -111,10 +117,10 @@
   "g.trip.shareKept": "wir behalten {n} % ein",
   "g.trip.alone": "Lieber nur Ihre Gruppe?",
   "g.tell.done": "Sie stehen auf der Liste",
-  "g.tell.doneSub": "Wir schreiben Ihnen einmal, wenn Plätze frei werden. Wer zuerst bucht, hat sie.",
-  "g.tell.what": "{tour}, {d}. Wir schreiben Ihnen, wenn Plätze frei werden. Es ist nichts gebucht und nichts reserviert.",
+  "g.tell.doneSub": "Werden Plätze frei, können wir Ihnen per E-Mail ein Angebot schicken. Es hält die Plätze bis zu der Zeit für Sie frei, die darin steht. Bis dahin ist nichts reserviert.",
+  "g.tell.what": "{tour}, {d}. Werden Plätze frei, können wir Ihnen ein Angebot schicken. Es ist nichts gebucht und nichts reserviert.",
   "g.tell.places": "Plätze",
-  "g.tell.once": "Wir nutzen diese Adresse nur für diese eine E-Mail.",
+  "g.tell.once": "Wir nutzen diese Adresse nur für diese Liste.",
   "g.tell.often": "Diese Adresse steht heute schon oft genug auf unseren Listen. Versuchen Sie es morgen wieder oder rufen Sie uns an.",
   "g.book.gone": "Dieser Tag ist nicht mehr buchbar",
   "g.book.goneSub": "Die Tour wurde aus dem Plan genommen oder hat schon begonnen.",
@@ -262,7 +268,7 @@
   "g.bank.inMail": "Die Kontodaten stehen in der E-Mail, die wir Ihnen geschickt haben.",
   "g.act.move": "Anderen Tag nehmen",
   "g.act.moveFree": "kostenlos bis {a}",
-  "g.act.moveLonger": "kostenlos bis {a}: Das Büro hat es Ihnen erlaubt",
+  "g.act.moveLonger": "kostenlos bis {a}: Das haben wir Ihnen erlaubt",
   "g.act.moveLate": "Nicht mehr: Kostenlos ging es bis {a}.",
   "g.act.moveNever": "Bei dieser Buchung nicht. Rufen Sie uns an.",
   "g.act.cancelAll": "jetzt: {m} zurück",
@@ -371,8 +377,11 @@
   },
   "g.offer.until": "Gilt bis {d}.",
   "g.offer.in": "Was enthalten ist",
-  "g.offer.changed": "Das Büro hat dieses Angebot geändert.",
-  "g.offer.was": "Vorher waren es {a} für bis zu {n} Personen.",
+  "g.offer.changed": "Wir haben dieses Angebot geändert.",
+  "g.offer.was": {
+    "one": "Vorher waren es {a} für eine Person.",
+    "other": "Vorher waren es {a} für bis zu {n} Personen."
+  },
   "g.offer.transfer": "Lieber per Überweisung bezahlen",
   "g.offer.payUs": "Fragen Sie uns, wie Sie bezahlen können.",
   "g.offer.hold": "Wir halten die Tour bis {d} für Sie frei.",
@@ -393,7 +402,7 @@
     "one": "Vorher waren es {a} für {n} Person.",
     "other": "Vorher waren es {a} für {n} Personen."
   },
-  "g.place.changed": "Das Büro hat diese Buchung geändert.",
+  "g.place.changed": "Wir haben diese Buchung geändert.",
   "g.place.hold": "Ihre Plätze bleiben bis {d} reserviert.",
   "g.place.paid": "Ihre {m} sind angekommen. Ihre Plätze sind gebucht.",
   "g.place.askAgain": "Melden Sie sich, dann sehen wir nach, ob noch Platz ist.",
@@ -452,9 +461,9 @@
   "g.data.keep": "So lassen, wie es ist",
   "g.data.notNow": "Das geht nicht, solange noch eine Buchung offen ist.",
   "g.wait.on": "Sie stehen auf der Warteliste",
-  "g.wait.onSub": "Wir schreiben Ihnen, wenn Plätze frei werden. Wer zuerst bucht, hat sie.",
-  "g.wait.free": "Es sind Plätze frei geworden",
-  "g.wait.freeSub": "Sie sind nicht reserviert: Wer zuerst bucht, hat sie.",
+  "g.wait.onSub": "Werden Plätze frei, können wir Ihnen per E-Mail ein Angebot schicken. Es hält die Plätze bis zu der Zeit für Sie frei, die darin steht. Bis dahin ist nichts reserviert.",
+  "g.wait.free": "Wir halten Plätze für Sie frei",
+  "g.wait.freeSub": "Unser Angebot steht in der E-Mail, die wir Ihnen geschickt haben. Bezahlen Sie bis zu der Zeit, die darin steht, dann sind Sie gebucht. Danach können andere die Plätze nehmen.",
   "g.wait.left": "Sie stehen nicht mehr auf der Liste",
   "g.wait.leftSub": "Zu dieser Tour schreiben wir Ihnen nicht mehr.",
   "g.wait.over": "Diese Liste ist geschlossen",

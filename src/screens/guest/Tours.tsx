@@ -9,7 +9,7 @@ import { Btn, classes, Go, Icon, IconBtn } from "../../components/ui.tsx";
 import type { PublicPort } from "../../data/public/port.ts";
 import { readDepartures, readNext, readShelf, type Departure, type Tour } from "../../data/public/tours.ts";
 import { addDays } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -99,7 +99,7 @@ function List({ port, title, tours, next, today }: { port: PublicPort; title: st
           {kinds.map((k) => <Btn key={k} className={classes("pill", kind === k && "on")} aria-pressed={kind === k} onClick={() => setKind(k)}>{t(`g.kinds.${k as "walk"}`)}</Btn>)}
         </div>
       ) : null}
-      {on !== null && on.list.length === 0 ? <p className="gp-near" role="status">{rich("g.tours.notOn", { d: <b className="d">{f.day(on.day)}</b> })} {near.status === "ready" && near.value.length > 0 ? t("g.tours.nearest") : null}</p> : null}
+      {on !== null && on.list.length === 0 ? <p className="gp-near" role="status"><Run>{rich("g.tours.notOn", { d: <b className="d">{f.day(on.day)}</b> })}{near.status === "ready" && near.value.length > 0 ? t("g.tours.nearest") : null}</Run></p> : null}
       <ul className="rule rows gp-rows">{shown.map(({ tour, d }, i) => <Row key={`${tour.id}-${String(i)}`} tour={tour} d={d} today={today} />)}</ul>
       {on !== null && on.list.length > 0 ? <p className="li gp-count" role="status">{t("g.tours.onDay", { n: rows.length })}</p> : null}
       {more > 1 ? <div className="li gp-count"><Btn wide icon="chevron-down" onClick={() => setAll(true)}>{t("g.tours.more", { n: more })}</Btn></div> : null}
@@ -137,8 +137,8 @@ function Row({ tour, d, today }: { tour: Tour; d: Departure | undefined; today: 
       <Go href={guestHref("tour", tour.slug)} onGo={() => goCustomer("tour", tour.slug)} className="gp-row">
         <Picture src={tour.photo} kind={tour.kind} />
         <span className="gp-what">
-          <b className="gp-name">{tour.name}</b>
-          <span>{tour.short}</span>
+          <b className="gp-name"><bdi>{tour.name}</bdi></b>
+          <span><bdi>{tour.short}</bdi></span>
           <span className="gp-inline gp-strong2">{facts}</span>
           <span className="gp-inline row wrap">{when}</span>
         </span>

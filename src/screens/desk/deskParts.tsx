@@ -5,7 +5,7 @@ import { Amount, Day, Time } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Icon } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { knownGuests, linksOfToday, roomOf, type Room } from "../../staff/ports/money.ts";
@@ -47,7 +47,7 @@ export function TourList({ tours, kept, picked, now, day, onPick }: { tours: rea
         return (
           <button key={String(x["id"])} type="button" className={classes("bare m-start", on && "on")} aria-pressed={on} onClick={() => onPick(String(x["id"]))}>
             <Time>{f.time(String(x["starts_at"]))}</Time>
-            <b>{nameOfTour(x)}{twin(x) ? `, ${lang(x["language"])}` : ""}</b>
+            <b>{f.said(nameOfTour(x), twin(x) && lang(x["language"]))}</b>
             <span>{free(x, roomOf(x, kept))}</span>
             <span className="m-tickmark">{on ? <Icon name="check" size={20} /> : null}</span>
           </button>
@@ -76,7 +76,7 @@ export function KnownGuest({ port, typed }: { port: StaffPort; typed: Typed }) {
   if (known !== undefined) {
     const [name, language] = [str(known["name"]), str(known["language"])];
     const done = typed.name.trim() !== "" && (language === null || typed.language !== null);
-    return <div className="m-known"><Icon name="user-check" size={20} /><span className="grow"><b>{name ?? t("found.noName")}</b> {speaks(known)}</span>{done ? null : <Btn onClick={() => write({ ...(typed.name.trim() === "" && name !== null ? { name } : {}), ...(typed.language === null && language !== null ? { language } : {}) })}>{t("desk.useThis")}</Btn>}</div>;
+    return <div className="m-known"><Icon name="user-check" size={20} /><span className="grow"><Run><b>{name ?? t("found.noName")}</b>{speaks(known)}</Run></span>{done ? null : <Btn onClick={() => write({ ...(typed.name.trim() === "" && name !== null ? { name } : {}), ...(typed.language === null && language !== null ? { language } : {}) })}>{t("desk.useThis")}</Btn>}</div>;
   }
   const others = typed.contact.trim() === "" ? found.value.filter((g) => str(g["email"]) !== null || str(g["phone"]) !== null) : [];
   return others.length === 0 ? null : (
@@ -145,7 +145,7 @@ export function LinksSent({ port, onAgain }: { port: StaffPort; onAgain: (bookin
           const name = str(b["buyer_name"]) ?? t("found.noName");
           return (
             <li key={String(b["id"])}>
-              <button type="button" className="bare grow" onClick={() => goStaff("booking", String(b["id"]))}><b>{name}</b><br /><span className="mut sm">{str(b["tour"])}, <Day>{f.when(String(b["starts_at"]))}</Day></span></button>
+              <button type="button" className="bare grow" onClick={() => goStaff("booking", String(b["id"]))}><b>{name}</b><br /><span className="mut sm"><bdi>{str(b["tour"])}</bdi><Comma /><Day>{f.when(String(b["starts_at"]))}</Day></span></button>
               {gone ? <Btn aria-label={t("desk.againFor", { name })} onClick={() => onAgain(b)}>{t("desk.again")}</Btn> : state === "offered" ? <Chip tone="info" icon="hourglass">{t("desk.until", { when: f.dayOf(String(b["offer_until"])) === f.dayOf(new Date(port.now()).toISOString()) ? f.time(String(b["offer_until"])) : f.when(String(b["offer_until"])) })}</Chip> : state === "booked" ? <Chip tone="pos" icon="circle-check">{t("found.paidWord")}</Chip> : <Chip icon="circle-x">{t(`bookings.${state}` as "bookings.lapsed")}</Chip>}
             </li>
           );

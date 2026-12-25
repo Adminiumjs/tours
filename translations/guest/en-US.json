@@ -88,10 +88,16 @@
   "g.trip.where": "Where we meet",
   "g.trip.who": "Who can come",
   "g.trip.everyone": "Everyone can come.",
-  "g.trip.fromAge": "Everyone from {n} years.",
+  "g.trip.fromAge": {
+    "one": "Everyone from one year of age.",
+    "other": "Everyone from {n} years."
+  },
   "g.trip.noChildAlone": "No child alone: each party needs an adult.",
   "g.trip.weather": "The weather",
-  "g.trip.least": "At least {n} guests.",
+  "g.trip.least": {
+    "one": "At least one guest.",
+    "other": "At least {n} guests."
+  },
   "g.trip.decided": {
     "one": "We decide {n} hour before.",
     "other": "We decide {n} hours before."
@@ -111,10 +117,10 @@
   "g.trip.shareKept": "{n}% is kept",
   "g.trip.alone": "Want it for your group alone?",
   "g.tell.done": "You are on the list",
-  "g.tell.doneSub": "We write to you once when places come free. Whoever books first has them.",
-  "g.tell.what": "{tour}, {d}. We write to you when places come free. Nothing is booked and nothing is held.",
+  "g.tell.doneSub": "If places come free, we can send you an offer by mail. It holds the places for you until the time it names. Until then nothing is held.",
+  "g.tell.what": "{tour}, {d}. If places come free, we can send you an offer. Nothing is booked and nothing is held.",
   "g.tell.places": "Places",
-  "g.tell.once": "We use this address for that one mail.",
+  "g.tell.once": "We use this address only for this list.",
   "g.tell.often": "This address is on our lists often enough today. Try again tomorrow, or call us.",
   "g.book.gone": "This day can't be booked any more",
   "g.book.goneSub": "It was taken off the plan, or it has started.",
@@ -262,7 +268,7 @@
   "g.bank.inMail": "The account is in the mail we sent you.",
   "g.act.move": "Take another day",
   "g.act.moveFree": "free until {a}",
-  "g.act.moveLonger": "free until {a}: the office allowed it for you",
+  "g.act.moveLonger": "free until {a}: we allowed it for you",
   "g.act.moveLate": "Not any more: the free time ended {a}.",
   "g.act.moveNever": "Not for this booking. Call us.",
   "g.act.cancelAll": "now: {m} back",
@@ -371,8 +377,11 @@
   },
   "g.offer.until": "Open until {d}.",
   "g.offer.in": "What is in it",
-  "g.offer.changed": "The office has changed this offer.",
-  "g.offer.was": "It was {a} for up to {n} people.",
+  "g.offer.changed": "We have changed this offer.",
+  "g.offer.was": {
+    "one": "It was {a} for one person.",
+    "other": "It was {a} for up to {n} people."
+  },
   "g.offer.transfer": "Pay by transfer instead",
   "g.offer.payUs": "Get in touch with us about how to pay.",
   "g.offer.hold": "We hold the tour for you until {d}.",
@@ -393,7 +402,7 @@
     "one": "It was {a} for {n} person.",
     "other": "It was {a} for {n} people."
   },
-  "g.place.changed": "The office has changed this booking.",
+  "g.place.changed": "We have changed this booking.",
   "g.place.hold": "We hold your places until {d}.",
   "g.place.paid": "Your {m} have arrived. Your places are booked.",
   "g.place.askAgain": "Get in touch and we look whether there is still room.",
@@ -452,9 +461,9 @@
   "g.data.keep": "Keep it as it is",
   "g.data.notNow": "This can't be done while a booking is still open.",
   "g.wait.on": "You are on the waiting list",
-  "g.wait.onSub": "We write to you when places come free. Whoever books first has them.",
-  "g.wait.free": "Places have come free",
-  "g.wait.freeSub": "They are not held: whoever books first has them.",
+  "g.wait.onSub": "If places come free, we can send you an offer by mail. It holds the places for you until the time it names. Until then nothing is held.",
+  "g.wait.free": "We hold places for you",
+  "g.wait.freeSub": "Our offer is in the mail we sent you. Pay by the time it names and you are booked. After that the places are free for others.",
   "g.wait.left": "You are off the list",
   "g.wait.leftSub": "We don't write to you about this tour any more.",
   "g.wait.over": "This list is over",

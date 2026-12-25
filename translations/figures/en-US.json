@@ -120,7 +120,7 @@
     "one": "1 part has no price yet, so less will be left.",
     "other": "{n} parts have no price yet, so less will be left."
   },
-  "fig.toDecide": "{n} of {of} guests. To decide by {when}.",
+  "fig.toDecide": "Guests: {n} of {of}. To decide by {when}.",
   "fig.unsoldOne": "Nobody has bought it yet, so it is in no sum.",
   "fig.freeAgain": "The places are free again. Sold again, this grows.",
   "fig.unpaidOne": "{m} of the sales are not paid yet.",
@@ -212,7 +212,10 @@
   "fig.beside": "{month}, beside {before}.",
   "fig.busy": "Being worked out. This takes a moment.",
   "fig.waitsShort": "This file waits its turn and goes on by itself.",
-  "fig.waits": "Adminium answers so many questions a minute. This file waits its turn and goes on by itself in {n} seconds.",
+  "fig.waits": {
+    "one": "Adminium answers so many questions a minute. This file waits its turn and goes on by itself in one second.",
+    "other": "Adminium answers so many questions a minute. This file waits its turn and goes on by itself in {n} seconds."
+  },
   "fig.early": {
     "one": "Too early: 1 departure.",
     "other": "Too early: {n} departures."
@@ -329,10 +332,13 @@
   "setup.dropTime": "Take {time} away",
   "setup.badTime": "A time like 11:00, please.",
   "setup.oneDay": "Choose at least one day.",
-  "setup.weeksAhead": "We make the departures {w} weeks ahead.",
+  "setup.weeksAhead": {
+    "one": "We make the departures one week ahead.",
+    "other": "We make the departures {n} weeks ahead."
+  },
   "setup.makes": {
-    "one": "We make {w} weeks ahead: 1 departure.",
-    "other": "We make {w} weeks ahead: {n} departures."
+    "one": "We make {w} ahead: 1 departure.",
+    "other": "We make {w} ahead: {n} departures."
   },
   "setup.singleDays": "Single days, no weekly ones",
   "setup.daysHalf": "Some of the days may be saved already. Press again: none is made twice.",
@@ -400,8 +406,6 @@
   "set.f.tax_id": "Tax number",
   "set.h.tax_id": "It stands on receipts.",
   "set.f.logo": "Logo",
-  "set.f.eu_on": "We sell to guests in the EU",
-  "set.h.eu_on": "Then the page says what EU law asks before somebody pays.",
   "set.f.small_trader": "We charge no VAT",
   "set.h.small_trader": "For small traders. No page and no receipt then shows VAT.",
   "set.currencyHint": "It holds for all of this Adminium. Prices you typed keep their number.",
@@ -576,5 +580,8 @@
   "fig.firstAhead": "The first one is on {d}. The day after, its figures stand here.",
   "setup.presetName.walk": "Walk",
   "setup.presetName.boat": "Boat trip",
-  "setup.presetName.tasting": "Tasting"
+  "setup.presetName.tasting": "Tasting",
+  "set.drafts": "Drafts to start from",
+  "set.draftsSub": "Samples nobody has checked. Copy one into Adminium, change it to what you really do, and have it read before you publish it.",
+  "set.draftWhich": "Which text"
 }

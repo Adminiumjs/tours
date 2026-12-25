@@ -54,7 +54,10 @@
   "desk.read.from": "Fra {when} beholder vi {share}.",
   "desk.read.now": "Ved afbestilling fra nu af beholder vi {share}.",
   "desk.read.nothing": "Ved afbestilling fra nu af er der intet tilbage.",
-  "desk.read.needs": "Turen kræver {n} gæster.",
+  "desk.read.needs": {
+    "one": "Turen kræver én gæst.",
+    "other": "Turen kræver {n} gæster."
+  },
   "desk.share.all": "det hele",
   "desk.share.half": "halvdelen",
   "desk.share.none": "intet",
@@ -199,10 +202,16 @@
   "req.licence": "Autorisationen er udløbet: {name}",
   "req.speaksNot": "ikke {language}",
   "req.sameGuide": "Én guide kan ikke føre begge grupper.",
-  "req.otherCount": "{a} personer i stedet for de {b}, de spurgte om.",
+  "req.otherCount": "Personer: {a}. Der blev spurgt om {b}.",
   "req.tooMany": "Ét tilbud rækker til højst 200 personer.",
-  "req.overPlaces": "{tour} tager normalt {n} personer. Gruppen er større.",
-  "req.oneTooFew": "{tour} tager {n} personer, så én gruppe er ikke nok.",
+  "req.overPlaces": {
+    "one": "{tour} tager normalt én person. Gruppen er større.",
+    "other": "{tour} tager normalt {n} personer. Gruppen er større."
+  },
+  "req.oneTooFew": {
+    "one": "{tour} tager én person, så én gruppe er ikke nok.",
+    "other": "{tour} tager {n} personer, så én gruppe er ikke nok."
+  },
   "req.tourIn": "Turen er på",
   "req.boatOut": "Den er på “{tour}” der, {from} til {to}.",
   "req.inPlan": "På planen er det én tur fra {from} til {to}.",

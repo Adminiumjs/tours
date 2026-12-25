@@ -134,7 +134,7 @@ describe("to decide", () => {
   });
   it("says that the hour has passed and nobody decided", async () => {
     await openStaff("decide", { as: "ole", now: Date.parse("2027-06-11T09:20:00Z") });
-    expect(said()).toContain("The time to decide passed on Fri 11 Jun, 11:00 and nobody decided. The trip is still on.");
+    expect(said()).toContain("The time to decide passed on Fri 11 Jun, 11:00 and nobody decided. The tour is still on.");
   });
   it("offers another supplier where one said no, or goes without", async () => {
     const { world } = await openStaff("decide", {

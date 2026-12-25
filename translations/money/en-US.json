@@ -54,7 +54,10 @@
   "desk.read.from": "From {when} {share} is kept.",
   "desk.read.now": "If they cancel now, {share} is kept.",
   "desk.read.nothing": "If they cancel now, nothing comes back.",
-  "desk.read.needs": "The tour needs {n} guests.",
+  "desk.read.needs": {
+    "one": "The tour needs one guest.",
+    "other": "The tour needs {n} guests."
+  },
   "desk.share.all": "all",
   "desk.share.half": "half",
   "desk.share.none": "nothing",
@@ -199,10 +202,16 @@
   "req.licence": "{name}’s licence has run out",
   "req.speaksNot": "no {language}",
   "req.sameGuide": "One guide cannot lead both groups.",
-  "req.otherCount": "{a} people instead of the {b} they asked for.",
+  "req.otherCount": "People: {a}. They asked for {b}.",
   "req.tooMany": "One offer takes 200 people at most.",
-  "req.overPlaces": "{tour} usually takes {n} people. This group is larger.",
-  "req.oneTooFew": "{tour} takes {n} people, so one group is too few.",
+  "req.overPlaces": {
+    "one": "{tour} usually takes one person. This group is larger.",
+    "other": "{tour} usually takes {n} people. This group is larger."
+  },
+  "req.oneTooFew": {
+    "one": "{tour} takes one person, so one group is too few.",
+    "other": "{tour} takes {n} people, so one group is too few."
+  },
   "req.tourIn": "The tour is in",
   "req.boatOut": "It is on “{tour}” then, {from} to {to}.",
   "req.inPlan": "In the plan it is one tour from {from} to {to}.",

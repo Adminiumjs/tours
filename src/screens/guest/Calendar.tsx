@@ -9,8 +9,8 @@ import { Time } from "../../components/tour.tsx";
 import { Btn, classes, Icon, IconBtn } from "../../components/ui.tsx";
 import { byDay, readDepartures, wordOf, type DayWord, type Departure } from "../../data/public/tours.ts";
 import type { PublicPort } from "../../data/public/port.ts";
-import { addDays, weekdayText } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { addDays, weekdayMark } from "../../i18n/format.ts";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { useAsync } from "../../state/useAsync.ts";
 import { useLanguageName } from "./parts.tsx";
@@ -103,7 +103,7 @@ export function Calendar({ port, tours, title, day, onDay, times, party = 1, own
     const w = words.get(d)!;
     const dead = !anyDay && ["none", "closed", "small", "own"].includes(w.is);
     return (
-      <button key={d} type="button" className="cell" aria-pressed={day === d} aria-disabled={dead || undefined} aria-label={`${f.day(d)}: ${word(w)}`} onClick={() => (dead ? undefined : onDay(day === d ? null : d, ready?.get(d) ?? []))}>
+      <button key={d} type="button" className="cell" aria-pressed={day === d} aria-disabled={dead || undefined} aria-label={f.told(f.day(d), word(w))} onClick={() => (dead ? undefined : onDay(day === d ? null : d, ready?.get(d) ?? []))}>
         <span className="t">{Number(d.slice(8))}</span>
         <span className={classes("w", ["none", "closed", "small", "own"].includes(w.is) && "none", w.is === "full" && "full", w.is === "left" && "few")}>{word(w)}</span>
       </button>
@@ -147,7 +147,7 @@ export function Calendar({ port, tours, title, day, onDay, times, party = 1, own
         </ul>
       ) : (
         <div ref={cells} role="group" aria-label={t("days.pick")} aria-busy={ready === null} onKeyDown={keys}>
-          <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d}>{weekdayText(locale, d)}</span>)}</div>
+          <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d}>{weekdayMark(locale, d)}</span>)}</div>
           {ready === null ? (
             <Waiting />
           ) : (
@@ -160,7 +160,7 @@ export function Calendar({ port, tours, title, day, onDay, times, party = 1, own
           )}
         </div>
       )}
-      {nothing ? (none?.(go) ?? <p className="gp-none">{rich("g.days.nothing")} <Btn icon="chevron-right" onClick={() => go(addDays(start, SPAN))}>{t("g.days.further")}</Btn></p>) : null}
+      {nothing ? (none?.(go) ?? <p className="gp-none"><Run>{rich("g.days.nothing")}<Btn icon="chevron-right" onClick={() => go(addDays(start, SPAN))}>{t("g.days.further")}</Btn></Run></p>) : null}
     </section>
   );
 }

@@ -352,7 +352,7 @@
   "Notes on tours": "Notes sur les sorties",
   "Number": "Numéro",
   "Offer stands until": "Offre valable jusqu’au",
-  "Offered": "Proposé",
+  "Offered": "Offre envoyée",
   "On another day now": "Maintenant un autre jour",
   "On file by phone": "Fiché par son téléphone",
   "On file since booking": "Fiché depuis la réservation",
@@ -459,7 +459,6 @@
   "Second photo": "Deuxième photo",
   "Seen": "Vu",
   "Sells for us": "Vend pour nous",
-  "Sells inside the EU": "Vend dans l’UE",
   "Sent": "Envoyé",
   "Sent at": "Envoyé à",
   "Sent on": "Envoyé le",
@@ -527,7 +526,6 @@
   "Texts of programs": "Textes des programmes",
   "Texts to guests": "SMS aux clients",
   "The boat or bus": "Le bateau ou le bus",
-  "The booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal.": "La page de réservation dit avant le bouton de paiement qu’une sortie à date fixe n’ouvre pas de droit de rétractation de 14 jours.",
   "The code is there now": "Le code est là",
   "The company": "L’entreprise",
   "The day before": "La veille",
@@ -564,7 +562,7 @@
   "Till receipt": "Ticket de caisse",
   "Time changed by hand": "Heure modifiée à la main",
   "Title": "Titre",
-  "To": "Au",
+  "To": "À",
   "To age": "Jusqu’à l’âge",
   "To ask": "À demander",
   "To bring": "À apporter",
@@ -652,5 +650,6 @@
   "Works here": "Travaille ici",
   "Works with us": "Travaille avec nous",
   "Workshop": "Atelier",
-  "Worth as a voucher": "Valeur en bon"
+  "Worth as a voucher": "Valeur en bon",
+  "Where your company sits in the EU, the EEA or the United Kingdom, the booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal. Elsewhere it says nothing about it.": "Si votre entreprise est établie dans l’UE, dans l’EEE ou au Royaume-Uni, la page de réservation dit avant le bouton de paiement qu’une sortie à date fixe n’ouvre pas de droit de rétractation de 14 jours. Ailleurs, elle n’en dit rien."
 }

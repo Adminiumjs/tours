@@ -86,10 +86,16 @@
   "today.handOver": "Übergeben",
   "today.silent": "{who} hat nicht geantwortet",
   "today.saidNo": "{who} hat abgesagt",
-  "today.askedOn": "Am {day} für {n} Personen angefragt.",
+  "today.askedOn": {
+    "one": "Am {day} für eine Person angefragt.",
+    "other": "Am {day} für {n} Personen angefragt."
+  },
   "today.noReason": "Kein Grund genannt.",
   "today.another": "Jemand anderen fragen",
-  "today.request": "{who} fragt für {n} Personen an",
+  "today.request": {
+    "one": "{who} fragt für eine Person an",
+    "other": "{who} fragt für {n} Personen an"
+  },
   "today.open": "Öffnen",
   "today.notMade": "Ein wöchentlicher Termin wurde nicht angelegt",
   "today.seeWeek": "Woche ansehen",
@@ -141,7 +147,6 @@
   "week.before": "Die Woche davor",
   "week.after": "Die Woche danach",
   "week.this": "Diese Woche",
-  "week.to": "bis",
   "week.whichTour": "Welche Tour",
   "week.whichGuide": "Welcher Guide",
   "week.whichBoat": "Welches Boot oder welcher Bus",
@@ -163,7 +168,7 @@
   "week.moveTime": "Von {from} auf {to} verschieben?",
   "week.moveDay": "Von {from} auf {to} verschieben?",
   "week.nobody": "Noch hat niemand gebucht, also muss niemand etwas erfahren.",
-  "week.haveBooked": "Gebuchte Gäste: {a}, in {b} Gruppen.",
+  "week.haveBooked": "Gebuchte Gäste: {a}, Gruppen: {b}.",
   "week.goOn": "Weiter",
   "week.moveIt": "Verschieben",
   "week.leave": "Bei {time} lassen",
@@ -201,7 +206,10 @@
   },
   "dep.nobody": "Noch hat niemand gebucht.",
   "dep.nobodySub": "Die Tour steht auf der Seite und ist buchbar.",
-  "dep.privateNobody": "{who}: {n} Personen. Die Namen kommen von dort.",
+  "dep.privateNobody": {
+    "one": "{who}: eine Person. Der Name kommt von dort.",
+    "other": "{who}: {n} Personen. Die Namen kommen von dort."
+  },
   "dep.name": "Name",
   "dep.people": "Personen",
   "dep.bookedBy": "Gebucht über",
@@ -256,7 +264,10 @@
   "dep.paidBy": "Von den Gästen bezahlt",
   "dep.wentBack": "Zurückgegangen",
   "dep.couldGo": "Könnte noch zurückgehen",
-  "dep.haveChosen": "{n} von {of} Gruppen haben gewählt.",
+  "dep.haveChosen": {
+    "one": "{n} von {of} Gruppen hat gewählt.",
+    "other": "{n} von {of} Gruppen haben gewählt."
+  },
   "dep.notes": "Notizen",
   "dep.writeNote": "Notiz schreiben",
   "dep.note": "Die Notiz",
@@ -265,13 +276,22 @@
   "dep.noNotes": "Keine Notizen.",
   "dep.history": "Verlauf",
   "dep.decide": "{n} von {of}. Entscheide bis {when}.",
-  "dep.notReached": "{n} von {of} Gruppen haben die Nachricht nicht bekommen.",
+  "dep.notReached": {
+    "one": "{n} von {of} Gruppen hat die Nachricht nicht bekommen.",
+    "other": "{n} von {of} Gruppen haben die Nachricht nicht bekommen."
+  },
   "dep.cameBack": "die Nachricht kam zurück.",
   "dep.showNumbers": "Telefonnummern zeigen",
   "dep.noPhone": "Keine Telefonnummer.",
-  "dep.told": "{n} von {of} Gruppen wissen Bescheid.",
+  "dep.told": {
+    "one": "{n} von {of} Gruppen weiß Bescheid.",
+    "other": "{n} von {of} Gruppen wissen Bescheid."
+  },
   "dep.othersFollow": "Die anderen folgen in einer Minute.",
-  "dep.counting": "{n} von {of} sind gekommen.",
+  "dep.counting": {
+    "one": "{n} von {of} ist gekommen.",
+    "other": "{n} von {of} sind gekommen."
+  },
   "dep.countingSub": "Die Zahl kann noch steigen, bis das Telefon des Guides Empfang hat.",
   "dep.settled": "Abgerechnet. Das Honorar des Guides ist berechnet, die Liste ist geschlossen.",
   "dep.guideNo": "{who} hat abgesagt.",
@@ -305,7 +325,10 @@
     "one": "An eine Gruppe, per E-Mail. Nur diese Tour.",
     "other": "An {n} Gruppen, per E-Mail. Nur diese Tour."
   },
-  "write.toMany": "An {n} Gruppen, per E-Mail. Alle bekommen alle Sprachen untereinander. Nur diese Tour.",
+  "write.toMany": {
+    "one": "An eine Gruppe, per E-Mail. Sie bekommt alle Sprachen untereinander. Nur diese Tour.",
+    "other": "An {n} Gruppen, per E-Mail. Alle bekommen alle Sprachen untereinander. Nur diese Tour."
+  },
   "write.text": "Die Nachricht",
   "write.empty": "Hier muss etwas stehen.",
   "write.send": {
@@ -517,15 +540,15 @@
     "one": "Ein Platz.",
     "other": "{n} Plätze."
   },
-  "programs.placesKept": "{n} Plätze, davon {kept} für Buchungsportale zurückgehalten.",
+  "programs.placesKept": "Plätze: {n}, davon {kept} für Buchungsportale zurückgehalten.",
   "programs.party": {
     "one": "Höchstens eine Person je Buchung online.",
     "other": "Höchstens {n} Personen je Buchung online."
   },
   "programs.noLeast": "Keine Mindestzahl. Sie findet immer statt.",
   "programs.leastIs": {
-    "one": "Ein Gast, entschieden wird {h} Stunden vorher.",
-    "other": "{n} Gäste, entschieden wird {h} Stunden vorher."
+    "one": "Ein Gast, entschieden wird {h} vorher.",
+    "other": "{n} Gäste, entschieden wird {h} vorher."
   },
   "programs.notByItself": "Wird nicht von selbst abgesagt.",
   "programs.byItself": "Wird von selbst abgesagt.",
@@ -601,7 +624,10 @@
   "costs.forAll": "für alle",
   "costs.aPerson": "pro Person",
   "costs.aGroup": "pro Gruppe von",
-  "costs.forEach": "je {n} Gäste",
+  "costs.forEach": {
+    "one": "je Gast",
+    "other": "je {n} Gäste"
+  },
   "costs.groupOf": "Gäste in einer Gruppe",
   "costs.guests": "Gäste",
   "costs.groups": {
@@ -661,8 +687,8 @@
   "costs.left": "Was übrig bleibt, alle Erwachsene",
   "costs.costs": "Kosten",
   "costs.noPrice": "Dafür braucht es",
-  "costs.noLeast": "Diese Tour hat keine Mindestzahl. {n} sind die Plätze online.",
-  "costs.leastIs": "{n} ist die Mindestzahl, {of} sind die Plätze online.",
+  "costs.noLeast": "Diese Tour hat keine Mindestzahl. Plätze online: {n}.",
+  "costs.leastIs": "Mindestzahl: {n}. Plätze online: {of}.",
   "costs.beforePay": "Vor dem Honorar des Guides.",
   "weekly.whichTour": "Welche Tour?",
   "weekly.whichDays": "An welchen Tagen?",
@@ -673,13 +699,19 @@
   "weekly.dropTime": "{time} entfernen",
   "weekly.from": "Ab",
   "weekly.untilWord": "Bis",
-  "weekly.noEndHint": "Leer: kein Ende. Termine werden {n} Wochen im Voraus angelegt, jede Nacht kommen neue dazu.",
+  "weekly.noEndHint": {
+    "one": "Leer: kein Ende. Termine werden eine Woche im Voraus angelegt, jede Nacht kommen neue dazu.",
+    "other": "Leer: kein Ende. Termine werden {n} Wochen im Voraus angelegt, jede Nacht kommen neue dazu."
+  },
   "weekly.endBefore": "Das Ende liegt vor dem Anfang.",
   "weekly.guideAt": "Guide um {time}",
   "weekly.nobody": "niemand",
   "weekly.comes": "Was dabei herauskommt",
   "weekly.pickFirst": "Wähl eine Tour, ihre Tage und eine Uhrzeit. Dann siehst du hier jeden Termin, bevor er angelegt wird.",
-  "weekly.later": "Die ersten Termine werden {n} Wochen vor dem {day} angelegt.",
+  "weekly.later": {
+    "one": "Die ersten Termine werden eine Woche vor dem {day} angelegt.",
+    "other": "Die ersten Termine werden {n} Wochen vor dem {day} angelegt."
+  },
   "weekly.nothing": "Es würde nichts angelegt.",
   "weekly.noSuchDay": "Die gewählten Tage kommen zwischen {from} und {to} nicht vor.",
   "weekly.allClosed": "An jedem dieser Tage habt ihr geschlossen.",
@@ -730,7 +762,7 @@
   "weekly.lastDay": "Der letzte Tag",
   "weekly.fromDay": "Ab welchem Tag?",
   "weekly.instead": "{now} statt {before}",
-  "weekly.placesInstead": "{now} Plätze statt {before}",
+  "weekly.placesInstead": "Plätze: {now} statt {before}",
   "weekly.pickDay": "Wähl mindestens einen Tag.",
   "weekly.noChange": "Noch ist nichts anders.",
   "weekly.endAfter": "{tour} um {time} nach dem {day} beenden",
@@ -805,7 +837,10 @@
   "guides.isBack": "Die Tage ab {day} entfernen",
   "guides.backNow": "{who} ist wieder da.",
   "guides.next": "Die nächsten Touren",
-  "guides.noTours": "Keine Tour in den nächsten {n} Wochen.",
+  "guides.noTours": {
+    "one": "Keine Tour in der nächsten Woche.",
+    "other": "Keine Tour in den nächsten {n} Wochen."
+  },
   "guides.notThere": "Diesen Guide gibt es nicht mehr.",
   "guides.why": "Warum",
   "guides.theirTours": "Touren von {who} an diesen Tagen",
@@ -938,7 +973,6 @@
   "found.off": "Abgesagt: {tour}, {when}",
   "found.offNobody": "Niemand hatte sie gebucht.",
   "found.offAll": "Alle haben gewählt.",
-  "found.offSome": "{a} von {b} Gruppen haben gewählt.",
   "found.offUntil": "Die anderen haben bis {when} Zeit.",
   "found.noAnswer": "Noch keine Antwort",
   "found.remind": {
@@ -1032,6 +1066,7 @@
     "one": "Hier ist nur noch Platz für eine Person.",
     "other": "Hier ist nur noch Platz für {n}."
   },
+  "found.roomNone": "Auf dieser Tour ist kein Platz mehr.",
   "found.needsAdult": "Ein Erwachsener muss dabei sein.",
   "found.placesFree": {
     "one": "Danach ist noch ein Platz frei.",

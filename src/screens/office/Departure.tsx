@@ -9,7 +9,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Line, StateChip, Sum, type Event } from "../../components/tour.tsx";
 import { Btn, Go, Say, Table, TextArea } from "../../components/ui.tsx";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Colon, Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { goAhead } from "../../staff/ports/calloff.ts";
@@ -45,9 +45,9 @@ function Guests({ page }: { page: TourPage }) {
   return (
     <Sect title={t("dep.guests")} className="o-guests" right={list.length === 0 ? undefined : <span>{t("dep.parties", { n: list.length })}</span>}>
       {list.length === 0 ? (
-        <p className="o-none">{page.request === null ? <><b>{t("dep.nobody")}</b> {RUNNING.includes(String(page.tour["state"])) ? t("dep.nobodySub") : null}</> : t("dep.privateNobody", { who: str(page.request["buyer_name"]) ?? "", n: num(page.request["people"]) ?? 0 })}</p>
+        <p className="o-none">{page.request === null ? <Run><b>{t("dep.nobody")}</b>{RUNNING.includes(String(page.tour["state"])) ? t("dep.nobodySub") : null}</Run> : t("dep.privateNobody", { who: str(page.request["buyer_name"]) ?? "", n: num(page.request["people"]) ?? 0 })}</p>
       ) : phone ? (
-        <ul>{shown.map((b, i) => <li key={String(b["id"])} className={i > 0 ? "li o-row" : "o-row"}><span className="grow">{name(b)}, {num(b["seats"])}<br /><span className="mut">{lang(b["language"])}, {t(`bookedBy.${String(b["way"])}` as "bookedBy.desk")}</span>{odd(b)}{note(b)}</span>{money ? <Amount>{f.money(num(b["total"]) ?? 0)}</Amount> : null}</li>)}</ul>
+        <ul>{shown.map((b, i) => <li key={String(b["id"])} className={i > 0 ? "li o-row" : "o-row"}><span className="grow">{name(b)}<Comma />{num(b["seats"])}<br /><span className="mut">{lang(b["language"])}<Comma />{t(`bookedBy.${String(b["way"])}` as "bookedBy.desk")}</span>{odd(b)}{note(b)}</span>{money ? <Amount>{f.money(num(b["total"]) ?? 0)}</Amount> : null}</li>)}</ul>
       ) : (
         <Table
           label={t("dep.guests")}
@@ -114,7 +114,7 @@ function Notes({ port, page }: { port: StaffPort; page: TourPage }) {
   };
   return (
     <Sect title={t("dep.notes")} className="o-notes" right={may ? <Btn className="pill" icon="plus" onClick={() => setOpen(true)}>{t("dep.writeNote")}</Btn> : undefined}>
-      {page.notes.length === 0 ? <p className="o-none mut">{t("dep.noNotes")}</p> : <ul className="o-notes-in">{page.notes.map((n) => <li key={String(n["id"])}><b><bdi>{firstName(str(n["made_by"]))}</bdi>, <Day>{f.when(String(n["created_at"]))}</Day></b><br /><bdi>{str(n["text"])}</bdi></li>)}</ul>}
+      {page.notes.length === 0 ? <p className="o-none mut">{t("dep.noNotes")}</p> : <ul className="o-notes-in">{page.notes.map((n) => <li key={String(n["id"])}><b><bdi>{firstName(str(n["made_by"]))}</bdi><Comma /><Day>{f.when(String(n["created_at"]))}</Day></b><br /><bdi>{str(n["text"])}</bdi></li>)}</ul>}
       {!open ? null : (
         <Sheet title={t("dep.writeNote")} onClose={() => setOpen(false)} foot={<Btn kind="main" busy={saving.busy} disabled={text.trim() === ""} onClick={save}>{t("common.save")}</Btn>}>
           <Failed saving={saving} />
@@ -158,7 +158,7 @@ function useHistory(page: TourPage, now: number): Event[] {
 
 /** What has to be known before anything else is read. */
 function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead: () => void }) {
-  const { t } = useI18n();
+  const { t, list, dayAndHour } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [numbers, setNumbers] = useState(false);
@@ -171,8 +171,8 @@ function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead
     const by = str(tour["decide_at"]);
     const left = tour["profit"] !== undefined ? num(tour["profit"]) ?? 0 : tour["sales"] === undefined ? null : (num(tour["sales"]) ?? 0) - (num(tour["commissions"]) ?? 0) - (num(tour["parts_cost"]) ?? 0);
     said.push(
-      <Say key="few" tone="warn" icon="hourglass" title={t("dep.decide", { n: num(tour["booked"]) ?? 0, of: num(tour["minimum"]) ?? 0, when: by === null ? "" : f.dayOf(by) === f.dayOf(new Date(port.now()).toISOString()) ? `${f.time(by)}, ${t("common.today")}` : f.when(by) })} act={!may ? undefined : <span className="row wrap"><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); changed(); })}>{t("today.goesAhead")}</Btn><Btn onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></span>}>
-        {left === null ? null : <>{t(tour["profit"] !== undefined ? "today.ifAhead" : "today.ifAheadBefore")} <Amount>{f.money(left)}</Amount></>}
+      <Say key="few" tone="warn" icon="hourglass" title={t("dep.decide", { n: num(tour["booked"]) ?? 0, of: num(tour["minimum"]) ?? 0, when: by === null ? "" : f.dayOf(by) === f.dayOf(new Date(port.now()).toISOString()) ? t("common.today") + dayAndHour + f.time(by) : f.when(by) })} act={!may ? undefined : <span className="row wrap"><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); changed(); })}>{t("today.goesAhead")}</Btn><Btn onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></span>}>
+        {left === null ? null : <Run>{t(tour["profit"] !== undefined ? "today.ifAhead" : "today.ifAheadBefore")}<Amount>{f.money(left)}</Amount></Run>}
       </Say>,
     );
   }
@@ -185,7 +185,7 @@ function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead
     if (missed.length > 0)
       said.push(
         <Say key="missed" tone="danger" icon="circle-x" title={t("dep.notReached", { n: missed.length, of: parties.length })} act={numbers || !missed.some((b) => str(b["phone"]) !== null) ? undefined : <Btn kind="main" icon="phone" onClick={() => setNumbers(true)}>{t("dep.showNumbers")}</Btn>}>
-          {numbers ? <ul className="o-calls">{missed.map((b) => <li key={String(b["id"])}><b><bdi>{str(b["buyer_name"])}</bdi></b> {str(b["phone"]) === null ? <span>{t("dep.noPhone")}</span> : <Btn className="pill" icon="phone" onClick={() => callTo(str(b["phone"])!)}><bdi dir="ltr">{str(b["phone"])}</bdi></Btn>}</li>)}</ul> : <>{missed.map((b) => str(b["buyer_name"])).join(", ")}: {t("dep.cameBack")}</>}
+          {numbers ? <ul className="o-calls">{missed.map((b) => <li key={String(b["id"])}><b><bdi>{str(b["buyer_name"])}</bdi></b> {str(b["phone"]) === null ? <span>{t("dep.noPhone")}</span> : <Btn className="pill" icon="phone" onClick={() => callTo(str(b["phone"])!)}><bdi dir="ltr">{str(b["phone"])}</bdi></Btn>}</li>)}</ul> : <><bdi>{list(missed.map((b) => str(b["buyer_name"]) ?? ""))}</bdi><Colon />{t("dep.cameBack")}</>}
         </Say>,
       );
     else if (parties.length > 0 && mails.length > 0) said.push(<Say key="told" tone="info" icon="send" title={t("dep.told", { n: sent, of: parties.length })}>{sent < parties.length ? t("dep.othersFollow") : null}</Say>);
@@ -236,7 +236,7 @@ export default function Departure({ port, rest }: ScreenProps) {
         <Line from={starts} to={ends} off={off} where={place === null ? undefined : <bdi>{place}</bdi>} />
         <dl>
           {!knows && guide === null ? null : (
-            <><dt>{t("dep.guide")}</dt><dd><span>{guide === null ? <b>{t("plan.noGuide")}</b> : <bdi>{firstName(guide)}</bdi>}{tour["lead_state"] === "asked" ? ` (${t("lead.asked")})` : null}{wrong.filter((x) => x.kind !== "noGuide" && !(x.kind === "twice" && x.helper)).map((x) => <b key={x.kind}> ({x.kind === "twice" ? also(x.other) : trouble(x)})</b>)}{helpers.map((h) => <span key={h.id}><Dot />{t("dep.with", { who: h.who })}{h.other === null ? null : <b> ({also(h.other)})</b>}</span>)}</span>{running && may && knows ? <button type="button" className="bare o-link" onClick={() => setSheet("lead")}>{t("common.change")}</button> : null}</dd></>
+            <><dt>{t("dep.guide")}</dt><dd><span>{guide === null ? <b>{t("plan.noGuide")}</b> : <bdi>{firstName(guide)}</bdi>}{tour["lead_state"] === "asked" ? f.inside(t("lead.asked")) : null}{wrong.filter((x) => x.kind !== "noGuide" && !(x.kind === "twice" && x.helper)).map((x) => <b key={x.kind}>{f.inside(x.kind === "twice" ? also(x.other) : trouble(x))}</b>)}{helpers.map((h) => <span key={h.id}><Dot />{t("dep.with", { who: h.who })}{h.other === null ? null : <b>{f.inside(also(h.other))}</b>}</span>)}</span>{running && may && knows ? <button type="button" className="bare o-link" onClick={() => setSheet("lead")}>{t("common.change")}</button> : null}</dd></>
           )}
           {boat === null ? null : <><dt>{t("dep.boat")}</dt><dd><bdi>{boat}</bdi></dd></>}
           <dt>{t("common.language")}</dt><dd>{lang(tour["language"])}</dd>

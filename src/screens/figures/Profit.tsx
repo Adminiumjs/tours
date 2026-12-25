@@ -7,7 +7,7 @@ import { useEvery, useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Go, Say } from "../../components/ui.tsx";
 import { idOf, num, str } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { monthText } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -130,16 +130,16 @@ function List({ list, on, coins, onPick }: { list: readonly TourFigure[]; on: st
   const f = useFormat();
   return (
     <table className="tbl f-tours">
-      <thead><tr><th scope="col">{t("fig.day")}</th><th scope="col">{t("fig.tour")}</th><th scope="col" className="end">{t("fig.guests")}</th><th scope="col" className="f-kind"><span className="vh">{t("fig.kindOf")}</span></th><th scope="col" className="end">{t("fig.left")}</th></tr></thead>
+      <thead><tr><th scope="col">{t("fig.day")}</th><th scope="col">{t("fig.tour")}</th><th scope="col" className="end f-many">{t("fig.guests")}</th><th scope="col" className="f-kind"><span className="vh">{t("fig.kindOf")}</span></th><th scope="col" className="end">{t("fig.left")}</th></tr></thead>
       <tbody>
         {list.map((x) => {
           const at = String(x.tour["starts_at"]);
           const kind = <span className={x.kind === "planned" ? "mut" : undefined}>{t(`fig.kind.${x.kind}`)}</span>;
           return (
             <tr key={x.id} className={x.id === on ? "on" : undefined}>
-              <td><button type="button" className="bare f-pick" aria-pressed={on === null ? undefined : x.id === on} onClick={() => onPick(x.id)}><b>{f.day(at)}</b>, <span className="t">{f.time(at)}</span><span className="vh">, {str(x.tour["title"])}</span></button></td>
-              <td><bdi>{str(x.tour["title"])}</bdi>{idOf(x.tour["request_id"]) === null ? null : `, ${t("fig.private")}`}<span className="f-under">{kind}</span></td>
-              <td className="end">{x.guests}</td>
+              <td><button type="button" className="bare f-pick" aria-pressed={on === null ? undefined : x.id === on} onClick={() => onPick(x.id)}><b>{f.day(at)}</b><Comma /><span className="t">{f.time(at)}</span><span className="vh"><Comma />{str(x.tour["title"])}</span></button></td>
+              <td><bdi>{str(x.tour["title"])}</bdi>{idOf(x.tour["request_id"]) === null ? null : <><Comma />{t("fig.private")}</>}<span className="f-under">{kind}<Comma />{t("fig.guestsN", { n: x.guests })}</span></td>
+              <td className="end f-many">{x.guests}</td>
               <td className="f-kind">{kind}</td>
               <td className="end">{x.left === null ? <span className="mut">{t(x.unknown === "unsold" ? "fig.notSold" : "fig.notKnown")}</span> : <span className={x.left < 0 ? "bad" : undefined}><Amount>{coins.text(x.left)}</Amount></span>}</td>
             </tr>

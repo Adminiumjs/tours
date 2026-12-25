@@ -6,7 +6,7 @@ import { useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Empty, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
@@ -16,7 +16,7 @@ import { PictureField, pictureToSave, Rows, TextsField, textsOf, textsToSave, ty
 import { spotOf } from "./spot.ts";
 
 export default function MeetingPoints({ port }: ScreenProps) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const version = useStaff((s) => s.version);
   const read = useKept(useAsync(async () => {
     const [points, programs] = await Promise.all([port.rows("meeting_points", { order: "name.asc" }), port.rows("programs", { where: [{ column: "state", op: "neq", value: "ended" }] })]);
@@ -26,12 +26,12 @@ export default function MeetingPoints({ port }: ScreenProps) {
   const may = port.me().can("meeting_points", "create");
   if (open !== null) return <Point key={open === "new" ? "new" : String(open["id"])} port={port} point={open === "new" ? null : open} onClose={() => setOpen(null)} />;
   return (
-    <Page title={t("nav.points")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newPoint")}</Btn> : undefined}>
+    <Page title={t("nav.points")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newPoint")}</Btn> : undefined} className="o-list">
       {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : read.value.points.length === 0 ? <Empty act={may ? <Btn onClick={() => setOpen("new")}>{t("set.firstPoint")}</Btn> : undefined}>{t("set.noPoints")}</Empty> : (
         <Rows rows={read.value.points.map((p) => {
           const at = read.value.programs.filter((x) => idOf(x["meeting_point_id"]) === String(p["id"])).length;
-          const address = [str(p["street"]), [str(p["postcode"]), str(p["town"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ");
-          return { key: String(p["id"]), title: <bdi>{str(p["name"])}</bdi>, sub: <><bdi>{address === "" ? t("set.noAddress") : address}</bdi>. {!yes(p["active"]) ? t("set.notUsed") : at === 0 ? t("set.noTourHere") : t("set.toursHere", { n: at })}</>, pale: !yes(p["active"]), onOpen: () => setOpen(p) };
+          const address = [str(p["street"]), [str(p["postcode"]), str(p["town"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(comma);
+          return { key: String(p["id"]), title: <bdi>{str(p["name"])}</bdi>, sub: <Run><Stop><bdi>{address === "" ? t("set.noAddress") : address}</bdi></Stop>{!yes(p["active"]) ? t("set.notUsed") : at === 0 ? t("set.noTourHere") : t("set.toursHere", { n: at })}</Run>, pale: !yes(p["active"]), onOpen: () => setOpen(p) };
         })} />
       )}
     </Page>

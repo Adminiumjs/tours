@@ -184,8 +184,14 @@
   "know.cancel": "Stornieren",
   "know.freeUntil": "Kostenlos bis {when}.",
   "know.few": "Wenn zu wenige kommen",
-  "know.needs": "Die Tour braucht mindestens {n} Gäste. Sind es weniger, sagen wir es Ihnen bis {when}, und Sie wählen: ein anderer Tag, ein Gutschein oder Ihr Geld.",
-  "know.needsPlain": "Die Tour braucht mindestens {n} Gäste. Sind es weniger, sagen wir es Ihnen bis {when}, und Sie wählen: ein anderer Tag oder Ihr Geld.",
+  "know.needs": {
+    "one": "Die Tour braucht mindestens einen Gast. Sind es weniger, sagen wir es Ihnen bis {when}, und Sie wählen: ein anderer Tag, ein Gutschein oder Ihr Geld.",
+    "other": "Die Tour braucht mindestens {n} Gäste. Sind es weniger, sagen wir es Ihnen bis {when}, und Sie wählen: ein anderer Tag, ein Gutschein oder Ihr Geld."
+  },
+  "know.needsPlain": {
+    "one": "Die Tour braucht mindestens einen Gast. Sind es weniger, sagen wir es Ihnen bis {when}, und Sie wählen: ein anderer Tag oder Ihr Geld.",
+    "other": "Die Tour braucht mindestens {n} Gäste. Sind es weniger, sagen wir es Ihnen bis {when}, und Sie wählen: ein anderer Tag oder Ihr Geld."
+  },
   "know.onTheDay": "Am Tag selbst",
   "know.nothingToPay": "Vor Ort ist nichts zu bezahlen.",
   "ways.day": "Ein anderer Tag",
@@ -194,7 +200,10 @@
   "ways.voucherSub": "In einer Minute per E-Mail, für jede unserer Touren.",
   "ways.money": "Mein Geld zurück: {sum}",
   "ways.moneySub": "Auf dem Weg, auf dem Sie bezahlt haben. Die Bank braucht ein paar Tage.",
-  "guests.some": "{n} von {of} sind da",
+  "guests.some": {
+    "one": "{n} von {of} ist da",
+    "other": "{n} von {of} sind da"
+  },
   "guests.allHere": "{name}: alle da",
   "guests.takeBack": "{name} ist da. Haken zurücknehmen",
   "photos.add": "Fotos hinzufügen",

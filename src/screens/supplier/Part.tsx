@@ -4,12 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GuestProps } from "../../app/guestScreens.ts";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
+import { MailLink, PhoneLink } from "../../components/tour.tsx";
 import { Btn, classes, Icon, Say, TextArea, TextField } from "../../components/ui.tsx";
 import type { PublicPort } from "../../data/public/port.ts";
 import { plainEnough } from "../../data/plain.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { readAmount, typed } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { useAsync } from "../../state/useAsync.ts";
 import "./part.css";
@@ -42,8 +43,8 @@ async function readPart(port: PublicPort): Promise<Row | null> {
 function Call({ port }: { port: PublicPort }) {
   const { rich } = useI18n();
   const [phone, mail] = [str(port.company()["phone"]), str(port.company()["email"])];
-  if (phone !== null) return <p className="mut">{rich("part.call", { n: <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><bdi dir="ltr">{phone}</bdi></a> })}</p>;
-  return mail === null ? null : <p className="mut">{rich("part.write", { a: <a href={`mailto:${mail}`}><bdi>{mail}</bdi></a> })}</p>;
+  if (phone !== null) return <p className="mut">{rich("part.call", { n: <PhoneLink phone={phone} /> })}</p>;
+  return mail === null ? null : <p className="mut">{rich("part.write", { a: <MailLink mail={mail} /> })}</p>;
 }
 /** Everything the page says instead of the question, with its heading in focus when it came after a press. */
 function Said({ title, icon, focus = false, children }: { title: string; icon?: "circle-check"; focus?: boolean; children: ReactNode }) {
@@ -55,7 +56,7 @@ const useWhen = (): ((part: Row) => string) => {
   const f = useFormat();
   return (part) => {
     const [at, starts] = [str(part["starts_at"]), str(part["starts"])];
-    return at === null ? (starts ?? "") : `${f.day(at)}, ${starts ?? f.time(at)}`;
+    return at === null ? (starts ?? "") : f.dayAt(at, starts ?? f.time(at));
   };
 };
 
@@ -66,7 +67,7 @@ function Question({ part, who, off }: { part: Row; who: string; off: boolean }) 
   return (
     <section className={classes("sky s-ask", off && "off")}>
       <p className="s-lead">{t(off ? "part.askedFor" : "part.asksFor", { who })}</p>
-      <h1>{str(part["title"])}</h1>
+      <h1><bdi>{str(part["title"])}</bdi></h1>
       <p className="s-when">{n === null ? null : <>{t("part.forPeople", { n })}<br /></>}{when(part)}{str(part["place"]) === null ? null : <><br /><bdi>{str(part["place"])}</bdi></>}</p>
       <p className="s-lead"><bdi>{str(part["tour"])}</bdi></p>
       {str(part["note"]) === null || off ? null : <p className="s-note"><bdi>{str(part["note"])}</bdi></p>}
@@ -143,7 +144,7 @@ export default function Part({ port }: GuestProps) {
     const n = num(sent["people"]);
     return page(
       <Said title={t(yes ? "part.thanksYes" : "part.thanksNo")} icon="circle-check" focus>
-        {yes ? <p>{str(sent["title"])}{n === null ? null : <>, {t("part.forPeople", { n })}</>}<br /><b>{when(sent)}</b>{str(sent["place"]) === null ? null : <><br /><bdi>{str(sent["place"])}</bdi></>}</p> : null}
+        {yes ? <p>{str(sent["title"])}{n === null ? null : <><Comma />{t("part.forPeople", { n })}</>}<br /><b>{when(sent)}</b>{str(sent["place"]) === null ? null : <><br /><bdi>{str(sent["place"])}</bdi></>}</p> : null}
         <p>{t(yes ? "part.changes" : "part.noFine")}</p>
         <Call port={port} />
       </Said>,
@@ -162,7 +163,7 @@ export default function Part({ port }: GuestProps) {
           : state === "to_ask" ? <><p>{t("part.askedSoon")}</p><Call port={port} /></>
           : (
             <>
-              <Say tone={state === "confirmed" ? "pos" : "info"} icon={state === "confirmed" ? "circle-check" : "circle-minus"} title={state === "confirmed" && str(now["yes_at"]) !== null ? rich("part.saidYesOn", { at: <>{f.day(String(now["yes_at"]))}, {f.time(String(now["yes_at"]))}</> }) : t(state === "confirmed" ? "part.saidYes" : "part.saidNo")}>{str(now["reference"]) === null || state !== "confirmed" ? undefined : t("part.yourNumber", { n: str(now["reference"])! })}</Say>
+              <Say tone={state === "confirmed" ? "pos" : "info"} icon={state === "confirmed" ? "circle-check" : "circle-minus"} title={state === "confirmed" && str(now["yes_at"]) !== null ? rich("part.saidYesOn", { at: <>{f.when(String(now["yes_at"]))}</> }) : t(state === "confirmed" ? "part.saidYes" : "part.saidNo")}>{str(now["reference"]) === null || state !== "confirmed" ? undefined : t("part.yourNumber", { n: str(now["reference"])! })}</Say>
               <p>{t("part.noTurn")}</p>
               <Call port={port} />
             </>

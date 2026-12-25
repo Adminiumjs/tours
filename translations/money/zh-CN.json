@@ -137,7 +137,7 @@
   "req.overSub": "名额当时就释出了。客人已收到邮件。",
   "req.overStill": "客人已收到邮件。为此安排的场次还在，导游也还排着。",
   "req.again": "重新报价",
-  "req.free": "释出",
+  "req.free": "有空",
   "req.freed": "导游空出来了。",
   "req.timeGiven": "期限已延长。",
   "req.notPast": "这一场在 {when} 截止预订。",

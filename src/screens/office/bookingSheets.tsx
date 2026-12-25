@@ -57,7 +57,7 @@ function Move({ port, page, office, onClose }: Props) {
   const last = list.length === 0 ? "" : f.dayOf(String(list.at(-1)!["starts_at"]));
   return (
     <Frame
-      title={t("found.moveTitle")} label={target === undefined ? t("found.move") : t("found.moveTo", { when: `${f.day(String(target["starts_at"]))}, ${f.time(String(target["starts_at"]))}` })} can={target !== undefined && (!late || office)} said={t("found.moved")} onClose={onClose}
+      title={t("found.moveTitle")} label={target === undefined ? t("found.move") : t("found.moveTo", { when: f.when(String(target["starts_at"])) })} can={target !== undefined && (!late || office)} said={t("found.moved")} onClose={onClose}
       run={async () => {
         // The time to move is over for them; the office opens it for the few minutes this takes.
         if (late) await letMoveUntil(port, String(b["id"]), new Date(port.now() + 15 * 60_000).toISOString());
@@ -98,7 +98,7 @@ function Party({ port, page, onClose }: Props) {
   return (
     <Frame title={t("found.party")} label={t("common.save")} can={!same && seats > 0 && adults > 0 && !full} said={t("found.partySaved")} onClose={onClose} run={() => changeParty(port, page, counts)} wrong={() => t("found.noRoom")}>
       {prices.map((p) => <PartyCount key={String(p["id"])} label={str(p["label"]) ?? ""} price={priceOf(p)} value={n(p)} onChange={(x) => setCounts(new Map(counts).set(String(p["id"]), x))} />)}
-      {full ? <p className="bad" role="alert">{t("found.roomFor", { n: Math.max(0, room) })}</p> : adults === 0 ? <p className="bad" role="alert">{t("found.needsAdult")}</p> : <p className="mut">{t("found.placesFree", { n: Math.max(0, room - (seats - was)) })}</p>}
+      {full ? <p className="bad" role="alert">{room <= 0 ? t("found.roomNone") : t("found.roomFor", { n: room })}</p> : adults === 0 ? <p className="bad" role="alert">{t("found.needsAdult")}</p> : <p className="mut">{t("found.placesFree", { n: Math.max(0, room - (seats - was)) })}</p>}
       {off ? <p className="mut">{t("found.codeOff")}</p> : <Figures rows={[[t("found.paidWord"), f.money(paidOf(b))], [t("found.newSum"), f.money(sum)], [t(open >= 0 ? "found.stillOpen" : "found.goesBackWord"), f.money(Math.abs(open))]]} />}
       {same || off || open === 0 ? null : <p className="mut">{t(open > 0 ? "found.thenPaid" : "found.thenBack")}</p>}
     </Frame>

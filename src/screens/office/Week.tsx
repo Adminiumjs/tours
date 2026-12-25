@@ -8,7 +8,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, classes, Go, Say } from "../../components/ui.tsx";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { addDays, instantIn, mondayOf, weekFrom } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -259,7 +259,7 @@ export default function Week({ port, rest }: ScreenProps) {
     <Page title={t("week.title")} className="o-week" actions={mayPlan ? <Btn icon="plus" onClick={() => goStaff("weekly", "new")}>{t("week.new")}</Btn> : undefined}>
       <div className="w-bar">
         <span className="row w-steps"><Step back label={t("week.before")} onStep={() => go(addDays(monday, -7))} /><Step back={false} label={t("week.after")} onStep={() => go(addDays(monday, 7))} /></span>
-        <h2 className="grow"><Day>{f.day(days[0]!)}</Day> {t("week.to")} <Day>{f.day(days[6]!)}</Day></h2>
+        <h2 className="grow"><Day>{f.day(days[0]!)}</Day> – <Day>{f.day(days[6]!)}</Day></h2>
         {monday === mondayOf(today) ? null : <Btn className="pill" onClick={() => go(mondayOf(today))}>{t("week.this")}</Btn>}
         {plan === null ? null : (
           <span className="w-picks">
@@ -280,11 +280,11 @@ export default function Week({ port, rest }: ScreenProps) {
       )}
       {moved === null ? null : inWay !== null || moved.past ? (
         <Sheet title={moved.past ? t("week.past") : moved.boat !== null ? t("week.boatOut", { boat: nameOf(plan?.vehicles ?? [], moved.tour["vehicle_id"]) ?? "", time: f.time(String(inWay!["ends_at"])) }) : t("week.guideOut", { who: firstName(nameOf(plan?.guides ?? [], moved.tour["guide_id"])), time: f.time(String(inWay!["ends_at"])) })} onClose={stay}>
-          <p>{moved.past ? null : <>{t("week.onOther", { tour: nameOfTour(inWay!), time: f.time(String(inWay!["starts_at"])) })} </>}{t("week.stays", { tour: nameOfTour(moved.tour), time: was })}</p>
+          <p><Run>{moved.past ? null : t("week.onOther", { tour: nameOfTour(inWay!), time: f.time(String(inWay!["starts_at"])) })}{t("week.stays", { tour: nameOfTour(moved.tour), time: was })}</Run></p>
           <Btn onClick={stay}>{t("today.allRight")}</Btn>
         </Sheet>
       ) : (
-        <Sheet title={f.dayOf(String(moved.tour["starts_at"])) === moved.day ? t("week.moveTime", { from: was, to: moved.starts }) : t("week.moveDay", { from: f.when(String(moved.tour["starts_at"])), to: `${f.day(moved.day)}, ${moved.starts}` })} onClose={stay}>
+        <Sheet title={f.dayOf(String(moved.tour["starts_at"])) === moved.day ? t("week.moveTime", { from: was, to: moved.starts }) : t("week.moveDay", { from: f.when(String(moved.tour["starts_at"])), to: f.dayAt(moved.day, moved.starts) })} onClose={stay}>
           <p><b><bdi>{nameOfTour(moved.tour)}</bdi></b><br />{moved.parties === 0 ? t("week.nobody") : rich("week.haveBooked", { a: num(moved.tour["booked"]) ?? 0, b: moved.parties })}</p>
           <Failed saving={saving}>{refused?.code === "BOOKING_TAKEN" ? t("week.takenNow") : refused?.code === "ROW_CHANGED" ? t("week.quicker") : undefined}</Failed>
           <div className="col">

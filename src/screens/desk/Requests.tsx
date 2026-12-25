@@ -12,7 +12,7 @@ import { Amount, Day } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Field, Say, SelectField, TextArea, TextField, type IconName, type Tone } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { instantIn, tidy } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -69,8 +69,8 @@ function List({ rows, open }: { rows: readonly Row[]; open: string | null }) {
         return (
           <li key={String(r["id"])} className={classes(on && "on")}>
             <button type="button" className="bare" aria-current={on || undefined} onClick={() => goStaff("requests", String(r["id"]))}>
-              <span className="row"><b className="grow">{str(r["buyer_name"]) ?? t("found.noName")}</b><RequestChip state={String(r["state"])} /></span>
-              <span>{t("req.line", { tour: str(r["tour"]) ?? "", n: num(r["people"]) ?? 0 })}{str(r["wish_on"]) === null ? null : <>, <Day>{f.day(dayPart(r["wish_on"]))}</Day></>}</span>
+              <span className="row"><b className="grow"><bdi>{str(r["buyer_name"]) ?? t("found.noName")}</bdi></b><RequestChip state={String(r["state"])} /></span>
+              <span>{t("req.line", { tour: str(r["tour"]) ?? "", n: num(r["people"]) ?? 0 })}{str(r["wish_on"]) === null ? null : <><Comma /><Day>{f.day(dayPart(r["wish_on"]))}</Day></>}</span>
               <span className="mut sm">{t("req.asked", { when: f.when(String(r["created_at"])) })}</span>
             </button>
           </li>
@@ -111,8 +111,8 @@ function One({ port, id }: { port: StaffPort; id: string }) {
   return (
     <div className="col m-one">
       <header>
-        <div className="row"><h2 className="grow">{str(r["buyer_name"]) ?? t("found.noName")}</h2><RequestChip state={state} /></div>
-        <p className="o-17">{rich("req.head", { tour: <>{str(r["tour"]) ?? ""}</>, people: <b>{t("found.people", { n: num(r["people"]) ?? 0 })}</b> })}{wish === null ? null : <>, {rich("req.wished", { day: <Day>{wish}</Day> })}</>}</p>
+        <div className="row"><h2 className="grow"><bdi>{str(r["buyer_name"]) ?? t("found.noName")}</bdi></h2><RequestChip state={state} /></div>
+        <p className="o-17">{rich("req.head", { tour: <bdi>{str(r["tour"]) ?? ""}</bdi>, people: <b>{t("found.people", { n: num(r["people"]) ?? 0 })}</b> })}{wish === null ? null : <><Comma />{rich("req.wished", { day: <Day>{wish}</Day> })}</>}</p>
         <p className="mut">{contact.map((c, i) => <span key={c}>{i === 0 ? "" : " · "}<bdi>{c}</bdi></span>)}{str(r["language"]) === null ? null : <>{contact.length === 0 ? "" : " · "}{lang(r["language"])}</>}</p>
         {str(r["note"]) === null ? null : <p className="m-words"><bdi>{str(r["note"])}</bdi></p>}
       </header>
@@ -150,9 +150,9 @@ function OfferFacts({ offer, by }: { offer: Row; by?: ReactNode }) {
   return <Facts rows={[[t("req.day"), str(offer["starts_at"]) === null ? "" : <Day>{f.when(String(offer["starts_at"]))}</Day>], [t("req.reference"), <bdi key="r" className="t">{str(offer["ref"])}</bdi>], [t("req.offered"), <Day key="o">{f.when(String(offer["created_at"]))}</Day>], by === undefined ? null : [t("req.price"), by]]} />;
 }
 function Booked({ offer }: { offer: Row }) {
-  const { t } = useI18n();
+  const { t, stop } = useI18n();
   const coins = useCoinsHere();
-  return <><Say tone="pos" icon="circle-check" title={t("req.isBooked")}>{t("found.paidOf", { m: coins.text(num(offer["paid"]) ?? 0) })}.</Say><OfferFacts offer={offer} by={<Amount>{coins.text(num(offer["total"]) ?? 0)}</Amount>} /><SeeTour offer={offer} /></>;
+  return <><Say tone="pos" icon="circle-check" title={t("req.isBooked")}>{stop(t("found.paidOf", { m: coins.text(num(offer["paid"]) ?? 0) }))}</Say><OfferFacts offer={offer} by={<Amount>{coins.text(num(offer["total"]) ?? 0)}</Amount>} /><SeeTour offer={offer} /></>;
 }
 const useCoinsHere = () => useCoins(useStaff((s) => s.port)!);
 
@@ -196,7 +196,7 @@ function Waiting({ port, page, may }: { port: StaffPort; page: RequestPage; may:
   const days = by === null ? null : Math.max(0, Math.ceil((Date.parse(by) - port.now()) / 86_400_000));
   return (
     <>
-      <Say tone="warn" icon="landmark" title={<>{rich("req.waitFor", { m: <Amount>{coins.text(num(offer["due"]) ?? 0)}</Amount> })}{days === null ? "" : `, ${t("req.daysLeft", { n: days })}`}.</>}>{by === null ? undefined : rich("req.freeAgain", { day: <Day>{f.day(by)}</Day> })}</Say>
+      <Say tone="warn" icon="landmark" title={<>{rich("req.waitFor", { m: <Amount>{coins.text(num(offer["due"]) ?? 0)}</Amount> })}{f.stop(days === null ? "" : f.comma + t("req.daysLeft", { n: days }))}</>}>{by === null ? undefined : rich("req.freeAgain", { day: <Day>{f.day(by)}</Day> })}</Say>
       <OfferFacts offer={offer} />
       {step.failed}
       {may ? <div className="row wrap"><Btn kind="main" onClick={() => setHere(true)}>{t("req.moneyHere")}</Btn><Btn onClick={() => setAsking(true)}>{t("req.moreTime")}</Btn><Btn busy={step.busy} onClick={() => step.run(() => takeBackOffer(port, page), t("req.taken"))}>{t("req.takeBack")}</Btn></div> : null}

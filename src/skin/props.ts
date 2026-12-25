@@ -12,6 +12,7 @@
  * the two together.
  */
 import { str, type Row } from "../data/rows.ts";
+import { marksFor } from "../i18n/format.ts";
 import type { CustomerView } from "../surface-nav.ts";
 
 type Words<K extends string> = { readonly [k in K]: string };
@@ -37,11 +38,11 @@ export const SLOT_IDS = Object.keys(SLOT_PROPS) as SlotId[];
 
 /** What each slot is told of the company. */
 export const headerOf = (company: Row): Omit<SlotProps["header"], "t"> => ({ brand: { name: str(company["name"]) ?? "" } });
-export const footerOf = (company: Row): Omit<SlotProps["footer"], "t"> => {
+export const footerOf = (company: Row, locale: string): Omit<SlotProps["footer"], "t"> => {
   const phone = str(company["phone"]);
   return {
     ...headerOf(company),
-    address: [company["street"], company["city"]].flatMap((x) => str(x) ?? []).join(", "),
+    address: marksFor(locale).said(str(company["street"]), str(company["city"])),
     phone: phone === null ? null : `tel:${phone.replace(/[^\d+]/g, "")}`,
     phoneText: phone ?? "",
   };

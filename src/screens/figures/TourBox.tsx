@@ -6,7 +6,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Btn, Chip, Go, Say, TextField } from "../../components/ui.tsx";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { add, addCost, KEPT, readMore, saveBill, saveHelpersPay, type PartCost, type TourFigure } from "../../staff/ports/figures.ts";
@@ -25,7 +25,7 @@ interface LineOf {
 type Asking = { kind: "bill"; part: Row } | { kind: "helpers" } | { kind: "cost" };
 
 export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: TourFigure; coins: Coins }) {
-  const { t, rich, list } = useI18n();
+  const { t, rich, list, run } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useAsync(() => readMore(port, x), [port, x, version]);
@@ -53,7 +53,7 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
     const waits = planned && idOf(part["supplier_id"]) !== null && ["to_ask", "asked", "declined"].includes(state) ? t(state === "declined" ? "fig.saidNo" : "fig.notConfirmed", { who: who ?? "" }) : null;
     return {
       key: `part-${String(part["id"] ?? i)}`, name: <bdi>{str(part["title"])}</bdi>, amount: amount === null ? null : -amount,
-      sub: <>{facts.map((v, j) => <span key={j}>{j === 0 ? null : ", "}{v}</span>)}{waits === null ? null : <>{facts.length === 0 ? null : <br />}<span className="wrn">{waits}</span></>}</>,
+      sub: <>{facts.map((v, j) => <span key={j}>{j === 0 ? null : <Comma />}{v}</span>)}{waits === null ? null : <>{facts.length === 0 ? null : <br />}<span className="wrn">{waits}</span></>}</>,
       act: off && owed && idOf(part["id"]) !== null && idOf(part["supplier_id"]) !== null && me.can("departure_parts", "update") ? <Btn kind="quiet" className="f-small" onClick={() => setAsking({ kind: "bill", part })}>{t("fig.bill")}</Btn> : undefined,
     };
   };
@@ -68,7 +68,7 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
       sub: more === null || more.kept.length === 0 || more.kept.length > 3 ? t("fig.keptMany", { n: cancelled.length }) : <>{more.kept.map((b) => <span key={String(b["id"])} className="f-row">{rich("fig.keptFrom", { who: <bdi>{str(b["buyer_name"]) ?? str(b["ref"])}</bdi>, n: num(b["seats"]) ?? 0 })}</span>)}</>,
     }]),
     ...x.parts.map(partLine),
-    ...(x.pay === 0 && more?.guide == null ? [] : [{ key: "guide", name: t("fig.guide"), amount: -x.pay, sub: <>{more?.guide == null ? t("fig.noGuide") : <bdi>{more.guide.split(" ")[0]}</bdi>}{rates.map((r, i) => <span key={i}>{i === 0 ? ", " : " + "}{r}</span>)}{off && x.pay > 0 ? <>, {t("fig.paidAnyway")}</> : null}</> }]),
+    ...(x.pay === 0 && more?.guide == null ? [] : [{ key: "guide", name: t("fig.guide"), amount: -x.pay, sub: <>{more?.guide == null ? t("fig.noGuide") : <bdi>{more.guide.split(" ")[0]}</bdi>}{rates.map((r, i) => <span key={i}>{i === 0 ? <Comma /> : " + "}{r}</span>)}{off && x.pay > 0 ? <><Comma />{t("fig.paidAnyway")}</> : null}</> }]),
     ...(x.helpers === 0 && others.length === 0 ? [] : [{
       key: "helpers", name: t("fig.helpers"), amount: x.helpers === 0 ? null : -x.helpers, sub: <bdi>{others.length === 0 ? null : list(others)}</bdi>,
       act: me.can("departures", "update") ? <Btn kind="quiet" className="f-small" onClick={() => setAsking({ kind: "helpers" })}>{t(x.helpers === 0 ? "fig.helpersEnter" : "common.change")}</Btn> : undefined,
@@ -90,11 +90,11 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
     num(x.tour["pay_waits"]) === 1 ? t("fig.payWaitsOne") : null,
   ].filter((v) => v !== null);
   return (
-    <section className="f-box" aria-label={`${str(x.tour["title"]) ?? ""}, ${f.when(at)}`}>
+    <section className="f-box" aria-label={f.said(str(x.tour["title"]), f.when(at))}>
       <div className="row f-top">
         <div className="grow">
           <h2><bdi>{str(x.tour["title"])}</bdi></h2>
-          <p><b>{f.day(at)}</b>, <span className="t">{f.time(at)}</span></p>
+          <p><b>{f.day(at)}</b><Comma /><span className="t">{f.time(at)}</span></p>
         </div>
         {off ? <Chip tone="danger" icon="ban">{t("departures.called_off")}</Chip> : planned ? <Chip icon="clock">{t("fig.kind.planned")}</Chip> : <Chip tone="pos" icon="check">{t("fig.kind.real")}</Chip>}
       </div>
@@ -112,7 +112,7 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
         </div>
       </dl>
       {x.unknown === "costs" ? (
-        <Say tone="warn" icon="circle-help" act={maySetCosts ? <Btn onClick={() => setAsking({ kind: "cost" })}>{t("fig.enterCosts")}</Btn> : undefined}>{t("fig.noCosts")}{maySetCosts ? null : ` ${t("fig.officeEnters")}`}</Say>
+        <Say tone="warn" icon="circle-help" act={maySetCosts ? <Btn onClick={() => setAsking({ kind: "cost" })}>{t("fig.enterCosts")}</Btn> : undefined}>{run(t("fig.noCosts"), !maySetCosts && t("fig.officeEnters"))}</Say>
       ) : null}
       {notes.map((n, i) => <p key={i}>{n}</p>)}
       <p><Go href={hrefOf("departure", x.id)} onGo={() => goStaff("departure", x.id)}>{t("fig.openTour")}</Go></p>

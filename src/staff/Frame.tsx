@@ -8,7 +8,7 @@ import "./staff.css";
 
 import { Brand } from "../components/Brand.tsx";
 import { Sheet } from "../components/Sheet.tsx";
-import { Choose, classes, Go, Btn, Icon, IconBtn, Initials, Say, SelectField } from "../components/ui.tsx";
+import { Choose, classes, Go, Btn, Icon, IconBtn, Initials, Say, SelectField, useInSight } from "../components/ui.tsx";
 import { str } from "../data/rows.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { LANGUAGES, NATIVE, setLanguage, type Language } from "../i18n/locale.ts";
@@ -37,12 +37,13 @@ function Several({ label, items, at }: { label: string; items: readonly StaffIte
 function Beside() {
   const { t } = useI18n();
   const { port, view, rest, embedded } = useStaff((s) => s);
+  const row = useInSight(view);
   if (port === null || embedded) return null;
   const menu = menuOf(port.me().roles);
   const [label, items] = menu.money.some((i) => i.view === view) ? (["nav.money", menu.money] as const) : (["nav.more", menu.more] as const);
   if (items.length < 2 || !items.some((i) => i.view === view) || (rest !== null && view !== "settings")) return null;
   return (
-    <nav className="beside" aria-label={t(label)}>
+    <nav className="beside" aria-label={t(label)} ref={row}>
       {items.map((i) => <Go key={i.view} href={hrefOf(i.view)} onGo={() => goStaff(i.view)} aria-current={i.view === view ? "page" : undefined}>{t(i.label)}</Go>)}
     </nav>
   );
@@ -91,7 +92,7 @@ function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
 }
 
 export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
-  const { t, locale, dir } = useI18n();
+  const { t, locale, dir, told } = useI18n();
   const { view, embedded, theme, menuOpen, company } = useStaff((s) => s);
   const menu = menuOf(me.roles);
   const at = underOf(me.roles, view);
@@ -110,7 +111,7 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
             </nav>
           ) : null}
           <span className="grow" />
-          <button type="button" className="me" aria-label={`${t("common.menu")}: ${me.name}`} aria-expanded={menuOpen} onClick={() => staff.set({ menuOpen: true })}>
+          <button type="button" className="me" aria-label={told(t("common.menu"), me.name)} aria-expanded={menuOpen} onClick={() => staff.set({ menuOpen: true })}>
             <Initials name={me.name} size={36} />
             <span>{me.name.split(" ")[0]}</span>
           </button>
@@ -157,7 +158,7 @@ export interface PageProps {
   children: ReactNode;
 }
 export function Page({ title, sub, actions, onBack, act, className, children }: PageProps) {
-  const { t } = useI18n();
+  const { t, told } = useI18n();
   const { port, view, rest } = useStaff((s) => s);
   const head = useRef<HTMLHeadingElement>(null);
   const name = port?.me().name ?? "";
@@ -174,12 +175,12 @@ export function Page({ title, sub, actions, onBack, act, className, children }: 
       <header className="p-head">
         {onBack !== undefined ? <IconBtn icon="arrow-left" size={24} quiet label={t("common.back")} onClick={onBack} /> : null}
         <h1 ref={head} tabIndex={-1}>
-          {title}
+          <bdi>{title}</bdi>
         </h1>
         {sub !== undefined ? <span className="sub-line">{sub}</span> : null}
         <span className="grow" style={{ flexBasis: 0 }} />
         {actions}
-        <button type="button" className="me narrow" aria-label={`${t("common.menu")}: ${name}`} onClick={() => staff.set({ menuOpen: true })}>
+        <button type="button" className="me narrow" aria-label={told(t("common.menu"), name)} onClick={() => staff.set({ menuOpen: true })}>
           <Initials name={name} size={34} />
         </button>
       </header>

@@ -62,7 +62,7 @@ function Signed({ port }: { port: PublicPort }) {
             return (
               <li key={String(r["id"])}>
                 <button type="button" className="bare" onClick={() => open(r)}>
-                  <span><b>{str(r["tour"])}</b><br />{f.when(String(r["starts_at"]))}<br /><span className="sm">{t("g.people", { n: num(r["seats"]) ?? 0 })}{comma}<bdi dir="ltr" className="t">{str(r["ref"])}</bdi></span></span>
+                  <span><b><bdi>{str(r["tour"])}</bdi></b><br />{f.when(String(r["starts_at"]))}<br /><span className="sm">{t("g.people", { n: num(r["seats"]) ?? 0 })}{comma}<bdi dir="ltr" className="t">{str(r["ref"])}</bdi></span></span>
                   <StateChip of={chip.of} state={chip.state} />
                   <Icon name="chevron-right" size={20} />
                 </button>

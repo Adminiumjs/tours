@@ -2,7 +2,7 @@
  * What is on sale, as the guests' pages show it: each tour in the reader's language, and its departures with what the page
  * may say of their places. Read through the port alone; nothing here is worked out that Adminium decides.
  */
-import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
+import { addDays, dayIn, instantIn, marksFor } from "../../i18n/format.ts";
 import { groupBy, idOf, num, str, wordsIn, yes, type Row } from "../rows.ts";
 import type { DoorQuery, PublicPort, Room } from "./port.ts";
 
@@ -105,7 +105,7 @@ export function mapOf(row: Row): string | null {
   const { lat, lng, by } = (place ?? {}) as { lat?: unknown; lng?: unknown; by?: unknown };
   // A place known only as its town is the middle of it: the street says more.
   const [y, x] = by === "exact" ? [num(lat), num(lng)] : [null, null];
-  const words = [row["street"], [row["postcode"], row["town"]].map(str).filter((p) => p !== null).join(" ")].flatMap((p) => str(p) ?? []).join(", ");
+  const words = marksFor("en-US").said(str(row["street"]), [row["postcode"], row["town"]].map(str).filter((p) => p !== null).join(" "));
   const to = y !== null && x !== null ? `${String(y)},${String(x)}` : words;
   return to === "" ? null : `https://www.openstreetmap.org/${y !== null && x !== null ? `?mlat=${String(y)}&mlon=${String(x)}#map=17/${String(y)}/${String(x)}` : `search?query=${encodeURIComponent(to)}`}`;
 }
@@ -113,7 +113,7 @@ export const placeOf = (port: PublicPort, row: Row, locale: string): Place => ({
   id: String(row["id"]),
   name: str(row["name"]) ?? "",
   how: wordsIn(row["how_to_find"], locale),
-  address: [str(row["street"]), [row["postcode"], row["town"]].map(str).filter((p) => p !== null).join(" ")].filter((p) => p !== null && p !== "").join(", "),
+  address: marksFor(locale).said(str(row["street"]), [row["postcode"], row["town"]].map(str).filter((p) => p !== null).join(" ")),
   photo: port.picture("places", row, "photo"),
   map: mapOf(row),
 });

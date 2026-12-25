@@ -34,7 +34,7 @@ function Strip({ label, starts, ends, on = false }: { label: string; starts: str
   );
 }
 function Days({ port, own }: { port: PublicPort; own: Own }) {
-  const { t, comma } = useI18n();
+  const { t } = useI18n();
   const f = useFormat();
   const now = useNow(port);
   const language = useLanguageName();
@@ -52,7 +52,7 @@ function Days({ port, own }: { port: PublicPort; own: Own }) {
   if (done)
     return (
       <Page className="gp-slim" back={{ label: t("g.back.booking"), go: () => goOwn("booking") }}>
-        <h1 className="gp-mid">{t("g.move.done", { d: `${f.day(own.starts)}${comma}${f.time(own.starts)}` })}</h1>
+        <h1 className="gp-mid">{t("g.move.done", { d: f.when(own.starts) })}</h1>
         <Strip on label={t("g.move.new")} starts={own.starts} ends={own.ends} />
         <p>{t("g.move.doneSub")}</p>
         <IntoCalendar own={own} port={port} />

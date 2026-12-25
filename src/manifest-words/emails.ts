@@ -5,6 +5,7 @@
  * filled from the row the mail is about, so a translator never types a variable. No mail carries what a guest typed about
  * themselves, a guide's phone, another guest's name or a note of the house.
  */
+import { marksFor } from "../i18n/format.ts";
 import { LOCALES, type Labels, type Tag } from "../manifest/labels.ts";
 import { MAIL_KINDS, templateKey } from "../manifest/message-kinds.ts";
 import { MAIL_WORDS } from "./words.ts";
@@ -32,7 +33,13 @@ interface Layout {
 const text = (id: string, para: string, when?: string): Block => ({ block: "email.text", id, data: { paras: [para], ...(when === undefined ? {} : { onlyWith: when }) } });
 const facts = (id: string, lines: readonly Fact[], when?: string): Block => ({ block: "email.tax-breakdown", id, data: { lines: lines.map(([label, amount]) => ({ label, amount })), ...(when === undefined ? {} : { onlyWith: when }) } });
 
-const day = (at: string) => `{{${at}.date}}, {{${at}.time}}`;
+// What stands between a day and its hour, and between the lines of an address, is each language's own: it is put in at the end.
+const [BEFORE_HOUR, COMMA] = ["{at}", "{and}"];
+const day = (at: string) => `{{${at}.date}}${BEFORE_HOUR}{{${at}.time}}`;
+export function joined<V>(tag: Tag, mail: V): V {
+  const { comma, dayAndHour } = marksFor(tag);
+  return JSON.parse(JSON.stringify(mail).replaceAll(BEFORE_HOUR, dayAndHour).replaceAll(COMMA, comma)) as V;
+}
 /** The booking's own page: its code rides behind the `#`, where no server log keeps it. */
 const BOOKING = "{{manage_url}}#{{booking.link_token}}";
 const own = (label = "open") => ({ url: BOOKING, label });
@@ -46,7 +53,7 @@ const ON_TOUR: Layout = { marks: OF_BOOKING, facts: BOOKED, link: own() };
 const meeting = ({ label }: Words): Block[] => [
   facts("place", [[label("meet"), "{{booking.meeting_point.name}}"]], "booking.meeting_point_id"),
   // A place can be on file by its name alone.
-  facts("street", [[label("street"), "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"]], "booking.meeting_point.street"),
+  facts("street", [[label("street"), `{{booking.meeting_point.street|}}${COMMA}{{booking.meeting_point.town|}}`]], "booking.meeting_point.street"),
 ];
 const lines = ({ label }: Words): Block[] => [
   { block: "email.rows", id: "lines", data: { from: { link: "booking", table: "booking_lines", via: "booking_id", orderBy: "id", limit: 20 }, row: { title: "{{row.qty}} × {{row.label}}", amount: "{{row.amount.money}}" } } },
@@ -119,7 +126,7 @@ function letter(kind: string, tag: Tag) {
   if (layout.facts !== undefined) blocks.push(facts("facts", layout.facts.map(([key, value]) => [label(key), fill(value, layout.marks, tag)])));
   if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
   if (layout.link !== undefined) blocks.push({ block: "email.button", id: "page", data: { label: label(layout.link.label), url: layout.link.url } });
-  return { subject: say("subject"), preheader: say("preheader"), blocks, footer: "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}" };
+  return joined(tag, { subject: say("subject"), preheader: say("preheader"), blocks, footer: "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}" });
 }
 /** The languages a mail is written in: a language with a kind's words missing is left out, and Adminium sends the English one. */
 const writtenIn = (kind: string) => LOCALES.filter((tag) => ["subject", "preheader", "heading", "body"].every((part) => MAIL_WORDS[tag][`${kind}.${part}`] !== undefined));

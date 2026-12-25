@@ -90,10 +90,18 @@
   "today.handOver": "Předat",
   "today.silent": "Bez odpovědi: {who}",
   "today.saidNo": "{who} odmítá",
-  "today.askedOn": "Dotaz odešel {day}, osob: {n}.",
+  "today.askedOn": {
+    "one": "Dotaz odešel {day}, osob: {n}.",
+    "few": "Dotaz odešel {day}, osob: {n}.",
+    "other": "Dotaz odešel {day}, osob: {n}."
+  },
   "today.noReason": "Bez udání důvodu.",
   "today.another": "Zeptat se jinde",
-  "today.request": "{who} se ptá, osob: {n}",
+  "today.request": {
+    "one": "{who} se ptá, osob: {n}",
+    "few": "{who} se ptá, osob: {n}",
+    "other": "{who} se ptá, osob: {n}"
+  },
   "today.open": "Otevřít",
   "today.notMade": "Týdenní termín se nevytvořil",
   "today.seeWeek": "Zobrazit týden",
@@ -149,7 +157,6 @@
   "week.before": "Předchozí týden",
   "week.after": "Další týden",
   "week.this": "Tento týden",
-  "week.to": "až",
   "week.whichTour": "Který výlet",
   "week.whichGuide": "Který průvodce",
   "week.whichBoat": "Která loď nebo autobus",
@@ -210,7 +217,11 @@
   },
   "dep.nobody": "Zatím si nikdo nic nerezervoval.",
   "dep.nobodySub": "Výlet je na stránce a dá se rezervovat.",
-  "dep.privateNobody": "{who}, osob: {n}. Jména dostanete od nich.",
+  "dep.privateNobody": {
+    "one": "{who}, osob: {n}. Jména dostanete od nich.",
+    "few": "{who}, osob: {n}. Jména dostanete od nich.",
+    "other": "{who}, osob: {n}. Jména dostanete od nich."
+  },
   "dep.name": "Jméno",
   "dep.people": "Osoby",
   "dep.bookedBy": "Rezervace přes",
@@ -267,7 +278,11 @@
   "dep.paidBy": "Zaplatili hosté",
   "dep.wentBack": "Vráceno",
   "dep.couldGo": "Ještě se může vrátit",
-  "dep.haveChosen": "Vybralo si {n} z {of} skupin.",
+  "dep.haveChosen": {
+    "one": "Vybralo si {n} z {of} skupin.",
+    "few": "Vybralo si {n} z {of} skupin.",
+    "other": "Vybralo si {n} z {of} skupin."
+  },
   "dep.notes": "Poznámky",
   "dep.writeNote": "Napsat poznámku",
   "dep.note": "Poznámka",
@@ -276,13 +291,25 @@
   "dep.noNotes": "Žádné poznámky.",
   "dep.history": "Historie",
   "dep.decide": "{n} z {of}. Rozhodněte do {when}.",
-  "dep.notReached": "Zprávu nedostalo {n} z {of} skupin.",
+  "dep.notReached": {
+    "one": "Zprávu nedostalo {n} z {of} skupin.",
+    "few": "Zprávu nedostalo {n} z {of} skupin.",
+    "other": "Zprávu nedostalo {n} z {of} skupin."
+  },
   "dep.cameBack": "zpráva se vrátila.",
   "dep.showNumbers": "Zobrazit čísla",
   "dep.noPhone": "Chybí telefon.",
-  "dep.told": "Ví to {n} z {of} skupin.",
+  "dep.told": {
+    "one": "Ví to {n} z {of} skupin.",
+    "few": "Ví to {n} z {of} skupin.",
+    "other": "Ví to {n} z {of} skupin."
+  },
   "dep.othersFollow": "Ostatní za minutu.",
-  "dep.counting": "Přišlo {n} z {of}.",
+  "dep.counting": {
+    "one": "Přišlo {n} z {of}.",
+    "few": "Přišlo {n} z {of}.",
+    "other": "Přišlo {n} z {of}."
+  },
   "dep.countingSub": "Dokud telefon průvodce nemá signál, může se číslo ještě zvýšit.",
   "dep.settled": "Vyúčtováno. Odměna průvodce je spočítaná, seznam je uzavřený.",
   "dep.guideNo": "{who} odmítá.",
@@ -319,7 +346,11 @@
     "few": "{n} skupinám, e-mailem. Jen tento výlet.",
     "other": "{n} skupinám, e-mailem. Jen tento výlet."
   },
-  "write.toMany": "E-mailem, skupin: {n}. Každý dostane všechny jazyky pod sebou. Jen tento výlet.",
+  "write.toMany": {
+    "one": "E-mailem, skupin: {n}. Každý dostane všechny jazyky pod sebou. Jen tento výlet.",
+    "few": "E-mailem, skupin: {n}. Každý dostane všechny jazyky pod sebou. Jen tento výlet.",
+    "other": "E-mailem, skupin: {n}. Každý dostane všechny jazyky pod sebou. Jen tento výlet."
+  },
   "write.text": "Zpráva",
   "write.empty": "Tady musí něco být.",
   "write.send": {
@@ -551,9 +582,9 @@
   },
   "programs.noLeast": "Bez minimálního počtu. Koná se vždycky.",
   "programs.leastIs": {
-    "one": "Jeden host, rozhoduje se {h} h předem.",
-    "few": "{n} hosté, rozhoduje se {h} h předem.",
-    "other": "{n} hostů, rozhoduje se {h} h předem."
+    "one": "Jeden host, rozhoduje se {h} předem.",
+    "few": "{n} hosté, rozhoduje se {h} předem.",
+    "other": "{n} hostů, rozhoduje se {h} předem."
   },
   "programs.notByItself": "Sám se neruší.",
   "programs.byItself": "Zruší se sám.",
@@ -632,7 +663,11 @@
   "costs.forAll": "za všechny",
   "costs.aPerson": "za osobu",
   "costs.aGroup": "za skupinu po",
-  "costs.forEach": "hostů na jednu jednotku: {n}",
+  "costs.forEach": {
+    "one": "hostů na jednu jednotku: {n}",
+    "few": "hostů na jednu jednotku: {n}",
+    "other": "hostů na jednu jednotku: {n}"
+  },
   "costs.groupOf": "Hostů ve skupině",
   "costs.guests": "hostů",
   "costs.groups": {
@@ -712,13 +747,21 @@
   "weekly.dropTime": "Odebrat {time}",
   "weekly.from": "Od",
   "weekly.untilWord": "Do",
-  "weekly.noEndHint": "Prázdné: bez konce. Výlety se vytvářejí na {n} týdnů dopředu a každou noc přibývají další.",
+  "weekly.noEndHint": {
+    "one": "Prázdné: bez konce. Výlety se vytvářejí na jeden týden dopředu a každou noc přibývají další.",
+    "few": "Prázdné: bez konce. Výlety se vytvářejí na {n} týdny dopředu a každou noc přibývají další.",
+    "other": "Prázdné: bez konce. Výlety se vytvářejí na {n} týdnů dopředu a každou noc přibývají další."
+  },
   "weekly.endBefore": "Konec je dřív než začátek.",
   "weekly.guideAt": "Průvodce v {time}",
   "weekly.nobody": "nikdo",
   "weekly.comes": "Co z toho vznikne",
   "weekly.pickFirst": "Vyberte výlet, jeho dny a čas. Pak tu uvidíte každý termín, než se vytvoří.",
-  "weekly.later": "První termíny se vytvoří {n} týdnů předem ({day}).",
+  "weekly.later": {
+    "one": "První termíny se vytvoří jeden týden předem ({day}).",
+    "few": "První termíny se vytvoří {n} týdny předem ({day}).",
+    "other": "První termíny se vytvoří {n} týdnů předem ({day})."
+  },
   "weekly.nothing": "Nic by se nevytvořilo.",
   "weekly.noSuchDay": "Vybrané dny v tomto období nejsou: {from} až {to}.",
   "weekly.allClosed": "Ve všechny tyto dny máte zavřeno.",
@@ -854,7 +897,11 @@
   "guides.isBack": "Odebrat dny od {day}",
   "guides.backNow": "{who} už tu zase je.",
   "guides.next": "Nejbližší výlety",
-  "guides.noTours": "V příštích týdnech ({n}) žádný výlet.",
+  "guides.noTours": {
+    "one": "V příštím týdnu žádný výlet.",
+    "few": "V příštích {n} týdnech žádný výlet.",
+    "other": "V příštích {n} týdnech žádný výlet."
+  },
   "guides.notThere": "Tento průvodce už tu není.",
   "guides.why": "Proč",
   "guides.theirTours": "Výlety v těchto dnech: {who}",
@@ -998,7 +1045,6 @@
   "found.off": "Zrušeno: {tour}, {when}",
   "found.offNobody": "Nikdo na něj neměl rezervaci.",
   "found.offAll": "Všichni si vybrali.",
-  "found.offSome": "Vybralo si {a} z {b} skupin.",
   "found.offUntil": "Ostatní mají čas do {when}.",
   "found.noAnswer": "Zatím bez odpovědi",
   "found.remind": {
@@ -1096,6 +1142,7 @@
     "few": "Místo je už jen pro {n}.",
     "other": "Místo je už jen pro {n}."
   },
+  "found.roomNone": "Na tomto výletě už není místo.",
   "found.needsAdult": "Musí jet aspoň jeden dospělý.",
   "found.placesFree": {
     "one": "Pak zbývá jedno volné místo.",

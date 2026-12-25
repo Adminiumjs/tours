@@ -9,7 +9,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Chip, Go, Icon, type Tone } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Inside, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { type StaffPort } from "../../staff/port.ts";
@@ -45,9 +45,9 @@ function PostRow({ port, post, acts }: { port: StaffPort; post: Post; acts: bool
       <div className="c-sent">
         <span className="mut"><Day>{f.when(String(message["sent_at"] ?? message["created_at"]))}</Day></span>
         <span>
-          <b>{t(`sent.kind.${isText(message) ? kind.slice(0, -5) : kind}` as MessageKey)}</b>{isText(message) ? <> ({t("sent.asText")})</> : null}{name === null || id === null ? null : <>, <Go className="c-link" href={hrefOf("booking", id)} onGo={() => goStaff("booking", id)}><bdi>{name}</bdi></Go></>}
+          <b>{t(`sent.kind.${isText(message) ? kind.slice(0, -5) : kind}` as MessageKey)}</b>{isText(message) ? <Inside>{t("sent.asText")}</Inside> : null}{name === null || id === null ? null : <><Comma /><Go className="c-link" href={hrefOf("booking", id)} onGo={() => goStaff("booking", id)}><bdi>{name}</bdi></Go></>}
           {tour === null ? null : <><br /><TourName tour={tour} /></>}
-          {message["state"] !== "failed" ? null : <><br /><span className="mut">{str(message["error"]) === null ? t("sent.noReason") : <bdi>{str(message["error"])}</bdi>}{str(booking?.["email"]) === null ? null : <>, <bdi dir="ltr">{str(booking?.["email"])}</bdi></>}</span></>}
+          {message["state"] !== "failed" ? null : <><br /><span className="mut">{str(message["error"]) === null ? t("sent.noReason") : <bdi>{str(message["error"])}</bdi>}{str(booking?.["email"]) === null ? null : <><Comma /><bdi dir="ltr">{str(booking?.["email"])}</bdi></>}</span></>}
           <Failed saving={saving} />
         </span>
         {!acts ? <Chip tone={tone} icon={icon}>{t(`sent.is.${String(message["state"])}` as MessageKey)}</Chip> : (
@@ -55,7 +55,7 @@ function PostRow({ port, post, acts }: { port: StaffPort; post: Post; acts: bool
             {again ? <Btn className="pill" busy={saving.busy} onClick={() => void saving.run(async () => { await linkAgain(port, id!); tell(t("sent.linkSent", { who: name ?? "" })); changed(); })}>{t("sent.link")}</Btn> : null}
             {id === null ? null : <Btn className="pill" onClick={() => goStaff("booking", id)}>{t("sent.fixMail")}</Btn>}
             {theirs && tour !== null ? <Btn className="pill" onClick={() => goStaff("departure", String(tour["id"]))}>{t("sent.toTour")}</Btn> : null}
-            {phone === null ? null : <Btn className="pill" aria-label={`${t("office.call")}: ${name ?? ""}, ${phone}`} onClick={() => callTo(phone)}>{t("office.call")}</Btn>}
+            {phone === null ? null : <Btn className="pill" aria-label={f.told(t("office.call"), f.said(name, phone))} onClick={() => callTo(phone)}>{t("office.call")}</Btn>}
           </span>
         )}
       </div>

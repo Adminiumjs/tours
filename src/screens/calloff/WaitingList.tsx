@@ -8,7 +8,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { PartyCount } from "../../components/tour.tsx";
 import { Btn, Chip, Icon, Say, SelectField, TextField } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -48,7 +48,7 @@ function Offer({ port, of, entry, onClose }: { port: StaffPort; of: Listed; entr
   });
   return (
     <Sheet title={t("wait.offerTo", { who: nameOf(entry) })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" size="big" icon="send" busy={saving.busy} disabled={!fits || until === null} onClick={press}>{t("wait.send", { sum: f.money(sum) })}</Btn><Btn size="big" onClick={onClose}>{t("write.notNow")}</Btn></div>}>
-      <p><b><TourName tour={of.tour} /></b><br />{t("wait.wants", { n: seats })} {t("wait.free", { n: of.free })}</p>
+      <p><b><TourName tour={of.tour} /></b><br /><Run>{t("wait.wants", { n: seats })}{t("wait.free", { n: of.free })}</Run></p>
       <Failed saving={saving} onRetry={press}>{code === undefined ? undefined : code === "ROW_CHANGED" ? t("wait.quicker") : t("wait.noRoom")}</Failed>
       <div className="c-stack">
         {of.prices.map((p) => {
@@ -90,7 +90,7 @@ function Add({ port, tours, first, onClose }: { port: StaffPort; tours: readonly
   return (
     <Sheet title={t("wait.add")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" size="big" busy={saving.busy} onClick={send}>{t("wait.putOn")}</Btn><Btn size="big" onClick={onClose}>{t("write.notNow")}</Btn></div>}>
       <Failed saving={saving}>{refusalOf(saving.error) === null ? undefined : t("wait.notAdded")}</Failed>
-      <SelectField label={t("wait.tour")} value={tour} error={tried && chosen === undefined ? t("lead.pick") : undefined} onChange={(e) => setTour(e.target.value)} options={[{ value: "", label: t("lead.pick") }, ...tours.map((x) => ({ value: String(x["id"]), label: `${f.when(String(x["starts_at"]))}, ${str(x["title"]) ?? ""}` }))]} />
+      <SelectField label={t("wait.tour")} value={tour} error={tried && chosen === undefined ? t("lead.pick") : undefined} onChange={(e) => setTour(e.target.value)} options={[{ value: "", label: t("lead.pick") }, ...tours.map((x) => ({ value: String(x["id"]), label: f.said(f.when(String(x["starts_at"])), str(x["title"])) }))]} />
       <TextField label={t("wait.name")} value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)} />
       <TextField label={t("wait.mail")} type="email" value={email} maxLength={254} autoComplete="off" error={tried && !mailOk ? t("wait.mailBad") : undefined} onChange={(e) => setEmail(e.target.value)} />
       <TextField label={t("wait.places")} type="number" min={1} max={60} value={seats} error={tried && !seatsOk ? t("wait.placesBad") : undefined} onChange={(e) => setSeats(e.target.value)} />
@@ -102,7 +102,7 @@ function Add({ port, tours, first, onClose }: { port: StaffPort; tours: readonly
 const TONES = { waiting: ["n", "hourglass"], offered: ["info", "mail"], claimed: ["pos", "circle-check"], missed: ["warn", "clock-alert"], left: ["n", "x"], removed: ["n", "x"] } as const;
 
 export default function WaitingList({ port, rest }: ScreenProps) {
-  const { t } = useI18n();
+  const { t, rich } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const saving = useSaving();
@@ -139,14 +139,14 @@ export default function WaitingList({ port, rest }: ScreenProps) {
       <li key={id}>
         <div className="c-entry">
           <b className="t">{place ?? ""}</b>
-          <span><b><bdi>{nameOf(e)}</bdi></b>, {t("found.people", { n: seatsOf(e) })}<br /><span className="mut">{half ? t("wait.half") : state === "offered" && made !== undefined && str(made["offer_until"]) !== null ? t("wait.until", { when: f.when(String(made["offer_until"])) }) : t("wait.since", { when: f.when(String(e["created_at"])) })}</span></span>
+          <span><b><bdi>{nameOf(e)}</bdi></b><Comma />{t("found.people", { n: seatsOf(e) })}<br /><span className="mut">{half ? t("wait.half") : state === "offered" && made !== undefined && str(made["offer_until"]) !== null ? rich("wait.until", { when: <Day>{f.when(String(made["offer_until"]))}</Day> }) : rich("wait.since", { when: <Day>{f.when(String(e["created_at"]))}</Day> })}</span></span>
           {state === "waiting" ? <span className={fits ? "good" : "mut"}>{done ? "" : t(fits ? "wait.fits" : "wait.fitsNot")}</span> : <Chip tone={tone} icon={icon}>{t(`wait.is.${state}`)}</Chip>}
           {!may ? null : (
             <span className="o-acts">
               {made === undefined ? null : <Btn className="pill" onClick={() => goStaff("booking", String(made["id"]))}>{t("wait.see")}</Btn>}
               {!done && fits && (state === "waiting" || half) ? <Btn className="pill" disabled={saving.busy} onClick={() => setOffer({ of, entry: e })}>{t("today.offer")}</Btn> : null}
               {!done && state === "missed" ? <Btn className="pill" {...pressed} onClick={() => act(id, () => waitAgain(port, e), t("wait.again", { who: nameOf(e) }))}>{t("wait.waitAgain")}</Btn> : null}
-              {state === "waiting" || state === "missed" ? <Btn className="pill" {...pressed} aria-label={`${t("wait.off")}: ${nameOf(e)}`} onClick={() => act(id, () => offList(port, e), t("wait.isOff", { who: nameOf(e) }))}>{t("wait.off")}</Btn> : null}
+              {state === "waiting" || state === "missed" ? <Btn className="pill" {...pressed} aria-label={f.told(t("wait.off"), nameOf(e))} onClick={() => act(id, () => offList(port, e), t("wait.isOff", { who: nameOf(e) }))}>{t("wait.off")}</Btn> : null}
             </span>
           )}
         </div>

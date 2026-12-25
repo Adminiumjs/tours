@@ -184,8 +184,14 @@
   "know.cancel": "Annulation",
   "know.freeUntil": "Sans frais jusqu’au {when}.",
   "know.few": "S’il y a trop peu de monde",
-  "know.needs": "Il faut au moins {n} participants. S’il y en a moins, nous vous prévenons avant le {when} et vous choisissez : un autre jour, un bon ou le remboursement.",
-  "know.needsPlain": "Il faut au moins {n} participants. S’il y en a moins, nous vous prévenons avant le {when} et vous choisissez : un autre jour ou le remboursement.",
+  "know.needs": {
+    "one": "Il faut au moins {n} participant. S’il y en a moins, nous vous prévenons avant le {when} et vous choisissez : un autre jour, un bon ou le remboursement.",
+    "other": "Il faut au moins {n} participants. S’il y en a moins, nous vous prévenons avant le {when} et vous choisissez : un autre jour, un bon ou le remboursement."
+  },
+  "know.needsPlain": {
+    "one": "Il faut au moins {n} participant. S’il y en a moins, nous vous prévenons avant le {when} et vous choisissez : un autre jour ou le remboursement.",
+    "other": "Il faut au moins {n} participants. S’il y en a moins, nous vous prévenons avant le {when} et vous choisissez : un autre jour ou le remboursement."
+  },
   "know.onTheDay": "Le jour même",
   "know.nothingToPay": "Rien à payer sur place.",
   "ways.day": "Un autre jour",
@@ -194,7 +200,10 @@
   "ways.voucherSub": "Par e-mail dans une minute, valable pour toutes nos sorties.",
   "ways.money": "Mon remboursement : {sum}",
   "ways.moneySub": "Par le même moyen que votre paiement. La banque met quelques jours.",
-  "guests.some": "{n} sur {of} sont là",
+  "guests.some": {
+    "one": "{n} sur {of} est là",
+    "other": "{n} sur {of} sont là"
+  },
   "guests.allHere": "{name} : tout le monde est là",
   "guests.takeBack": "{name} : déjà pointé. Annuler le pointage",
   "photos.add": "Ajouter des photos",

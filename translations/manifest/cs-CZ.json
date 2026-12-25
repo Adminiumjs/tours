@@ -459,7 +459,6 @@
   "Second photo": "Druhá fotka",
   "Seen": "Viděno",
   "Sells for us": "Prodává pro nás",
-  "Sells inside the EU": "Prodává v EU",
   "Sent": "Odesláno",
   "Sent at": "Čas odeslání",
   "Sent on": "Odesláno dne",
@@ -527,7 +526,6 @@
   "Texts of programs": "Texty programů",
   "Texts to guests": "SMS hostům",
   "The boat or bus": "Loď nebo autobus",
-  "The booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal.": "Stránka rezervace před tlačítkem platby říká, že u výletu s pevným dnem není právo odstoupit do 14 dnů.",
   "The code is there now": "Kód už je k dispozici",
   "The company": "Firma",
   "The day before": "Den předem",
@@ -564,7 +562,7 @@
   "Till receipt": "Účtenka z pokladny",
   "Time changed by hand": "Čas změněn ručně",
   "Title": "Název",
-  "To": "Do",
+  "To": "Komu",
   "To age": "Do věku",
   "To ask": "Zeptat se",
   "To bring": "S sebou",
@@ -652,5 +650,6 @@
   "Works here": "Pracuje tu",
   "Works with us": "Spolupracuje s námi",
   "Workshop": "Workshop",
-  "Worth as a voucher": "Hodnota jako poukaz"
+  "Worth as a voucher": "Hodnota jako poukaz",
+  "Where your company sits in the EU, the EEA or the United Kingdom, the booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal. Elsewhere it says nothing about it.": "Sídlí-li vaše firma v EU, EHP nebo ve Spojeném království, stránka rezervace před tlačítkem platby říká, že u výletu s pevným dnem není právo odstoupit do 14 dnů. Jinde o tom neříká nic."
 }

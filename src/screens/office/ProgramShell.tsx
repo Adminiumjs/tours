@@ -68,8 +68,8 @@ function Seen({ port, page, next }: { port: StaffPort; page: ProgramPage; next: 
       <div className="o-phone" inert>
         {photo === null ? <div className="gap">{t("programs.noPicture")}</div> : <img src={photo} alt="" />}
         <div className="in">
-          <h3>{str(text["title"]) ?? str(program["name"])}</h3>
-          {str(text["short"]) === null ? <p className="wrn">{t("programs.noShort")}</p> : <p>{str(text["short"])}</p>}
+          <h3><bdi>{str(text["title"]) ?? str(program["name"])}</bdi></h3>
+          {str(text["short"]) === null ? <p className="wrn">{t("programs.noShort")}</p> : <p><bdi>{str(text["short"])}</bdi></p>}
           <ul className="facts">
             <li>{length(num(program["minutes"]) ?? 0)}</li>
             <li>{prices.length === 0 ? <span className="bad">{t("programs.noPrice")}</span> : real.length === 0 ? t("programs.free") : t("programs.from", { m: f.money(Math.min(...real)) })}</li>
@@ -80,7 +80,7 @@ function Seen({ port, page, next }: { port: StaffPort; page: ProgramPage; next: 
             <>
               <h4>{t("programs.inPrice")}</h4>
               <ul className="rule in-list">
-                {included.map((x) => <li key={x}><Icon name="check" size={19} />{x}</li>)}
+                {included.map((x) => <li key={x}><Icon name="check" size={19} /><bdi>{x}</bdi></li>)}
                 {not.length === 0 ? null : <li><Icon name="minus" size={19} />{t("programs.notIn", { what: not.join(comma) })}</li>}
               </ul>
             </>

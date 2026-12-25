@@ -54,7 +54,11 @@
   "desk.read.from": "Od {when} si necháváme {share}.",
   "desk.read.now": "Při stornu od této chvíle si necháváme {share}.",
   "desk.read.nothing": "Při stornu od této chvíle se nic nevrací.",
-  "desk.read.needs": "Výlet se koná, když bude hostů aspoň {n}.",
+  "desk.read.needs": {
+    "one": "Výlet se koná, když bude hostů aspoň {n}.",
+    "few": "Výlet se koná, když bude hostů aspoň {n}.",
+    "other": "Výlet se koná, když bude hostů aspoň {n}."
+  },
   "desk.share.all": "celou částku",
   "desk.share.half": "polovinu",
   "desk.share.none": "0 %",
@@ -208,8 +212,16 @@
   "req.sameGuide": "Jeden průvodce nemůže vést obě skupiny.",
   "req.otherCount": "Osob: {a} místo poptaných {b}.",
   "req.tooMany": "Jedna nabídka platí nejvýše pro 200 osob.",
-  "req.overPlaces": "{tour}: obvykle {n} osob. Tato skupina je větší.",
-  "req.oneTooFew": "{tour}: míst je {n}, takže jedna skupina nestačí.",
+  "req.overPlaces": {
+    "one": "{tour}: obvykle {n} osob. Tato skupina je větší.",
+    "few": "{tour}: obvykle {n} osob. Tato skupina je větší.",
+    "other": "{tour}: obvykle {n} osob. Tato skupina je větší."
+  },
+  "req.oneTooFew": {
+    "one": "{tour}: míst je {n}, takže jedna skupina nestačí.",
+    "few": "{tour}: míst je {n}, takže jedna skupina nestačí.",
+    "other": "{tour}: míst je {n}, takže jedna skupina nestačí."
+  },
   "req.tourIn": "Jazyk výletu",
   "req.boatOut": "V tu dobu má výlet „{tour}“, {from} až {to}.",
   "req.inPlan": "V plánu je to jeden výlet od {from} do {to}.",

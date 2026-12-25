@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Loading } from "../../components/States.tsx";
 import { Btn, Say } from "../../components/ui.tsx";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { goStaff } from "../../staff/state.ts";
@@ -33,7 +33,7 @@ export function Website({ port }: { port: StaffPort }) {
               <p className="mut">{t(`set.waySub.${w}`)}</p>
               <div className="set-code"><code className="m" tabIndex={0}><bdi dir="ltr">{ways[w]}</bdi></code><Btn icon={copied === w ? "check" : "copy"} aria-label={t("set.copyOf", { what: t(`set.way.${w}`) })} onClick={() => copy(w, ways[w])}>{t(copied === w ? "set.copied" : "set.copy")}</Btn></div>
               {copied === `-${w}` ? <p className="wrn" role="alert">{t("set.copyNot")}</p> : null}
-              {w === "frame" ? <p>{t("set.frameList")} <a href="/studio/privacy?tab=websites" target="_blank" rel="noopener">{t("set.frameWhere")}</a></p> : null}
+              {w === "frame" ? <p><Run>{t("set.frameList")}<a href="/studio/privacy?tab=websites" target="_blank" rel="noopener">{t("set.frameWhere")}</a></Run></p> : null}
             </section>
           ))}
           <p className="vh" role="status">{copied !== null && !copied.startsWith("-") ? t("set.copied") : ""}</p>

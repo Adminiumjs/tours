@@ -560,21 +560,6 @@
             "default": "EUR"
           },
           {
-            "ref": "eu_on",
-            "type": "bool",
-            "default": true,
-            "label": {
-              "en-US": "Sells inside the EU",
-              "de-DE": "Verkauft innerhalb der EU",
-              "fr-FR": "Vend dans l’UE",
-              "da-DK": "Sælger inden for EU",
-              "cs-CZ": "Prodává v EU",
-              "ar-EG": "يبيع داخل الاتحاد الأوروبي",
-              "zh-CN": "在欧盟销售",
-              "zh-TW": "在歐盟銷售"
-            }
-          },
-          {
             "ref": "small_trader",
             "type": "bool",
             "default": false,
@@ -3438,14 +3423,14 @@
             "type": "bool",
             "default": true,
             "label": {
-              "en-US": "Offered",
-              "de-DE": "Angeboten",
-              "fr-FR": "Proposé",
-              "da-DK": "Tilbudt",
-              "cs-CZ": "Nabídnuto",
-              "ar-EG": "معروض",
-              "zh-CN": "提供中",
-              "zh-TW": "提供中"
+              "en-US": "On sale",
+              "de-DE": "Im Verkauf",
+              "fr-FR": "En vente",
+              "da-DK": "Til salg",
+              "cs-CZ": "V prodeji",
+              "ar-EG": "معروضة للبيع",
+              "zh-CN": "在售",
+              "zh-TW": "販售中"
             }
           },
           {
@@ -4410,12 +4395,12 @@
             "ref": "to_on",
             "type": "date",
             "label": {
-              "en-US": "To",
+              "en-US": "Until",
               "de-DE": "Bis",
-              "fr-FR": "Au",
-              "da-DK": "Til",
+              "fr-FR": "Jusqu’au",
+              "da-DK": "Indtil",
               "cs-CZ": "Do",
-              "ar-EG": "إلى",
+              "ar-EG": "حتى",
               "zh-CN": "至",
               "zh-TW": "至"
             },
@@ -4884,12 +4869,12 @@
             "ref": "to_on",
             "type": "date",
             "label": {
-              "en-US": "To",
+              "en-US": "Until",
               "de-DE": "Bis",
-              "fr-FR": "Au",
-              "da-DK": "Til",
+              "fr-FR": "Jusqu’au",
+              "da-DK": "Indtil",
               "cs-CZ": "Do",
-              "ar-EG": "إلى",
+              "ar-EG": "حتى",
               "zh-CN": "至",
               "zh-TW": "至"
             },
@@ -5615,12 +5600,12 @@
                   "offered": {
                     "en-US": "Offered",
                     "de-DE": "Angeboten",
-                    "fr-FR": "Proposé",
+                    "fr-FR": "Offre envoyée",
                     "da-DK": "Tilbudt",
                     "cs-CZ": "Nabídnuto",
-                    "ar-EG": "معروض",
-                    "zh-CN": "提供中",
-                    "zh-TW": "提供中"
+                    "ar-EG": "قُدّم العرض",
+                    "zh-CN": "已报价",
+                    "zh-TW": "已報價"
                   },
                   "booked": {
                     "en-US": "Booked",
@@ -10535,12 +10520,12 @@
                   "offered": {
                     "en-US": "Offered",
                     "de-DE": "Angeboten",
-                    "fr-FR": "Proposé",
+                    "fr-FR": "Offre envoyée",
                     "da-DK": "Tilbudt",
                     "cs-CZ": "Nabídnuto",
-                    "ar-EG": "معروض",
-                    "zh-CN": "提供中",
-                    "zh-TW": "提供中"
+                    "ar-EG": "قُدّم العرض",
+                    "zh-CN": "已报价",
+                    "zh-TW": "已報價"
                   },
                   "claimed": {
                     "en-US": "Booked",
@@ -12821,12 +12806,12 @@
                   "offered": {
                     "en-US": "Offered",
                     "de-DE": "Angeboten",
-                    "fr-FR": "Proposé",
+                    "fr-FR": "Offre envoyée",
                     "da-DK": "Tilbudt",
                     "cs-CZ": "Nabídnuto",
-                    "ar-EG": "معروض",
-                    "zh-CN": "提供中",
-                    "zh-TW": "提供中"
+                    "ar-EG": "قُدّم العرض",
+                    "zh-CN": "已报价",
+                    "zh-TW": "已報價"
                   },
                   "awaiting_transfer": {
                     "en-US": "Waits for a transfer",
@@ -19127,13 +19112,13 @@
             "references": "customers",
             "label": {
               "en-US": "To",
-              "de-DE": "Bis",
-              "fr-FR": "Au",
+              "de-DE": "An",
+              "fr-FR": "À",
               "da-DK": "Til",
-              "cs-CZ": "Do",
+              "cs-CZ": "Komu",
               "ar-EG": "إلى",
-              "zh-CN": "至",
-              "zh-TW": "至"
+              "zh-CN": "收件人",
+              "zh-TW": "收件人"
             },
             "nullable": true
           },
@@ -20841,7 +20826,6 @@
             "logo",
             "country",
             "currency",
-            "eu_on",
             "small_trader",
             "page_look",
             "transfer_days",
@@ -23072,7 +23056,6 @@
             "logo",
             "country",
             "currency",
-            "eu_on",
             "small_trader",
             "page_look",
             "transfer_holder",
@@ -23127,7 +23110,6 @@
             "logo",
             "country",
             "currency",
-            "eu_on",
             "small_trader",
             "page_look",
             "transfer_holder",
@@ -24278,7 +24260,6 @@
         "logo",
         "country",
         "currency",
-        "eu_on",
         "small_trader",
         "choose_hours",
         "vouchers_on",
@@ -25171,7 +25152,6 @@
         "logo",
         "country",
         "currency",
-        "eu_on",
         "small_trader",
         "choose_hours",
         "vouchers_on",
@@ -26045,14 +26025,14 @@
           "zh-TW": "定日行程不適用猶豫期"
         },
         "does": {
-          "en-US": "The booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal.",
-          "de-DE": "Die Buchungsseite sagt vor dem Bezahlen, dass es für eine Tour an einem festen Tag kein 14-tägiges Widerrufsrecht gibt.",
-          "fr-FR": "La page de réservation dit avant le bouton de paiement qu’une sortie à date fixe n’ouvre pas de droit de rétractation de 14 jours.",
-          "da-DK": "Bookingsiden siger før betalingsknappen, at en tur på en fast dag ikke har 14 dages fortrydelsesret.",
-          "cs-CZ": "Stránka rezervace před tlačítkem platby říká, že u výletu s pevným dnem není právo odstoupit do 14 dnů.",
-          "ar-EG": "تذكر صفحة الحجز قبل زر الدفع أن الجولة في يوم محدد لا يسري عليها حق الرجوع عن الشراء خلال 14 يومًا.",
-          "zh-CN": "预订页在付款按钮前写明：固定日期的行程没有 14 天撤回权。",
-          "zh-TW": "預訂頁在付款按鈕前寫明：固定日期的行程沒有 14 天猶豫期。"
+          "en-US": "Where your company sits in the EU, the EEA or the United Kingdom, the booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal. Elsewhere it says nothing about it.",
+          "de-DE": "Sitzt eure Firma in der EU, im EWR oder im Vereinigten Königreich, sagt die Buchungsseite vor dem Bezahlen, dass es für eine Tour an einem festen Tag kein 14-tägiges Widerrufsrecht gibt. Anderswo sagt sie dazu nichts.",
+          "fr-FR": "Si votre entreprise est établie dans l’UE, dans l’EEE ou au Royaume-Uni, la page de réservation dit avant le bouton de paiement qu’une sortie à date fixe n’ouvre pas de droit de rétractation de 14 jours. Ailleurs, elle n’en dit rien.",
+          "da-DK": "Ligger jeres firma i EU, EØS eller Storbritannien, siger bookingsiden før betalingsknappen, at en tur på en fast dag ikke har 14 dages fortrydelsesret. Andre steder siger den ikke noget om det.",
+          "cs-CZ": "Sídlí-li vaše firma v EU, EHP nebo ve Spojeném království, stránka rezervace před tlačítkem platby říká, že u výletu s pevným dnem není právo odstoupit do 14 dnů. Jinde o tom neříká nic.",
+          "ar-EG": "إذا كان مقر الشركة في الاتحاد الأوروبي أو المنطقة الاقتصادية الأوروبية أو المملكة المتحدة، تذكر صفحة الحجز قبل زر الدفع أن الجولة في يوم محدد لا يسري عليها حق الرجوع عن الشراء خلال 14 يومًا. وفي غير ذلك لا تذكر الصفحة شيئًا عنه.",
+          "zh-CN": "公司设在欧盟、欧洲经济区或英国时，预订页在付款按钮前写明：固定日期的行程没有 14 天撤回权。设在其他地方时，页面不提这一点。",
+          "zh-TW": "公司設在歐盟、歐洲經濟區或英國時，預訂頁在付款按鈕前寫明：固定日期的行程沒有 14 天猶豫期。設在其他地方時，頁面不提這一點。"
         },
         "why": {
           "en-US": "The exception for leisure services on a fixed date is EU law, and its wording differs by country.",
@@ -28319,7 +28299,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "تم الحجز: {{booking.tour}}، {{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "تم الحجز: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
           "preheader": "حجزك ⁦{{booking.ref}}⁩ مؤكَّد.",
           "blocks": [
             {
@@ -28353,7 +28333,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -28382,7 +28362,7 @@
                 "lines": [
                   {
                     "label": "العنوان",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}، {{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -28475,7 +28455,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "预订成功：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "预订成功：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
           "preheader": "您的预订 {{booking.ref}} 已确认。",
           "blocks": [
             {
@@ -28509,7 +28489,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -28538,7 +28518,7 @@
                 "lines": [
                   {
                     "label": "地址",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}，{{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -28631,7 +28611,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "預訂成功：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "預訂成功：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
           "preheader": "您的預訂 {{booking.ref}} 已確認。",
           "blocks": [
             {
@@ -28665,7 +28645,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -28694,7 +28674,7 @@
                 "lines": [
                   {
                     "label": "地址",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}，{{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -28817,7 +28797,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, we keep {{booking.seats}} places for you until {{booking.offer_until.date}}, {{booking.offer_until.time}}. Pay by then and you are booked. After that they are free for others."
+                  "Hello {{recipient.name}}, we keep your places ({{booking.seats}}) for you until {{booking.offer_until.date}}, {{booking.offer_until.time}}. Pay by then and you are booked. After that they are free for others."
                 ]
               }
             },
@@ -29118,7 +29098,7 @@
         },
         "ar-EG": {
           "subject": "أماكنك في {{booking.tour}}",
-          "preheader": "محجوزة لك حتى {{booking.offer_until.date}}, {{booking.offer_until.time}}.",
+          "preheader": "محجوزة لك حتى {{booking.offer_until.date}}، {{booking.offer_until.time}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29132,7 +29112,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، نحتفظ لك بالأماكن (العدد: {{booking.seats}}) حتى {{booking.offer_until.date}}, {{booking.offer_until.time}}. يتأكد حجزك بالدفع قبل هذا الموعد. وبعده تُتاح للآخرين."
+                  "مرحبًا {{recipient.name}}، نحتفظ لك بالأماكن (العدد: {{booking.seats}}) حتى {{booking.offer_until.date}}، {{booking.offer_until.time}}. يتأكد حجزك بالدفع قبل هذا الموعد. وبعده تُتاح للآخرين."
                 ]
               }
             },
@@ -29151,7 +29131,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -29163,7 +29143,7 @@
                   },
                   {
                     "label": "حتى",
-                    "amount": "{{booking.offer_until.date}}, {{booking.offer_until.time}}"
+                    "amount": "{{booking.offer_until.date}}، {{booking.offer_until.time}}"
                   }
                 ]
               }
@@ -29181,7 +29161,7 @@
         },
         "zh-CN": {
           "subject": "您在“{{booking.tour}}”的名额",
-          "preheader": "为您保留至 {{booking.offer_until.date}}, {{booking.offer_until.time}}。",
+          "preheader": "为您保留至 {{booking.offer_until.date}} {{booking.offer_until.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -29195,7 +29175,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！我们为您保留 {{booking.seats}} 个名额至 {{booking.offer_until.date}}, {{booking.offer_until.time}}。在此之前付款，预订即生效；过期后名额会开放给其他人。"
+                  "{{recipient.name}}，您好！我们为您保留 {{booking.seats}} 个名额至 {{booking.offer_until.date}} {{booking.offer_until.time}}。在此之前付款，预订即生效；过期后名额会开放给其他人。"
                 ]
               }
             },
@@ -29214,7 +29194,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -29226,7 +29206,7 @@
                   },
                   {
                     "label": "截止",
-                    "amount": "{{booking.offer_until.date}}, {{booking.offer_until.time}}"
+                    "amount": "{{booking.offer_until.date}} {{booking.offer_until.time}}"
                   }
                 ]
               }
@@ -29244,7 +29224,7 @@
         },
         "zh-TW": {
           "subject": "您在「{{booking.tour}}」的名額",
-          "preheader": "為您保留至 {{booking.offer_until.date}}, {{booking.offer_until.time}}。",
+          "preheader": "為您保留至 {{booking.offer_until.date}} {{booking.offer_until.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -29258,7 +29238,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，我們為您保留 {{booking.seats}} 個名額至 {{booking.offer_until.date}}, {{booking.offer_until.time}}。在此之前付款，預訂即生效；逾期後名額會開放給其他人。"
+                  "{{recipient.name}} 您好，我們為您保留 {{booking.seats}} 個名額至 {{booking.offer_until.date}} {{booking.offer_until.time}}。在此之前付款，預訂即生效；逾期後名額會開放給其他人。"
                 ]
               }
             },
@@ -29277,7 +29257,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -29289,7 +29269,7 @@
                   },
                   {
                     "label": "截止",
-                    "amount": "{{booking.offer_until.date}}, {{booking.offer_until.time}}"
+                    "amount": "{{booking.offer_until.date}} {{booking.offer_until.time}}"
                   }
                 ]
               }
@@ -30679,7 +30659,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -30749,7 +30729,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -30819,7 +30799,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -31602,8 +31582,8 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "قريبًا: {{booking.tour}}، {{booking.starts_at.date}}, {{booking.starts_at.time}}",
-          "preheader": "نبدأ في {{booking.starts_at.date}}, {{booking.starts_at.time}}.",
+          "subject": "قريبًا: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
+          "preheader": "نبدأ في {{booking.starts_at.date}}، {{booking.starts_at.time}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -31636,7 +31616,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -31665,7 +31645,7 @@
                 "lines": [
                   {
                     "label": "العنوان",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}، {{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -31683,8 +31663,8 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "即将出发：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
-          "preheader": "出发时间：{{booking.starts_at.date}}, {{booking.starts_at.time}}。",
+          "subject": "即将出发：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
+          "preheader": "出发时间：{{booking.starts_at.date}} {{booking.starts_at.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -31717,7 +31697,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -31746,7 +31726,7 @@
                 "lines": [
                   {
                     "label": "地址",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}，{{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -31764,8 +31744,8 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "即將出發：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
-          "preheader": "出發時間：{{booking.starts_at.date}}, {{booking.starts_at.time}}。",
+          "subject": "即將出發：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
+          "preheader": "出發時間：{{booking.starts_at.date}} {{booking.starts_at.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -31798,7 +31778,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -31827,7 +31807,7 @@
                 "lines": [
                   {
                     "label": "地址",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}，{{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -32139,7 +32119,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}"
+                    "amount": "{{broadcast.starts_at.date}}، {{broadcast.starts_at.time}}"
                   }
                 ]
               }
@@ -32187,7 +32167,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}"
+                    "amount": "{{broadcast.starts_at.date}} {{broadcast.starts_at.time}}"
                   }
                 ]
               }
@@ -32235,7 +32215,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}"
+                    "amount": "{{broadcast.starts_at.date}} {{broadcast.starts_at.time}}"
                   }
                 ]
               }
@@ -32649,7 +32629,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "أُلغيت: {{booking.tour}}، {{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "أُلغيت: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
           "preheader": "الاختيار لك: يوم آخر أو قسيمة أو رد المبلغ.",
           "blocks": [
             {
@@ -32664,7 +32644,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، نأسف: لن تُقام هذه الجولة. الاختيار لك: يوم آخر أو قسيمة أو رد كامل المبلغ. إذا لم يصلنا ردك قبل {{booking.choose_until.date}}, {{booking.choose_until.time}} نرد إليك المبلغ."
+                  "مرحبًا {{recipient.name}}، نأسف: لن تُقام هذه الجولة. الاختيار لك: يوم آخر أو قسيمة أو رد كامل المبلغ. إذا لم يصلنا ردك قبل {{booking.choose_until.date}}، {{booking.choose_until.time}} نرد إليك المبلغ."
                 ]
               }
             },
@@ -32683,7 +32663,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -32727,7 +32707,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
           "preheader": "请选择改期、代金券或退款。",
           "blocks": [
             {
@@ -32742,7 +32722,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！非常抱歉，这场行程不能成行。由您选择：改期、代金券或全额退款。如果 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前没有收到答复，我们会把款项退给您。"
+                  "{{recipient.name}}，您好！非常抱歉，这场行程不能成行。由您选择：改期、代金券或全额退款。如果 {{booking.choose_until.date}} {{booking.choose_until.time}} 前没有收到答复，我们会把款项退给您。"
                 ]
               }
             },
@@ -32761,7 +32741,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -32805,7 +32785,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
           "preheader": "請選擇改期、兌換券或退款。",
           "blocks": [
             {
@@ -32820,7 +32800,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，非常抱歉，這場行程無法成行。由您選擇：改期、兌換券或全額退款。如果 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前沒有收到回覆，我們會把款項退給您。"
+                  "{{recipient.name}} 您好，非常抱歉，這場行程無法成行。由您選擇：改期、兌換券或全額退款。如果 {{booking.choose_until.date}} {{booking.choose_until.time}} 前沒有收到回覆，我們會把款項退給您。"
                 ]
               }
             },
@@ -32839,7 +32819,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -33194,7 +33174,7 @@
         },
         "ar-EG": {
           "subject": "بانتظار اختيارك: {{booking.tour}}",
-          "preheader": "يُرجى الاختيار قبل {{booking.choose_until.date}}, {{booking.choose_until.time}}.",
+          "preheader": "يُرجى الاختيار قبل {{booking.choose_until.date}}، {{booking.choose_until.time}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -33208,7 +33188,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، أُلغيت جولتك ولم يصلنا اختيارك بعد. يوم آخر أو قسيمة أو رد المبلغ: تكفي ضغطة واحدة. إذا لم يصلنا ردك قبل {{booking.choose_until.date}}, {{booking.choose_until.time}} نرد إليك المبلغ."
+                  "مرحبًا {{recipient.name}}، أُلغيت جولتك ولم يصلنا اختيارك بعد. يوم آخر أو قسيمة أو رد المبلغ: تكفي ضغطة واحدة. إذا لم يصلنا ردك قبل {{booking.choose_until.date}}، {{booking.choose_until.time}} نرد إليك المبلغ."
                 ]
               }
             },
@@ -33227,7 +33207,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -33235,7 +33215,7 @@
                   },
                   {
                     "label": "حتى",
-                    "amount": "{{booking.choose_until.date}}, {{booking.choose_until.time}}"
+                    "amount": "{{booking.choose_until.date}}، {{booking.choose_until.time}}"
                   }
                 ]
               }
@@ -33253,7 +33233,7 @@
         },
         "zh-CN": {
           "subject": "等待您选择：{{booking.tour}}",
-          "preheader": "请在 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前选择。",
+          "preheader": "请在 {{booking.choose_until.date}} {{booking.choose_until.time}} 前选择。",
           "blocks": [
             {
               "block": "email.heading",
@@ -33267,7 +33247,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！您的行程已取消，但您还没有选择。改期、代金券或退款，点一下就好。如果 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前没有收到答复，我们会把款项退给您。"
+                  "{{recipient.name}}，您好！您的行程已取消，但您还没有选择。改期、代金券或退款，点一下就好。如果 {{booking.choose_until.date}} {{booking.choose_until.time}} 前没有收到答复，我们会把款项退给您。"
                 ]
               }
             },
@@ -33286,7 +33266,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -33294,7 +33274,7 @@
                   },
                   {
                     "label": "截止",
-                    "amount": "{{booking.choose_until.date}}, {{booking.choose_until.time}}"
+                    "amount": "{{booking.choose_until.date}} {{booking.choose_until.time}}"
                   }
                 ]
               }
@@ -33312,7 +33292,7 @@
         },
         "zh-TW": {
           "subject": "等待您選擇：{{booking.tour}}",
-          "preheader": "請在 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前選擇。",
+          "preheader": "請在 {{booking.choose_until.date}} {{booking.choose_until.time}} 前選擇。",
           "blocks": [
             {
               "block": "email.heading",
@@ -33326,7 +33306,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，您的行程已取消，但您還沒有選擇。改期、兌換券或退款，按一下就好。如果 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前沒有收到回覆，我們會把款項退給您。"
+                  "{{recipient.name}} 您好，您的行程已取消，但您還沒有選擇。改期、兌換券或退款，按一下就好。如果 {{booking.choose_until.date}} {{booking.choose_until.time}} 前沒有收到回覆，我們會把款項退給您。"
                 ]
               }
             },
@@ -33345,7 +33325,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -33353,7 +33333,7 @@
                   },
                   {
                     "label": "截止",
-                    "amount": "{{booking.choose_until.date}}, {{booking.choose_until.time}}"
+                    "amount": "{{booking.choose_until.date}} {{booking.choose_until.time}}"
                   }
                 ]
               }
@@ -33791,7 +33771,7 @@
         },
         "ar-EG": {
           "subject": "موعدك الجديد: {{booking.tour}}",
-          "preheader": "أصبح في {{booking.starts_at.date}}, {{booking.starts_at.time}}.",
+          "preheader": "أصبح في {{booking.starts_at.date}}، {{booking.starts_at.time}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -33805,7 +33785,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، أصبح حجزك في {{booking.starts_at.date}}, {{booking.starts_at.time}}. يبقى الرمز كما هو."
+                  "مرحبًا {{recipient.name}}، أصبح حجزك في {{booking.starts_at.date}}، {{booking.starts_at.time}}. يبقى الرمز كما هو."
                 ]
               }
             },
@@ -33824,7 +33804,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -33853,7 +33833,7 @@
                 "lines": [
                   {
                     "label": "العنوان",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}، {{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -33872,7 +33852,7 @@
         },
         "zh-CN": {
           "subject": "已改期：{{booking.tour}}",
-          "preheader": "新时间：{{booking.starts_at.date}}, {{booking.starts_at.time}}。",
+          "preheader": "新时间：{{booking.starts_at.date}} {{booking.starts_at.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -33886,7 +33866,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！您的预订已改到 {{booking.starts_at.date}}, {{booking.starts_at.time}}，签到码不变。"
+                  "{{recipient.name}}，您好！您的预订已改到 {{booking.starts_at.date}} {{booking.starts_at.time}}，签到码不变。"
                 ]
               }
             },
@@ -33905,7 +33885,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -33934,7 +33914,7 @@
                 "lines": [
                   {
                     "label": "地址",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}，{{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -33953,7 +33933,7 @@
         },
         "zh-TW": {
           "subject": "已改期：{{booking.tour}}",
-          "preheader": "新時間：{{booking.starts_at.date}}, {{booking.starts_at.time}}。",
+          "preheader": "新時間：{{booking.starts_at.date}} {{booking.starts_at.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -33967,7 +33947,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，您的預訂已改到 {{booking.starts_at.date}}, {{booking.starts_at.time}}，報到碼不變。"
+                  "{{recipient.name}} 您好，您的預訂已改到 {{booking.starts_at.date}} {{booking.starts_at.time}}，報到碼不變。"
                 ]
               }
             },
@@ -33986,7 +33966,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -34015,7 +33995,7 @@
                 "lines": [
                   {
                     "label": "地址",
-                    "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
+                    "amount": "{{booking.meeting_point.street|}}，{{booking.meeting_point.town|}}"
                   }
                 ],
                 "onlyWith": "booking.meeting_point.street"
@@ -34467,7 +34447,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -34544,7 +34524,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -34621,7 +34601,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -35007,7 +34987,7 @@
       "locales": {
         "en-US": {
           "subject": "You are on the list for {{waiting.tour}}",
-          "preheader": "We write as soon as a place is free.",
+          "preheader": "If places come free, we can send you an offer.",
           "blocks": [
             {
               "block": "email.heading",
@@ -35021,7 +35001,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, you are on the list for {{waiting.seats}} places. When some are free, we write to you and hold them for a while. You pay nothing until then."
+                  "Hello {{recipient.name}}, you are on the waiting list (places: {{waiting.seats}}). If places come free, we can send you an offer. It holds the places for you until the time it names. Until then nothing is held, and you pay nothing."
                 ]
               }
             },
@@ -35058,7 +35038,7 @@
         },
         "de-DE": {
           "subject": "Sie stehen auf der Warteliste: {{waiting.tour}}",
-          "preheader": "Wir schreiben Ihnen, sobald ein Platz frei ist.",
+          "preheader": "Werden Plätze frei, können wir Ihnen ein Angebot schicken.",
           "blocks": [
             {
               "block": "email.heading",
@@ -35072,7 +35052,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, Sie stehen auf der Warteliste (Plätze: {{waiting.seats}}). Wird etwas frei, schreiben wir Ihnen und halten die Plätze eine Zeit lang für Sie frei. Bis dahin bezahlen Sie nichts."
+                  "Guten Tag {{recipient.name}}, Sie stehen auf der Warteliste (Plätze: {{waiting.seats}}). Werden Plätze frei, können wir Ihnen ein Angebot schicken. Es hält die Plätze bis zu der Zeit für Sie frei, die darin steht. Bis dahin ist nichts reserviert, und Sie bezahlen nichts."
                 ]
               }
             },
@@ -35109,7 +35089,7 @@
         },
         "fr-FR": {
           "subject": "Vous êtes sur la liste d’attente : {{waiting.tour}}",
-          "preheader": "Nous vous écrivons dès qu’une place est libre.",
+          "preheader": "Si des places se libèrent, nous pouvons vous envoyer une offre.",
           "blocks": [
             {
               "block": "email.heading",
@@ -35123,7 +35103,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bonjour {{recipient.name}}, vous êtes sur la liste d’attente (places : {{waiting.seats}}). Quand il s’en libère, nous vous écrivons et vous les gardons un moment. Vous ne payez rien d’ici là."
+                  "Bonjour {{recipient.name}}, vous êtes sur la liste d’attente (places : {{waiting.seats}}). Si des places se libèrent, nous pouvons vous envoyer une offre. Elle vous garde les places jusqu’à l’heure qu’elle indique. D’ici là, aucune place n’est gardée et vous ne payez rien."
                 ]
               }
             },
@@ -35160,7 +35140,7 @@
         },
         "da-DK": {
           "subject": "Du står på ventelisten: {{waiting.tour}}",
-          "preheader": "Vi skriver, så snart der er en ledig plads.",
+          "preheader": "Bliver der plads, kan vi sende dig et tilbud.",
           "blocks": [
             {
               "block": "email.heading",
@@ -35174,7 +35154,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hej {{recipient.name}}, du står på ventelisten (pladser: {{waiting.seats}}). Når der bliver plads, skriver vi til dig og holder pladserne et stykke tid. Indtil da betaler du ikke noget."
+                  "Hej {{recipient.name}}, du står på ventelisten (pladser: {{waiting.seats}}). Bliver der plads, kan vi sende dig et tilbud. Det holder pladserne til dig indtil det tidspunkt, der står i det. Indtil da er intet reserveret, og du betaler ikke noget."
                 ]
               }
             },
@@ -35211,7 +35191,7 @@
         },
         "cs-CZ": {
           "subject": "Jste na čekací listině: {{waiting.tour}}",
-          "preheader": "Napíšeme vám, jakmile se uvolní místo.",
+          "preheader": "Když se místa uvolní, můžeme vám poslat nabídku.",
           "blocks": [
             {
               "block": "email.heading",
@@ -35225,7 +35205,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Dobrý den, {{recipient.name}}, jste na čekací listině (míst: {{waiting.seats}}). Až se nějaká uvolní, napíšeme vám a chvíli je podržíme. Do té doby nic neplatíte."
+                  "Dobrý den, {{recipient.name}}, jste na čekací listině (míst: {{waiting.seats}}). Když se místa uvolní, můžeme vám poslat nabídku. Místa vám pak držíme do času, který je v ní uvedený. Do té doby nic nedržíme a nic neplatíte."
                 ]
               }
             },
@@ -35262,7 +35242,7 @@
         },
         "ar-EG": {
           "subject": "اسمك في قائمة انتظار {{waiting.tour}}",
-          "preheader": "نكتب إليك فور توفر مكان.",
+          "preheader": "إذا توفرت أماكن، يمكننا إرسال عرض إليك.",
           "blocks": [
             {
               "block": "email.heading",
@@ -35276,7 +35256,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، اسمك في القائمة (عدد الأماكن: {{waiting.seats}}). عند توفر أماكن نكتب إليك ونحتفظ لك بها لبعض الوقت. لا تدفع شيئًا حتى ذلك الحين."
+                  "مرحبًا {{recipient.name}}، اسمك في قائمة الانتظار (عدد الأماكن: {{waiting.seats}}). إذا توفرت أماكن، يمكننا إرسال عرض إليك. يحفظ العرض الأماكن لك حتى الموعد المذكور فيه. وقبل ذلك لا نحتفظ لك بمكان ولا تدفع شيئًا."
                 ]
               }
             },
@@ -35291,7 +35271,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{waiting.starts_at.date}}, {{waiting.starts_at.time}}"
+                    "amount": "{{waiting.starts_at.date}}، {{waiting.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -35313,7 +35293,7 @@
         },
         "zh-CN": {
           "subject": "您已加入“{{waiting.tour}}”的候补名单",
-          "preheader": "一有名额就通知您。",
+          "preheader": "有名额空出时，我们可以给您发报价。",
           "blocks": [
             {
               "block": "email.heading",
@@ -35327,7 +35307,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！您已登记候补 {{waiting.seats}} 个名额。有名额空出时，我们会通知您并保留一段时间。在那之前您不用付款。"
+                  "{{recipient.name}}，您好！您已登记候补 {{waiting.seats}} 个名额。有名额空出时，我们可以给您发报价，并为您保留名额到报价中写明的时间。在那之前不保留名额，您也不用付款。"
                 ]
               }
             },
@@ -35342,7 +35322,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{waiting.starts_at.date}}, {{waiting.starts_at.time}}"
+                    "amount": "{{waiting.starts_at.date}} {{waiting.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -35364,7 +35344,7 @@
         },
         "zh-TW": {
           "subject": "您已加入「{{waiting.tour}}」的候補名單",
-          "preheader": "一有名額就通知您。",
+          "preheader": "有名額空出時，我們可以寄報價給您。",
           "blocks": [
             {
               "block": "email.heading",
@@ -35378,7 +35358,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，您已登記候補 {{waiting.seats}} 個名額。有名額空出時，我們會通知您並保留一段時間。在那之前您不用付款。"
+                  "{{recipient.name}} 您好，您已登記候補 {{waiting.seats}} 個名額。有名額空出時，我們可以寄報價給您，並為您保留名額到報價中寫明的時間。在那之前不保留名額，您也不用付款。"
                 ]
               }
             },
@@ -35393,7 +35373,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{waiting.starts_at.date}}, {{waiting.starts_at.time}}"
+                    "amount": "{{waiting.starts_at.date}} {{waiting.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -36314,7 +36294,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}"
+                    "amount": "{{broadcast.starts_at.date}}، {{broadcast.starts_at.time}}"
                   }
                 ]
               }
@@ -36362,7 +36342,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}"
+                    "amount": "{{broadcast.starts_at.date}} {{broadcast.starts_at.time}}"
                   }
                 ]
               }
@@ -36410,7 +36390,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}"
+                    "amount": "{{broadcast.starts_at.date}} {{broadcast.starts_at.time}}"
                   }
                 ]
               }
@@ -36743,7 +36723,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -36798,7 +36778,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -36853,7 +36833,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -37198,7 +37178,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -37253,7 +37233,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -37308,7 +37288,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -37758,7 +37738,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "تغيير: {{departure.title}}، {{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "تغيير: {{departure.title}}، {{departure.starts_at.date}}، {{departure.starts_at.time}}",
           "preheader": "يُرجى مراجعة الخطة.",
           "blocks": [
             {
@@ -37788,7 +37768,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}}، {{departure.starts_at.time}}"
                   },
                   {
                     "label": "الضيوف",
@@ -37801,7 +37781,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "变动：{{departure.title}}，{{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "变动：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
           "preheader": "请看一下安排。",
           "blocks": [
             {
@@ -37831,7 +37811,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}} {{departure.starts_at.time}}"
                   },
                   {
                     "label": "客人",
@@ -37844,7 +37824,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "變動：{{departure.title}}，{{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "變動：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
           "preheader": "請看一下安排。",
           "blocks": [
             {
@@ -37874,7 +37854,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}} {{departure.starts_at.time}}"
                   },
                   {
                     "label": "客人",
@@ -38182,7 +38162,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "أُلغيت: {{departure.title}}، {{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "أُلغيت: {{departure.title}}، {{departure.starts_at.date}}، {{departure.starts_at.time}}",
           "preheader": "لا داعي للحضور.",
           "blocks": [
             {
@@ -38212,7 +38192,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}}، {{departure.starts_at.time}}"
                   },
                   {
                     "label": "الضيوف",
@@ -38238,7 +38218,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "取消：{{departure.title}}，{{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "取消：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
           "preheader": "你不用来了。",
           "blocks": [
             {
@@ -38268,7 +38248,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}} {{departure.starts_at.time}}"
                   },
                   {
                     "label": "客人",
@@ -38294,7 +38274,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "取消：{{departure.title}}，{{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "取消：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
           "preheader": "你不用來了。",
           "blocks": [
             {
@@ -38324,7 +38304,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}} {{departure.starts_at.time}}"
                   },
                   {
                     "label": "客人",
@@ -38366,7 +38346,7 @@
       "locales": {
         "en-US": {
           "subject": "Coming up: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
-          "preheader": "{{departure.booked}} guests are booked.",
+          "preheader": "Guests booked: {{departure.booked}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -38600,7 +38580,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "قريبًا: {{departure.title}}، {{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "قريبًا: {{departure.title}}، {{departure.starts_at.date}}، {{departure.starts_at.time}}",
           "preheader": "عدد الضيوف المسجّلين: {{departure.booked}}.",
           "blocks": [
             {
@@ -38630,7 +38610,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}}، {{departure.starts_at.time}}"
                   },
                   {
                     "label": "الضيوف",
@@ -38647,7 +38627,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "即将带团：{{departure.title}}，{{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "即将带团：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
           "preheader": "已有 {{departure.booked}} 位客人预订。",
           "blocks": [
             {
@@ -38677,7 +38657,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}} {{departure.starts_at.time}}"
                   },
                   {
                     "label": "客人",
@@ -38694,7 +38674,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "即將帶團：{{departure.title}}，{{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "即將帶團：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
           "preheader": "已有 {{departure.booked}} 位客人預訂。",
           "blocks": [
             {
@@ -38724,7 +38704,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{departure.starts_at.date}}, {{departure.starts_at.time}}"
+                    "amount": "{{departure.starts_at.date}} {{departure.starts_at.time}}"
                   },
                   {
                     "label": "客人",
@@ -38756,7 +38736,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Request: {{part.title}} for {{part.people|0}} people",
+          "subject": "Request: {{part.title}}, people: {{part.people|0}}",
           "preheader": "{{part.tour}}, {{part.starts_at.date}}, {{part.starts_at.time}}. Can you do it?",
           "blocks": [
             {
@@ -39082,7 +39062,7 @@
         },
         "ar-EG": {
           "subject": "طلب: {{part.title}}، عدد الأشخاص: {{part.people|0}}",
-          "preheader": "{{part.tour}}، {{part.starts_at.date}}, {{part.starts_at.time}}. هل يمكنكم ذلك؟",
+          "preheader": "{{part.tour}}، {{part.starts_at.date}}، {{part.starts_at.time}}. هل يمكنكم ذلك؟",
           "blocks": [
             {
               "block": "email.heading",
@@ -39115,7 +39095,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}}، {{part.starts_at.time}}"
                   },
                   {
                     "label": "عدد الأشخاص",
@@ -39147,7 +39127,7 @@
         },
         "zh-CN": {
           "subject": "询问：{{part.title}}，{{part.people|0}} 人",
-          "preheader": "{{part.tour}}，{{part.starts_at.date}}, {{part.starts_at.time}}。您可以吗？",
+          "preheader": "{{part.tour}}，{{part.starts_at.date}} {{part.starts_at.time}}。您可以吗？",
           "blocks": [
             {
               "block": "email.heading",
@@ -39180,7 +39160,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}} {{part.starts_at.time}}"
                   },
                   {
                     "label": "人数",
@@ -39212,7 +39192,7 @@
         },
         "zh-TW": {
           "subject": "詢問：{{part.title}}，{{part.people|0}} 人",
-          "preheader": "{{part.tour}}，{{part.starts_at.date}}, {{part.starts_at.time}}。您可以嗎？",
+          "preheader": "{{part.tour}}，{{part.starts_at.date}} {{part.starts_at.time}}。您可以嗎？",
           "blocks": [
             {
               "block": "email.heading",
@@ -39245,7 +39225,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}} {{part.starts_at.time}}"
                   },
                   {
                     "label": "人數",
@@ -39291,7 +39271,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "New number: {{part.title}}, {{part.people|0}} people",
+          "subject": "New number: {{part.title}}, people: {{part.people|0}}",
           "preheader": "{{part.tour}}, {{part.starts_at.date}}, {{part.starts_at.time}}.",
           "blocks": [
             {
@@ -39306,7 +39286,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, for this tour there are {{part.people|0}} people now."
+                  "Hello {{recipient.name}}, the number of people on this tour is now {{part.people|0}}."
                 ]
               }
             },
@@ -39567,7 +39547,7 @@
         },
         "ar-EG": {
           "subject": "العدد الجديد: {{part.title}}، عدد الأشخاص: {{part.people|0}}",
-          "preheader": "{{part.tour}}، {{part.starts_at.date}}, {{part.starts_at.time}}.",
+          "preheader": "{{part.tour}}، {{part.starts_at.date}}، {{part.starts_at.time}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -39600,7 +39580,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}}، {{part.starts_at.time}}"
                   },
                   {
                     "label": "عدد الأشخاص",
@@ -39622,7 +39602,7 @@
         },
         "zh-CN": {
           "subject": "人数更新：{{part.title}}，{{part.people|0}} 人",
-          "preheader": "{{part.tour}}，{{part.starts_at.date}}, {{part.starts_at.time}}。",
+          "preheader": "{{part.tour}}，{{part.starts_at.date}} {{part.starts_at.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -39655,7 +39635,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}} {{part.starts_at.time}}"
                   },
                   {
                     "label": "人数",
@@ -39677,7 +39657,7 @@
         },
         "zh-TW": {
           "subject": "人數更新：{{part.title}}，{{part.people|0}} 人",
-          "preheader": "{{part.tour}}，{{part.starts_at.date}}, {{part.starts_at.time}}。",
+          "preheader": "{{part.tour}}，{{part.starts_at.date}} {{part.starts_at.time}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -39710,7 +39690,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}} {{part.starts_at.time}}"
                   },
                   {
                     "label": "人數",
@@ -39981,7 +39961,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "لم يعد مطلوبًا: {{part.title}}، {{part.starts_at.date}}, {{part.starts_at.time}}",
+          "subject": "لم يعد مطلوبًا: {{part.title}}، {{part.starts_at.date}}، {{part.starts_at.time}}",
           "preheader": "لن تُقام {{part.tour}}.",
           "blocks": [
             {
@@ -40015,7 +39995,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}}، {{part.starts_at.time}}"
                   },
                   {
                     "label": "عدد الأشخاص",
@@ -40028,7 +40008,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "不需要了：{{part.title}}，{{part.starts_at.date}}, {{part.starts_at.time}}",
+          "subject": "不需要了：{{part.title}}，{{part.starts_at.date}} {{part.starts_at.time}}",
           "preheader": "“{{part.tour}}”不办了。",
           "blocks": [
             {
@@ -40062,7 +40042,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}} {{part.starts_at.time}}"
                   },
                   {
                     "label": "人数",
@@ -40075,7 +40055,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "不需要了：{{part.title}}，{{part.starts_at.date}}, {{part.starts_at.time}}",
+          "subject": "不需要了：{{part.title}}，{{part.starts_at.date}} {{part.starts_at.time}}",
           "preheader": "「{{part.tour}}」不辦了。",
           "blocks": [
             {
@@ -40109,7 +40089,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{part.starts_at.date}}, {{part.starts_at.time}}"
+                    "amount": "{{part.starts_at.date}} {{part.starts_at.time}}"
                   },
                   {
                     "label": "人數",
@@ -41010,7 +40990,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "أُلغيت: {{booking.tour}}، {{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "أُلغيت: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
           "preheader": "يُرجى إبلاغ ضيفكم.",
           "blocks": [
             {
@@ -41044,7 +41024,7 @@
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}}، {{booking.starts_at.time}}"
                   },
                   {
                     "label": "الأماكن",
@@ -41084,7 +41064,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-CN": {
-          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
           "preheader": "请通知您的客人。",
           "blocks": [
             {
@@ -41118,7 +41098,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名额",
@@ -41158,7 +41138,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}}, {{booking.starts_at.time}}",
+          "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
           "preheader": "請通知您的客人。",
           "blocks": [
             {
@@ -41192,7 +41172,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{booking.starts_at.date}}, {{booking.starts_at.time}}"
+                    "amount": "{{booking.starts_at.date}} {{booking.starts_at.time}}"
                   },
                   {
                     "label": "名額",
@@ -41249,7 +41229,7 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: we hold {{booking.seats}} places on {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}, until {{booking.offer_until.date}}, {{booking.offer_until.time}}. How to pay is in our mail."
+          "body": "{{appName}}: we hold your places ({{booking.seats}}) on {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}, until {{booking.offer_until.date}}, {{booking.offer_until.time}}. How to pay is in our mail."
         },
         "de-DE": {
           "body": "{{appName}}: Wir halten Ihre Plätze ({{booking.seats}}) frei: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}. Bis {{booking.offer_until.date}}, {{booking.offer_until.time}}. Wie Sie bezahlen, steht in unserer E-Mail."
@@ -41264,13 +41244,13 @@
           "body": "{{appName}}: držíme vaše místa ({{booking.seats}}), {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}, do {{booking.offer_until.date}}, {{booking.offer_until.time}}. Jak zaplatit, najdete v našem e-mailu."
         },
         "ar-EG": {
-          "body": "{{appName}}: نحتفظ لك بالأماكن (العدد: {{booking.seats}}) في {{booking.tour}}، {{booking.starts_at.date}}, {{booking.starts_at.time}}، حتى {{booking.offer_until.date}}, {{booking.offer_until.time}}. طريقة الدفع في رسالتنا بالبريد الإلكتروني."
+          "body": "{{appName}}: نحتفظ لك بالأماكن (العدد: {{booking.seats}}) في {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}، حتى {{booking.offer_until.date}}، {{booking.offer_until.time}}. طريقة الدفع في رسالتنا بالبريد الإلكتروني."
         },
         "zh-CN": {
-          "body": "{{appName}}：我们为您保留“{{booking.tour}}”{{booking.starts_at.date}}, {{booking.starts_at.time}} 的 {{booking.seats}} 个名额至 {{booking.offer_until.date}}, {{booking.offer_until.time}}。付款方式见邮件。"
+          "body": "{{appName}}：我们为您保留“{{booking.tour}}”{{booking.starts_at.date}} {{booking.starts_at.time}} 的 {{booking.seats}} 个名额至 {{booking.offer_until.date}} {{booking.offer_until.time}}。付款方式见邮件。"
         },
         "zh-TW": {
-          "body": "{{appName}}：我們為您保留「{{booking.tour}}」{{booking.starts_at.date}}, {{booking.starts_at.time}} 的 {{booking.seats}} 個名額至 {{booking.offer_until.date}}, {{booking.offer_until.time}}。付款方式見電子郵件。"
+          "body": "{{appName}}：我們為您保留「{{booking.tour}}」{{booking.starts_at.date}} {{booking.starts_at.time}} 的 {{booking.seats}} 個名額至 {{booking.offer_until.date}} {{booking.offer_until.time}}。付款方式見電子郵件。"
         }
       }
     },
@@ -41303,13 +41283,13 @@
           "body": "{{appName}}: brzy na viděnou, {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}. Místo srazu najdete v našem e-mailu."
         },
         "ar-EG": {
-          "body": "{{appName}}: نلقاك قريبًا في {{booking.tour}}، {{booking.starts_at.date}}, {{booking.starts_at.time}}. مكان التجمّع في رسالتنا بالبريد الإلكتروني."
+          "body": "{{appName}}: نلقاك قريبًا في {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}. مكان التجمّع في رسالتنا بالبريد الإلكتروني."
         },
         "zh-CN": {
-          "body": "{{appName}}：“{{booking.tour}}”{{booking.starts_at.date}}, {{booking.starts_at.time}}，期待与您见面。集合地点见邮件。"
+          "body": "{{appName}}：“{{booking.tour}}”{{booking.starts_at.date}} {{booking.starts_at.time}}，期待与您见面。集合地点见邮件。"
         },
         "zh-TW": {
-          "body": "{{appName}}：「{{booking.tour}}」{{booking.starts_at.date}}, {{booking.starts_at.time}}，期待與您見面。集合地點見電子郵件。"
+          "body": "{{appName}}：「{{booking.tour}}」{{booking.starts_at.date}} {{booking.starts_at.time}}，期待與您見面。集合地點見電子郵件。"
         }
       }
     },
@@ -41342,13 +41322,13 @@
           "body": "{{appName}}: změna, {{broadcast.tour}}, {{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}. {{broadcast.body}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: تغيير في {{broadcast.tour}}، {{broadcast.starts_at.date}}, {{broadcast.starts_at.time}}. {{broadcast.body}}"
+          "body": "{{appName}}: تغيير في {{broadcast.tour}}، {{broadcast.starts_at.date}}، {{broadcast.starts_at.time}}. {{broadcast.body}}"
         },
         "zh-CN": {
-          "body": "{{appName}}：“{{broadcast.tour}}”{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}} 有变动。{{broadcast.body}}"
+          "body": "{{appName}}：“{{broadcast.tour}}”{{broadcast.starts_at.date}} {{broadcast.starts_at.time}} 有变动。{{broadcast.body}}"
         },
         "zh-TW": {
-          "body": "{{appName}}：「{{broadcast.tour}}」{{broadcast.starts_at.date}}, {{broadcast.starts_at.time}} 有變動。{{broadcast.body}}"
+          "body": "{{appName}}：「{{broadcast.tour}}」{{broadcast.starts_at.date}} {{broadcast.starts_at.time}} 有變動。{{broadcast.body}}"
         }
       }
     },
@@ -41381,13 +41361,13 @@
           "body": "{{appName}}: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}, výlet se nekoná. Jiný den, poukaz, nebo peníze: vyberte si přes odkaz v našem e-mailu do {{booking.choose_until.date}}, {{booking.choose_until.time}}."
         },
         "ar-EG": {
-          "body": "{{appName}}: أُلغيت {{booking.tour}}، {{booking.starts_at.date}}, {{booking.starts_at.time}}. يوم آخر أو قسيمة أو رد المبلغ: يمكنك الاختيار عبر الرابط في رسالتنا بالبريد الإلكتروني قبل {{booking.choose_until.date}}, {{booking.choose_until.time}}."
+          "body": "{{appName}}: أُلغيت {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}. يوم آخر أو قسيمة أو رد المبلغ: يمكنك الاختيار عبر الرابط في رسالتنا بالبريد الإلكتروني قبل {{booking.choose_until.date}}، {{booking.choose_until.time}}."
         },
         "zh-CN": {
-          "body": "{{appName}}：“{{booking.tour}}”{{booking.starts_at.date}}, {{booking.starts_at.time}} 已取消。改期、代金券或退款：请在 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前通过邮件里的链接选择。"
+          "body": "{{appName}}：“{{booking.tour}}”{{booking.starts_at.date}} {{booking.starts_at.time}} 已取消。改期、代金券或退款：请在 {{booking.choose_until.date}} {{booking.choose_until.time}} 前通过邮件里的链接选择。"
         },
         "zh-TW": {
-          "body": "{{appName}}：「{{booking.tour}}」{{booking.starts_at.date}}, {{booking.starts_at.time}} 已取消。改期、兌換券或退款：請在 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前透過電子郵件裡的連結選擇。"
+          "body": "{{appName}}：「{{booking.tour}}」{{booking.starts_at.date}} {{booking.starts_at.time}} 已取消。改期、兌換券或退款：請在 {{booking.choose_until.date}} {{booking.choose_until.time}} 前透過電子郵件裡的連結選擇。"
         }
       }
     },
@@ -41420,13 +41400,13 @@
           "body": "{{appName}}: do {{booking.choose_until.date}}, {{booking.choose_until.time}} si prosím vyberte, co dál: {{booking.tour}}. Odkaz je v našem e-mailu."
         },
         "ar-EG": {
-          "body": "{{appName}}: بانتظار اختيارك بشأن {{booking.tour}} قبل {{booking.choose_until.date}}, {{booking.choose_until.time}}. الرابط في رسالتنا بالبريد الإلكتروني."
+          "body": "{{appName}}: بانتظار اختيارك بشأن {{booking.tour}} قبل {{booking.choose_until.date}}، {{booking.choose_until.time}}. الرابط في رسالتنا بالبريد الإلكتروني."
         },
         "zh-CN": {
-          "body": "{{appName}}：“{{booking.tour}}”如何处理，请在 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前选择。链接在邮件里。"
+          "body": "{{appName}}：“{{booking.tour}}”如何处理，请在 {{booking.choose_until.date}} {{booking.choose_until.time}} 前选择。链接在邮件里。"
         },
         "zh-TW": {
-          "body": "{{appName}}：「{{booking.tour}}」如何處理，請在 {{booking.choose_until.date}}, {{booking.choose_until.time}} 前選擇。連結在電子郵件裡。"
+          "body": "{{appName}}：「{{booking.tour}}」如何處理，請在 {{booking.choose_until.date}} {{booking.choose_until.time}} 前選擇。連結在電子郵件裡。"
         }
       }
     },

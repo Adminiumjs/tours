@@ -15,7 +15,8 @@ import { isOtherPrice, isRefusal, isSoldOut, type PublicPort } from "../../data/
 import { labelIn, readDeparture, readShelf, type Departure, type Tour } from "../../data/public/tours.ts";
 import { mailShown } from "../../data/hints.ts";
 import { num, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { marksFor } from "../../i18n/format.ts";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -74,7 +75,7 @@ function usePrice(port: PublicPort, order: Order, empty: boolean) {
   const now = read.status === "ready" ? read.value : null;
   return { quote: now?.quote ?? null, fresh: !empty && now !== null && now.asked === asked, error: read.status === "error" ? read.error : null, reload: read.reload };
 }
-const linesOf = (rows: readonly Row[], locale: string) => rows.map((r) => ({ label: `${String(num(r["qty"]) ?? 0)} × ${labelIn(r, locale)}`, amount: amount(r["amount"]) }));
+const linesOf = (rows: readonly Row[], locale: string) => rows.map((r) => ({ label: `${String(num(r["qty"]) ?? 0)} × ${marksFor(locale).own(labelIn(r, locale))}`, amount: amount(r["amount"]) }));
 
 function Steps(props: StepProps) {
   const { port, d, tour, where, online, terms, again } = props;
@@ -157,7 +158,7 @@ function Steps(props: StepProps) {
         foot={
           <>
             <div className="grow">
-              <b className="gp-total" aria-busy={!cost.fresh || undefined}>{seats === 0 || total === null ? "–" : f.money(total)}</b>
+              <b className="gp-total" aria-busy={(seats > 0 && !cost.fresh) || undefined}>{seats === 0 || total === null ? "–" : f.money(total)}</b>
               <br /><span className="sm">{t("g.party.places", { n: seats })}</span>
             </div>
             <Btn kind="main" disabled={!ready} onClick={() => go("who")}>{t("g.party.go")}</Btn>
@@ -267,7 +268,7 @@ function Codes({ bad, onType }: { bad: string | null; onType: () => void }) {
     return (
       <div className="gp-code">
         <Icon name="check" size={20} />
-        <span className="grow">{t("g.code.used")} <bdi dir="ltr" className="t">{codes.join(", ")}</bdi></span>
+        <span className="grow"><Run>{t("g.code.used")}<bdi dir="ltr" className="t">{codes.join(" · ")}</bdi></Run></span>
         <Btn kind="quiet" onClick={() => trip.set({ codes: [] })}>{t("g.code.remove")}</Btn>
       </div>
     );

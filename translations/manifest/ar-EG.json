@@ -352,7 +352,7 @@
   "Notes on tours": "ملاحظات على الجولات",
   "Number": "الرقم",
   "Offer stands until": "العرض سارٍ حتى",
-  "Offered": "معروض",
+  "Offered": "قُدّم العرض",
   "On another day now": "أصبح في يوم آخر",
   "On file by phone": "مسجَّل برقم الهاتف",
   "On file since booking": "مسجَّل منذ الحجز",
@@ -459,7 +459,6 @@
   "Second photo": "الصورة الثانية",
   "Seen": "تم الاطلاع",
   "Sells for us": "يبيع لنا",
-  "Sells inside the EU": "يبيع داخل الاتحاد الأوروبي",
   "Sent": "أُرسل",
   "Sent at": "وقت الإرسال",
   "Sent on": "تاريخ الإرسال",
@@ -527,7 +526,6 @@
   "Texts of programs": "نصوص الجولات",
   "Texts to guests": "رسائل نصية إلى الضيوف",
   "The boat or bus": "المركب أو الحافلة",
-  "The booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal.": "تذكر صفحة الحجز قبل زر الدفع أن الجولة في يوم محدد لا يسري عليها حق الرجوع عن الشراء خلال 14 يومًا.",
   "The code is there now": "أصبح الرمز متوفرًا",
   "The company": "الشركة",
   "The day before": "اليوم السابق",
@@ -652,5 +650,6 @@
   "Works here": "يعمل هنا",
   "Works with us": "نتعامل معه",
   "Workshop": "ورشة عمل",
-  "Worth as a voucher": "القيمة كقسيمة"
+  "Worth as a voucher": "القيمة كقسيمة",
+  "Where your company sits in the EU, the EEA or the United Kingdom, the booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal. Elsewhere it says nothing about it.": "إذا كان مقر الشركة في الاتحاد الأوروبي أو المنطقة الاقتصادية الأوروبية أو المملكة المتحدة، تذكر صفحة الحجز قبل زر الدفع أن الجولة في يوم محدد لا يسري عليها حق الرجوع عن الشراء خلال 14 يومًا. وفي غير ذلك لا تذكر الصفحة شيئًا عنه."
 }

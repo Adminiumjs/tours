@@ -120,7 +120,7 @@
     "one": "{n} prestation n’a pas encore de prix, il restera donc moins.",
     "other": "{n} prestations n’ont pas encore de prix, il restera donc moins."
   },
-  "fig.toDecide": "{n} participants sur {of}. À décider avant le {when}.",
+  "fig.toDecide": "Participants : {n} sur {of}. À décider avant le {when}.",
   "fig.unsoldOne": "Personne ne l’a encore achetée, elle n’entre donc dans aucun total.",
   "fig.freeAgain": "Les places sont de nouveau libres. Revendues, elles font monter ce montant.",
   "fig.unpaidOne": "{m} des ventes ne sont pas encore payés.",
@@ -212,7 +212,10 @@
   "fig.beside": "Le mois choisi ({month}) face au mois d’avant ({before}).",
   "fig.busy": "Calcul en cours. Un instant.",
   "fig.waitsShort": "Ce fichier attend son tour et continue tout seul.",
-  "fig.waits": "Adminium répond à un nombre limité de demandes par minute. Ce fichier attend son tour et continue tout seul dans {n} secondes.",
+  "fig.waits": {
+    "one": "Adminium répond à un nombre limité de demandes par minute. Ce fichier attend son tour et continue tout seul dans {n} seconde.",
+    "other": "Adminium répond à un nombre limité de demandes par minute. Ce fichier attend son tour et continue tout seul dans {n} secondes."
+  },
   "fig.early": {
     "one": "Trop tôt : {n} départ.",
     "other": "Trop tôt : {n} départs."
@@ -329,10 +332,13 @@
   "setup.dropTime": "Retirer {time}",
   "setup.badTime": "Une heure comme 11:00, s’il vous plaît.",
   "setup.oneDay": "Choisissez au moins un jour.",
-  "setup.weeksAhead": "Nous créons les départs {w} semaines à l’avance.",
+  "setup.weeksAhead": {
+    "one": "Nous créons les départs {n} semaine à l’avance.",
+    "other": "Nous créons les départs {n} semaines à l’avance."
+  },
   "setup.makes": {
-    "one": "Nous créons {w} semaines à l’avance : {n} départ.",
-    "other": "Nous créons {w} semaines à l’avance : {n} départs."
+    "one": "Nous créons {w} à l’avance : {n} départ.",
+    "other": "Nous créons {w} à l’avance : {n} départs."
   },
   "setup.singleDays": "Jours isolés, pas chaque semaine",
   "setup.daysHalf": "Certains jours sont peut-être déjà enregistrés. Appuyez de nouveau : aucun n’est créé deux fois.",
@@ -400,8 +406,6 @@
   "set.f.tax_id": "Numéro fiscal",
   "set.h.tax_id": "Il figure sur les reçus.",
   "set.f.logo": "Logo",
-  "set.f.eu_on": "Nous vendons à des clients dans l’UE",
-  "set.h.eu_on": "La page affiche alors ce que demande le droit de l’UE avant le paiement.",
   "set.f.small_trader": "Nous ne facturons pas de TVA",
   "set.h.small_trader": "Pour les petites entreprises. Aucune page ni aucun reçu n’indique alors de TVA.",
   "set.currencyHint": "Elle vaut pour tout cet Adminium. Les prix saisis gardent leur chiffre.",
@@ -576,5 +580,8 @@
   "fig.firstAhead": "La première est le {d}. Le lendemain, ses chiffres sont ici.",
   "setup.presetName.walk": "Balade à pied",
   "setup.presetName.boat": "Sortie en bateau",
-  "setup.presetName.tasting": "Dégustation"
+  "setup.presetName.tasting": "Dégustation",
+  "set.drafts": "Modèles pour commencer",
+  "set.draftsSub": "Des modèles que personne n’a vérifiés. Copiez-en un dans Adminium, adaptez-le à ce que vous faites vraiment et faites-le relire avant de le publier.",
+  "set.draftWhich": "Quel texte"
 }

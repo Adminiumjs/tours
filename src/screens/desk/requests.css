@@ -85,6 +85,9 @@
 }
 @media (max-width: 599px) {
   .ln .m-one header h2 { font-size: 23px; }
+  .ln .m-group > .t { min-width: 58px; }
+  .ln .m-group > .grow { flex-basis: calc(100% - 80px); }
+  .ln .m-group > .grow + .row { flex: 1; }
   .ln .m-fits { grid-template-columns: minmax(0, 1fr) 24px; gap: 2px 10px; }
   .ln .m-fits > :nth-child(1) { grid-area: 1 / 1; }
   .ln .m-fits > :nth-child(2) { grid-area: 2 / 1; }

@@ -5,7 +5,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Btn, IconBtn, Say, Table, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { typed } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { addAhead, costAhead, partsAhead, type ProgramPage } from "../../staff/ports/office.ts";
@@ -83,7 +83,7 @@ function PartForm({ port, page, part, suppliers, onClose, onAhead }: { port: Sta
 }
 
 function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
-  const { t } = useI18n();
+  const { t, run } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const company = useStaff((s) => s.company);
@@ -136,7 +136,7 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
                   <span><b className="o-17"><bdi>{str(p["title"])}</bdi></b><br /><bdi>{nameOf(p)}</bdi></span>
                   <span className="end"><Amount>{f.money(num(p["cost"]) ?? 0)}</Amount><br />{per(p)}</span>
                   <span className="mut">{yes(p["needs_confirming"]) ? <><span className="must">{t("costs.must")}</span><span>{before}</span></> : null}</span>
-                  {may ? <IconBtn icon="pencil" quiet label={`${t("common.change")}: ${str(p["title"]) ?? ""}`} onClick={() => setOpen(String(p["id"]))} /> : <span />}
+                  {may ? <IconBtn icon="pencil" quiet label={f.told(t("common.change"), str(p["title"]) ?? "")} onClick={() => setOpen(String(p["id"]))} /> : <span />}
                 </>
               )}
             </li>
@@ -149,14 +149,14 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
         </ul>
       </Sect>
       <Sect title={t("costs.left")}>
-        {price === null ? <p className="o-none">{t("costs.noPrice")} <button type="button" className="bare o-link" onClick={() => goStaff("program", `prices-${String(program["id"])}`)}>{t("programs.lack.price")}</button></p> : (
+        {price === null ? <p className="o-none"><Run>{t("costs.noPrice")}<button type="button" className="bare o-link" onClick={() => goStaff("program", `prices-${String(program["id"])}`)}>{t("programs.lack.price")}</button></Run></p> : (
           <Table
             label={t("costs.left")}
             heads={[{ label: t("dep.guests") }, { label: t("dep.sales"), end: true }, { label: t("costs.costs"), end: true }, { label: t("dep.left"), end: true }]}
             rows={counts.map((n) => { const x = line(n); return { key: String(n), cells: [<b>{n}</b>, <Amount>{f.money(x.sales)}</Amount>, <Amount>{f.money(-x.costs)}</Amount>, <b className={x.left < 0 ? "bad" : undefined}><Amount>{f.money(x.left)}</Amount></b>] }; })}
           />
         )}
-        <p className="mut sm o-kept">{least === null ? t("costs.noLeast", { n: online }) : t("costs.leastIs", { n: least, of: online })}{pay === null ? ` ${t("costs.beforePay")}` : ""}</p>
+        <p className="mut sm o-kept">{run(least === null ? t("costs.noLeast", { n: online }) : t("costs.leastIs", { n: least, of: online }), pay === null && t("costs.beforePay"))}</p>
       </Sect>
     </>
   );

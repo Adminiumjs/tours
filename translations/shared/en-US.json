@@ -184,8 +184,14 @@
   "know.cancel": "Cancelling",
   "know.freeUntil": "Free until {when}.",
   "know.few": "If too few come",
-  "know.needs": "Needs at least {n} guests. If there are fewer, we tell you by {when}, and you choose: another day, a voucher or your money.",
-  "know.needsPlain": "Needs at least {n} guests. If there are fewer, we tell you by {when}, and you choose: another day or your money.",
+  "know.needs": {
+    "one": "Needs at least one guest. If there are fewer, we tell you by {when}, and you choose: another day, a voucher or your money.",
+    "other": "Needs at least {n} guests. If there are fewer, we tell you by {when}, and you choose: another day, a voucher or your money."
+  },
+  "know.needsPlain": {
+    "one": "Needs at least one guest. If there are fewer, we tell you by {when}, and you choose: another day or your money.",
+    "other": "Needs at least {n} guests. If there are fewer, we tell you by {when}, and you choose: another day or your money."
+  },
   "know.onTheDay": "On the day",
   "know.nothingToPay": "Nothing to pay on the spot.",
   "ways.day": "Another day",
@@ -194,7 +200,10 @@
   "ways.voucherSub": "By mail in a minute, for any of our tours.",
   "ways.money": "My money back: {sum}",
   "ways.moneySub": "The way you paid. The bank needs a few days.",
-  "guests.some": "{n} of {of} are here",
+  "guests.some": {
+    "one": "{n} of {of} is here",
+    "other": "{n} of {of} are here"
+  },
   "guests.allHere": "{name}: all here",
   "guests.takeBack": "{name} is here. Take the tick back",
   "photos.add": "Add photos",

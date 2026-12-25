@@ -39,7 +39,10 @@
     "one": "Én har booket: Minimumsantallet er nået. Vælg en anden grund.",
     "other": "{n} har booket: Minimumsantallet er nået. Vælg en anden grund."
   },
-  "off.enoughOf": "{tour} har {n} gæster: Minimumsantallet er nået. “For få” passer ikke her.",
+  "off.enoughOf": {
+    "one": "{tour} har én gæst: Minimumsantallet er nået. “For få” passer ikke her.",
+    "other": "{tour} har {n} gæster: Minimumsantallet er nået. “For få” passer ikke her."
+  },
   "off.nothingYet": "Intet endnu.",
   "off.tickFirst": "Vælg en tur først. Så står der her, hvem der får besked, og hvad der kan gå tilbage.",
   "off.tooLate": "Turen er begyndt.",

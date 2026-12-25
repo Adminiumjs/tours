@@ -6,7 +6,7 @@ import { useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Empty, Icon, Say, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
@@ -23,16 +23,16 @@ const aheadWith = (port: StaffPort, id: string): Promise<Row[]> =>
   port.rows("departures", { where: [{ column: "vehicle_id", op: "eq", value: id }, { column: "starts_at", op: "gt", value: new Date(port.now()).toISOString() }, { column: "state", op: "in", value: ["planned", "to_decide", "going"] }], order: "starts_at.asc" });
 
 export default function Vehicles({ port }: ScreenProps) {
-  const { t } = useI18n();
+  const { t, stop } = useI18n();
   const version = useStaff((s) => s.version);
   const read = useKept(useAsync(async () => [...(await port.rows("vehicles", { order: "name.asc" }))].sort((a, b) => Number(yes(b["active"])) - Number(yes(a["active"]))), [port, version]));
   const [open, setOpen] = useState<Row | "new" | null>(null);
   const may = port.me().can("vehicles", "create");
   if (open !== null) return <Vehicle key={open === "new" ? "new" : String(open["id"])} port={port} vehicle={open === "new" ? null : open} onClose={() => setOpen(null)} />;
   return (
-    <Page title={t("nav.vehicles")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newVehicle")}</Btn> : undefined}>
+    <Page title={t("nav.vehicles")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newVehicle")}</Btn> : undefined} className="o-list">
       {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : read.value.length === 0 ? <Empty act={may ? <Btn onClick={() => setOpen("new")}>{t("set.firstVehicle")}</Btn> : undefined}>{t("set.noVehicles")}</Empty> : (
-        <Rows rows={read.value.map((v) => ({ key: String(v["id"]), title: <span className="row"><Icon name={LOOK[kindOf(v["kind"])]} size={20} /><bdi>{str(v["name"])}</bdi></span>, sub: <>{t("set.placesN", { n: num(v["places"]) ?? 0 })}{yes(v["active"]) ? null : <>. {t("set.notUsed")}</>}{str(v["note"]) === null ? null : <>. <bdi>{str(v["note"])}</bdi></>}</>, pale: !yes(v["active"]), onOpen: () => setOpen(v) }))} />
+        <Rows rows={read.value.map((v) => ({ key: String(v["id"]), title: <span className="row"><Icon name={LOOK[kindOf(v["kind"])]} size={20} /><bdi>{str(v["name"])}</bdi></span>, sub: <Run>{[t("set.placesN", { n: num(v["places"]) ?? 0 }), yes(v["active"]) ? null : t("set.notUsed"), str(v["note"])].filter((x) => x !== null).map((x, k, all) => <bdi key={k}>{k < all.length - 1 ? stop(x) : x}</bdi>)}</Run>, pale: !yes(v["active"]), onOpen: () => setOpen(v) }))} />
       )}
     </Page>
   );

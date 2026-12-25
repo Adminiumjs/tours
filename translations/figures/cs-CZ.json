@@ -230,7 +230,11 @@
   "fig.beside": "Vybraný měsíc ({month}) vedle předchozího ({before}).",
   "fig.busy": "Počítá se. Chvíli to potrvá.",
   "fig.waitsShort": "Soubor čeká, až na něj přijde řada, a pokračuje sám.",
-  "fig.waits": "Adminium odpoví jen na určitý počet dotazů za minutu. Soubor čeká, až na něj přijde řada, a bude pokračovat sám za {n} s.",
+  "fig.waits": {
+    "one": "Adminium odpoví jen na určitý počet dotazů za minutu. Soubor čeká, až na něj přijde řada, a bude pokračovat sám za {n} s.",
+    "few": "Adminium odpoví jen na určitý počet dotazů za minutu. Soubor čeká, až na něj přijde řada, a bude pokračovat sám za {n} s.",
+    "other": "Adminium odpoví jen na určitý počet dotazů za minutu. Soubor čeká, až na něj přijde řada, a bude pokračovat sám za {n} s."
+  },
   "fig.early": {
     "one": "Je moc brzy: 1 termín.",
     "few": "Je moc brzy: {n} termíny.",
@@ -351,11 +355,15 @@
   "setup.dropTime": "Odebrat {time}",
   "setup.badTime": "Čas prosím jako 11:00.",
   "setup.oneDay": "Vyberte aspoň jeden den.",
-  "setup.weeksAhead": "Termíny vytváříme na {w} týdnů dopředu.",
+  "setup.weeksAhead": {
+    "one": "Termíny vytváříme na jeden týden dopředu.",
+    "few": "Termíny vytváříme na {n} týdny dopředu.",
+    "other": "Termíny vytváříme na {n} týdnů dopředu."
+  },
   "setup.makes": {
-    "one": "Na {w} týdnů dopředu vytvoříme 1 termín.",
-    "few": "Na {w} týdnů dopředu vytvoříme {n} termíny.",
-    "other": "Na {w} týdnů dopředu vytvoříme {n} termínů."
+    "one": "Na {w} dopředu vytvoříme 1 termín.",
+    "few": "Na {w} dopředu vytvoříme {n} termíny.",
+    "other": "Na {w} dopředu vytvoříme {n} termínů."
   },
   "setup.singleDays": "Jednotlivé dny, ne každý týden",
   "setup.daysHalf": "Některé dny už možná jsou uložené. Stiskněte znovu, nic se nevytvoří dvakrát.",
@@ -423,8 +431,6 @@
   "set.f.tax_id": "Daňové číslo",
   "set.h.tax_id": "Je na dokladech.",
   "set.f.logo": "Logo",
-  "set.f.eu_on": "Prodáváme hostům v EU",
-  "set.h.eu_on": "Stránka pak před placením ukáže, co vyžaduje právo EU.",
   "set.f.small_trader": "Neúčtujeme DPH",
   "set.h.small_trader": "Pro neplátce. DPH se pak neukáže na žádné stránce ani dokladu.",
   "set.currencyHint": "Platí pro celé toto Adminium. Zapsané ceny si nechají své číslo.",
@@ -605,5 +611,8 @@
   "fig.firstAhead": "První je {d}. Den poté tu budou jeho čísla.",
   "setup.presetName.walk": "Procházka",
   "setup.presetName.boat": "Plavba lodí",
-  "setup.presetName.tasting": "Ochutnávka"
+  "setup.presetName.tasting": "Ochutnávka",
+  "set.drafts": "Vzory pro začátek",
+  "set.draftsSub": "Vzory, které nikdo nezkontroloval. Zkopírujte si některý do Adminia, upravte ho podle toho, co opravdu děláte, a před zveřejněním ho nechte zkontrolovat.",
+  "set.draftWhich": "Který text"
 }

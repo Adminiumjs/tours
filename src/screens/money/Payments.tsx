@@ -12,7 +12,7 @@ import { Btn, Chip, Field, Go, SelectField } from "../../components/ui.tsx";
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { hrefOf } from "../../app/address.ts";
 import { addDays, monthText } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -51,7 +51,7 @@ function All({ port }: { port: StaffPort }) {
   if (read.status !== "ready") return <Page title={t("nav.payments")}><Loading /></Page>;
   const { owed, alone, onWay, waiting, names } = read.value;
   const sum = owed.reduce((s, o) => s + o.owed, 0);
-  const tourOf = (b: Row) => <>{str(b["tour"])}{str(b["starts_at"]) === null ? null : <>, <Day>{f.day(String(b["starts_at"]))}</Day></>}</>;
+  const tourOf = (b: Row) => <><bdi>{str(b["tour"])}</bdi>{str(b["starts_at"]) === null ? null : <><Comma /><Day>{f.day(String(b["starts_at"]))}</Day></>}</>;
   const open = (id: string) => ({ href: hrefOf("payments", id), onGo: () => goStaff("payments", id) });
   return (
     <Page title={t("nav.payments")} className="m-money o-form">
@@ -60,7 +60,7 @@ function All({ port }: { port: StaffPort }) {
           <ul className="m-rows">
             {owed.map((o) => (
               <li key={String(o.booking["id"])}>
-                <Go className="m-what" {...open(String(o.booking["id"]))}><b>{nameOf(o.booking, t("found.noName"))}</b><br /><span>{why(o)}</span><br /><span className="mut sm">{tourOf(o.booking)}</span></Go>
+                <Go className="m-what" {...open(String(o.booking["id"]))}><b><bdi>{nameOf(o.booking, t("found.noName"))}</bdi></b><br /><span>{why(o)}</span><br /><span className="mut sm">{tourOf(o.booking)}</span></Go>
                 <b className="m-much"><Amount>{coins.text(o.owed)}</Amount></b>
                 <Btn onClick={() => setBack(o)} aria-label={t("pays.giveTo", { name: nameOf(o.booking, t("found.noName")) })}>{t("pays.give")}</Btn>
               </li>
@@ -75,7 +75,7 @@ function All({ port }: { port: StaffPort }) {
               const [due, by] = [num(b["due"]) ?? 0, str(b["pay_by"])];
               return (
                 <li key={String(b["id"])}>
-                  <Go className="m-what" {...open(String(b["id"]))}><b>{nameOf(b, t("found.noName"))}</b>, <bdi className="t">{str(b["ref"])}</bdi><br />{due <= 0 ? <span>{t("pays.isIn")}</span> : by === null ? null : rich("pays.until", { when: <Day>{f.day(by)}</Day> })}<br /><span className="mut sm">{tourOf(b)}</span></Go>
+                  <Go className="m-what" {...open(String(b["id"]))}><b><bdi>{nameOf(b, t("found.noName"))}</bdi></b><Comma /><bdi className="t">{str(b["ref"])}</bdi><br />{due <= 0 ? <span>{t("pays.isIn")}</span> : by === null ? null : rich("pays.until", { when: <Day>{f.day(by)}</Day> })}<br /><span className="mut sm">{tourOf(b)}</span></Go>
                   <b className="m-much"><Amount>{coins.text(due)}</Amount></b>
                   {due <= 0 ? <Chip tone="pos" icon="check">{t("found.paidWord")}</Chip> : <Btn onClick={() => setHere(b)} aria-label={t("pays.hereFrom", { name: nameOf(b, t("found.noName")) })}>{t("req.moneyHere")}</Btn>}
                 </li>
@@ -87,8 +87,8 @@ function All({ port }: { port: StaffPort }) {
       {onWay.length + alone.length === 0 ? null : (
         <Sect title={t("pays.onWay")}>
           <ul className="m-rows two">
-            {alone.map((o) => <li key={`alone/${String(o.booking["id"])}`}><Go className="m-what" {...open(String(o.booking["id"]))}><b>{nameOf(o.booking, t("found.noName"))}</b><br /><span className="mut sm">{t("pays.alone")}</span></Go><b className="m-much"><Amount>{coins.text(o.owed)}</Amount></b></li>)}
-            {onWay.map((r) => <li key={String(r["id"])}><Go className="m-what" {...open(String(r["booking_id"]))}><b>{nameOf(names.get(String(r["booking_id"])), str(r["booking_ref"]) ?? "")}</b><br /><span className="mut sm">{t("pays.sentOn", { when: f.when(String(r["created_at"])) })}</span></Go><b className="m-much"><Amount>{coins.text(num(r["amount"]) ?? 0)}</Amount></b></li>)}
+            {alone.map((o) => <li key={`alone/${String(o.booking["id"])}`}><Go className="m-what" {...open(String(o.booking["id"]))}><b><bdi>{nameOf(o.booking, t("found.noName"))}</bdi></b><br /><span className="mut sm">{t("pays.alone")}</span></Go><b className="m-much"><Amount>{coins.text(o.owed)}</Amount></b></li>)}
+            {onWay.map((r) => <li key={String(r["id"])}><Go className="m-what" {...open(String(r["booking_id"]))}><b><bdi>{nameOf(names.get(String(r["booking_id"])), str(r["booking_ref"]) ?? "")}</bdi></b><br /><span className="mut sm">{t("pays.sentOn", { when: f.when(String(r["created_at"])) })}</span></Go><b className="m-much"><Amount>{coins.text(num(r["amount"]) ?? 0)}</Amount></b></li>)}
           </ul>
         </Sect>
       )}
@@ -130,7 +130,7 @@ function CameIn({ port }: { port: StaffPort }) {
               <Go href={hrefOf("payments", String(p["booking_id"]))} onGo={() => goStaff("payments", String(p["booking_id"]))}>
                 <Day>{f.when(String(p["paid_at"]))}</Day>
                 <bdi className="t">{str(p["booking_ref"])}</bdi>
-                <span>{t(`pays.by.${String(p["method"]) as "till"}`)}{str(p["till_receipt"]) === null ? null : <>, <bdi>{str(p["till_receipt"])}</bdi></>}</span>
+                <span>{t(`pays.by.${String(p["method"]) as "till"}`)}{str(p["till_receipt"]) === null ? null : <><Comma /><bdi>{str(p["till_receipt"])}</bdi></>}</span>
                 <span>{yes(p["voided"]) ? <Chip icon="ban">{t("pays.void")}</Chip> : null}</span>
                 <Amount>{coins.text(num(p["amount"]) ?? 0)}</Amount>
               </Go>

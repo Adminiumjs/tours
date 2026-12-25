@@ -12,7 +12,7 @@ import { readShelf, type Tour } from "../../data/public/tours.ts";
 import { str } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
 import { LANGUAGES, NATIVE } from "../../i18n/locale.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { carry } from "../../lib/pieces.tsx";
 import { goCustomer } from "../../state/customer.ts";
@@ -77,7 +77,7 @@ function Write({ port, tours, first }: { port: PublicPort; tours: Tour[]; first:
     return (
       <Page className="gp-slim" back={back}>
         <h1 className="gp-mid">{t("g.ask.sent")}</h1>
-        <p className="gp-lead">{t("g.ask.answer")} <b>{t("g.ask.nothing")}</b></p>
+        <p className="gp-lead"><Run>{t("g.ask.answer")}<b>{t("g.ask.nothing")}</b></Run></p>
         <Facts rows={[[t("guest.tour"), sent.tour], [t("g.day"), f.day(sent.day)], sent.day2 === "" ? null : [t("g.ask.day2"), f.day(sent.day2)], [t("g.ask.people"), Number(sent.people)]]} />
         <p>{t("g.ask.wrote", { a: (mailShown(sent.email) ?? "") })}</p>
         <To view="tours" className="btn w">{t("g.back.seeAll")}</To>

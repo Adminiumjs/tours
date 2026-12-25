@@ -9,6 +9,7 @@ import { readBooking, type Booking } from "../../data/public/booking.ts";
 import { isSignedOut, type PublicPort } from "../../data/public/port.ts";
 import { labelIn, readShelf, type Place, type Tour } from "../../data/public/tours.ts";
 import { idOf, num, str } from "../../data/rows.ts";
+import { marksFor } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer, useCustomer } from "../../state/customer.ts";
@@ -76,7 +77,7 @@ export const useOnline = (): boolean => useSyncExternalStore(watch, () => naviga
 /** "2 × Adult, 1 × Child". */
 export function useParty(): (b: Booking) => string {
   const { t, list, locale } = useI18n();
-  return (b) => (b.lines.length === 0 ? t("g.people", { n: num(b.row["seats"]) ?? 0 }) : list(b.lines.map((l) => `${String(num(l["qty"]) ?? 0)} × ${str(l["label"]) === null ? t("g.group") : labelIn(l, locale)}`)));
+  return (b) => (b.lines.length === 0 ? t("g.people", { n: num(b.row["seats"]) ?? 0 }) : list(b.lines.map((l) => `${String(num(l["qty"]) ?? 0)} × ${str(l["label"]) === null ? t("g.group") : marksFor(locale).own(labelIn(l, locale))}`)));
 }
 export const seatsOf = (b: Booking): number => num(b.row["seats"]) ?? 0;
 export const paidOf = (b: Booking): number => (num(b.row["paid"]) ?? 0) - (num(b.row["refunded"]) ?? 0);
@@ -88,7 +89,7 @@ export function OwnSky({ own, chip, title, off = false, bare = false, dayOnly = 
   const party = useParty();
   const { b } = own;
   return (
-    <Sky level={level} title={title ?? own.title} sub={title === undefined || dayOnly ? undefined : <>{own.title}{comma}<span className="d">{f.day(own.starts)}</span></>} day={own.starts} chip={chip} from={own.starts} to={own.ends} where={own.point?.name} off={off}>
+    <Sky level={level} title={title ?? own.title} sub={title === undefined || dayOnly ? undefined : <><bdi>{own.title}</bdi>{comma}<span className="d">{f.day(own.starts)}</span></>} day={own.starts} chip={chip} from={own.starts} to={own.ends} where={own.point?.name} off={off}>
       {bare ? undefined : <p>{party(b)}{comma}{t("g.paid", { m: f.money(paidOf(b)) })}</p>}
     </Sky>
   );
@@ -140,10 +141,10 @@ export function save(name: string, body: BlobPart, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 export function IntoCalendar({ own, port }: { own: Own; port: PublicPort }) {
-  const { t } = useI18n();
+  const { t, said } = useI18n();
   const go = () => {
     const ref = str(own.b.row["ref"]) ?? own.b.id;
-    const where = own.point === null ? "" : [own.point.name, own.point.address].filter((x) => x !== "").join(", ");
+    const where = own.point === null ? "" : said(own.point.name, own.point.address);
     save(`${ref}.ics`, icsOf({ id: ref, title: own.title, starts: own.starts, ends: own.ends, where, about: [own.point?.how ?? "", ref].filter((x) => x !== "").join("\n") }, port.now()), "text/calendar;charset=utf-8");
   };
   return <Btn wide icon="calendar-plus" onClick={go}>{t("g.calendar")}</Btn>;
@@ -162,7 +163,7 @@ export function Transfer({ port, own }: { port: PublicPort; own: Own }) {
   if (str(to?.["transfer_bic"]) !== null) facts.push([t("g.bank.bic"), str(to?.["transfer_bic"])!]);
   facts.push([t("g.bank.reference"), str(row["ref"]) ?? ""]);
   if (by !== null) facts.push([t("g.bank.by"), f.day(by)]);
-  const copy = useCopy(facts.map(([k, v]) => `${k}: ${v}`).join("\n"));
+  const copy = useCopy(facts.map(([k, v]) => f.told(k, v)).join("\n"));
   if (bank.status === "error") return <NotRead error={bank.error} onRetry={bank.reload} />;
   return (
     <section className="gp-sect">

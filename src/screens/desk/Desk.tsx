@@ -256,7 +256,7 @@ export default function Desk({ port, rest }: ScreenProps) {
                 <div className="rule m-counts">
                   {prices.map((p) => <div key={String(p["id"])} data-price={String(p["id"])}><PartyCount label={str(p["label"]) ?? ""} price={num(p["price"]) ?? 0} value={typed.counts[String(p["id"])] ?? 0} max={200} onChange={(n) => write({ counts: { ...typed.counts, [String(p["id"])]: n } })} /></div>)}
                 </div>
-                {prices.length === 0 ? <p className="bad" role="alert">{t("desk.noPrice")}</p> : party.seats > room.free + room.kept ? <p className="bad" role="alert">{t("found.roomFor", { n: room.free + room.kept })}</p> : bad("people") ? <p className="bad" role="alert">{t("desk.peopleNeeded")}</p> : party.seats > 0 && party.adults === 0 ? <p className="bad" role="alert">{t("found.needsAdult")}</p> : null}
+                {prices.length === 0 ? <p className="bad" role="alert">{t("desk.noPrice")}</p> : party.seats > room.free + room.kept ? <p className="bad" role="alert">{room.free + room.kept <= 0 ? t("found.roomNone") : t("found.roomFor", { n: room.free + room.kept })}</p> : bad("people") ? <p className="bad" role="alert">{t("desk.peopleNeeded")}</p> : party.seats > 0 && party.adults === 0 ? <p className="bad" role="alert">{t("found.needsAdult")}</p> : null}
               </section>
               {who}
               {!site || room.kept === 0 || party.seats === 0 ? null : <section><h2 className="m-h">{t("desk.keptPlaces")}</h2><div className="rule m-tick"><Tick on={typed.lower || over} disabled={over} onChange={(on) => write({ lower: on })} label={<b>{t("desk.lower", { a: room.kept, b: keptAfter(room, party.seats, true) })}</b>} sub={t("desk.lowerSub")} /></div></section>}

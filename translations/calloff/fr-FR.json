@@ -39,7 +39,10 @@
     "one": "{n} personne a réservé : le nombre minimum est atteint. Choisissez une autre raison.",
     "other": "{n} personnes ont réservé : le nombre minimum est atteint. Choisissez une autre raison."
   },
-  "off.enoughOf": "{tour} a {n} participants : le nombre minimum est atteint. « Trop peu » n’est pas vrai ici.",
+  "off.enoughOf": {
+    "one": "{tour} a {n} participant : le nombre minimum est atteint. « Trop peu » n’est pas vrai ici.",
+    "other": "{tour} a {n} participants : le nombre minimum est atteint. « Trop peu » n’est pas vrai ici."
+  },
   "off.nothingYet": "Rien pour l’instant.",
   "off.tickFirst": "Cochez d’abord une sortie. Vous verrez alors ici qui est prévenu et ce qui pourrait être remboursé.",
   "off.tooLate": "Cette sortie a commencé.",
@@ -329,7 +332,7 @@
   "wait.since": "Depuis le {when}",
   "wait.until": "L’offre est valable jusqu’au {when}",
   "wait.half": "Une offre a été commencée et n’est jamais partie.",
-  "wait.is.offered": "Proposé",
+  "wait.is.offered": "Offre envoyée",
   "wait.is.claimed": "Réservé",
   "wait.is.missed": "Pas pris",
   "wait.is.left": "A quitté la liste",

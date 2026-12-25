@@ -8,8 +8,8 @@ import { Failed, useSaving } from "../../components/saving.tsx";
 import { DepRow, StateChip } from "../../components/tour.tsx";
 import { Btn, classes, Field, Go, Icon, Say, SelectField } from "../../components/ui.tsx";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { addDays, weekdayText } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { addDays, weekdayMark, weekdayText } from "../../i18n/format.ts";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -33,7 +33,7 @@ function Weekdays({ list, on, onChange }: { list: readonly string[]; on: readonl
     <fieldset>
       <legend className="lbl">{t("weekly.whichDays")}</legend>
       <div className="o-weekdays">
-        {WEEKDAYS.map((w, i) => <Btn key={w} className={on.includes(w) ? "on" : undefined} aria-pressed={on.includes(w)} disabled={!list.includes(w)} onClick={() => onChange(on.includes(w) ? on.filter((x) => x !== w) : WEEKDAYS.filter((x) => x === w || on.includes(x)))}>{weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</Btn>)}
+        {WEEKDAYS.map((w, i) => <Btn key={w} className={on.includes(w) ? "on" : undefined} aria-pressed={on.includes(w)} aria-label={weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`, "long")} disabled={!list.includes(w)} onClick={() => onChange(on.includes(w) ? on.filter((x) => x !== w) : WEEKDAYS.filter((x) => x === w || on.includes(x)))}>{weekdayMark(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</Btn>)}
       </div>
     </fieldset>
   );
@@ -62,7 +62,7 @@ function Calendar({ days, guides }: { days: readonly PreviewDay[]; guides: reado
   };
   return (
     <div className="o-cal" role="list" aria-label={t("weekly.calendar")}>
-      {WEEKDAYS.map((w, i) => <span key={w} className="wd" role="presentation">{weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</span>)}
+      {WEEKDAYS.map((w, i) => <span key={w} className="wd" role="presentation">{weekdayMark(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</span>)}
       {cells.map((d, i) => {
         const edge = classes("o-cell", i % 7 === 6 && "o-end", i >= cells.length - 7 && "low", d === null && "void", d !== null && d.closed !== null && "shut");
         if (d === null) return <span key={`v${String(i)}`} className={edge} role="presentation" />;
@@ -240,7 +240,7 @@ function Edit({ port, plan, slots, id }: { port: StaffPort; plan: Plan; slots: r
         {chosen.length === 0 ? <p className="mut">{t("weekly.pickDay")}</p> : !ending && news.length === 0 ? <p className="mut">{t("weekly.noChange")}</p> : (
           <>
             <div>
-              <h3 className="o-say-h">{ending ? t("weekly.endAfter", { tour: str(program?.["name"]) ?? "", time: was.starts, day: DAY.test(v.last) ? f.day(v.last) : "" }) : `${t("weekly.fromThen", { day: from === "" ? "" : f.day(from) })} ${list(news)}`}</h3>
+              <h3 className="o-say-h">{ending ? t("weekly.endAfter", { tour: str(program?.["name"]) ?? "", time: was.starts, day: DAY.test(v.last) ? f.day(v.last) : "" }) : f.run(t("weekly.fromThen", { day: from === "" ? "" : f.day(from) }), list(news))}</h3>
               <p className="o-17">{t(ending ? "weekly.quietly" : "weekly.earlierStay")}</p>
             </div>
             {held.length === 0 ? <p>{t("weekly.noneBooked")}</p> : (
@@ -272,7 +272,7 @@ function List({ port, slots, plan }: { port: StaffPort; slots: readonly Row[]; p
     <>
       {programs.map((p) => (
         <Sect key={String(p["id"])} title={<bdi>{str(p["name"])}</bdi>}>
-          <ul className="o-lines">{lines(of.get(String(p["id"]))!).map((l) => <li key={l.key}><Go className="o-line" href={hrefOf("weekly", l.id)} onGo={() => goStaff("weekly", l.id)}><b className="t o-17">{l.starts}</b><span className="grow"><b>{l.days}</b><br /><span className="mut">{l.guide === "" ? t("weekly.noGuide") : l.guide}, {l.span}</span></span><Icon name="chevron-right" size={20} /></Go></li>)}</ul>
+          <ul className="o-lines">{lines(of.get(String(p["id"]))!).map((l) => <li key={l.key}><Go className="o-line" href={hrefOf("weekly", l.id)} onGo={() => goStaff("weekly", l.id)}><b className="t o-17">{l.starts}</b><span className="grow"><b>{l.days}</b><br /><span className="mut">{l.guide === "" ? t("weekly.noGuide") : l.guide}<Comma />{l.span}</span></span><Icon name="chevron-right" size={20} /></Go></li>)}</ul>
         </Sect>
       ))}
     </>

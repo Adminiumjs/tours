@@ -459,7 +459,6 @@
   "Second photo": "Andet foto",
   "Seen": "Set",
   "Sells for us": "Sælger for os",
-  "Sells inside the EU": "Sælger inden for EU",
   "Sent": "Sendt",
   "Sent at": "Sendt kl.",
   "Sent on": "Sendt den",
@@ -527,7 +526,6 @@
   "Texts of programs": "Tekster til programmer",
   "Texts to guests": "Sms’er til gæster",
   "The boat or bus": "Båden eller bussen",
-  "The booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal.": "Bookingsiden siger før betalingsknappen, at en tur på en fast dag ikke har 14 dages fortrydelsesret.",
   "The code is there now": "Koden er her nu",
   "The company": "Firmaet",
   "The day before": "Dagen før",
@@ -652,5 +650,6 @@
   "Works here": "Arbejder her",
   "Works with us": "Arbejder med os",
   "Workshop": "Workshop",
-  "Worth as a voucher": "Værd som voucher"
+  "Worth as a voucher": "Værd som voucher",
+  "Where your company sits in the EU, the EEA or the United Kingdom, the booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal. Elsewhere it says nothing about it.": "Ligger jeres firma i EU, EØS eller Storbritannien, siger bookingsiden før betalingsknappen, at en tur på en fast dag ikke har 14 dages fortrydelsesret. Andre steder siger den ikke noget om det."
 }

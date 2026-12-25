@@ -28,7 +28,7 @@ export default function Waiting({ port }: GuestProps) {
   return (
     <Page className="gp-slim">
       <h1 className="gp-mid">{t(state === "left" ? "g.wait.left" : state === "offered" ? "g.wait.free" : state === "waiting" ? "g.wait.on" : "g.wait.over")}</h1>
-      <Facts rows={[[t("guest.tour"), <b key="t">{str(row["tour"])}</b>], str(row["starts_at"]) === null ? null : [t("g.day"), f.when(String(row["starts_at"]))], [t("g.tell.places"), num(row["seats"]) ?? 0]]} />
+      <Facts rows={[[t("guest.tour"), <b key="t"><bdi>{str(row["tour"])}</bdi></b>], str(row["starts_at"]) === null ? null : [t("g.day"), f.when(String(row["starts_at"]))], [t("g.tell.places"), num(row["seats"]) ?? 0]]} />
       {state === "waiting" || state === "offered" ? (
         <>
           <p>{t(state === "offered" ? "g.wait.freeSub" : "g.wait.onSub")}</p>

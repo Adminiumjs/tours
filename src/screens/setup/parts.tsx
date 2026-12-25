@@ -59,7 +59,7 @@ export const textsToSave = (all: Texts): Texts | null => {
 };
 /** One text, a language at a time: the page shows a guest theirs, and English to whoever's is missing. */
 export function TextsField({ label, hint, value, rows = 3, onChange }: { label: string; hint?: string; value: Texts; rows?: number; onChange: (v: Texts) => void }) {
-  const { t, locale } = useI18n();
+  const { t, locale, inside } = useI18n();
   const lang = useLang();
   const [at, setAt] = useState<string>(() => Object.keys(value).find((l) => l.split("-")[0] === locale.split("-")[0]) ?? Object.keys(value)[0] ?? LANGUAGES.find((l) => l === locale) ?? "en-US");
   const name = (l: string) => (l === "zh-CN" ? t("set.chineseCn") : l === "zh-TW" ? t("set.chineseTw") : lang(l));
@@ -67,7 +67,7 @@ export function TextsField({ label, hint, value, rows = 3, onChange }: { label: 
   return (
     <div className="set-texts">
       <TextArea label={label} hint={hint} rows={rows} maxLength={1000} lang={at} dir="auto" value={value[at] ?? ""} onChange={(e) => onChange({ ...value, [at]: e.target.value })} />
-      <SelectField label={t("set.textIn")} value={at} options={all.map((l) => ({ value: l, label: `${name(l)}${(value[l] ?? "").trim() === "" ? "" : ` (${t("set.written")})`}` }))} onChange={(e) => setAt(e.target.value)} />
+      <SelectField label={t("set.textIn")} value={at} options={all.map((l) => ({ value: l, label: name(l) + ((value[l] ?? "").trim() === "" ? "" : inside(t("set.written"))) }))} onChange={(e) => setAt(e.target.value)} />
     </div>
   );
 }

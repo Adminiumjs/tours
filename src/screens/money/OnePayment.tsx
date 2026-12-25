@@ -7,7 +7,7 @@ import { Amount, Day, StateChip } from "../../components/tour.tsx";
 import { Btn, Chip, Empty, Say } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { digitsOf, tidy } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Colon, Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
@@ -49,7 +49,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   const sums: [string, number][] = [[t("pays.costs"), n("total")], [t("found.paidWord"), n("paid")], ...(gone > 0 ? [[t("pays.wentBack"), gone] as [string, number]] : []), ...(kept > 0 ? [[t("found.isKept"), kept] as [string, number]] : []), ...(due > 0 ? [[t("found.stillOpen"), due] as [string, number]] : []), ...(owed > 0 ? [[t("pays.owedWord"), owed] as [string, number]] : [])];
   const name = str(b["buyer_name"]) ?? t("found.noName");
   return (
-    <Page title={name} sub={<><bdi className="t">{str(b["ref"])}</bdi>, {str(b["tour"])}{str(b["starts_at"]) === null ? null : <>, <Day>{f.when(String(b["starts_at"]))}</Day></>}</>} actions={<StateChip of="bookings" state={state} />} onBack={back} className="m-money o-form">
+    <Page title={name} sub={<><bdi className="t">{str(b["ref"])}</bdi><Comma /><bdi>{str(b["tour"])}</bdi>{str(b["starts_at"]) === null ? null : <><Comma /><Day>{f.when(String(b["starts_at"]))}</Day></>}</>} actions={<StateChip of="bookings" state={state} />} onBack={back} className="m-money o-form">
       {owed > 0 ? <Say tone="warn" icon="undo-2" title={t("pays.weOwe", { m: coins.text(owed) })} act={may.can("refunds", "create") ? <Btn kind="main" onClick={() => setSheet("back")}>{t("pays.give")}</Btn> : undefined}>{why({ booking: b, refunds, payments, owed })}</Say> : null}
       {alone > 0 ? <Say tone="info" icon="hourglass" title={coins.text(alone)}>{t("pays.alone")}</Say> : null}
       {PAYING.includes(state) && due <= 0 && n("paid") > 0 ? <Say tone="info" icon="info" title={t("pays.isIn")} /> : null}
@@ -66,7 +66,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
                   const wrong = !yes(p["voided"]) && p["method"] !== "online" && may.can("payments", "update");
                   return (
                     <li key={String(p["id"])}>
-                      <span className="m-what"><b>{t(`pays.by.${String(p["method"]) as "till"}`)}{str(p["till_receipt"]) === null ? null : <>, <bdi>{str(p["till_receipt"])}</bdi></>}</b><br /><span className="mut sm"><Day>{f.when(String(p["paid_at"]))}</Day>{str(p["made_by"]) === null ? null : <> · {str(p["made_by"])}</>}</span>{yes(p["voided"]) ? <><br /><span className="sm">{t("pays.void")}: <bdi>{str(p["void_reason"])}</bdi></span></> : null}</span>
+                      <span className="m-what"><b>{t(`pays.by.${String(p["method"]) as "till"}`)}{str(p["till_receipt"]) === null ? null : <><Comma /><bdi>{str(p["till_receipt"])}</bdi></>}</b><br /><span className="mut sm"><Day>{f.when(String(p["paid_at"]))}</Day>{str(p["made_by"]) === null ? null : <> · {str(p["made_by"])}</>}</span>{yes(p["voided"]) ? <><br /><span className="sm">{t("pays.void")}<Colon /><bdi>{str(p["void_reason"])}</bdi></span></> : null}</span>
                       <b className={yes(p["voided"]) ? "m-much off" : "m-much"}><Amount>{coins.text(num(p["amount"]) ?? 0)}</Amount></b>
                       {wrong ? <Btn kind="quiet" onClick={() => setSheet({ wrong: p })}>{t("pays.wrong")}</Btn> : null}
                     </li>

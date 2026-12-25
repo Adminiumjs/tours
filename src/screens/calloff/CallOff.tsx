@@ -11,7 +11,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Line } from "../../components/tour.tsx";
 import { Btn, classes, Empty, Icon, Say } from "../../components/ui.tsx";
 import { byId, idOf, num, yes } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { CAUSES, callOffAll, enoughOn, foresee, guestsOn, leftBehind, partiesOn, readOff, type Cause, type Foreseen, type OffStep, type OffTour } from "../../staff/ports/calloff.ts";
@@ -28,7 +28,7 @@ const names = (list: (rows: readonly string[]) => string, rows: readonly { name:
 
 /** What happens when it is pressed. Nothing here is a promise: Adminium's own rules do it, and this counts what they will find. */
 function Happens({ says, tours, short, vouchers }: { says: Foreseen; tours: readonly OffTour[]; short: boolean; /** Whether one is offered instead of the money. */ vouchers: boolean }) {
-  const { t, rich, list } = useI18n();
+  const { t, rich, list, gap } = useI18n();
   const f = useFormat();
   const mailed = says.suppliers.filter((s) => s.mail);
   const silent = [...says.suppliers.filter((s) => !s.mail), ...says.guides.filter((g) => !g.mail)];
@@ -48,7 +48,7 @@ function Happens({ says, tours, short, vouchers }: { says: Foreseen; tours: read
         mailed.length + guides.length + says.resellers.length === 0 ? null : (
           <Does icon="send">
             {t("off.toldToo", { who: names(list, [...mailed, ...guides, ...says.resellers.filter((r) => r.mail)]) })}
-            {says.resellers.map((r) => <span key={r.name}> {rich("off.holds", { n: r.parties, who: <bdi>{r.name}</bdi>, sum: <Amount>{f.money(r.sum)}</Amount> })}</span>)}
+            {says.resellers.map((r) => <span key={r.name}>{gap("")}{rich("off.holds", { n: r.parties, who: <bdi>{r.name}</bdi>, sum: <Amount>{f.money(r.sum)}</Amount> })}</span>)}
           </Does>
         )
       ) : (
@@ -75,7 +75,7 @@ function Which({ list, today: day, on, look, onTick }: { list: readonly OffTour[
         const body = (
           <>
             <span><span className="sm mut">{f.dayOf(String(tour["starts_at"])) === day ? t("common.today") : f.day(String(tour["starts_at"]))}</span><Time>{f.time(String(tour["starts_at"]))}</Time></span>
-            <span><b><bdi>{nameOfTour(tour)}</bdi></b><br />{parties.length === 0 ? t("off.none") : <>{t("today.guests", { n: guestsOn(parties) })}, {t("off.parties", { n: parties.length })}</>}</span>
+            <span><b><bdi>{nameOfTour(tour)}</bdi></b><br />{parties.length === 0 ? t("off.none") : <>{t("today.guests", { n: guestsOn(parties) })}<Comma />{t("off.parties", { n: parties.length })}</>}</span>
           </>
         );
         return (
@@ -236,9 +236,9 @@ export default function CallOff({ port, rest }: ScreenProps) {
     <Page title={title} onBack={back} act={phone ? button : undefined} className="c-off">
       {single === null ? null : (
         <div className="sky c-sky">
-          <h2><bdi>{nameOfTour(single.tour)}</bdi>, <Day>{f.day(String(single.tour["starts_at"]))}</Day></h2>
+          <h2><bdi>{nameOfTour(single.tour)}</bdi><Comma /><Day>{f.day(String(single.tour["starts_at"]))}</Day></h2>
           <Line from={String(single.tour["starts_at"])} to={String(single.tour["ends_at"])} />
-          <p>{partiesOn(single).length === 0 ? t("off.none") : <>{t("today.guests", { n: guestsOn(partiesOn(single)) })}, {t("off.parties", { n: partiesOn(single).length })}</>}</p>
+          <p>{partiesOn(single).length === 0 ? t("off.none") : <>{t("today.guests", { n: guestsOn(partiesOn(single)) })}<Comma />{t("off.parties", { n: partiesOn(single).length })}</>}</p>
         </div>
       )}
       <div className={classes("c-cols", one !== null && "two")}>{which}{why}{what}</div>

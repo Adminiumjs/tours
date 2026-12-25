@@ -38,9 +38,11 @@
   color: var(--accent);
 }
 .ln .o-tabs button:focus-visible { outline-offset: -4px; box-shadow: none; }
+.ln .o-facts { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); }
 .ln .o-facts > div {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   gap: 12px;
   padding: 10px 0;
 }
@@ -160,7 +162,7 @@
 .ln .w-pick.on { background-color: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .ln .w-pick option { background: var(--surface); color: var(--fg); }
 .ln .w-grid { display: grid; grid-template-columns: 58px repeat(7, minmax(0, 1fr)); }
-.ln .w-head { padding: 0 0 8px 8px; border-bottom: 2px solid var(--fg); }
+.ln .w-head { padding-block-end: 8px; padding-inline-start: 8px; border-bottom: 2px solid var(--fg); }
 .ln .w-head b { font-size: 16px; }
 .ln .w-head .now { color: var(--accent); }
 .ln .w-hours { position: relative; }
@@ -182,6 +184,7 @@
   width: calc(100% / var(--of));
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   overflow: hidden;
   padding-inline: 16px 4px;
   background: var(--surface);
@@ -383,6 +386,7 @@
 .ln .o-phone > img { display: block; width: 100%; height: 138px; object-fit: cover; }
 .ln .o-phone .gap { display: flex; align-items: center; justify-content: center; height: 138px; border: 2px dashed var(--border-control); border-radius: 27px 27px 0 0; font-weight: 700; }
 .ln .o-phone .in { display: grid; gap: 14px; padding: 16px; }
+.ln .o-phone .cell .w { font-size: 11.5px; }
 .ln .o-phone h3 { font-size: 24px; }
 .ln .o-phone h4 { font: 700 19px/1.2 var(--font-heading); }
 .ln .o-phone .facts { display: flex; border-block: 1px solid var(--border-strong); font-weight: 600; }
@@ -514,3 +518,12 @@
 }
 @media (max-width: 599px) { .ln .o-found { padding-inline: 0; } .ln .o-found > .chip { grid-column: 2; justify-self: start; } }
 .ln .o-booking .o-link { margin-inline: -2px; }
+@media (max-width: 379px) {
+  .ln .o-h:has(> .btn) { flex-wrap: wrap; }
+  .ln .o-h:has(> .btn) > .grow { flex: 1 1 auto; }
+  .ln .o-part { grid-template-columns: minmax(0, 1fr) auto; }
+  .ln .o-part > :nth-child(2):not(.btn) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .ln .o-tour .p-head { column-gap: 6px; }
+  .ln .o-tour .p-head > .grow { display: none; }
+  .ln .o-tour .p-head > .chip { margin-inline-start: auto; }
+}

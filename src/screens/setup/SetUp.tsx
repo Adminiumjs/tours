@@ -10,8 +10,9 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, classes, Go, Icon, Say, SelectField, TextField, type IconName } from "../../components/ui.tsx";
 import { str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
-import { weekdayText } from "../../i18n/format.ts";
+import { Comma, useI18n } from "../../i18n/index.tsx";
+import { weekdayMark, weekdayText } from "../../i18n/format.ts";
+import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { saveSettings } from "../../staff/ports/figures.ts";
@@ -54,7 +55,7 @@ export default function SetUp({ port }: ScreenProps) {
   };
   const facts: Record<FirstStep, ReactNode> = {
     company: t("setup.companyIn", { a: str(f.settings?.["name"]) ?? "", b: str(f.settings?.["city"]) ?? "" }),
-    tour: <><bdi>{str(f.program?.["name"])}</bdi>{f.price === null ? null : `, ${coins.text(f.price)}`}</>,
+    tour: <><bdi>{str(f.program?.["name"])}</bdi>{f.price === null ? null : <><Comma />{coins.text(f.price)}</>}</>,
     days: f.slots.length > 0 ? list(rhythm(f.slots, today(port))) : t("setup.singleDays"),
     pay: f.paying.online ? (f.paying.services === null || f.paying.services.length === 0 ? t("setup.payOnline") : list([...f.paying.services])) : t("setup.payLater"),
   };
@@ -175,9 +176,9 @@ function Company({ port, f, onSaved }: { port: StaffPort; f: First; onSaved: () 
   );
 }
 function Currency({ value, error, onChange }: { value: string; error?: string; onChange: (code: string) => void }) {
-  const { t, locale } = useI18n();
+  const { t, locale, said } = useI18n();
   const names = new Intl.DisplayNames([locale], { type: "currency" });
-  return <SelectField label={t("setup.currency")} hint={t("setup.currencyHint")} error={error} value={value} options={[{ value: "", label: t("setup.pick") }, ...CURRENCIES.map((c) => ({ value: c, label: `${c}, ${names.of(c) ?? c}` }))]} onChange={(e) => onChange(e.target.value)} />;
+  return <SelectField label={t("setup.currency")} hint={t("setup.currencyHint")} error={error} value={value} options={[{ value: "", label: t("setup.pick") }, ...CURRENCIES.map((c) => ({ value: c, label: said(c, names.of(c) ?? c) }))]} onChange={(e) => onChange(e.target.value)} />;
 }
 
 function Tour({ port, onSaved }: { port: StaffPort; onSaved: () => void }) {
@@ -238,6 +239,7 @@ function Lacks({ f }: { f: First }) {
 
 function Days({ port, program, weeks, onSaved }: { port: StaffPort; program: Row; weeks: number; onSaved: () => void }) {
   const { t, locale } = useI18n();
+  const f = useFormat();
   const saving = useSaving();
   const closures = useAsync(() => closuresAhead(port, weeks), [port, weeks]);
   const [days, setDays] = useState<readonly string[]>([]);
@@ -266,7 +268,7 @@ function Days({ port, program, weeks, onSaved }: { port: StaffPort; program: Row
       <fieldset>
         <legend className="lbl">{t("setup.whichDays")}</legend>
         <div className="o-weekdays set-days">
-          {WEEKDAYS.map((w, i) => <Btn key={w} className={days.includes(w) ? "on" : undefined} aria-pressed={days.includes(w)} onClick={() => setDays(days.includes(w) ? days.filter((x) => x !== w) : [...days, w])}>{weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</Btn>)}
+          {WEEKDAYS.map((w, i) => <Btn key={w} className={days.includes(w) ? "on" : undefined} aria-pressed={days.includes(w)} aria-label={weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`, "long")} onClick={() => setDays(days.includes(w) ? days.filter((x) => x !== w) : [...days, w])}>{weekdayMark(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</Btn>)}
         </div>
         {tried && days.length === 0 ? <p className="bad" role="alert">{t("setup.oneDay")}</p> : null}
       </fieldset>
@@ -280,7 +282,7 @@ function Days({ port, program, weeks, onSaved }: { port: StaffPort; program: Row
         </div>
         {badTime || (tried && all.length === 0) ? <p className="bad" role="alert">{t("setup.badTime")}</p> : null}
       </fieldset>
-      <p aria-live="polite">{days.length === 0 || all.length === 0 ? t("setup.weeksAhead", { w: weeks }) : t("setup.makes", { w: weeks, n: made })}</p>
+      <p aria-live="polite">{days.length === 0 || all.length === 0 ? t("setup.weeksAhead", { n: weeks }) : t("setup.makes", { w: f.count(weeks, "week"), n: made })}</p>
       <Failed saving={saving}>{undefined}</Failed>
       {saving.failed ? <p>{t("setup.daysHalf")}</p> : null}
       <div><Btn kind="main" type="submit" busy={saving.busy}>{t("setup.go")}</Btn></div>

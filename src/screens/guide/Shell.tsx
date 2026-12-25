@@ -10,7 +10,8 @@ import { Brand } from "../../components/Brand.tsx";
 import { Time } from "../../components/tour.tsx";
 import { classes, Icon, Say, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { marksFor } from "../../i18n/format.ts";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { staff, useStaff } from "../../staff/state.ts";
@@ -105,7 +106,7 @@ export function SignalLine({ port, at, short = false }: { port: StaffPort; at: n
         </div>
       ) : off ? (
         <Say tone="warn" icon="wifi-off" title={t("state.noSignal")}>
-          {short ? t("phone.scanOff") : at === null ? null : rich("state.listFrom", { time: time(at) })} {waiting > 0 ? rich("state.ticksWait", { n: waiting }) : null}
+          <Run>{short ? t("phone.scanOff") : at === null ? null : rich("state.listFrom", { time: time(at) })}{waiting > 0 ? rich("state.ticksWait", { n: waiting }) : null}</Run>
         </Say>
       ) : back !== null && !short ? (
         <Say tone="pos" icon="circle-check" title={t("phone.backAgain")}>
@@ -157,5 +158,5 @@ export function lineOf(line: Row, locale: string): string {
     }
   }
   const mine = Object.entries((others ?? {}) as Record<string, string>).find(([tag]) => tag.split("-")[0] === locale.split("-")[0])?.[1];
-  return `${String(num(line["qty"]) ?? 0)} × ${mine ?? str(line["label"]) ?? ""}`;
+  return `${String(num(line["qty"]) ?? 0)} × ${marksFor(locale).own(mine ?? str(line["label"]) ?? "")}`;
 }

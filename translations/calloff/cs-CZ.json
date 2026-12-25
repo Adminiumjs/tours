@@ -42,7 +42,11 @@
     "few": "Rezervaci mají {n} hosté: minimální počet je splněný. Vyberte jiný důvod.",
     "other": "Rezervaci má {n} hostů: minimální počet je splněný. Vyberte jiný důvod."
   },
-  "off.enoughOf": "{tour}, hostů: {n}. Minimální počet je splněný, „málo hostů“ tu neplatí.",
+  "off.enoughOf": {
+    "one": "{tour}, hostů: {n}. Minimální počet je splněný, „málo hostů“ tu neplatí.",
+    "few": "{tour}, hostů: {n}. Minimální počet je splněný, „málo hostů“ tu neplatí.",
+    "other": "{tour}, hostů: {n}. Minimální počet je splněný, „málo hostů“ tu neplatí."
+  },
   "off.nothingYet": "Zatím nic.",
   "off.tickFirst": "Nejdřív zaškrtněte výlet. Pak tu bude, kdo dostane zprávu a kolik by se mohlo vracet.",
   "off.tooLate": "Tento výlet už začal.",

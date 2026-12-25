@@ -44,7 +44,11 @@
   "phone.of": "z {n}",
   "phone.come": "Ještě nedorazili",
   "phone.here": "Jsou tu",
-  "phone.allHere": "Všichni jsou tu ({n})",
+  "phone.allHere": {
+    "one": "Všichni jsou tu ({n})",
+    "few": "Všichni jsou tu ({n})",
+    "other": "Všichni jsou tu ({n})"
+  },
   "phone.scan": "Skenovat",
   "phone.walkIn": "*Ještě dva lidé navíc?* Na přepážce je zapíšou za minutu.",
   "phone.jump": "Přejít na písmeno",
@@ -52,7 +56,11 @@
   "phone.howMany": "Kolik jich tu je?",
   "phone.fewer": "O jednoho méně",
   "phone.more": "O jednoho více",
-  "phone.count": "Je tu: {n}",
+  "phone.count": {
+    "one": "Je tu: {n}",
+    "few": "Je tu: {n}",
+    "other": "Je tu: {n}"
+  },
   "phone.takeBack": "Zrušit odškrtnutí",
   "phone.names": "Jména",
   "phone.nobodyBooked": "Zatím si nikdo nic nerezervoval.",
@@ -122,7 +130,11 @@
   "phone.camera": "Použít kameru",
   "phone.rests": "Kamera odpočívá, aby šetřila baterii.",
   "phone.wake": "Skenovat dál",
-  "phone.next": "{name}: {n} z {of} je tu. Další, prosím.",
+  "phone.next": {
+    "one": "{name}: {n} z {of} je tu. Další, prosím.",
+    "few": "{name}: {n} z {of} je tu. Další, prosím.",
+    "other": "{name}: {n} z {of} je tu. Další, prosím."
+  },
   "phone.nextOne": "{name} je tu. Další, prosím.",
   "phone.scanNext": "Skenovat dalšího",
   "phone.change": "Změnit počet",
@@ -173,7 +185,11 @@
   "phone.noPay": "Zatím nic. Výlet se počítá den poté.",
   "phone.counted": "Započítané",
   "phone.forTour": "{amount} za výlet",
-  "phone.forHours": "{amount} za {n} h",
+  "phone.forHours": {
+    "one": "{amount} za {n} h",
+    "few": "{amount} za {n} h",
+    "other": "{amount} za {n} h"
+  },
   "phone.forGuests": {
     "one": "{amount} za {n} hosta",
     "few": "{amount} za {n} hosty",

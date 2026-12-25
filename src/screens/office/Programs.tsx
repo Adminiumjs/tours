@@ -5,7 +5,7 @@ import { useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Go, Icon } from "../../components/ui.tsx";
 import { groupBy, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { weekdayText } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -18,12 +18,12 @@ import { ProgramChip, useLength } from "./ProgramShell.tsx";
 const ORDER = ["on_sale", "draft", "paused", "ended"];
 /** "Mon–Sun 10:00, 14:00": the days by their times, one line for all that run alike. */
 export function useRhythm(): (slots: readonly Row[], day: string) => string[] {
-  const { t, locale, list } = useI18n();
+  const { t, locale, list, comma } = useI18n();
   return (slots, day) => {
     const live = slots.filter((s) => yes(s["active"]) && (str(s["until_on"]) === null || String(s["until_on"]).slice(0, 10) >= day));
     const times = new Map<string, Set<string>>();
     for (const w of WEEKDAYS) {
-      const at = [...new Set(live.filter((s) => s["weekday"] === w).map((s) => hhmm(s["starts"])))].sort().join(", ");
+      const at = [...new Set(live.filter((s) => s["weekday"] === w).map((s) => hhmm(s["starts"])))].sort().join(comma);
       if (at !== "") times.set(at, (times.get(at) ?? new Set()).add(w));
     }
     // 7 June 2027 was a Monday: the name of a day is read from any that was one.
@@ -58,7 +58,7 @@ export default function Programs({ port }: ScreenProps) {
               <li key={id}>
                 <Go href={hrefOf("program", id)} onGo={() => goStaff("program", id)} className={p["state"] === "ended" ? "o-line past-one" : "o-line"}>
                   <span className="o-pic">{photo === null ? <Icon name="image" size={22} /> : <img src={photo} alt="" />}</span>
-                  <span className="grow"><b><bdi>{str(p["name"])}</bdi></b><br />{length(num(p["minutes"]) ?? 0)}, {t("programs.places", { n: num(p["places"]) ?? 0 })}{real.length === 0 ? null : <>, {t("programs.from", { m: f.money(Math.min(...real)) })}</>}</span>
+                  <span className="grow"><b><bdi>{str(p["name"])}</bdi></b><br />{length(num(p["minutes"]) ?? 0)}<Comma />{t("programs.places", { n: num(p["places"]) ?? 0 })}{real.length === 0 ? null : <><Comma />{t("programs.from", { m: f.money(Math.min(...real)) })}</>}</span>
                   <span className="o-when-runs">{runs.length === 0 ? (p["state"] === "ended" ? null : <span className="mut">{t("programs.noWeekly")}</span>) : runs.map((r) => <span key={r}>{r}<br /></span>)}</span>
                   <ProgramChip state={String(p["state"])} />
                   <Icon name="chevron-right" size={20} />

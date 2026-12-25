@@ -185,8 +185,16 @@
   "know.cancel": "Storno",
   "know.freeUntil": "Zdarma do {when}.",
   "know.few": "Když se sejde málo lidí",
-  "know.needs": "Výlet potřebuje aspoň {n} hostů. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, poukaz, nebo peníze zpět.",
-  "know.needsPlain": "Výlet potřebuje aspoň {n} hostů. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, nebo peníze zpět.",
+  "know.needs": {
+    "one": "Výlet potřebuje aspoň jednoho hosta. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, poukaz, nebo peníze zpět.",
+    "few": "Výlet potřebuje aspoň {n} hosty. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, poukaz, nebo peníze zpět.",
+    "other": "Výlet potřebuje aspoň {n} hostů. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, poukaz, nebo peníze zpět."
+  },
+  "know.needsPlain": {
+    "one": "Výlet potřebuje aspoň jednoho hosta. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, nebo peníze zpět.",
+    "few": "Výlet potřebuje aspoň {n} hosty. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, nebo peníze zpět.",
+    "other": "Výlet potřebuje aspoň {n} hostů. Pokud jich bude méně, dáme vám vědět do {when} a vy si vyberete: jiný den, nebo peníze zpět."
+  },
   "know.onTheDay": "V den výletu",
   "know.nothingToPay": "Na místě už nic neplatíte.",
   "ways.day": "Jiný den",
@@ -195,7 +203,11 @@
   "ways.voucherSub": "Za minutu e-mailem, na kterýkoli náš výlet.",
   "ways.money": "Peníze zpět: {sum}",
   "ways.moneySub": "Stejnou cestou, jakou jste platili. Bance to pár dní trvá.",
-  "guests.some": "Je tu {n} z {of}",
+  "guests.some": {
+    "one": "Je tu {n} z {of}",
+    "few": "Je tu {n} z {of}",
+    "other": "Je tu {n} z {of}"
+  },
   "guests.allHere": "{name}: všichni jsou tu",
   "guests.takeBack": "{name}: už odškrtnuto. Vzít odškrtnutí zpět",
   "photos.add": "Přidat fotky",

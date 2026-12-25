@@ -120,7 +120,7 @@
     "one": "1 Leistung hat noch keinen Preis, es bleibt also weniger übrig.",
     "other": "{n} Leistungen haben noch keinen Preis, es bleibt also weniger übrig."
   },
-  "fig.toDecide": "{n} von {of} Gästen. Zu entscheiden bis {when}.",
+  "fig.toDecide": "Gäste: {n} von {of}. Zu entscheiden bis {when}.",
   "fig.unsoldOne": "Noch hat sie niemand gekauft, deshalb steckt sie in keiner Summe.",
   "fig.freeAgain": "Die Plätze sind wieder frei. Werden sie noch einmal verkauft, wächst das.",
   "fig.unpaidOne": "{m} vom Umsatz sind noch nicht bezahlt.",
@@ -212,7 +212,10 @@
   "fig.beside": "{month}, daneben {before}.",
   "fig.busy": "Wird berechnet. Das dauert einen Moment.",
   "fig.waitsShort": "Diese Datei wartet, bis sie dran ist, und läuft von selbst weiter.",
-  "fig.waits": "Adminium beantwortet nur eine bestimmte Zahl von Abfragen pro Minute. Diese Datei wartet, bis sie dran ist, und läuft in {n} Sekunden von selbst weiter.",
+  "fig.waits": {
+    "one": "Adminium beantwortet nur eine bestimmte Zahl von Abfragen pro Minute. Diese Datei wartet, bis sie dran ist, und läuft in einer Sekunde von selbst weiter.",
+    "other": "Adminium beantwortet nur eine bestimmte Zahl von Abfragen pro Minute. Diese Datei wartet, bis sie dran ist, und läuft in {n} Sekunden von selbst weiter."
+  },
   "fig.early": {
     "one": "Zu früh: 1 Termin.",
     "other": "Zu früh: {n} Termine."
@@ -329,10 +332,13 @@
   "setup.dropTime": "{time} entfernen",
   "setup.badTime": "Bitte eine Uhrzeit wie 11:00.",
   "setup.oneDay": "Wähl mindestens einen Tag.",
-  "setup.weeksAhead": "Wir legen die Termine {w} Wochen im Voraus an.",
+  "setup.weeksAhead": {
+    "one": "Wir legen die Termine eine Woche im Voraus an.",
+    "other": "Wir legen die Termine {n} Wochen im Voraus an."
+  },
   "setup.makes": {
-    "one": "Wir legen {w} Wochen im Voraus an: 1 Termin.",
-    "other": "Wir legen {w} Wochen im Voraus an: {n} Termine."
+    "one": "Wir legen {w} im Voraus an: 1 Termin.",
+    "other": "Wir legen {w} im Voraus an: {n} Termine."
   },
   "setup.singleDays": "Einzelne Tage, keine wöchentlichen",
   "setup.daysHalf": "Einige Tage sind vielleicht schon gespeichert. Drück noch einmal: Nichts wird doppelt angelegt.",
@@ -400,8 +406,6 @@
   "set.f.tax_id": "Steuernummer",
   "set.h.tax_id": "Sie steht auf Belegen.",
   "set.f.logo": "Logo",
-  "set.f.eu_on": "Wir verkaufen an Gäste in der EU",
-  "set.h.eu_on": "Dann zeigt die Seite vor dem Bezahlen, was das EU-Recht verlangt.",
   "set.f.small_trader": "Wir berechnen keine MwSt.",
   "set.h.small_trader": "Für Kleinunternehmer. Dann steht auf keiner Seite und keinem Beleg MwSt.",
   "set.currencyHint": "Sie gilt für dieses ganze Adminium. Eingetragene Preise behalten ihre Zahl.",
@@ -576,5 +580,8 @@
   "fig.firstAhead": "Die erste ist am {d}. Am Tag danach stehen ihre Zahlen hier.",
   "setup.presetName.walk": "Rundgang",
   "setup.presetName.boat": "Bootstour",
-  "setup.presetName.tasting": "Verkostung"
+  "setup.presetName.tasting": "Verkostung",
+  "set.drafts": "Vorlagen zum Anfangen",
+  "set.draftsSub": "Muster, die niemand geprüft hat. Kopiert eins nach Adminium, passt es an eure Firma an und lasst es lesen, bevor ihr es veröffentlicht.",
+  "set.draftWhich": "Welcher Text"
 }

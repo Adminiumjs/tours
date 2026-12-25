@@ -7,7 +7,7 @@ import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Icon } from "../../components/ui.tsx";
 import { useI18n } from "../../i18n/index.tsx";
-import { addDays, monthText } from "../../i18n/format.ts";
+import { addDays, monthName, monthText } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { monthOf, monthSpan, todayOf, type Span } from "../../staff/ports/figures.ts";
@@ -36,8 +36,7 @@ export function MonthPick({ port, value, onPick, ahead = 0 }: { port: StaffPort;
 /** "June": the month's name alone, where the year is plain. */
 export function useMonthName(): (day: string) => string {
   const { locale } = useI18n();
-  const name = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
-  return (day) => name.format(new Date(`${day.slice(0, 7)}-15T12:00:00Z`));
+  return (day) => monthName(locale, day);
 }
 /** "1 to 10 June"; the whole month by its name. */
 export function useSpanText(): (span: Span) => string {

@@ -137,7 +137,7 @@
   "req.overSub": "名額當時就釋出了。客人已收到電子郵件。",
   "req.overStill": "客人已收到電子郵件。為此安排的場次還在，導遊也還排著。",
   "req.again": "重新報價",
-  "req.free": "釋出",
+  "req.free": "有空",
   "req.freed": "導遊空出來了。",
   "req.timeGiven": "期限已延長。",
   "req.notPast": "這一場在 {when} 截止預訂。",

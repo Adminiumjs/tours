@@ -54,6 +54,11 @@ describe("the words", () => {
       }
       expect(wrong).toEqual([]);
     });
+  it("a count beside what is counted has its forms", () => {
+    const plain = PARTS.flatMap((part) => Object.entries(WORDS["en-US"]![part]).flatMap(([key, word]) => (typeof word === "string" && /\{[a-z]+\} (?:guest|people|person|part(?:y|ies)|place|tour|departure|booking|second|minute|hour|day|week|month|year|line|message)/.test(word) ? [key] : [])));
+    // The 72 hours after a change, the first 50 lines and the least a figure is read from are never another number.
+    expect(plain.filter((key) => !["chg.bigSub", "stat.firstLines", "fig.earlySub"].includes(key))).toEqual([]);
+  });
   it("a number picks the form its language has for it", () => {
     addWords("cs-CZ", { "state.ticksWait": { one: "{n} jízda", few: "{n} jízdy", many: "{n} jízdy", other: "{n} jízd" } });
     const cs = translator("cs-CZ");

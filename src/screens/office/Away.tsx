@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Btn, classes, Field, Say } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { handOver, nameOfTour, readPlan, setAway, today, type HandedOver, type Plan } from "../../staff/ports/office.ts";
@@ -72,7 +72,7 @@ export function Away({ port, plan: near, guide, absence, known, heading }: { por
   const about = (x: Row) => (
     <div className="o-day-row">
       <span className="when"><b>{f.day(String(x["starts_at"]))}</b><Time>{f.time(String(x["starts_at"]))}</Time></span>
-      <span className="grow"><b className="o-17"><bdi>{nameOfTour(x)}</bdi></b><br />{t("guides.guests", { n: num(x["booked"]) ?? 0 })}, {lang(x["language"])}</span>
+      <span className="grow"><b className="o-17"><bdi>{nameOfTour(x)}</bdi></b><br />{t("guides.guests", { n: num(x["booked"]) ?? 0 })}<Comma />{lang(x["language"])}</span>
     </div>
   );
   return (
@@ -121,7 +121,7 @@ export function Away({ port, plan: near, guide, absence, known, heading }: { por
           )}
         </Sect>
       )}
-      {helps.length === 0 || finished ? null : <Say tone="info" icon="users" title={t("guides.alsoHelps", { who, n: helps.length })}>{helps.map((x) => <span key={String(x["id"])}><button type="button" className="bare o-link" onClick={() => goStaff("departure", String(x["id"]))}>{nameOfTour(x)}, {f.slot(String(x["starts_at"]), String(x["ends_at"]))}</button> </span>)}</Say>}
+      {helps.length === 0 || finished ? null : <Say tone="info" icon="users" title={t("guides.alsoHelps", { who, n: helps.length })}>{helps.map((x) => <span key={String(x["id"])}><button type="button" className="bare o-link" onClick={() => goStaff("departure", String(x["id"]))}>{nameOfTour(x)}<Comma />{f.slot(String(x["starts_at"]), String(x["ends_at"]))}</button> </span>)}</Say>}
       <Failed saving={saving} />
       {finished ? <div className="row wrap"><Btn kind="main" onClick={() => goStaff("today")}>{t("guides.toToday")}</Btn><Btn onClick={() => goStaff("guides", id)}>{t("common.close")}</Btn></div> : (
         <div className="row wrap">

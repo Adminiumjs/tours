@@ -459,7 +459,6 @@
   "Second photo": "Zweites Foto",
   "Seen": "Gesehen",
   "Sells for us": "Verkauft für uns",
-  "Sells inside the EU": "Verkauft innerhalb der EU",
   "Sent": "Gesendet",
   "Sent at": "Gesendet um",
   "Sent on": "Gesendet am",
@@ -527,7 +526,6 @@
   "Texts of programs": "Texte von Programmen",
   "Texts to guests": "SMS an Gäste",
   "The boat or bus": "Das Boot oder der Bus",
-  "The booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal.": "Die Buchungsseite sagt vor dem Bezahlen, dass es für eine Tour an einem festen Tag kein 14-tägiges Widerrufsrecht gibt.",
   "The code is there now": "Der Code ist jetzt da",
   "The company": "Die Firma",
   "The day before": "Der Tag davor",
@@ -564,7 +562,7 @@
   "Till receipt": "Kassenbon",
   "Time changed by hand": "Uhrzeit von Hand geändert",
   "Title": "Titel",
-  "To": "Bis",
+  "To": "An",
   "To age": "Bis Alter",
   "To ask": "Anzufragen",
   "To bring": "Mitzubringen",
@@ -652,5 +650,6 @@
   "Works here": "Arbeitet hier",
   "Works with us": "Arbeitet mit uns",
   "Workshop": "Workshop",
-  "Worth as a voucher": "Wert als Gutschein"
+  "Worth as a voucher": "Wert als Gutschein",
+  "Where your company sits in the EU, the EEA or the United Kingdom, the booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal. Elsewhere it says nothing about it.": "Sitzt eure Firma in der EU, im EWR oder im Vereinigten Königreich, sagt die Buchungsseite vor dem Bezahlen, dass es für eine Tour an einem festen Tag kein 14-tägiges Widerrufsrecht gibt. Anderswo sagt sie dazu nichts."
 }

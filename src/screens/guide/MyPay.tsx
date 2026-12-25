@@ -7,7 +7,7 @@ import { Amount, Day } from "../../components/tour.tsx";
 import { Icon } from "../../components/ui.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { num, str } from "../../data/rows.ts";
-import { addDays, rounded, tidy } from "../../i18n/format.ts";
+import { addDays, monthName, rounded, tidy } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { myPay, type Paid, type Pay } from "../../staff/ports/guide.ts";
@@ -48,7 +48,7 @@ export default function MyPay({ port }: ScreenProps) {
   const sum = (lines: readonly Paid[]) => tidy(lines.reduce((n, l) => n + l.amount, 0));
   const months = [...new Set(earned.map((l) => l.on.slice(0, 7)))].filter((m) => m < month).sort().reverse();
   const settle = (num(company["settle_hours"]) ?? 24) * 3_600_000;
-  const name = (m: string) => new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${m}-15T12:00:00Z`));
+  const name = (m: string) => monthName(locale, m);
   const row = (l: Paid) => {
     const made = l.kind === "share" ? madeOf(l, pay.self, f.digits) : null;
     const parts = made === null ? [] : [

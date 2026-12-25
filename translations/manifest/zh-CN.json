@@ -352,7 +352,7 @@
   "Notes on tours": "场次备注",
   "Number": "编号",
   "Offer stands until": "报价有效至",
-  "Offered": "提供中",
+  "Offered": "已报价",
   "On another day now": "已改到别的日期",
   "On file by phone": "按电话匹配的客人",
   "On file since booking": "预订时登记的客人",
@@ -459,7 +459,6 @@
   "Second photo": "第二张照片",
   "Seen": "已看过",
   "Sells for us": "代售中",
-  "Sells inside the EU": "在欧盟销售",
   "Sent": "已发送",
   "Sent at": "发送时间",
   "Sent on": "发送时间",
@@ -527,7 +526,6 @@
   "Texts of programs": "行程文字",
   "Texts to guests": "给客人的短信",
   "The boat or bus": "车船",
-  "The booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal.": "预订页在付款按钮前写明：固定日期的行程没有 14 天撤回权。",
   "The code is there now": "代码已有",
   "The company": "公司",
   "The day before": "前一天提醒",
@@ -564,7 +562,7 @@
   "Till receipt": "收银小票",
   "Time changed by hand": "手动更改了时间",
   "Title": "标题",
-  "To": "至",
+  "To": "收件人",
   "To age": "截止年龄",
   "To ask": "待询问",
   "To bring": "需要带的东西",
@@ -652,5 +650,6 @@
   "Works here": "在职",
   "Works with us": "合作中",
   "Workshop": "手作体验",
-  "Worth as a voucher": "代金券面额"
+  "Worth as a voucher": "代金券面额",
+  "Where your company sits in the EU, the EEA or the United Kingdom, the booking page says before the pay button that a tour on a fixed day has no 14-day right of withdrawal. Elsewhere it says nothing about it.": "公司设在欧盟、欧洲经济区或英国时，预订页在付款按钮前写明：固定日期的行程没有 14 天撤回权。设在其他地方时，页面不提这一点。"
 }
