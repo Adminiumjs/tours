@@ -316,10 +316,12 @@ for (const [engine, there] of ENGINES)
       // Two booked at the desk, one of them by phone only; and one on the page, who is on file already.
       const online = await co.guestBooked(tour, { adults: 1 });
       const parties = [await co.booked(tour, { adults: 1 }), { email: online.email }];
-      await co.booked(tour, { adults: 1, more: { email: null, phone: "0170 0000 12" } });
-      await tellAll(ports.office, String(tour["id"]), { kind: "message", subject: "Bring a jacket", body: "It is windy on the water.", byText: false });
+      const byPhone = await co.booked(tour, { adults: 1, more: { email: null, phone: "0170 0000 12" } });
+      const said = await tellAll(ports.office, String(tour["id"]), { kind: "message", subject: "Bring a jacket", body: "It is windy on the water.", byText: false });
+      // Whoever has no address is named, so that somebody calls.
+      expect([said.reached, said.missed.map(id)]).toEqual([2, [id(byPhone)]]);
       for (const p of parties) await co.until(async () => ((await co.mails(String(p["email"]))).some((m) => m.subject.includes("Bring a jacket")) ? true : undefined), "the mail to the party", 130_000, 1_000);
-      expect(await co.told("message")).toHaveLength(3);
+      expect(await co.told("message")).toHaveLength(2);
     });
 
     it("shows each role what is theirs: no pay to the office, no money of a tour to desk and guide, no guests to a guide who does not lead", async () => {

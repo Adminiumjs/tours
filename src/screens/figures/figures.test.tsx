@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 /** The figures: every sum is the sum of the lines under it, whatever became of the tour; and the files that go out. */
-import { afterEach, describe, expect, it } from "vitest";
+import { act } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import { num, type Row } from "../../data/rows.ts";
@@ -10,6 +11,7 @@ import { formatFor } from "../../i18n/format.ts";
 import { MESSAGES } from "../../i18n/messages.ts";
 import { fill } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sample.ts";
+import { staff } from "../../staff/state.ts";
 import { add, addSpans, byGuide, byProgram, comparedIn, costOfPart, figureOf, monthSpan, readTours, reportOf, totalOf, type TourFigure } from "../../staff/ports/figures.ts";
 import { clean, control, dialog, field, has, openStaff, press, textOf, type } from "../../testing/render.tsx";
 import { coinsOf } from "../../i18n/coins.ts";
@@ -230,6 +232,22 @@ describe("the pages", () => {
       expect(page.querySelector("[role=alert]")).toBeNull();
       expect(textOf(main(page))).toMatch(/No tours in/);
     }
+  });
+  it("says that a file waits for its turn, and for how long", async () => {
+    const { page } = await openStaff("profit");
+    const port = staff.get().port!;
+    let go = () => {};
+    const gate = new Promise<void>((resolve) => { go = resolve; });
+    const rows = port.rows;
+    port.rows = async (...ask) => { await gate; return rows(...ask); };
+    await press(control(page, "Spreadsheet"));
+    await press(control(dialog(), "Save the file"));
+    expect(textOf(dialog())).toContain("Being worked out.");
+    port.waitsUntil = () => Date.now() + 20_000;
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 700)); });
+    expect(textOf(dialog())).toMatch(/This file waits its turn and goes on by itself in (19|20) seconds\./);
+    await act(async () => { go(); await gate; });
+    await vi.waitFor(() => expect(textOf(dialog())).not.toContain("waits its turn"));
   });
   it("does not say that a tour ahead has started already", async () => {
     const { page } = await openStaff("reports", { prepare: (w) => { const all = w.rows.get("departures")!; const next = all.filter((d) => String(d["starts_at"]) > "2027-06-20").slice(0, 1); all.length = 0; all.push(...next); } });

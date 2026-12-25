@@ -106,7 +106,9 @@ for (const [engine, there] of ENGINES) {
       expect(seen.left).toBe(add([-120, -pay]));
       expect(await figure("next")).toMatchObject({ kind: "planned", sales: 114, guests: 3 });
       // Holm bills only half of it.
-      await saveBill(ports.owner, String(asked["id"]), 60);
+      await saveBill(ports.money, String(asked["id"]), 60);
+      // Whoever keeps the books writes what it cost, and nothing of what was agreed.
+      for (const patch of [{ people: 9 }, { state: "confirmed" }, { title: "Ship" }, { cost_basis: "tour" }]) expect((await co.change(co.staff.money.caller, "departure_parts", asked["id"], patch)).status, JSON.stringify(patch)).toBe(403);
       expect((await figure("off", "money")).left).toBe(add([-60, -pay]));
       const { shown, moved } = await readTours(ports.owner, monthSpan("2027-06"));
       expect(moved.map((m) => [String(m["moving_from_id"]), Number(m["seats"])])).toEqual([[String(off["id"]), 3]]);
@@ -134,7 +136,7 @@ for (const [engine, there] of ENGINES) {
       const total = totalOf(shown, false);
       expect(total).toMatchObject({ unknown: 1, unknownSales: 38 });
       expect(total.sum).toBe(add(shown.filter((f) => f.kind !== "planned" && f.left !== null).map((f) => f.left!)));
-      await addCost(ports.owner, String(plain["id"]), "Costs of this tour", 12.5);
+      await addCost(ports.money, String(plain["id"]), "Costs of this tour", 12.5);
       expect(await figure("plain")).toMatchObject({ left: 25.5, unknown: null });
     });
     it("a month begins and ends at the company's own midnight, in the month the clocks change too", async () => {
@@ -204,7 +206,8 @@ for (const [engine, there] of ENGINES) {
       expect(ports.owner.currency()).toBe("JPY");
       expect(digitsOf(ports.owner.currency())).toBe(0);
       expect(seen.left).toBe(linesOf(seen));
-      process.stderr.write(`[figures] ${engine}: half of ¥4,801 kept is ${String(num((await of(gone["id"]))["earned"]))}\n`);
+      // Half of an odd sum: the half yen is the guest's.
+      expect(num((await of(gone["id"]))["earned"])).toBe(2400);
     });
   });
 
@@ -310,6 +313,17 @@ for (const [engine, there] of ENGINES) {
         expect((await page.rows("programs")).map((p) => p["slug"])).toEqual(["round-the-lighthouse"]);
         expect((await page.rows("departures")).length).toBeGreaterThan(0);
       });
+    });
+    it("knows until when it waits for its turn, while a question is asked again", async () => {
+      const { caller } = co.staff.owner;
+      let refused = 0;
+      const busy: typeof fetch = (input, init) => (String(input).includes("/data/") && (refused += 1) === 1 ? Promise.resolve(new Response("{}", { status: 429, headers: { "retry-after": "3" } })) : caller.fetcher()(input, init));
+      const load = async () => parseStaffConfig(ok(await caller.get("/apps/tours/staff/surface-config.json")));
+      const port = liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, busy);
+      expect(port.waitsUntil()).toBeNull();
+      const asked = port.rows("programs");
+      await vi.waitFor(() => expect(port.waitsUntil()).toBeGreaterThan(Date.now() + 1_000));
+      expect((await asked).length).toBeGreaterThan(0);
     });
     it("lets only whoever may do so switch the payments", async () => {
       expect(await refusal(switchPaying(await portOf(co, "office")))).toMatch(/^4/);

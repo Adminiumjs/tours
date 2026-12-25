@@ -77,7 +77,7 @@ function Body({ port, tour, plan, onDone }: { port: StaffPort; tour: Row; plan: 
           );
         })}
       </ul>
-      <p className="mut">{t("lead.oneTap")}</p>
+      <p className="mut">{t(mine === null ? "lead.oneTapFirst" : "lead.oneTap")}</p>
       {port.me().can("departure_guides", "create") ? (
         <div className="col">
           <h3>{t("lead.helpers")}</h3>

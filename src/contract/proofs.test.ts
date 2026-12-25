@@ -149,6 +149,12 @@ for (const [engine, there] of ENGINES)
       expect(Number((await co.row("bookings", first["id"]))["discount"])).toBe(7.6);
       expect((await co.books(tour, { adults: 1, codes: [word] })).reply.status).toBe(400);
       expect(await uses()).toEqual(["counted"]);
+      // One more comes along: a share off is a share of the new sum, which only Adminium knows.
+      await co.set("bookings", first["id"], { seats: 3 }, co.staff.office.caller);
+      await co.set("booking_lines", (await co.rows("booking_lines")).find((l) => String(l["booking_id"]) === String(first["id"]))!["id"], { qty: 3 }, co.staff.office.caller);
+      const more = await co.row("bookings", first["id"]);
+      expect(["subtotal", "discount", "total", "due"].map((c) => Number(more[c]))).toEqual([114, 11.4, 102.6, 34.2]);
+      expect(await uses()).toHaveLength(1);
       await co.set("bookings", first["id"], { state: "cancelled", cancelled_by: "office" }, co.staff.owner.caller);
       expect(await uses()).toEqual(["given_back"]);
       expect((await co.books(tour, { adults: 1, codes: [word] })).reply.status).toBe(201);

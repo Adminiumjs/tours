@@ -1,5 +1,5 @@
 /** The staff port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
-import { createSessionTransport, SessionPortError, type StaffConfig } from "@adminiumjs/app-kit/staff";
+import { createSessionTransport, rateLimitWait, SessionPortError, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
 import type { ChildRows, Condition, Row, RowsQuery, StaffMe, StaffPort, TableAction } from "./port.ts";
 import { rolesOf } from "./roles.ts";
@@ -24,18 +24,24 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   // An add-on's tables are read as the app's own, by `<key>/<table>`, under this person's rights.
   const beside = Object.fromEntries(Object.entries(config.addOns ?? {}).flatMap(([key, addOn]) => Object.entries(addOn.tables).map(([short, real]) => [`${key}/${short}`, real] as const)));
   const tables: Record<string, string> = { ...config.tables, ...beside };
+  // Adminium refuses a question past its measure for a while; the transport asks again by itself. Until then the page can say so.
+  let waits = 0;
+  const heard: typeof fetch = async (input, init) => {
+    const reply = await (fetchImpl ?? fetch)(input, init);
+    if (reply.status === 429) waits = Math.max(waits, Date.now() + rateLimitWait(reply.headers.get("retry-after")));
+    return reply;
+  };
   const transport = createSessionTransport({
     tableOfRef: tables,
     connectionId: config.connectionId ?? undefined,
     installId: config.installId,
     staff: { csrfToken: config.csrfToken, timezone: config.timezone, timezoneSource: config.timezoneSource, serverTimezone: config.serverTimezone, currency: config.currency },
     refreshToken,
-    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+    fetchImpl: heard,
   });
   const offset = config.now === null ? 0 : Date.parse(config.now) - Date.now();
   // A write needs the session's token, which `config()` reads: asked once.
   let ready: Promise<unknown> | null = null;
-  let waits = 0;
   const send = async <T,>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
     await (ready ??= transport.port.config());
     for (let tries = 0; ; tries += 1) {
@@ -44,7 +50,6 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       } catch (error) {
         const wait = busyFor(error);
         if (wait === null || tries === BUSY_TRIES) throw error;
-        waits = Math.max(waits, Date.now() + wait);
         await new Promise((resolve) => setTimeout(resolve, wait));
       }
     }

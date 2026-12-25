@@ -101,6 +101,11 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     // Adminium reads which skins fit from the file beside the page.
     "customer/skin-contract.json": readFileSync(join(REPO, "public", "skin-contract.json")),
   };
+  // `CONTRACT_PAGES`: the built pages themselves (`npm run build:surface`), for whoever walks the app in a browser.
+  if (process.env["CONTRACT_PAGES"] !== undefined) {
+    const built = join(REPO, "dist-surface", manifest.key);
+    for (const name of readdirSync(built, { recursive: true, encoding: "utf8" })) if (statSync(join(built, name)).isFile()) files[name.replaceAll("\\", "/")] = readFileSync(join(built, name));
+  }
   if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
   return { ...bundle(files), key: manifest.key, version };
 }

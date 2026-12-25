@@ -18,6 +18,12 @@ const all = (world: World, table: string) => world.rows.get(table) ?? [];
 const ina = SAMPLE_PEOPLE.find((p) => p.id === "ina")!;
 
 describe("the first steps", () => {
+  it("are where Today leads the owner of an empty company, and the office to its first tour", async () => {
+    const { page } = await openStaff("today", { prepare: empty });
+    await press(control(page, "Begin with the first steps"));
+    expect(textOf(main(page))).toContain("0 of 4 done");
+    expect(has((await openStaff("today", { as: "ole", prepare: empty })).page, "Make the first tour")).toBe(true);
+  });
   it("lead from nothing to a tour on sale, one step at a time", async () => {
     const { page, world } = await openStaff("setup", { prepare: empty });
     expect(textOf(main(page))).toContain("0 of 4 done");

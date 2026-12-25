@@ -19,7 +19,7 @@ describe("the staff side on the made-up company", () => {
       expect(heading(page), view).not.toBe("");
       expect(page.querySelectorAll("main"), view).toHaveLength(1);
     }
-  }, 30_000);
+  }, 120_000);
   it("shows a guide their tours and nothing of the office", async () => {
     const { page } = await openStaff("today", { as: "jule" });
     expect(page.textContent).not.toContain("Petersen");

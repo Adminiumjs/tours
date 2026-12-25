@@ -89,8 +89,9 @@ function Party({ port, page, onClose }: Props) {
   const adults = prices.reduce((s, p) => s + n(p) * (num(p["is_adult"]) ?? 0), 0);
   const was = num(b["seats"]) ?? 0;
   const room = tour === null ? 0 : (num(tour["places"]) ?? 0) - (num(tour["booked"]) ?? 0);
-  // As Adminium will work it out: what each was booked at, less what the booking has off.
-  const sum = Math.max(0, tidy(prices.reduce((s, p) => s + n(p) * priceOf(p), 0) - (num(b["discount"]) ?? 0)));
+  const sum = tidy(prices.reduce((s, p) => s + n(p) * priceOf(p), 0));
+  // A code may take a share or a fixed sum off: what the new party has off is known once Adminium has worked it out.
+  const off = (num(b["discount"]) ?? 0) > 0;
   const open = sum - paidOf(b);
   const same = prices.every((p) => n(p) === (num(lineOf(p)?.["qty"]) ?? 0));
   const full = seats - was > room;
@@ -98,8 +99,8 @@ function Party({ port, page, onClose }: Props) {
     <Frame title={t("found.party")} label={t("common.save")} can={!same && seats > 0 && adults > 0 && !full} said={t("found.partySaved")} onClose={onClose} run={() => changeParty(port, page, counts)} wrong={() => t("found.noRoom")}>
       {prices.map((p) => <PartyCount key={String(p["id"])} label={str(p["label"]) ?? ""} price={priceOf(p)} value={n(p)} onChange={(x) => setCounts(new Map(counts).set(String(p["id"]), x))} />)}
       {full ? <p className="bad" role="alert">{t("found.roomFor", { n: Math.max(0, room) })}</p> : adults === 0 ? <p className="bad" role="alert">{t("found.needsAdult")}</p> : <p className="mut">{t("found.placesFree", { n: Math.max(0, room - (seats - was)) })}</p>}
-      <Figures rows={[[t("found.paidWord"), f.money(paidOf(b))], [t("found.newSum"), f.money(sum)], [t(open >= 0 ? "found.stillOpen" : "found.goesBackWord"), f.money(Math.abs(open))]]} />
-      {same || open === 0 ? null : <p className="mut">{t(open > 0 ? "found.thenPaid" : "found.thenBack")}</p>}
+      {off ? <p className="mut">{t("found.codeOff")}</p> : <Figures rows={[[t("found.paidWord"), f.money(paidOf(b))], [t("found.newSum"), f.money(sum)], [t(open >= 0 ? "found.stillOpen" : "found.goesBackWord"), f.money(Math.abs(open))]]} />}
+      {same || off || open === 0 ? null : <p className="mut">{t(open > 0 ? "found.thenPaid" : "found.thenBack")}</p>}
     </Frame>
   );
 }
