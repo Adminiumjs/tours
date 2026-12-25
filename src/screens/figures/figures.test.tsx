@@ -204,6 +204,13 @@ describe("the pages", () => {
     expect(world.read(ADMINIUM, "departure_parts").find((p) => p["departure_id"] === "27" && p["title"] === "Boat with skipper")).toMatchObject({ confirmed_cost: 0, confirmed_basis: "all" });
     expect(textOf(page.querySelector(".f-sum dd"))).toBe("−€57.20");
   });
+  it("leave a tour nobody was on out of every sum", () => {
+    const none = figureOf(tour({ state: "not_run", booked: 0, came: 0, sales: 0, pay: 0 }), [part()], [], [], NOW);
+    expect(none).toMatchObject({ kind: "empty", pay: 0, left: 0, unknown: null, parts: [] });
+    // Before Adminium has ended it: the same.
+    expect(figureOf(tour({ state: "done", booked: 0, came: 0, sales: 0, pay: 60 }), [part()], [], [], NOW)).toMatchObject({ kind: "empty", left: 0 });
+    expect(byGuide([none], [])).toEqual([]);
+  });
   it("say early, empty and the first of the month in words", async () => {
     const { page } = await openStaff("reports");
     expect(textOf(main(page))).toContain("June so far, beside the same days of May.");

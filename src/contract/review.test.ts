@@ -122,10 +122,10 @@ for (const [engine, there] of ENGINES)
       const tour = await departure(50, { guide_id: guide["id"], places: 45 });
       expect(Number(tour["pay"] ?? (await co.row("departures", tour["id"]))["pay"])).toBe(60);
       for (const at of [co.now() + 49 * HOUR, Date.parse(String(tour["starts_at"])) + 60_000, Date.parse(String(tour["ends_at"])) + 60_000, Date.parse(String(tour["ends_at"])) + 25 * HOUR]) { await co.later(at); await new Promise((r) => setTimeout(r, 65_000)); }
-      const end = await co.row("departures", tour["id"]);
+      const end = await co.until(async () => { const r = await co.row("departures", tour["id"]); return r["state"] === "not_run" ? r : undefined; }, "the empty tour to end as not run", 400_000, 2_000);
       const lines = (await co.rows("earnings/lines")).filter((l) => Number(l["amount"]) === 60);
       console.log(engine, "empty tour", JSON.stringify({ state: end["state"], booked: end["booked"], pay: end["pay"], credited: lines.map((l) => l["amount"]) }));
-      expect([Number(end["booked"]), lines.length]).toEqual([0, 0]);
+      expect([Number(end["booked"]), Number(end["pay"]), Number(end["profit"]), lines.length]).toEqual([0, 0, 0, 0]);
     });
     it("R3 whoever keeps the books writes down the whole transfer: the guest is booked, and does not lose the tour", async () => {
       for (const who of ["desk", "office", "money"] as const) { await co.again(who); await opens(who); }

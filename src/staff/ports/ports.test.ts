@@ -11,7 +11,8 @@ import { answersOf, callOff, goAhead, toDecide } from "./calloff.ts";
 import { leftOver, stepsDone } from "./figures.ts";
 import { countIn, guestList, myTours, takeBack } from "./guide.ts";
 import { confirm, holdAtDesk, takeAtTill } from "./money.ts";
-import { changeWeekly, fillParts, giveTo, lackingIn, moveBooking, putOnSale, saveDeparture, saveProgram, toursBetween } from "./office.ts";
+import { changeWeekly, fillParts, giveTo, lackingIn, moveBooking, openTo, partsAhead, putOnSale, saveDeparture, saveProgram, supplierAhead, toursBetween } from "./office.ts";
+import { lackingOnPaper, paperReady } from "./paper.ts";
 
 const open = () => {
   const world = sampleWorld();
@@ -51,6 +52,23 @@ describe("the office", () => {
     const [morning] = await toursBetween(port, "2027-06-15", "2027-06-15");
     const same = await saveDeparture(port, { program, day: "2027-06-15", starts: "10:30", language: "en-US" });
     expect(await why(giveTo(port, String(same["id"]), String(morning!["guide_id"])))).toBe("BOOKING_TAKEN");
+  });
+  it("orders from a supplier put in later for the tours that are planned already, and leaves one who was asked alone", async () => {
+    const port = open().as("ole");
+    const program = (await port.rows("programs", { where: [{ column: "slug", op: "eq", value: "fjord-trip" }] }))[0]!;
+    const [part] = await port.rows("program_parts", { where: [{ column: "program_id", op: "eq", value: program["id"] }, { column: "title", op: "eq", value: "Fish rolls" }] });
+    const other = await port.save("suppliers", { name: "Rolls & More", kind: "food", email: "rolls@example.com", language: "en-US", payment_days: 14, active: true });
+    const now = await port.update("program_parts", String(part!["id"]), { supplier_id: other["id"] });
+    const { parts } = await partsAhead(port, String(program["id"]), part!);
+    const free = openTo(parts);
+    expect(free.length).toBeGreaterThan(0);
+    await supplierAhead(port, free, now);
+    const after = (await partsAhead(port, String(program["id"]), part!)).parts;
+    for (const p of after) expect([p["state"], p["supplier_id"] === other["id"]], String(p["id"])).toEqual(free.some((x) => x["id"] === p["id"]) ? ["to_ask", true] : [p["state"], false]);
+  });
+  it("makes no paper before it can say who sends it", () => {
+    expect(lackingOnPaper({ name: "Kai & Co", city: "Kiel" })).toEqual(["street", "tax_id"]);
+    expect(paperReady({ name: "Kai & Co", street: "Quay 1", city: "Kiel", tax_id: "DE 1", paper_as: null })).toBe(false);
   });
   it("takes the tours along when a weekly departure changes, and leaves those with guests at their hour", async () => {
     const port = open().as("ole");

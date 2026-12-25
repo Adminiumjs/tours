@@ -355,9 +355,10 @@ export class World {
     if (states.lock?.when.includes(now) === true && !timed) for (const column of Object.keys(patch)) if (column !== states.column && !(states.lock.except ?? []).includes(column)) refuse(409, "RECORD_LOCKED", `A ${ref} row is no longer changed once it is ${now}.`, { column });
     const to = patch[states.column];
     if (to === undefined || to === now) return null;
-    if (timed) return { to: String(to) };
     const details = { column: states.column, from: now, to };
     const move = (states.moves[now] ?? []).map((m): Move => (typeof m === "string" ? { to: m } : m)).find((m) => m.to === to);
+    // The clock is no person of a role, and what a move asks of the row holds for it too.
+    if (timed) return { ...move, to: String(to) };
     if (move === undefined) return refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not go from ${now} to ${String(to)}.`, details);
     if (move.roles !== undefined && who.roles.length > 0 && !move.roles.some((r) => who.roles.includes(r))) refuse(409, "STATE_MOVE_REFUSED", "Only some roles may make this move.", { ...details, roles: move.roles });
     if (move.undo === true && from?.[states.column] !== now) refuse(409, "STATE_MOVE_REFUSED", "Taking a step back says what it takes back.", details);

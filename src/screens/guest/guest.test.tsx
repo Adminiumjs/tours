@@ -12,6 +12,7 @@ import { customer, goCustomer } from "../../state/customer.ts";
 import type { CustomerView } from "../../surface-nav.ts";
 import { clean, control, dialog, draw, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
 import { checkout } from "./checkout.ts";
+import { stale } from "./SignIn.tsx";
 import { forget, made, pick } from "./trip.ts";
 
 let world: World;
@@ -198,6 +199,23 @@ describe("a booking that stands", () => {
     await settle();
     expect(said()).toMatch(/Your private tour: Cheese.*for up to 12 people/);
   });
+  it("keeps its places while money is on it and some is missing, and never says it is over", async () => {
+    const row = booking("Rike Sommer")[0]!;
+    world.save(ADMINIUM, "payments", { booking_id: row["id"], amount: 100, method: "bank" });
+    world.setNow(world.now() + 3 * 24 * 3_600_000);
+    expect(booking("Rike Sommer")[0]).toMatchObject({ pay_step: 2 });
+    await open("Rike Sommer");
+    expect(said()).toContain("€100.00 of yours are here, €154.00 are missing.");
+    expect(said()).not.toMatch(/over|ended|free for others/i);
+  });
+  it("says first that the tour was called off and why, and then asks what they want", async () => {
+    const row = booking("Maja Lind")[0]!;
+    world.update(ADMINIUM, "departures", String(row["departure_id"]), { state: "called_off", off_cause: "weather", off_text: "Storm warning.", called_off_at: new Date(world.now()).toISOString() });
+    if (booking("Maja Lind")[0]!["state"] === "booked") world.update(ADMINIUM, "bookings", String(row["id"]), { state: "to_choose" });
+    await open("Maja Lind");
+    expect(said()).toMatch(/Storm warning\..*You paid €127\.00\. You choose/);
+    expect(said()).not.toContain("have arrived");
+  });
   it("says a link has ended, and offers another way in", async () => {
     expect(await port.open("link", "nothing-of-anybody")).toBe(false);
     await show("booking");
@@ -206,6 +224,32 @@ describe("a booking that stands", () => {
 });
 
 describe("one's own bookings", () => {
+  it("open by the button of the mail; one that was used, or is too old, says so and sends a new one", async () => {
+    expect(await port.openSignIn("used-before")).toBe(false);
+    stale.set({ link: true });
+    await show("mine");
+    expect(said()).toContain("It works once, and not for long.");
+    expect(has(document, "Send me the link")).toBe(true);
+    stale.set({ link: false });
+    expect(await port.openSignIn(String(booking("Maja Lind")[0]!["customer_id"]))).toBe(true);
+    await show("mine");
+    expect(document.querySelectorAll("main li")).toHaveLength(2);
+  });
+  it("are not forgotten by accident: with a tour ahead it is said what is lost, and after the tour comes first", async () => {
+    port = samplePublic(world, { signedIn: String(booking("Maja Lind")[0]!["customer_id"]) });
+    await show("mine");
+    await pressed("What you keep about me");
+    await press(control(dialog(), /^Forget me/));
+    expect(textOf(dialog())).toMatch(/You still have a tour: .*what you told us for the guide is gone.*Your bookings stay, with your name and address/);
+    await press(control(dialog(), "After the tour"));
+    expect(document.querySelector("[role=dialog]")).toBeNull();
+    const gone = vi.fn(async () => undefined);
+    (port as { forgetMe: PublicPort["forgetMe"] }).forgetMe = gone;
+    await pressed("What you keep about me");
+    await press(control(dialog(), /^Forget me/));
+    await press(control(dialog(), "Forget me now"));
+    expect([gone.mock.calls.length, textOf(dialog()).includes("We have forgotten you.")]).toEqual([1, true]);
+  });
   it("have an address each, and one of somebody else's opens nothing", async () => {
     const [mine] = booking("Maja Lind");
     port = samplePublic(world, { signedIn: String(mine!["customer_id"]) });
