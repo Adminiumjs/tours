@@ -70,7 +70,7 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
     ...x.parts.map(partLine),
     ...(x.pay === 0 && more?.guide == null ? [] : [{ key: "guide", name: t("fig.guide"), amount: -x.pay, sub: <>{more?.guide == null ? t("fig.noGuide") : <bdi>{more.guide.split(" ")[0]}</bdi>}{rates.map((r, i) => <span key={i}>{i === 0 ? ", " : " + "}{r}</span>)}{off && x.pay > 0 ? <>, {t("fig.paidAnyway")}</> : null}</> }]),
     ...(x.helpers === 0 && others.length === 0 ? [] : [{
-      key: "helpers", name: t("fig.helpers"), amount: -x.helpers, sub: <bdi>{others.length === 0 ? null : list(others)}</bdi>,
+      key: "helpers", name: t("fig.helpers"), amount: x.helpers === 0 ? null : -x.helpers, sub: <bdi>{others.length === 0 ? null : list(others)}</bdi>,
       act: me.can("departures", "update") ? <Btn kind="quiet" className="f-small" onClick={() => setAsking({ kind: "helpers" })}>{t(x.helpers === 0 ? "fig.helpersEnter" : "common.change")}</Btn> : undefined,
     }]),
     ...(more === null ? (x.commissions === 0 ? [] : [{ key: "resellers", name: t("fig.resellers"), amount: -x.commissions, sub: null }]) : more.resellers.map((r) => ({ key: r.id, name: <bdi>{r.name ?? t("fig.reseller")}</bdi>, amount: -r.amount, sub: r.percent === null ? null : rich("fig.shareOf", { p: r.percent, m: money(r.of) }) }))),
