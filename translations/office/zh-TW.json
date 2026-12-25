@@ -50,7 +50,7 @@
   "plan.because.other": "有別的衝突。",
   "today.needs": "待你處理",
   "today.callOff": "取消場次……",
-  "today.by": "{time} 前",
+  "today.by": "最晚 {time}",
   "today.since": "{time} 起",
   "today.few": "{tour}，{day}：{n} / {of}",
   "today.short": "距最低成團人數還差 {n} 位。",
