@@ -146,14 +146,14 @@ describe("a booking that stands", () => {
   });
   it("costs nothing to cancel, then its share to the cent, then all of it, and nothing once it has begun", async () => {
     const row: Row = { state: "booked", paid: "127.01", refunded: "0", free_until: "2027-06-18T09:00:00Z", part_until: "2027-06-19T03:00:00Z", part_keep: "50", late_keep: "100", starts_at: "2027-06-19T09:00:00Z" };
-    const at = (t: string) => stepNow({ row }, Date.parse(t));
+    const at = (t: string) => stepNow({ row }, Date.parse(t), 2);
     expect(at("2027-06-18T08:59:59Z")).toMatchObject({ move: "cancelled", back: 127.01, kept: 0 });
-    expect(at("2027-06-18T09:00:00Z")).toMatchObject({ move: "cancelled_part", back: 63.5, kept: 63.51 });
+    expect(at("2027-06-18T09:00:00Z")).toMatchObject({ move: "cancelled_part", back: 63.51, kept: 63.5 });
     expect(at("2027-06-19T03:00:00Z")).toMatchObject({ move: "cancelled_late", back: 0, kept: 127.01 });
     expect(at("2027-06-19T09:00:00Z")).toBeNull();
     // Moved by the office in a way that counts: free again until it starts, and there is no step in between.
     const again = { row: { ...row, free_again_until: "2027-06-19T09:00:00Z" } };
-    expect([stepNow(again, Date.parse("2027-06-19T08:00:00Z"))!.move, stepsOf(again).length, cutsIn(again).part]).toEqual(["cancelled", 2, null]);
+    expect([stepNow(again, Date.parse("2027-06-19T08:00:00Z"), 2)!.move, stepsOf(again, 2).length, cutsIn(again).part]).toEqual(["cancelled", 2, null]);
     // The office may let somebody move for longer than the free time.
     expect(moveUntil({ row: { ...row, move_until: "2027-06-19T07:00:00Z" } })).toBe(Date.parse("2027-06-19T07:00:00Z"));
   });
@@ -167,7 +167,7 @@ describe("a booking that stands", () => {
     const world = sampleWorld();
     const port = samplePublic(world);
     const { b } = await booked(world, port);
-    expect(await cancel(port, b, stepNow(b, world.now())!.move)).toMatchObject({ state: "cancelled" });
+    expect(await cancel(port, b, stepNow(b, world.now(), 2)!.move)).toMatchObject({ state: "cancelled" });
     expect(world.read(ADMINIUM, "bookings").find((r) => String(r["id"]) === b.id)).toMatchObject({ cancelled_by: "guest" });
     await expect(cancel(port, b, "cancelled")).rejects.toMatchObject({ code: "PUBLIC_WRITE_REFUSED" });
   });

@@ -284,7 +284,7 @@ function Needs({ port, w, suppliers, begun, phone, whole, onWhole, busy, onRun, 
           <div className="o-first">
             <p><b>{t(begun === "nothing" ? "today.noTours" : "today.noDays")}</b></p>
             <p>{t(!mayPlan ? "today.noToursDesk" : begun === "nothing" ? "today.noToursSub" : "today.noDaysSub")}</p>
-            {!mayPlan ? null : begun === "nothing" ? <Btn kind="main" onClick={() => goStaff("program", "new")}>{t("today.firstTour")}</Btn> : <Btn kind="main" onClick={() => goStaff("weekly", "new")}>{t("week.make")}</Btn>}
+            {!mayPlan ? null : port.me().can("settings", "update") ? <Btn kind="main" onClick={() => goStaff("setup")}>{t(begun === "nothing" ? "today.firstSteps" : "today.nextSteps")}</Btn> : begun === "nothing" ? <Btn kind="main" onClick={() => goStaff("program", "new")}>{t("today.firstTour")}</Btn> : <Btn kind="main" onClick={() => goStaff("weekly", "new")}>{t("week.make")}</Btn>}
           </div>
         ) : list.length === 0 ? (
           <div className="o-first">

@@ -74,6 +74,18 @@ export function digitsOf(currency: string): number {
     return 2;
   }
 }
+/** To the places a currency has, half of the last one upwards, as Adminium rounds what it works out. */
+export function rounded(amount: number, digits: number): number {
+  const whole = Math.round(Number((Math.abs(amount) * 10 ** digits).toFixed(4)));
+  return (Math.sign(amount) * whole) / 10 ** digits || 0;
+}
+/** A sum of amounts without the crumbs of a computer's sums; no currency has more than three places. */
+export const tidy = (amount: number): number => rounded(amount, 3);
+/** An amount as somebody types it, with a point or a comma: `6,50` is 6.5, and `1,900` yen are 1900. Null when it is none. */
+export function readAmount(text: string, digits: number): number | null {
+  const plain = text.trim().replace(/[\s'’]/g, "").replace(digits === 0 ? /[.,](?=\d{3}(\D|$))/g : /,(?=\d{1,3}$)/, digits === 0 ? "" : ".");
+  return (digits === 0 ? /^\d{1,7}$/ : new RegExp(`^\\d{1,7}(\\.\\d{1,${String(digits)}})?$`)).test(plain) ? Number(plain) : null;
+}
 /** "€119.00" · "119,00 €" · "¥4,901". */
 export function moneyText(locale: string, currency: string, amount: number): string {
   const tag = english(locale) ? "en-GB" : latin(locale);
@@ -81,7 +93,7 @@ export function moneyText(locale: string, currency: string, amount: number): str
   try {
     return new Intl.NumberFormat(tag, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount).replace("-", "−");
   } catch {
-    return `${amount.toFixed(2)} ${currency}`;
+    return `${amount.toFixed(digits)} ${currency}`;
   }
 }
 
@@ -125,6 +137,8 @@ export interface Format {
   /** "Thu 15 Oct, 18:00–18:50". */
   slot: (from: string, to: string) => string;
   money: (amount: number) => string;
+  /** The places the company's currency has. */
+  digits: number;
   /** "12 months": a count of days, weeks, months or years. */
   count: (n: number, unit: "day" | "week" | "month" | "year") => string;
 }
@@ -146,9 +160,10 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
     slot: (from, to) => `${day(from)}${comma} ${time(from)}–${time(to)}`,
     span: (from, to) => `${time(from)}–${time(to)}`,
     money: (amount) => moneyText(locale, currency, amount),
+    digits: digitsOf(currency),
     count: (n, unit) => new Intl.NumberFormat(latin(locale), { style: "unit", unit, unitDisplay: "long" }).format(n),
   };
 }
 
 /** An amount as somebody here types it: 64.00, or 64,00. */
-export const typed = (amount: number, locale: string): string => new Intl.NumberFormat(locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(amount);
+export const typed = (amount: number, locale: string, digits = 2): string => new Intl.NumberFormat(locale.toLowerCase().startsWith("en") ? "en-GB" : locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).format(amount);

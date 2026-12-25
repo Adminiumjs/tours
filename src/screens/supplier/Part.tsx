@@ -8,7 +8,7 @@ import { Btn, classes, Icon, Say, TextArea, TextField } from "../../components/u
 import type { PublicPort } from "../../data/public/port.ts";
 import { plainEnough } from "../../data/plain.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
-import { typed } from "../../i18n/format.ts";
+import { readAmount, typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { useAsync } from "../../state/useAsync.ts";
@@ -16,10 +16,7 @@ import "./part.css";
 
 /** How many digits Adminium takes in these fields (`departure_parts`). */
 export const DIGITS = { reference: 12, note: 20 };
-export function priceTyped(text: string): string | null {
-  const t = text.trim().replace(/\s/g, "").replace(/,(?=\d{1,2}$)/, ".");
-  return /^\d{1,6}(\.\d{1,2})?$/.test(t) ? Number(t).toFixed(2) : null;
-}
+export const priceTyped = (text: string, digits: number): string | null => readAmount(text, digits)?.toFixed(digits) ?? null;
 /** Asked, but something they said before is still there: the number or the hour has changed since. */
 export const askedAgain = (part: Row): boolean => part["state"] === "asked" && ((num(part["people_before"]) ?? 0) > 0 || ["confirmed_cost", "reference", "supplier_note"].some((c) => part[c] !== null && part[c] !== undefined && part[c] !== ""));
 /** The number they said yes to, where they are asked about another one now. */
@@ -84,11 +81,11 @@ function Answer({ port, part, onDone }: { port: PublicPort; part: Row; onDone: (
   const other = otherNumber(part);
   const saidAt = str(part["yes_at"]);
   const [said, setSaid] = useState<"confirmed" | "declined" | null>(null);
-  const [price, setPrice] = useState(() => (num(part["confirmed_cost"]) === null ? "" : typed(num(part["confirmed_cost"])!, locale)));
+  const [price, setPrice] = useState(() => (num(part["confirmed_cost"]) === null ? "" : typed(num(part["confirmed_cost"])!, locale, f.digits)));
   const [basis, setBasis] = useState<"all" | "person">(part["confirmed_basis"] === "person" ? "person" : "all");
   const [ref, setRef] = useState(str(part["reference"]) ?? "");
   const [note, setNote] = useState("");
-  const amount = priceTyped(price);
+  const amount = priceTyped(price, f.digits);
   const people = num(part["people"]);
   const yes = said === "confirmed";
   const bad = { price: yes && price.trim() !== "" && amount === null, ref: yes && !plainEnough(ref, DIGITS.reference), note: !plainEnough(note, DIGITS.note) };

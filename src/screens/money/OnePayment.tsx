@@ -6,7 +6,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day, StateChip } from "../../components/tour.tsx";
 import { Btn, Chip, Empty, Say } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
-import { digitsOf } from "../../i18n/format.ts";
+import { digitsOf, tidy } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -18,7 +18,7 @@ import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { MoneyHere } from "../desk/Requests.tsx";
 import { Sect } from "../office/parts.tsx";
-import { useCoins } from "./coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { GiveBack, VoidIt } from "./moneySheets.tsx";
 import { useWhy } from "./why.ts";
 
@@ -56,7 +56,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
       <div className="m-one-pay">
         <Sect title={t("pays.sum")}>
           <dl className="m-sums">{sums.map(([word, amount]) => <div key={word}><dt>{word}</dt><dd><Amount>{coins.text(amount)}</Amount></dd></div>)}</dl>
-          {b["reseller_id"] === null || b["reseller_id"] === undefined || n("commission") === 0 ? null : <p className="mut">{t(b["collects"] === "them" ? "pays.theyCollect" : "pays.share", { m: coins.text(b["collects"] === "them" ? Math.round((n("earned") - n("commission")) * 100) / 100 : n("commission")) })}</p>}
+          {b["reseller_id"] === null || b["reseller_id"] === undefined || n("commission") === 0 ? null : <p className="mut">{t(b["collects"] === "them" ? "pays.theyCollect" : "pays.share", { m: coins.text(b["collects"] === "them" ? tidy(n("earned") - n("commission")) : n("commission")) })}</p>}
         </Sect>
         <div className="col">
           <Sect title={t("pays.cameIn")}>

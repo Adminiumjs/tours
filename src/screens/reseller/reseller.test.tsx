@@ -39,17 +39,17 @@ describe("a statement", () => {
   });
   it("sums a line from its own amount, whatever became of the booking", () => {
     const [them, us]: Row[] = [{ collects: "them", share_percent: "15.00", earned: "127.00", total: "127.00" }, { collects: "us", share_percent: "15.00", earned: "63.50", total: "127.00" }];
-    expect(saleOfLine({ booking: them!, amount: 107.95, correction: false } as never)).toBe(127);
-    expect(saleOfLine({ booking: { ...them!, earned: "0.00", total: "76.00" }, amount: -64.6, correction: true } as never)).toBe(-76);
-    expect(saleOfLine({ booking: us!, amount: 9.53, correction: false } as never)).toBe(63.5);
-    expect(saleOfLine({ booking: { ...us!, share_percent: "0" }, amount: 0, correction: false } as never)).toBe(0);
+    expect(saleOfLine({ booking: them!, amount: 107.95, correction: false } as never, 2)).toBe(127);
+    expect(saleOfLine({ booking: { ...them!, earned: "0.00", total: "76.00" }, amount: -64.6, correction: true } as never, 2)).toBe(-76);
+    expect(saleOfLine({ booking: us!, amount: 9.53, correction: false } as never, 2)).toBe(63.5);
+    expect(saleOfLine({ booking: { ...us!, share_percent: "0" }, amount: 0, correction: false } as never, 2)).toBe(0);
   });
   it("says one share only where all lines have it", () => {
     const line = (share: string) => ({ booking: { share_percent: share }, amount: 1, correction: false }) as never;
     expect([oneShare([line("15"), line("15.00")]), oneShare([line("15"), line("12")])]).toEqual([15, null]);
   });
   it("goes into a file a spreadsheet reads, without names and without formulas", () => {
-    const file = statementFile(["Day", "Sum"], [{ booking: { ref: "TO-1", reseller_ref: '=HYPERLINK("x")', tour: "Harbour", seats: 2, buyer_name: "Lena Moor", collects: "them", share_percent: "15", earned: "127.00" }, amount: 107.95, correction: false } as never], (x) => x);
+    const file = statementFile(["Day", "Sum"], [{ booking: { ref: "TO-1", reseller_ref: '=HYPERLINK("x")', tour: "Harbour", seats: 2, buyer_name: "Lena Moor", collects: "them", share_percent: "15", earned: "127.00" }, amount: 107.95, correction: false } as never], (x) => x, 2);
     expect(file).toContain(`"'=HYPERLINK(""x"")"`);
     expect(file).toContain("127.00;107.95");
     expect(file).not.toContain("Lena");

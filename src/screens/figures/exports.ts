@@ -4,7 +4,7 @@ import type { T } from "../../i18n/index.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { add, addSpans, bookingsIn, paidIn, readTours, type Span, type TourFigure } from "../../staff/ports/figures.ts";
 import type { MessageKey } from "../../i18n/en.ts";
-import { digitsOf } from "./coins.ts";
+import { digitsOf } from "../../i18n/format.ts";
 import { sheetFile, type Cell } from "./sheet.ts";
 
 export const EXPORTS = ["tours", "bookings", "payments"] as const;

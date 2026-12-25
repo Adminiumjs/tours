@@ -211,6 +211,8 @@
   "fig.soFar": "{month} so far, beside the same days of {before}.",
   "fig.beside": "{month}, beside {before}.",
   "fig.busy": "Being worked out. This takes a moment.",
+  "fig.waitsShort": "This file waits its turn and goes on by itself.",
+  "fig.waits": "Adminium answers so many questions a minute. This file waits its turn and goes on by itself in {n} seconds.",
   "fig.early": {
     "one": "Too early: 1 departure.",
     "other": "Too early: {n} departures."
@@ -402,8 +404,6 @@
   "set.h.eu_on": "Then the page says what EU law asks before somebody pays.",
   "set.f.small_trader": "We charge no VAT",
   "set.h.small_trader": "For small traders. No page and no receipt then shows VAT.",
-  "set.f.margin_reason_needed": "Ask why a tour is no package",
-  "set.h.margin_reason_needed": "For dear tours with two kinds of service. German law asks this.",
   "set.currencyHint": "It holds for all of this Adminium. Prices you typed keep their number.",
   "set.currencyAdmin": "Whoever looks after your Adminium can change it.",
   "set.transfer": "Bank transfer",
@@ -416,8 +416,6 @@
   "set.h.refund_limit": "Above it, the owner or Money does it. Empty: no limit.",
   "set.f.vouchers_on": "Offer a voucher when a tour is called off",
   "set.h.vouchers_on": "Beside another day and the money back.",
-  "set.f.reseller_on": "We work with resellers",
-  "set.h.reseller_on": "Hotels, tourist offices and booking sites, each with their share.",
   "set.toPayments": "Stripe and PayPal in Adminium",
   "set.timesSub": "A tour can have its own times. These hold for all others, and for new bookings.",
   "set.f.weeks_ahead": "Weeks planned ahead",

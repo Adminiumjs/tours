@@ -38,7 +38,6 @@ function heldNow(person: SamplePerson): SamplePerson {
 export type SampleCall = (at: { path: string; body: unknown; world: World; person: SamplePerson }) => unknown;
 export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["earnings", "offers"] as readonly string[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
   const files = new Map<string, string>();
-  let currency = "EUR";
   const person = heldNow(someone);
   const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, roles: rolesOf(someone.roles, someone.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
   // As a server answers: later, and never the rows themselves.
@@ -67,7 +66,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["ea
     me: () => me,
     now: () => world.now(),
     zone: () => world.zone,
-    currency: () => currency,
+    currency: () => world.currency,
     addOns: () => addOns,
     rows,
     row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }] }))[0] ?? null,
@@ -90,10 +89,11 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["ea
     published: async () => OWN_TEXTS,
     texts: async () => true,
     mails: async () => true,
+    waitsUntil: () => null,
     customerPage: async () => ({ state: "on", url: "https://tours.example/apps/tours/customer/" }),
-    money: async () => ({ currency, mayChange: person.roles.length === 0 }),
+    money: async () => ({ currency: world.currency, mayChange: person.roles.length === 0 }),
     setCurrency: async (code) => {
-      currency = code;
+      world.currency = code;
     },
     addresses: async () => null,
     signIns: async () => [{ id: person.id, name: person.name }, ...(await rows("guides")).flatMap((p) => (typeof p["user_id"] === "string" && p["user_id"] !== person.id ? [{ id: p["user_id"], name: String(p["name"]) }] : []))],

@@ -35,6 +35,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   const offset = config.now === null ? 0 : Date.parse(config.now) - Date.now();
   // A write needs the session's token, which `config()` reads: asked once.
   let ready: Promise<unknown> | null = null;
+  let waits = 0;
   const send = async <T,>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
     await (ready ??= transport.port.config());
     for (let tries = 0; ; tries += 1) {
@@ -43,6 +44,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       } catch (error) {
         const wait = busyFor(error);
         if (wait === null || tries === BUSY_TRIES) throw error;
+        waits = Math.max(waits, Date.now() + wait);
         await new Promise((resolve) => setTimeout(resolve, wait));
       }
     }
@@ -121,6 +123,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const mail = (await ask<{ data?: { channels?: { id: string; available: boolean }[] } }>("/api/v1/me/notification-prefs")).body?.data?.channels?.find((c) => c.id === "email");
       return mail === undefined ? null : mail.available;
     },
+    waitsUntil: () => (waits > Date.now() ? waits : null),
     customerPage: async () => (await import("./terms.ts")).pageOf(import.meta.env.BASE_URL, window.location.pathname, window.location.origin, fetchImpl),
     // Only who may change a connection reads it here; everybody else knows its currency from the page's own config.
     money: async () => {

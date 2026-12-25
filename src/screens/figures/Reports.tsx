@@ -15,7 +15,7 @@ import { byGuide, byProgram, CAUSES, comparedIn, ENOUGH, firstTour, monthBefore,
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Amount } from "../office/parts.tsx";
-import { useCoins } from "./coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { Export, MonthPick, useMonthName, useSpanText } from "./parts.tsx";
 
 const last = new WeakMap<StaffPort, string>();
@@ -189,7 +189,7 @@ function Programs({ read, port }: { read: Read; port: StaffPort }) {
   const coins = useCoins(port);
   const rows = byProgram(read.now.list);
   if (rows.length === 0) return null;
-  const each = (sum: number, n: number) => (n === 0 ? "–" : <Amount>{coins.text(Math.round((sum / n) * 10 ** coins.digits) / 10 ** coins.digits)}</Amount>);
+  const each = (sum: number, n: number) => (n === 0 ? "–" : <Amount>{coins.text(coins.round(sum / n))}</Amount>);
   return (
     <section className="f-full f-by">
       <h2 className="f-h">{t("fig.byTour")}</h2>

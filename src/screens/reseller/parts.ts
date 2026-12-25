@@ -15,8 +15,8 @@ export const oneShare = (lines: readonly StatementLine[]): number | null => {
   return shares.length === 1 ? shares[0]! : null;
 };
 /** No name in it: our numbers only. A cell never begins like a formula. */
-export function statementFile(heads: readonly string[], lines: readonly StatementLine[], day: (at: string) => string): string {
-  const cell = (v: string | number) => (typeof v === "number" ? v.toFixed(2) : `"${v.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`);
-  const rows = lines.map((l) => [str(l.booking["starts_at"]) === null ? "" : day(String(l.booking["starts_at"])), str(l.booking["ref"]) ?? "", str(l.booking["reseller_ref"]) ?? "", str(l.booking["tour"]) ?? "", String(num(l.booking["seats"]) ?? 0), saleOfLine(l), l.amount]);
+export function statementFile(heads: readonly string[], lines: readonly StatementLine[], day: (at: string) => string, digits: number): string {
+  const cell = (v: string | number) => (typeof v === "number" ? v.toFixed(digits) : `"${v.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`);
+  const rows = lines.map((l) => [str(l.booking["starts_at"]) === null ? "" : day(String(l.booking["starts_at"])), str(l.booking["ref"]) ?? "", str(l.booking["reseller_ref"]) ?? "", str(l.booking["tour"]) ?? "", String(num(l.booking["seats"]) ?? 0), saleOfLine(l, digits), l.amount]);
   return `\uFEFF${[heads.map(cell), ...rows.map((r) => r.map(cell))].map((r) => r.join(";")).join("\r\n")}\r\n`;
 }

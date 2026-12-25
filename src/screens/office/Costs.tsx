@@ -39,10 +39,10 @@ function PartForm({ port, page, part, suppliers, onClose, onAhead }: { port: Sta
   const askHours = num(program["ask_hours"]) ?? num(company["ask_hours"]) ?? 168;
   const [v, set] = useTyped({
     title: str(part?.["title"]) ?? "", kind: str(part?.["kind"]) ?? "transport", who: part === null ? "" : part["source"] === "ours" ? "ours" : (idOf(part["supplier_id"]) ?? ""),
-    cost: num(part?.["cost"]) === null ? "" : typed(num(part!["cost"])!, locale), basis: str(part?.["cost_basis"]) ?? "person", group: String(num(part?.["group_of"]) ?? ""), confirm: part === null ? true : yes(part["needs_confirming"]), note: str(part?.["note"]) ?? "",
+    cost: num(part?.["cost"]) === null ? "" : typed(num(part!["cost"])!, locale, f.digits), basis: str(part?.["cost_basis"]) ?? "person", group: String(num(part?.["group_of"]) ?? ""), confirm: part === null ? true : yes(part["needs_confirming"]), note: str(part?.["note"]) ?? "",
   });
   const [dropping, setDropping] = useState(false);
-  const cost = v.cost.trim() === "" ? "0.00" : amountTyped(v.cost);
+  const cost = v.cost.trim() === "" ? "0" : amountTyped(v.cost, f.digits);
   const group = whole(v.group, 1, 2000);
   const ok = v.title.trim() !== "" && v.who !== "" && cost !== null && (v.basis !== "group" || group !== null);
   const bought = v.who !== "ours" && v.who !== "";

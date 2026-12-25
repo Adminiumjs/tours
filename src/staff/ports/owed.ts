@@ -3,6 +3,7 @@
  * page of a call-off say the same.
  */
 import { idOf, num, yes, type Row } from "../../data/rows.ts";
+import { rounded, tidy } from "../../i18n/format.ts";
 import type { Pending } from "../../manifest/pending.ts";
 
 /** Sent, or on its way; one that could not be sent counts for nothing. */
@@ -12,12 +13,10 @@ export const PAYING = ["held", "offered", "awaiting_transfer"];
 /** While a guest still pays or still chooses, nothing is owed to them. */
 const OPEN = ["to_choose", "voucher_wanted", "voucher", ...PAYING];
 
-/** What there is to give back. In a currency without cents half of an odd sum is rounded for the guest: ¥2,451 of ¥4,901. */
-export function owedOf(booking: Row, refunds: readonly Row[], digits = 2): number {
+/** What there is to give back: what was paid, less what is kept and what has gone back. */
+export function owedOf(booking: Row, refunds: readonly Row[], digits: number): number {
   if (OPEN.includes(String(booking["state"]))) return 0;
-  const cents = Math.round(((num(booking["paid"]) ?? 0) - sumOf(refunds.filter(went)) - (num(booking["kept_total"]) ?? 0)) * 100);
-  const least = 10 ** (2 - Math.min(2, digits));
-  return Math.max(0, Math.ceil(cents / least) * least) / 100;
+  return Math.max(0, rounded((num(booking["paid"]) ?? 0) - sumOf(refunds.filter(went)) - (num(booking["kept_total"]) ?? 0), digits));
 }
 /** Part of a payment goes back by itself too. The type turns to `true`, and asks for it here, once `part-refund` is no longer pending. */
 const PARTS_GO_BACK: "part-refund" extends Pending["id"] ? false : true = false;
@@ -35,10 +34,10 @@ export interface OwedParts {
   /** A payment service said no to some of it. */
   stuck: boolean;
 }
-export function partsOwed(booking: Row, payments: readonly Row[], refunds: readonly Row[], digits = 2): OwedParts {
+export function partsOwed(booking: Row, payments: readonly Row[], refunds: readonly Row[], digits: number): OwedParts {
   const [ours, back] = [payments, refunds].map((list) => list.filter((r) => idOf(r["booking_id"]) === idOf(booking["id"]))) as [Row[], Row[]];
   const owed = owedOf(booking, back, digits);
   const alone = Math.min(owed, sumOf(ours.filter((p) => goesByItself(booking, p, back))));
-  const hand = Math.round((owed - alone) * 100) / 100;
+  const hand = tidy(owed - alone);
   return { alone, hand, stuck: hand > 0 && back.some((r) => !went(r)) };
 }

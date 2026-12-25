@@ -177,15 +177,15 @@ function PricesForm(p: FormProps) {
   const lang = useLang();
   const { program, prices, texts } = p.page;
   const [list, setList] = useState<PriceLine[]>(() => {
-    const there = prices.map((x): PriceLine => ({ key: String(x["id"]), id: String(x["id"]), label: str(x["label"]) ?? "", texts: wordsMap(x["label_texts"]), from: say(x["age_from"]), to: say(x["age_to"]), price: typed(num(x["price"]) ?? 0, locale), seats: say(x["seats"]) || "1", adults: say(x["is_adult"]) || "0", open: false }));
+    const there = prices.map((x): PriceLine => ({ key: String(x["id"]), id: String(x["id"]), label: str(x["label"]) ?? "", texts: wordsMap(x["label_texts"]), from: say(x["age_from"]), to: say(x["age_to"]), price: typed(num(x["price"]) ?? 0, locale, f.digits), seats: say(x["seats"]) || "1", adults: say(x["is_adult"]) || "0", open: false }));
     return there.length > 0 ? there : [{ key: "new-0", id: null, label: t("programs.adult"), texts: {}, from: "", to: "", price: "", seats: "1", adults: "1", open: true }];
   });
   const [made, setMade] = useState(1);
   const set = (key: string, patch: Partial<PriceLine>) => setList(list.map((x) => (x.key === key ? { ...x, ...patch } : x)));
-  const bad = (x: PriceLine) => ({ label: x.label.trim() === "", price: amountTyped(x.price) === null, from: x.from.trim() !== "" && whole(x.from, 0, 99) === null, to: x.to.trim() !== "" && (whole(x.to, 0, 99) === null || Number(x.to) < Number(x.from || 0)), seats: whole(x.seats, 0, 20) === null, adults: whole(x.adults, 0, 20) === null });
+  const bad = (x: PriceLine) => ({ label: x.label.trim() === "", price: amountTyped(x.price, f.digits) === null, from: x.from.trim() !== "" && whole(x.from, 0, 99) === null, to: x.to.trim() !== "" && (whole(x.to, 0, 99) === null || Number(x.to) < Number(x.from || 0)), seats: whole(x.seats, 0, 20) === null, adults: whole(x.adults, 0, 20) === null });
   const can = list.length > 0 && !list.some((x) => Object.values(bad(x)).includes(true)) && list.some((x) => Number(x.adults) > 0);
   const others = [...new Set([...languagesIn(program["languages"]), ...texts.map((x) => String(x["language"]))])];
-  const dearer = list.find((x) => x.id !== null && amountTyped(x.price) !== null && Number(amountTyped(x.price)) !== num(prices.find((y) => String(y["id"]) === x.id)?.["price"]));
+  const dearer = list.find((x) => x.id !== null && amountTyped(x.price, f.digits) !== null && Number(amountTyped(x.price, f.digits)) !== num(prices.find((y) => String(y["id"]) === x.id)?.["price"]));
   const sign = f.money(0).replace(/[\d.,\s]/g, "");
   const ages = (x: PriceLine) => (x.from === "" && x.to === "" ? t("programs.anyAge") : x.to === "" ? `${x.from}+` : `${x.from || "0"}–${x.to}`);
   return (
@@ -219,7 +219,7 @@ function PricesForm(p: FormProps) {
         onSave={() => void p.saving.run(async () => {
           await savePrices(p.port, String(program["id"]), list.map((x) => {
             const words = Object.fromEntries(Object.entries(x.texts).filter(([, v]) => v.trim() !== "").map(([k, v]) => [k, v.trim()]));
-            return { id: x.id, label: x.label.trim(), label_texts: Object.keys(words).length === 0 ? null : words, age_from: x.from.trim() === "" ? null : Number(x.from), age_to: x.to.trim() === "" ? null : Number(x.to), price: amountTyped(x.price), seats: Number(x.seats), is_adult: Number(x.adults) };
+            return { id: x.id, label: x.label.trim(), label_texts: Object.keys(words).length === 0 ? null : words, age_from: x.from.trim() === "" ? null : Number(x.from), age_to: x.to.trim() === "" ? null : Number(x.to), price: amountTyped(x.price, f.digits), seats: Number(x.seats), is_adult: Number(x.adults) };
           }));
           tell(t("programs.saved"));
           changed();
@@ -348,7 +348,7 @@ function TaxForm(p: FormProps) {
   const save = useSave(p);
   const { program, prices } = p.page;
   const [v, set] = useTyped({ way: str(program["tax_way"]) ?? "normal", rate: String(num(program["tax_rate"]) ?? 0).replace(".", typed(0.5, locale).includes(",") ? "," : "."), two: (num(program["services"]) ?? 1) > 1, why: str(program["no_package_reason"]) ?? "" });
-  const rate = amountTyped(v.rate);
+  const rate = amountTyped(v.rate, 2);
   const dear = Math.max(0, ...prices.map((x) => num(x["price"]) ?? 0));
   const law = v.two && dear > 500;
   return (

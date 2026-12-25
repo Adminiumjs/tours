@@ -27,7 +27,7 @@ import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useStore } from "../../state/store.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
-import { useCoins } from "../money/coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { useOnline } from "../money/useOnline.ts";
 import { Pills, useLang } from "../office/parts.tsx";
 import { DayStrip, Keys, KnownGuest, LinksSent, ReadThis, TourList, YourSum } from "./deskParts.tsx";

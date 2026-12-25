@@ -124,6 +124,8 @@
   "today.noToursSub": "Make your first tour, then its days. After that this page fills by itself.",
   "today.noToursDesk": "The office makes the tours and their days. After that this page fills by itself.",
   "today.firstTour": "Make the first tour",
+  "today.firstSteps": "Begin with the first steps",
+  "today.nextSteps": "Go on with the first steps",
   "today.noDays": "Your tours have no days yet.",
   "today.noDaysSub": "Say on which days and at what times they run. After that this page fills by itself.",
   "today.done": "Nothing needs you.",

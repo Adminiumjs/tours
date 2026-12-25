@@ -7,7 +7,7 @@ import { Amount, Day } from "../../components/tour.tsx";
 import { Icon } from "../../components/ui.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { num, str } from "../../data/rows.ts";
-import { addDays } from "../../i18n/format.ts";
+import { addDays, rounded, tidy } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { myPay, type Paid, type Pay } from "../../staff/ports/guide.ts";
@@ -15,14 +15,13 @@ import { useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { GuidePage, Mark } from "./Shell.tsx";
 
-const cents = (n: number): number => Math.round(n * 100);
 /** What a sum is made of, by the rates of today: said only where it comes to the very sum that was counted. */
-export function madeOf(line: Paid, self: Pay["self"]): { tour: number; hours: number; perHours: number; guests: number; perGuests: number } | null {
+export function madeOf(line: Paid, self: Pay["self"], digits: number): { tour: number; hours: number; perHours: number; guests: number; perGuests: number } | null {
   if (line.tour === null || self === null) return null;
   const hours = (Date.parse(String(line.tour["ends_at"])) - Date.parse(String(line.tour["starts_at"]))) / 3_600_000;
   const guests = num(line.tour["came"]) ?? 0;
   const [tour, perHours, perGuests] = [num(self["pay_tour"]) ?? 0, (num(self["pay_hour"]) ?? 0) * hours, (num(self["pay_guest"]) ?? 0) * guests];
-  return cents(tour + perHours + perGuests) === cents(line.amount) ? { tour, hours, perHours, guests, perGuests } : null;
+  return rounded(tour + perHours + perGuests, digits) === rounded(line.amount, digits) ? { tour, hours, perHours, guests, perGuests } : null;
 }
 
 export default function MyPay({ port }: ScreenProps) {
@@ -46,12 +45,12 @@ export default function MyPay({ port }: ScreenProps) {
   const earned = pay.lines.filter((l) => l.kind !== "payout");
   const now = earned.filter((l) => l.on.startsWith(month));
   const tours = now.filter((l) => l.kind === "share").length;
-  const sum = (lines: readonly Paid[]) => lines.reduce((n, l) => n + cents(l.amount), 0) / 100;
+  const sum = (lines: readonly Paid[]) => tidy(lines.reduce((n, l) => n + l.amount, 0));
   const months = [...new Set(earned.map((l) => l.on.slice(0, 7)))].filter((m) => m < month).sort().reverse();
   const settle = (num(company["settle_hours"]) ?? 24) * 3_600_000;
   const name = (m: string) => new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${m}-15T12:00:00Z`));
   const row = (l: Paid) => {
-    const made = l.kind === "share" ? madeOf(l, pay.self) : null;
+    const made = l.kind === "share" ? madeOf(l, pay.self, f.digits) : null;
     const parts = made === null ? [] : [
       ...(made.tour > 0 ? [t("phone.forTour", { amount: f.money(made.tour) })] : []),
       ...(made.perHours > 0 ? [t("phone.forHours", { amount: f.money(made.perHours), n: made.hours })] : []),

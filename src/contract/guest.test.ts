@@ -158,14 +158,14 @@ for (const [engine, there] of ENGINES)
       for (const [guest, move] of [[far, "cancelled"], [near, "cancelled_part"]] as const)
         await byLink(guest.id, async (page) => {
           const b = await mine(page);
-          const step = stepNow(b, page.now())!;
+          const step = stepNow(b, page.now(), 2)!;
           expect(step.move).toBe(move);
           // A dearer or a cheaper step than the one that is open is refused.
           expect(await refused(cancel(page, b, move === "cancelled" ? "cancelled_late" : "cancelled"))).not.toBeNull();
           await cancel(page, b, step.move);
           const after = await mine(page);
           expect([stateOf(after), num(after.row["give_back"])]).toEqual([move, step.back]);
-          expect([step.back + step.kept, stepNow(after, page.now())]).toEqual([95, null]);
+          expect([step.back + step.kept, stepNow(after, page.now(), 2)]).toEqual([95, null]);
         });
     });
 
@@ -175,7 +175,7 @@ for (const [engine, there] of ENGINES)
       ok(await co.change(co.staff.office.caller, "departures", day["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
       await byLink(guest.id, async (page) => {
         const asked = await co.until(async () => { const b = await mine(page); return stateOf(b) === "to_choose" ? b : undefined; }, "the guest to be asked", 130_000, 1_000);
-        expect([calledOff(asked.row), stepNow(asked, page.now())]).toEqual([true, null]);
+        expect([calledOff(asked.row), stepNow(asked, page.now(), 2)]).toEqual([true, null]);
         await page.change(asked.doors.booking, asked.id, { state: "money_back" });
         const after = await mine(page);
         expect([stateOf(after), num(after.row["give_back"])]).toEqual(["money_back", 38]);
@@ -321,7 +321,7 @@ for (const [engine, there] of ENGINES)
         const b = await mine(page);
         const was = changedFrom(b, page.now());
         expect([was === null ? null : Date.parse(String(was.starts)), was?.words]).toEqual([starts, "The lock closes early."]);
-        expect(stepNow(b, page.now())).toMatchObject({ move: "cancelled", kept: 0 });
+        expect(stepNow(b, page.now(), 2)).toMatchObject({ move: "cancelled", kept: 0 });
         await cancel(page, b, "cancelled", "Too early for us.");
         const row = await co.row("bookings", b.id);
         expect([row["state"], row["leave_reason"]]).toEqual(["cancelled", "Too early for us."]);

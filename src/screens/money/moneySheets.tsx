@@ -10,7 +10,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { giveBack, splitBack, voidPayment, type Owed } from "../../staff/ports/money.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
-import { useCoins } from "./coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { useWhy } from "./why.ts";
 
 /**
@@ -32,7 +32,7 @@ export function GiveBack({ port, owed, onClose }: { port: StaffPort; owed: Owed;
   const [reason, setReason] = useState("");
   // What of it has gone out already, should one of several steps break.
   const [mine] = useState(() => new Set<string>());
-  const amount = coins.read(text);
+  const amount = coins.above(text);
   const steps = amount === null ? [] : splitBack(amount, payments, refunds);
   const byHand = steps.filter((s) => way === "bank" || s.payment["method"] !== "online");
   const roles = port.me().roles;

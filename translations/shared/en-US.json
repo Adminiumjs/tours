@@ -198,6 +198,7 @@
   "guests.allHere": "{name}: all here",
   "guests.takeBack": "{name} is here. Take the tick back",
   "photos.add": "Add photos",
+  "photos.addOne": "Add a photo",
   "photos.one": "Photo {n}",
   "photos.remove": "Remove photo {n}",
   "state.noSignal": "No signal.",

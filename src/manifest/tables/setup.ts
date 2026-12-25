@@ -24,7 +24,6 @@ export const SETTINGS: Table = table(
     text("currency", 3, "Currency", { default: "EUR" }),
     bool("eu_on", "Sells inside the EU", true),
     bool("small_trader", "Charges no VAT", false),
-    bool("margin_reason_needed", "Ask why a tour is no package", true),
     choice("page_look", "Look of the guests' page", { line: "Line", soft: "Soft", poster: "Poster" }, { default: "line" }),
     // ── a transfer goes here ──
     text("transfer_holder", 120, "Account holder", { ...opt, rules: { personal: false } }),
@@ -45,7 +44,6 @@ export const SETTINGS: Table = table(
     // ── what is switched on ──
     bool("guides_accept", "Guides are asked first", false),
     bool("vouchers_on", "A voucher instead of the money", true),
-    bool("reseller_on", "Works with resellers", false),
     money("refund_limit", "The office gives back alone up to", { ...opt, rules: { validation: { min: 0, max: 100_000 } } }),
     // ── words on every page ──
     words("weather_text", "Weather", true),

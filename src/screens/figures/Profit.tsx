@@ -17,7 +17,7 @@ import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
 import { Amount, Pills } from "../office/parts.tsx";
-import { useCoins, type Coins } from "./coins.ts";
+import { useCoins, type Coins } from "../../i18n/coins.ts";
 import { Export, MonthPick } from "./parts.tsx";
 import { TourBox } from "./TourBox.tsx";
 

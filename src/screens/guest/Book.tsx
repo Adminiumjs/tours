@@ -196,7 +196,7 @@ function Steps(props: StepProps) {
     void saving.run(async () => {
       let row: Row;
       try {
-        row = await hold(port, { ...order, names: tour.names }, who, { expect: exact(total), key: trip.get().key, terms });
+        row = await hold(port, { ...order, names: tour.names }, who, { expect: exact(total, port.currency()), key: trip.get().key, terms });
       } catch (error) {
         if (isOtherPrice(error)) {
           const fresh = await priceOf(port, order);

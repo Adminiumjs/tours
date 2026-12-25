@@ -14,7 +14,7 @@ import { readSettings, saveSettings } from "../../staff/ports/figures.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
-import { useCoins } from "../figures/coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { whole } from "../office/fields.tsx";
 import { Pills } from "../office/parts.tsx";
 import { CURRENCIES, MAIL, Out, PictureField, pictureToSave, TextsField, textsOf, textsToSave, type Picture, type Texts } from "./parts.tsx";

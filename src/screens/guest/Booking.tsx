@@ -305,7 +305,7 @@ function Acts({ port, own, now, onName }: { port: PublicPort; own: Own; now: num
   const until = moveUntil(own.b);
   const free = freeUntil(own.b);
   const late = until === null || now >= until;
-  const step = stepNow(own.b, now);
+  const step = stepNow(own.b, now, f.digits);
   return (
     <ul className="rule rows gp-acts">
       <Act icon="calendar-days" title={t("g.act.move")} dead={late} onGo={() => goOwn("move")}>{late ? (until === null ? t("g.act.moveNever") : rich("g.act.moveLate", { a: day(until) })) : until > (free ?? 0) ? rich("g.act.moveLonger", { a: day(until) }) : rich("g.act.moveFree", { a: day(until) })}</Act>
@@ -330,7 +330,7 @@ function Changed({ port, own, onKeep }: { port: PublicPort; own: Own; onKeep: ()
   const { t, rich } = useI18n();
   const f = useFormat();
   const now = useNow(port);
-  const step = stepNow(own.b, now);
+  const step = stepNow(own.b, now, f.digits);
   const until = at(own.b, "free_again_until")!;
   const was = changedFrom(own.b, now);
   const places = useAsync(() => (was === null || was.point === null ? Promise.resolve(null) : port.row("places", was.point)), [port, was?.point]);

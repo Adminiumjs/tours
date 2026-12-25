@@ -6,7 +6,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day, Time } from "../../components/tour.tsx";
 import { Btn, classes, Field, Icon, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str } from "../../data/rows.ts";
-import { addDays } from "../../i18n/format.ts";
+import { addDays, tidy } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -15,7 +15,7 @@ import { costOf, lengthOf, sendOffer, type Group, type RequestPage } from "../..
 import { readPlan, today } from "../../staff/ports/office.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { useCoins } from "../money/coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { whole } from "../office/fields.tsx";
 import { Pills, useLang } from "../office/parts.tsx";
 import { firstName, timeTyped, type Option } from "../office/plan.ts";
@@ -74,7 +74,7 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
   const guides = guideAt(day);
   const done: Group[] = groups.map((g, i) => ({ starts: at[i] ?? "00:00", people: whole(g.people, 1, 200) ?? 0, guide: guides[i]?.guide ?? null }));
   const many = done.reduce((sum, g) => sum + g.people, 0);
-  const sum = coins.read(price);
+  const sum = coins.above(price);
   const cost = costOf(parts, done, program);
   const starts = [...done].map((g) => g.starts).sort()[0]!;
   const close = num(company["close_hours"]) ?? 2;
@@ -113,10 +113,10 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
   const costs = list([
     ...(paidGuides.length > 0 ? [t("req.costGuides", { n: paidGuides.length })] : []),
     ...cost.lines.filter((l) => l.kind === "part" && !l.people).map((l) => l.name),
-    ...(perHead > 0 ? [t("req.costEach", { m: coins.text(Math.round(perHead * 100) / 100) })] : []),
+    ...(perHead > 0 ? [t("req.costEach", { m: coins.text(coins.round(perHead)) })] : []),
   ]);
   const seesPay = p.guides.length === 0 || p.guides.some((g) => "pay_tour" in g);
-  const stays = Math.round(((sum ?? 0) - cost.total) * 100) / 100;
+  const stays = tidy((sum ?? 0) - cost.total);
   const refused = refusalOf(saving.error);
   return (
     <form className="col m-offer" noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>

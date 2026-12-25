@@ -25,7 +25,7 @@ export function NewProgram({ port }: { port: StaffPort }) {
   const list = points.status === "ready" ? points.value.filter((x) => yes(x["active"])) : [];
   const [v, set] = useTyped({ name: "", kind: "walk", short: "", h: "2", m: "0", places: "20", language: GUIDED.find((l) => l.split("-")[0] === locale.split("-")[0]) ?? "de-DE", price: "", point: "", newPoint: "" });
   const [tried, setTried] = useState(false);
-  const [h, m, places, price] = [whole(v.h, 0, 23), whole(v.m, 0, 59), whole(v.places, 1, 2000), amountTyped(v.price)];
+  const [h, m, places, price] = [whole(v.h, 0, 23), whole(v.m, 0, 59), whole(v.places, 1, 2000), amountTyped(v.price, f.digits)];
   const minutes = h === null || m === null ? 0 : h * 60 + m;
   const fresh = points.status === "ready" && (list.length === 0 || v.point === "+");
   const night = whole(v.h, 24, 9999) !== null;

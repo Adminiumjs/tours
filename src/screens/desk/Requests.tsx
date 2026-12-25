@@ -11,7 +11,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Field, Say, SelectField, TextArea, TextField, type IconName, type Tone } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import { instantIn } from "../../i18n/format.ts";
+import { instantIn, tidy } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -22,7 +22,7 @@ import { RUNNING, today } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
-import { useCoins } from "../money/coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { whole } from "../office/fields.tsx";
 import { Facts, useLang } from "../office/parts.tsx";
 import { dayPart } from "../office/plan.ts";
@@ -226,12 +226,12 @@ export function MoneyHere({ port, booking, onClose }: { port: StaffPort; booking
   const due = num(booking["due"]) ?? 0;
   const [text, setText] = useState(due > 0 ? coins.typed(due) : "");
   const [key] = useState(newKey);
-  const amount = coins.read(text);
+  const amount = coins.above(text);
   return (
     <Sheet title={t("req.moneyHere")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={step.busy} disabled={amount === null} onClick={() => step.run(async () => { await moneyIsHere(port, booking, amount!, key); onClose(); }, t("req.moneySaved"))}>{t("req.moneySave")}</Btn><Btn onClick={onClose}>{t("common.close")}</Btn></div>}>
       {step.failed}
       <TextField label={t("req.howMuch")} mono inputMode="decimal" value={text} error={text !== "" && amount === null ? t("req.badAmount") : undefined} onChange={(e) => setText(e.target.value)} />
-      <p className="mut">{amount !== null && amount < due ? t("req.partHere", { m: coins.text(Math.round((due - amount) * 100) / 100) }) : t("req.fullHere")}</p>
+      <p className="mut">{amount !== null && amount < due ? t("req.partHere", { m: coins.text(tidy(due - amount)) }) : t("req.fullHere")}</p>
     </Sheet>
   );
 }

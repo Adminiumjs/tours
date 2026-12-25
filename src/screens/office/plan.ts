@@ -3,7 +3,7 @@
  * out from the rows the screen holds; Adminium refuses on its own what may not be, and this only says so before.
  */
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { addDays, instantIn } from "../../i18n/format.ts";
+import { addDays, instantIn, readAmount } from "../../i18n/format.ts";
 import { hhmm, RUNNING, type Plan } from "../../staff/ports/office.ts";
 
 const HOLDS = [...RUNNING, "done"];
@@ -207,11 +207,8 @@ export function timeTyped(text: string): string | null {
   const [h, min] = [Number(m[1]), Number(m[2] ?? "0")];
   return h > 23 || min > 59 ? null : `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
-/** An amount as somebody types it, with a point or a comma: `6,50` is `6.50`. Null when it is none. */
-export function amountTyped(text: string): string | null {
-  const t = text.trim().replace(/\s/g, "").replace(/,(?=\d{1,2}$)/, ".");
-  return /^\d{1,6}(\.\d{1,2})?$/.test(t) ? Number(t).toFixed(2) : null;
-}
+/** An amount as somebody types it, for a save: `6,50` is `6.50`, or `7` in yen. Null when it is none. */
+export const amountTyped = (text: string, digits: number): string | null => readAmount(text, digits)?.toFixed(digits) ?? null;
 
 /** A supplier has three days to answer; after them somebody asks again, or calls. */
 const SILENT = 3 * 86_400_000;

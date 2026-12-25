@@ -82,8 +82,9 @@ describe("what somebody types", () => {
     expect(["25", "9:75", "soon", ""].map(timeTyped)).toEqual([null, null, null, null]);
   });
   it("takes an amount with a point or a comma", () => {
-    expect(["6,50", "6.5", "1 200", "0"].map(amountTyped)).toEqual(["6.50", "6.50", "1200.00", "0.00"]);
-    expect(["-3", "6,505", "free", ""].map(amountTyped)).toEqual([null, null, null, null]);
+    expect(["6,50", "6.5", "1 200", "0"].map((x) => amountTyped(x, 2))).toEqual(["6.50", "6.50", "1200.00", "0.00"]);
+    expect(["-3", "6,505", "free", ""].map((x) => amountTyped(x, 2))).toEqual([null, null, null, null]);
+    expect([amountTyped("1,900", 0), amountTyped("1.5", 0), amountTyped("2,605", 3)]).toEqual(["1900", null, "2.605"]);
   });
 });
 

@@ -22,7 +22,7 @@ import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { MoneyHere } from "../desk/Requests.tsx";
 import { Sect } from "../office/parts.tsx";
-import { useCoins } from "./coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { GiveBack } from "./moneySheets.tsx";
 import { OnePayment } from "./OnePayment.tsx";
 import { useWhy } from "./why.ts";

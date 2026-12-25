@@ -380,14 +380,6 @@
             }
           },
           {
-            "ref": "margin_reason_needed",
-            "type": "bool",
-            "default": true,
-            "label": {
-              "en-US": "Ask why a tour is no package"
-            }
-          },
-          {
             "ref": "page_look",
             "type": "enum",
             "enum": [
@@ -622,16 +614,9 @@
             }
           },
           {
-            "ref": "reseller_on",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Works with resellers"
-            }
-          },
-          {
             "ref": "refund_limit",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "The office gives back alone up to"
             },
@@ -2078,6 +2063,7 @@
           {
             "ref": "price",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Price"
             },
@@ -2363,6 +2349,7 @@
           {
             "ref": "cost",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Cost"
             },
@@ -2535,6 +2522,7 @@
           {
             "ref": "pay_tour",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Pay for a tour"
             },
@@ -2549,6 +2537,7 @@
           {
             "ref": "pay_hour",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Pay for an hour"
             },
@@ -2563,6 +2552,7 @@
           {
             "ref": "pay_guest",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Pay for a guest"
             },
@@ -4287,6 +4277,7 @@
           {
             "ref": "sales",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Sales"
@@ -4302,6 +4293,7 @@
           {
             "ref": "commissions",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Commissions"
@@ -4317,6 +4309,7 @@
           {
             "ref": "parts_cost",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Parts"
@@ -4332,6 +4325,7 @@
           {
             "ref": "pay_tour",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Pay for a tour"
             },
@@ -4347,6 +4341,7 @@
           {
             "ref": "pay_hour",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Pay for an hour"
             },
@@ -4362,6 +4357,7 @@
           {
             "ref": "pay_guest",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Pay for a guest"
             },
@@ -4546,6 +4542,7 @@
           {
             "ref": "pay",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "The guide's pay"
@@ -4598,6 +4595,7 @@
           {
             "ref": "helpers_pay",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Further guides' pay"
             },
@@ -4612,6 +4610,7 @@
           {
             "ref": "profit",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Left over"
@@ -5272,6 +5271,7 @@
           {
             "ref": "cost",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Cost"
             },
@@ -5590,6 +5590,7 @@
           {
             "ref": "confirmed_cost",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Price confirmed"
             },
@@ -5660,6 +5661,7 @@
           {
             "ref": "cost_now",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Costs now"
             },
@@ -6243,6 +6245,7 @@
           {
             "ref": "pay",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Pay"
             },
@@ -8815,6 +8818,7 @@
           {
             "ref": "subtotal",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Sum of the lines"
@@ -8864,6 +8868,7 @@
           {
             "ref": "total",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Total"
@@ -8895,6 +8900,7 @@
           {
             "ref": "paid",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Paid"
@@ -8914,6 +8920,7 @@
           {
             "ref": "refunded",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Given back"
@@ -8929,6 +8936,7 @@
           {
             "ref": "tax",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "VAT in it"
@@ -8944,6 +8952,7 @@
           {
             "ref": "net",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Net"
@@ -8998,6 +9007,7 @@
           {
             "ref": "due",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "To pay"
@@ -9171,25 +9181,27 @@
             }
           },
           {
-            "ref": "kept_total",
+            "ref": "not_kept",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
-              "en-US": "Kept"
+              "en-US": "Not kept"
             },
             "rules": {
               "formula": {
-                "round": [
+                "div": [
                   {
-                    "div": [
+                    "mul": [
                       {
-                        "mul": [
-                          {
-                            "coalesce": [
-                              "total",
-                              0
-                            ]
-                          },
+                        "coalesce": [
+                          "total",
+                          0
+                        ]
+                      },
+                      {
+                        "sub": [
+                          100,
                           {
                             "coalesce": [
                               "keep_percent",
@@ -9197,11 +9209,37 @@
                             ]
                           }
                         ]
-                      },
-                      100
+                      }
                     ]
                   },
-                  2
+                  100
+                ]
+              }
+            }
+          },
+          {
+            "ref": "kept_total",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Kept"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  {
+                    "coalesce": [
+                      "total",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "not_kept",
+                      0
+                    ]
+                  }
                 ]
               }
             }
@@ -9209,6 +9247,7 @@
           {
             "ref": "earned",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Earned"
@@ -9262,6 +9301,7 @@
           {
             "ref": "give_back",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "To give back"
@@ -9348,6 +9388,7 @@
           {
             "ref": "voucher_amount",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Worth as a voucher"
@@ -9510,35 +9551,31 @@
           {
             "ref": "commission",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Commission"
             },
             "rules": {
               "formula": {
-                "round": [
+                "div": [
                   {
-                    "div": [
+                    "mul": [
                       {
-                        "mul": [
-                          {
-                            "coalesce": [
-                              "earned",
-                              0
-                            ]
-                          },
-                          {
-                            "coalesce": [
-                              "share_percent",
-                              0
-                            ]
-                          }
+                        "coalesce": [
+                          "earned",
+                          0
                         ]
                       },
-                      100
+                      {
+                        "coalesce": [
+                          "share_percent",
+                          0
+                        ]
+                      }
                     ]
                   },
-                  2
+                  100
                 ]
               }
             }
@@ -9546,6 +9583,7 @@
           {
             "ref": "settled",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "On statements"
@@ -9561,6 +9599,7 @@
           {
             "ref": "to_settle",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "To settle"
@@ -10337,6 +10376,7 @@
           {
             "ref": "price",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Price"
             },
@@ -10468,6 +10508,7 @@
           {
             "ref": "amount",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Amount"
@@ -10543,6 +10584,7 @@
           {
             "ref": "tax",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "VAT"
@@ -10558,44 +10600,39 @@
                   },
                   0,
                   {
-                    "round": [
+                    "div": [
                       {
-                        "div": [
+                        "mul": [
                           {
-                            "mul": [
-                              {
-                                "sub": [
-                                  "amount",
-                                  {
-                                    "coalesce": [
-                                      "discount",
-                                      0
-                                    ]
-                                  }
-                                ]
-                              },
+                            "sub": [
+                              "amount",
                               {
                                 "coalesce": [
-                                  "tax_rate",
+                                  "discount",
                                   0
                                 ]
                               }
                             ]
                           },
                           {
-                            "add": [
-                              100,
-                              {
-                                "coalesce": [
-                                  "tax_rate",
-                                  0
-                                ]
-                              }
+                            "coalesce": [
+                              "tax_rate",
+                              0
                             ]
                           }
                         ]
                       },
-                      2
+                      {
+                        "add": [
+                          100,
+                          {
+                            "coalesce": [
+                              "tax_rate",
+                              0
+                            ]
+                          }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -10921,6 +10958,7 @@
           {
             "ref": "net",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Net"
@@ -11406,6 +11444,7 @@
           {
             "ref": "amount",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Amount"
             },
@@ -11528,6 +11567,7 @@
           {
             "ref": "card_balance_after",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Left on the voucher"
             },
@@ -11751,6 +11791,7 @@
           {
             "ref": "amount",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Amount"
             },
@@ -11839,6 +11880,7 @@
           {
             "ref": "counted",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Counts as given back"
@@ -12049,6 +12091,7 @@
           {
             "ref": "amount",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Sum of the lines"
@@ -12064,6 +12107,7 @@
           {
             "ref": "total_sent",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Sum sent"
             },
@@ -12072,6 +12116,7 @@
           {
             "ref": "open_sum",
             "type": "money",
+            "scale": "currency",
             "default": 0,
             "label": {
               "en-US": "Not in the sum sent"
@@ -12337,6 +12382,7 @@
           {
             "ref": "amount",
             "type": "money",
+            "scale": "currency",
             "label": {
               "en-US": "Amount"
             },
@@ -14113,7 +14159,6 @@
             "currency",
             "eu_on",
             "small_trader",
-            "margin_reason_needed",
             "page_look",
             "transfer_days",
             "weeks_ahead",
@@ -14128,7 +14173,6 @@
             "remind_hours",
             "guides_accept",
             "vouchers_on",
-            "reseller_on",
             "weather_text",
             "minimum_text",
             "ack_text",
@@ -14321,6 +14365,7 @@
             "due",
             "keep_typed",
             "keep_percent",
+            "not_kept",
             "kept_total",
             "earned",
             "give_back",
@@ -15845,10 +15890,12 @@
         "table:@statement_lines:delete",
         "table:@payments:create",
         "table:@refunds:create",
+        "table:@departure_parts:create",
         "table:@payments:update",
         "table:@guides:update",
         "table:@departure_guides:update",
         "table:@departures:update",
+        "table:@departure_parts:update",
         "page:@tours-departures:view",
         "page:@tours-bookings:view",
         "page:@tours-payments:view",
@@ -15957,6 +16004,7 @@
             "due",
             "keep_typed",
             "keep_percent",
+            "not_kept",
             "kept_total",
             "earned",
             "give_back",
@@ -15997,6 +16045,21 @@
         "departures": {
           "writable": [
             "helpers_pay"
+          ]
+        },
+        "departure_parts": {
+          "writable": [
+            "cost",
+            "confirmed_cost",
+            "confirmed_basis"
+          ],
+          "creatable": [
+            "departure_id",
+            "title",
+            "kind",
+            "source",
+            "cost_basis",
+            "cost"
           ]
         },
         "payments": {
@@ -16327,7 +16390,6 @@
             "currency",
             "eu_on",
             "small_trader",
-            "margin_reason_needed",
             "page_look",
             "transfer_holder",
             "transfer_iban",
@@ -16345,7 +16407,6 @@
             "remind_hours",
             "guides_accept",
             "vouchers_on",
-            "reseller_on",
             "refund_limit",
             "weather_text",
             "minimum_text",
@@ -16384,7 +16445,6 @@
             "currency",
             "eu_on",
             "small_trader",
-            "margin_reason_needed",
             "page_look",
             "transfer_holder",
             "transfer_iban",
@@ -16402,7 +16462,6 @@
             "remind_hours",
             "guides_accept",
             "vouchers_on",
-            "reseller_on",
             "refund_limit",
             "weather_text",
             "minimum_text",
@@ -19175,7 +19234,7 @@
           "DE"
         ],
         "where": [
-          "setting:settings.margin_reason_needed"
+          "legal:terms"
         ],
         "title": {
           "en-US": "When a day tour may be a package"

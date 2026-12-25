@@ -1,5 +1,5 @@
 /** What profit and reports share: the month above them, a short name for it, and a sheet that hands the rows out as a file. */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import "./figures.css";
 
@@ -46,6 +46,18 @@ export function useSpanText(): (span: Span) => string {
   return ({ from, to }) => (to === monthSpan(monthOf(from)).to ? month(from) : from === to ? t("fig.oneDay", { a: Number(to.slice(8)), month: month(from) }) : t("fig.span", { a: Number(from.slice(8)), b: Number(to.slice(8)), month: month(from) }));
 }
 
+/** A file being made; and while Adminium lets this page wait for its turn, for how long. */
+function Busy({ port }: { port: StaffPort }) {
+  const { t } = useI18n();
+  const [until, setUntil] = useState<number | null>(null);
+  useEffect(() => {
+    const look = window.setInterval(() => setUntil(port.waitsUntil()), 500);
+    return () => window.clearInterval(look);
+  }, [port]);
+  // Read out once, not every second.
+  return <><p aria-hidden={until !== null}>{until === null ? t("fig.busy") : t("fig.waits", { n: Math.max(1, Math.ceil((until - Date.now()) / 1000)) })}</p><p className="vh" role="status">{until === null ? null : t("fig.waitsShort")}</p></>;
+}
+
 /** Rows as a file for a spreadsheet, for a month or its year. */
 export function Export({ port, month, onClose }: { port: StaffPort; month: string; onClose: () => void }) {
   const { t, locale } = useI18n();
@@ -71,6 +83,7 @@ export function Export({ port, month, onClose }: { port: StaffPort; month: strin
         <Pills label={t("fig.exportWhen")} list={[{ value: "month", label: monthText(locale, `${month}-01`) }, { value: "year", label: t("fig.year", { y: year }) }]} value={all} onPick={(x) => { setAll(x); setMade(null); }} />
         <p className="mut">{t("fig.exportNote")}</p>
         <Failed saving={saving} onRetry={make} />
+        {saving.busy ? <Busy port={port} /> : null}
         <p role="status">{made === null ? null : t("fig.exported", { name: made.name, n: made.rows })}</p>
       </div>
     </Sheet>

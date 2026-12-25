@@ -25,7 +25,7 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
   const [done, setDone] = useState(false);
   const [why, setWhy] = useState("");
   const { b } = own;
-  const step = stepNow(b, now);
+  const step = stepNow(b, now, f.digits);
   /** The step the page was opened on: when another one is open by now, the sum has changed under somebody's eyes. */
   const first = useRef<Step | null>(step?.move ?? null);
   const seen = useRef(step?.until ?? null);
@@ -54,7 +54,7 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
     setDone(true);
     own.reload();
   });
-  const steps = stepsOf(b);
+  const steps = stepsOf(b, f.digits);
   const keeps = (kept: number, share: number) => (kept === 0 ? t("g.cancel.allBack") : kept >= paid ? t("g.cancel.allKept") : share === 50 ? t("g.cancel.halfKept") : t("g.cancel.keptShare", { n: share }));
   const share = (move: Step) => (move === "cancelled" ? 0 : (num(b.row[move === "cancelled_part" ? "part_keep" : "late_keep"]) ?? 100));
   const mail = str(port.company()["email"]);

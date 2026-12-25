@@ -161,9 +161,9 @@ const MONEY_PERMISSIONS = [
   ...grant(["customers", "bookings", "messages", "suppliers", "guides"], "read_pii"),
   ...grant(["resellers", "reseller_statements", "statement_lines"], "create", "update"),
   ...grant(["statement_lines"], "delete"),
-  ...grant(["payments", "refunds"], "create"),
+  ...grant(["payments", "refunds", "departure_parts"], "create"),
   ...grant(["payments"], "update"),
-  ...grant(["guides", "departure_guides", "departures"], "update"),
+  ...grant(["guides", "departure_guides", "departures", "departure_parts"], "update"),
   ...pagesFor(["payments", "refunds", "resellers", "reseller_statements", "bookings", "departures"]),
 ];
 const MONEY_LIMITS: Record<string, Limit> = {
@@ -173,6 +173,8 @@ const MONEY_LIMITS: Record<string, Limit> = {
   guides: { writable: GUIDE_MONEY },
   departure_guides: { writable: ["pay"] },
   departures: { writable: ["helpers_pay"] },
+  // What a tour cost: a bill that came in, a price nobody entered. Whom to ask, and for how many, is the office's.
+  departure_parts: { writable: ["cost", "confirmed_cost", "confirmed_basis"], creatable: ["departure_id", "title", "kind", "source", "cost_basis", "cost"] },
   payments: { ...paidBy("till", "voucher", "bank"), writable: ["voided", "void_reason"] },
   refunds: BACK_BY_HAND,
 };

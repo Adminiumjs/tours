@@ -88,7 +88,7 @@ describe("what the fields take", () => {
   it("words and so many digits, nothing that leads anywhere", () => {
     expect(["F-12", "Ring the bell, twice.", "", "RE-2027-0412"].map((x) => plainEnough(x, DIGITS.reference))).toEqual([true, true, true, true]);
     expect(["1234567890123", "a/b", "me@here", "www.here"].map((x) => plainEnough(x, DIGITS.reference))).toEqual([false, false, false, false]);
-    expect(["90", "2,60", "2.605", "-1"].map(priceTyped)).toEqual(["90.00", "2.60", null, null]);
+    expect(["90", "2,60", "2.605", "-1"].map((x) => priceTyped(x, 2))).toEqual(["90.00", "2.60", null, null]);
   });
   it("knows a second asking from the first", () => {
     expect([askedAgain({ state: "asked", reference: null }), askedAgain({ state: "asked", reference: "F-12" }), askedAgain({ state: "confirmed", reference: "F-12" })]).toEqual([false, true, false]);

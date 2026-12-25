@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { refOf } from "../data/public/doors.ts";
 import { num } from "../data/rows.ts";
 import { addDays, dayIn, instantIn, timeIn } from "../i18n/format.ts";
-import { digitsOf } from "../screens/figures/coins.ts";
+import { digitsOf } from "../i18n/format.ts";
 import { exportOf, type Wording } from "../screens/figures/exports.ts";
 import { closuresAhead, doneIn, makeFirstDays, makeFirstTour, PRESETS, readFirst, switchPaying } from "../screens/setup/first.ts";
 import { liveStaff } from "../staff/live.ts";

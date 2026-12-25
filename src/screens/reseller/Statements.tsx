@@ -11,7 +11,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Say, TextField, type IconName, type Tone } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import { addDays, monthText } from "../../i18n/format.ts";
+import { addDays, monthText, tidy } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -21,7 +21,7 @@ import { today } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
-import { useCoins } from "../money/coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { oneShare, percentText, statementFile, useShare } from "./parts.ts";
 
 const LOOKS: Record<string, readonly [Tone, IconName]> = { draft: ["n", "pencil"], sent: ["info", "send"], agreed: ["pos", "check"], settled: ["n", "check-check"] };
@@ -122,7 +122,7 @@ function One({ port, s }: { port: StaffPort; s: Statement }) {
   const sentOn = s.sent ? f.day(String(s.row!["sent_at"])) : "";
   const dayOf = (column: string) => (str(s.row?.[column]) === null ? null : f.day(String(s.row![column])));
   const save = () => {
-    const file = statementFile([t("stat.day"), t("stat.number"), t("desk.theirNumber"), t("stat.tour"), t("stat.places"), t("stat.sum"), t(weOwe(s) ? "stat.theirs" : "stat.ours")], s.lines, f.dayOf);
+    const file = statementFile([t("stat.day"), t("stat.number"), t("desk.theirNumber"), t("stat.tour"), t("stat.places"), t("stat.sum"), t(weOwe(s) ? "stat.theirs" : "stat.ours")], s.lines, f.dayOf, f.digits);
     const url = URL.createObjectURL(new Blob([file], { type: "text/csv;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `${s.month.slice(0, 7)}-${String(s.reseller["code"] ?? s.reseller["id"])}.csv` });
     a.click();
@@ -169,11 +169,11 @@ function Lines({ port, s }: { port: StaffPort; s: Statement }) {
         {s.lines.map((l) => (
           <tr key={String(l.booking["id"])}>
             <td><Day>{day(l.booking)}</Day></td><td><bdi className="t">{str(l.booking["ref"])}</bdi></td><td>{str(l.booking["tour"])}{l.correction ? <span className="mut">, {t("stat.changed")}</span> : null}</td>
-            <td className="end">{num(l.booking["seats"])}</td><td className="end"><Amount>{coins.text(saleOfLine(l))}</Amount></td><td className="end"><Amount>{coins.text(l.amount)}</Amount></td>
+            <td className="end">{num(l.booking["seats"])}</td><td className="end"><Amount>{coins.text(saleOfLine(l, coins.digits))}</Amount></td><td className="end"><Amount>{coins.text(l.amount)}</Amount></td>
           </tr>
         ))}
       </tbody>
-      <tfoot><tr><th scope="row" colSpan={4}>{t("stat.count", { n: s.lines.length })}</th><td className="end"><Amount>{coins.text(Math.round(s.lines.reduce((x, l) => x + saleOfLine(l), 0) * 100) / 100)}</Amount></td><td className="end"><Amount>{coins.text(s.total)}</Amount></td></tr></tfoot>
+      <tfoot><tr><th scope="row" colSpan={4}>{t("stat.count", { n: s.lines.length })}</th><td className="end"><Amount>{coins.text(tidy(s.lines.reduce((x, l) => x + saleOfLine(l, coins.digits), 0)))}</Amount></td><td className="end"><Amount>{coins.text(s.total)}</Amount></td></tr></tfoot>
     </table>
   );
 }

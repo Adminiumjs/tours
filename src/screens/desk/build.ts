@@ -1,6 +1,6 @@
 /** What an offer for a private tour is made of, worked out before anything is saved: the days, who is free, the groups, the price. */
 import { idOf, num, str, type Row } from "../../data/rows.ts";
-import { addDays, instantIn } from "../../i18n/format.ts";
+import { addDays, instantIn, tidy } from "../../i18n/format.ts";
 import { hhmm, type Plan } from "../../staff/ports/office.ts";
 import { lengthOf, type Group, type RequestPage } from "../../staff/ports/money.ts";
 import { boatClash, dayPart, optionsFor, type Option } from "../office/plan.ts";
@@ -41,7 +41,7 @@ export const boatOut = (page: RequestPage, plan: Plan, day: string, groups: read
 /** What so many people would pay as single guests: nobody has said yet who of them is a child. */
 export const usualPrice = (prices: readonly Row[], people: number): number => {
   const adult = prices.find((p) => (num(p["is_adult"]) ?? 0) > 0 && (num(p["seats"]) ?? 1) === 1) ?? prices[0];
-  return adult === undefined ? 0 : Math.round((num(adult["price"]) ?? 0) * people * 100) / 100;
+  return adult === undefined ? 0 : tidy((num(adult["price"]) ?? 0) * people);
 };
 /** Never past the end of booking for that tour, and never in the past. */
 export function capped(moment: number, day: string, starts: string, closeHours: number, zone: string): string {

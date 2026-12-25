@@ -6,7 +6,7 @@
  */
 import { SessionPortError } from "@adminiumjs/app-kit/staff";
 
-import { addDays, dayIn, instantIn } from "../i18n/format.ts";
+import { addDays, dayIn, digitsOf, instantIn } from "../i18n/format.ts";
 import { AUTOMATIONS } from "../manifest/automations.ts";
 import type { Column, Table } from "../manifest/columns.ts";
 import { ISSUES } from "../manifest/issues.ts";
@@ -87,6 +87,8 @@ interface InStep { slots: Record<string, string>; time: Record<string, string>; 
 export class World {
   readonly rows: Rows;
   readonly zone: string;
+  /** The currency Adminium keeps; what is worked out from here on has its places. */
+  currency = "EUR";
   private offset: number;
   private ticked: number;
   private readonly keys = new Map<string, string>();
@@ -258,7 +260,7 @@ export class World {
     for (const [ref, list] of kept) this.rows.set(ref, list);
   }
   private settle(): void {
-    workOut(TABLES, this.rows);
+    workOut(TABLES, this.rows, digitsOf(this.currency));
   }
   private find(ref: string, id: unknown): Row | undefined {
     return this.rows.get(ref)?.find((r) => String(r["id"]) === String(id));

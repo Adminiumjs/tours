@@ -78,6 +78,8 @@ export interface StaffPort {
   texts(): Promise<boolean>;
   /** Whether a mail can go out at all: Adminium has a mail server. Null when it can't be asked. */
   mails(): Promise<boolean | null>;
+  /** Adminium answers so many questions a minute: until when this page waits for its turn, or null. */
+  waitsUntil(): number | null;
   /** The page for guests, asked as a guest's browser asks it: where it is, and whether it answers. */
   customerPage(): Promise<CustomerPage>;
   /** The currency set in Adminium, which its mails and papers go by; null while none is, and `currency()` stands in for it. */

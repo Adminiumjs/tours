@@ -219,7 +219,9 @@ export const BOOKINGS: Table = table(
       default: 0,
       rules: { formula: percent("cancelled_part", "part_keep", percent("cancelled_late", "late_keep", percent("cancelled_by_us", "keep_typed", { if: [among("state", ...COMING), 100, 0] }))) },
     }),
-    worked("kept_total", "Kept", { round: [{ div: [{ mul: [zero("total"), zero("keep_percent")] }, 100] }, 2] }),
+    // Half of an odd sum is rounded for the guest, so what is not kept is worked out first.
+    worked("not_kept", "Not kept", { div: [{ mul: [zero("total"), { sub: [100, zero("keep_percent")] }] }, 100] }),
+    worked("kept_total", "Kept", { sub: [zero("total"), zero("not_kept")] }),
     // What we earn on it. A tour called off earns nothing, whatever its booking still says.
     worked("earned", "Earned", { if: [{ and: [among("state", ...COMING), eq("departure_state", "called_off")] }, 0, zero("kept_total")] }),
     worked("give_back", "To give back", {
@@ -233,7 +235,7 @@ export const BOOKINGS: Table = table(
     choice("collects", "Who collects", COLLECTS, { ...opt, rules: taken("reseller_id", "collects") }),
     decimal("share_percent", "Reseller's share, percent", 2, { ...opt, rules: taken("reseller_id", "percent") }),
     text("reseller_email", 254, "Reseller's mail", { ...opt, rules: { personal: false, ...taken("reseller_id", "email") } }),
-    worked("commission", "Commission", { round: [{ div: [{ mul: [zero("earned"), zero("share_percent")] }, 100] }, 2] }),
+    worked("commission", "Commission", { div: [{ mul: [zero("earned"), zero("share_percent")] }, 100] }),
     sum("settled", "On statements", "statement_lines", "booking_id", "amount"),
     worked("to_settle", "To settle", { sub: [{ if: [eq("collects", "them"), { sub: [zero("earned"), zero("commission")] }, { if: [eq("collects", "us"), zero("commission"), 0] }] }, zero("settled")] }),
     text("made_by", 120, "Added by", { ...opt, rules: stampWho }),
@@ -287,7 +289,7 @@ export const BOOKING_LINES: Table = table(
     decimal("tax_rate", "VAT, percent", 2, { ...opt, rules: taken("booking_id", "tax_rate") }),
     choice("tax_way", "Tax", TAX_WAYS, { ...opt, rules: taken("booking_id", "tax_way") }),
     // Under the margin scheme no VAT is shown at all.
-    worked("tax", "VAT", { if: [eq("tax_way", "margin"), 0, { round: [{ div: [{ mul: [{ sub: ["amount", zero("discount")] }, zero("tax_rate")] }, { add: [100, zero("tax_rate")] }] }, 2] }] }),
+    worked("tax", "VAT", { if: [eq("tax_way", "margin"), 0, { div: [{ mul: [{ sub: ["amount", zero("discount")] }, zero("tax_rate")] }, { add: [100, zero("tax_rate")] }] }] }),
     // The day it was done on, as an invoice has to say.
     fk("departure_id", "departures", "Departure", true, { rules: followed("booking_id", "departure_id") }),
     at("starts_at", "Starts", { ...opt, rules: followed("departure_id", "starts_at") }),

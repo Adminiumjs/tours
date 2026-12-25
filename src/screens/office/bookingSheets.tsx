@@ -7,7 +7,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Days, PartyCount, Times } from "../../components/tour.tsx";
 import { Btn, Field, Say, SelectField, TextArea, TextField } from "../../components/ui.tsx";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
-import { addDays, instantIn, typed } from "../../i18n/format.ts";
+import { addDays, instantIn, rounded, tidy, typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -89,8 +89,8 @@ function Party({ port, page, onClose }: Props) {
   const adults = prices.reduce((s, p) => s + n(p) * (num(p["is_adult"]) ?? 0), 0);
   const was = num(b["seats"]) ?? 0;
   const room = tour === null ? 0 : (num(tour["places"]) ?? 0) - (num(tour["booked"]) ?? 0);
-  // As Adminium will work it out: what each was booked at, less the share the booking has off.
-  const sum = Math.round(prices.reduce((s, p) => s + n(p) * priceOf(p), 0) * (100 - (num(b["discount"]) ?? 0))) / 100;
+  // As Adminium will work it out: what each was booked at, less what the booking has off.
+  const sum = Math.max(0, tidy(prices.reduce((s, p) => s + n(p) * priceOf(p), 0) - (num(b["discount"]) ?? 0)));
   const open = sum - paidOf(b);
   const same = prices.every((p) => n(p) === (num(lineOf(p)?.["qty"]) ?? 0));
   const full = seats - was > room;
@@ -103,13 +103,18 @@ function Party({ port, page, onClose }: Props) {
     </Frame>
   );
 }
+/** What stays with the company of a booking cancelled at this share: what goes back is rounded, as Adminium does it. */
+const keptOf = (b: Row, percent: number, digits: number): number => {
+  const total = num(b["total"]) ?? 0;
+  return tidy(total - rounded((total * (100 - percent)) / 100, digits));
+};
 function Cancel({ port, page, onClose }: Props) {
   const { t } = useI18n();
   const f = useFormat();
   const { booking: b, payments } = page;
   const [step] = useState(() => cancelStep(b, port.now()));
   if (step === null) return <Sheet title={t("found.cancel")} onClose={onClose}><p>{t("found.tooLate")}</p></Sheet>;
-  const kept = Math.round((num(b["total"]) ?? 0) * step.keep) / 100;
+  const kept = keptOf(b, step.keep, f.digits);
   const back = Math.max(0, paidOf(b) - kept);
   const free = [str(b["free_again_until"]), str(b["free_until"])].flatMap((x) => (x === null ? [] : [x])).sort().at(-1);
   const alone = step.keep === 0 && payments.length > 0 && payments.every((p) => p["method"] === "online");
@@ -128,7 +133,7 @@ function ByUs({ port, page, onClose }: Props) {
   const [text, setText] = useState("0");
   const [why, setWhy] = useState("");
   const share = whole(text, 0, 100);
-  const kept = Math.round((num(b["total"]) ?? 0) * (share ?? 0)) / 100;
+  const kept = keptOf(b, share ?? 0, f.digits);
   const back = Math.max(0, paidOf(b) - kept);
   const theirs = b["collects"] === "them";
   return (
@@ -190,10 +195,10 @@ function Till({ port, page, onClose }: Props) {
   const f = useFormat();
   const { booking: b } = page;
   const due = num(b["due"]) ?? 0;
-  const [v, set] = useTyped({ amount: typed(due, locale), receipt: "" });
+  const [v, set] = useTyped({ amount: typed(due, locale, f.digits), receipt: "" });
   // One press is one payment, however often the save is tried.
   const [key] = useState(newKey);
-  const amount = amountTyped(v.amount);
+  const amount = amountTyped(v.amount, f.digits);
   const ok = amount !== null && Number(amount) > 0 && Number(amount) <= due && v.receipt.trim() !== "";
   return (
     <Frame title={t("found.atTill")} label={t("found.takePaid", { m: amount === null ? "" : f.money(Number(amount)) })} can={ok} said={t("found.tillDone")} onClose={onClose} run={async () => { await takeAtTill(port, b, v.receipt.trim(), key, Number(amount)); if (Number(amount) >= due && ["held", "offered", "awaiting_transfer"].includes(String(b["state"]))) await confirm(port, String(b["id"])); }}>

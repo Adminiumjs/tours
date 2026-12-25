@@ -38,7 +38,7 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
     leads: programs.filter((p) => mayLead(guide?.["id"] ?? null, p["id"], plan.leads)).map((p) => String(p["id"])),
     no: str(guide?.["licence_no"]) ?? "", by: str(guide?.["licence_by"]) ?? "", until: dayPart(guide?.["licence_until"]),
     asks: guide === null ? null as boolean | null : yes(guide["asks"]), freelance: yes(guide?.["freelance"]), active: guide === null || yes(guide["active"]), account: str(guide?.["user_id"]) ?? "", payee: str(guide?.["payee_code"]) ?? "",
-    pay_tour: typed(num(guide?.["pay_tour"]) ?? 0, locale), pay_hour: typed(num(guide?.["pay_hour"]) ?? 0, locale), pay_guest: typed(num(guide?.["pay_guest"]) ?? 0, locale),
+    pay_tour: typed(num(guide?.["pay_tour"]) ?? 0, locale, f.digits), pay_hour: typed(num(guide?.["pay_hour"]) ?? 0, locale, f.digits), pay_guest: typed(num(guide?.["pay_guest"]) ?? 0, locale, f.digits),
   });
   const [tried, setTried] = useState(false);
   // The row that was made stays the one: a second try after a broken save goes on with it.
@@ -46,7 +46,7 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
   const mailOk = v.email.trim() === "" || /^\S+@\S+\.\S+$/.test(v.email.trim());
   const all = { programs, guides: plan.guides, leads: plan.leads };
   const last = person ? lastToLead(made, v.leads, all) : [];
-  const badPay = pay && PAYS.some(([c]) => amountTyped(v[c]) === null);
+  const badPay = pay && PAYS.some(([c]) => amountTyped(v[c], f.digits) === null);
   const ok = (!person || (v.name.trim() !== "" && mailOk && last.length === 0)) && !badPay;
   const asks = v.asks ?? (company.status === "ready" && company.value);
   const back = () => (made === null ? goStaff("guides") : goStaff("guides", made));
@@ -56,7 +56,7 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
     void saving.run(async () => {
       const values: Row = {
         ...(person ? { name: v.name.trim(), email: orNull(v.email), phone: orNull(v.phone), languages: v.languages, licence_no: orNull(v.no), licence_by: orNull(v.by), licence_until: orNull(v.until), freelance: v.freelance, active: v.active, ...(v.asks === null ? {} : { asks: v.asks }) } : {}),
-        ...(pay ? Object.fromEntries(PAYS.map(([c]) => [c, amountTyped(v[c])])) : {}),
+        ...(pay ? Object.fromEntries(PAYS.map(([c]) => [c, amountTyped(v[c], f.digits)])) : {}),
       };
       const row = made === null ? await port.save("guides", values) : await port.update("guides", made, values);
       const id = String(row["id"]);
@@ -96,7 +96,7 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
         </>
       )}
       {pay ? (
-        <fieldset><legend className="lbl">{t("guides.pay")}</legend><div className="row wrap o-gap">{PAYS.map(([c, w]) => <Num key={c} wide label={`${t("guides.pay")}: ${t(w)}`} value={v[c]} onChange={(x) => set({ [c]: x })} after={`${f.money(0).replace(/[\d.,\s]/g, "")} ${t(w)}`} bad={amountTyped(v[c]) === null} />)}</div><p className="mut sm">{t("guides.paySub")}</p></fieldset>
+        <fieldset><legend className="lbl">{t("guides.pay")}</legend><div className="row wrap o-gap">{PAYS.map(([c, w]) => <Num key={c} wide label={`${t("guides.pay")}: ${t(w)}`} value={v[c]} onChange={(x) => set({ [c]: x })} after={`${f.money(0).replace(/[\d.,\s]/g, "")} ${t(w)}`} bad={amountTyped(v[c], f.digits) === null} />)}</div><p className="mut sm">{t("guides.paySub")}</p></fieldset>
       ) : null}
       {filed.status !== "ready" || filed.value === null ? null : (
         <SelectField label={t("guides.payee")} hint={t("guides.payeeHint")} value={v.payee} onChange={(e) => set({ payee: e.target.value })}

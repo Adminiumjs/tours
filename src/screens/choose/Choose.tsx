@@ -16,7 +16,7 @@ import { at, finishMove, givesVouchers, startMove, takeDay } from "../../data/pu
 import { isRefusal, isShut, type PublicPort } from "../../data/public/port.ts";
 import type { Departure } from "../../data/public/tours.ts";
 import { num, str } from "../../data/rows.ts";
-import { addDays } from "../../i18n/format.ts";
+import { addDays, tidy } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
@@ -219,7 +219,7 @@ function Chosen({ port, own }: { port: PublicPort; own: Own }) {
   const paid = Math.max(0, paidOf(b));
   const until = at(b, "choose_until");
   const sum = f.money(paid);
-  const whole = (n: number) => Math.round(n * 100) >= Math.round(paid * 100);
+  const whole = (n: number) => tidy(n) >= tidy(paid);
   const how = whole(back.voucher) && paid > 0 ? t("c.money.allVoucher") : back.voucher > 0 ? t("c.money.voucher", { voucher: f.money(back.voucher), rest: f.money(back.online + back.hand) }) : whole(back.online) ? t("c.money.online") : back.online > 0 ? t("c.money.mixed", { card: f.money(back.online), rest: f.money(back.hand) }) : t("c.money.hand");
   const vouchers = !shut && givesVouchers(port) && paid > 0;
   const wantVoucher = () => act(async () => {

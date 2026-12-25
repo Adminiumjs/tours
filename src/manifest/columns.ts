@@ -71,8 +71,9 @@ export function int(ref: string, label: string, more: Partial<Column> = {}): Col
 export function bool(ref: string, label: string, value: boolean | null, more: Partial<Column> = {}): Column {
   return { ref, type: "bool", ...(value === null ? {} : { default: value }), label: l(label), ...more };
 }
+/** Money: as many places as the company's currency has, none for the yen, three for the dinar. Adminium rounds what it works out to them. */
 export function money(ref: string, label: string, more: Partial<Column> = {}): Column {
-  return { ref, type: "money", label: l(label), ...more };
+  return { ref, type: "money", scale: "currency", label: l(label), ...more };
 }
 export function decimal(ref: string, label: string, scale: number | "currency", more: Partial<Column> = {}): Column {
   return { ref, type: "decimal", scale, label: l(label), ...more };
@@ -184,11 +185,11 @@ export function count(ref: string, label: string, from: string, via: string, mor
 }
 /** A column of `from`, added up. */
 export function sum(ref: string, label: string, from: string, via: string, column: string, more: Record<string, unknown> = {}, type: "money" | "int" = "money"): Column {
-  return { ref, type, default: 0, label: l(label), rules: { rollup: { from, via, sum: column, ...more } } };
+  return { ref, type, ...(type === "money" ? { scale: "currency" as const } : {}), default: 0, label: l(label), rules: { rollup: { from, via, sum: column, ...more } } };
 }
 /** Money worked out from the row's own columns. */
 export function worked(ref: string, label: string, formula: unknown, more: Partial<Column> = {}): Column {
-  return { ref, type: "money", default: 0, label: l(label), ...more, rules: { ...more.rules, formula } };
+  return { ref, type: "money", scale: "currency", default: 0, label: l(label), ...more, rules: { ...more.rules, formula } };
 }
 /** A picture or several, uploaded by staff; what the camera writes beside it is taken out. */
 export function photos(ref: string, label: string, maxCount: number, rules: Record<string, unknown> = {}): Column {

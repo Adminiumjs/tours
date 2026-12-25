@@ -49,7 +49,7 @@ export const weekdayOf = (day: string): string => WEEKDAYS[new Date(`${day}T12:0
 
 export function companyRows(s: Sample): void {
   s.add("settings", {
-    name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@lotsenweg.example.com", phone: "0431 5550 140", tax_id: "DE999999999", weeks_ahead: 3, reseller_on: true,
+    name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@lotsenweg.example.com", phone: "0431 5550 140", tax_id: "DE999999999", weeks_ahead: 3,
     transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00", transfer_bic: "SAMPLEDEXXX", review_ask_on: true, refund_limit: 100,
   }, "settings");
   for (const [key, [name, street, how]] of Object.entries(POINTS)) s.add("meeting_points", { name, street, postcode: "24103", town: "Kiel", how_to_find: { "en-US": how[0], "de-DE": how[1] } }, `point:${key}`);

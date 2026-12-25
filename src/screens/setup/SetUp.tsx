@@ -19,7 +19,7 @@ import { putOnSale, today } from "../../staff/ports/office.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { useCoins } from "../figures/coins.ts";
+import { useCoins } from "../../i18n/coins.ts";
 import { useTyped, whole } from "../office/fields.tsx";
 import { previewOf, timeTyped, WEEKDAYS } from "../office/plan.ts";
 import { GUIDED } from "../office/Program.tsx";

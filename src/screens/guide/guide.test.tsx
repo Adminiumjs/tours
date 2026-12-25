@@ -202,8 +202,8 @@ describe("the small sums", () => {
     const tour = { starts_at: "2027-06-04T17:00:00Z", ends_at: "2027-06-04T19:30:00Z", came: 14 };
     const line = { id: "1", on: "2027-06-04", label: "", kind: "share", why: null, tour };
     const self = { pay_tour: "40.00", pay_hour: null, pay_guest: "2.00" };
-    expect(madeOf({ ...line, amount: 68 }, self)).toMatchObject({ tour: 40, perGuests: 28, guests: 14 });
-    expect(madeOf({ ...line, amount: 66 }, self)).toBeNull();
+    expect(madeOf({ ...line, amount: 68 }, self, 2)).toMatchObject({ tour: 40, perGuests: 28, guests: 14 });
+    expect(madeOf({ ...line, amount: 66 }, self, 2)).toBeNull();
   });
   it("keep the names of who left the list, once", () => {
     const party = (id: string) => ({ booking: { id }, lines: [], people: [], here: 0, ticks: [] });

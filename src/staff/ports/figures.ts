@@ -6,7 +6,7 @@
  * entered, a tour nobody has bought) is no nought: it stays out of the sums, and the page says so.
  */
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { addDays, dayIn, instantIn, timeIn } from "../../i18n/format.ts";
+import { addDays, dayIn, instantIn, tidy, timeIn } from "../../i18n/format.ts";
 import type { Condition, StaffPort } from "../port.ts";
 
 export interface LeftOver {
@@ -49,7 +49,7 @@ export async function manyRows(port: StaffPort, table: string, columns: readonly
   }
 }
 /** Amounts added up without the crumbs of a computer's sums. */
-export const add = (list: readonly number[]): number => Math.round(list.reduce((s, n) => s + n, 0) * 1000) / 1000 || 0;
+export const add = (list: readonly number[]): number => tidy(list.reduce((s, n) => s + n, 0));
 const n = (row: Row, column: string): number => num(row[column]) ?? 0;
 
 // ── which days ──

@@ -37,7 +37,7 @@ export function Photos({ files, onChange, max = 4 }: { files: readonly File[]; o
         </div>
       )}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
-      {files.length >= max ? null : <Btn icon="camera" busy={busy} onClick={() => input.current?.click()}>{t("photos.add")}</Btn>}
+      {files.length >= max ? null : <Btn icon="camera" busy={busy} onClick={() => input.current?.click()}>{t(max - files.length === 1 ? "photos.addOne" : "photos.add")}</Btn>}
     </div>
   );
 }

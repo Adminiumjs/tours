@@ -4,7 +4,7 @@
  * whatever follows a save is read from the rows again and goes on from there, whoever began it.
  */
 import { shownOf } from "../../data/hints.ts";
-import { addDays, digitsOf, instantIn } from "../../i18n/format.ts";
+import { addDays, digitsOf, instantIn, tidy } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { refusalOf, type Condition, type RowsQuery, type StaffPort } from "../port.ts";
 import { exact, guestOnFile, noteRefund } from "./money.ts";
@@ -23,7 +23,7 @@ const stateOf = (row: Row): string => String(row["state"]);
 const at = (v: unknown): number => Date.parse(String(v));
 const iso = (moment: number): string => new Date(moment).toISOString();
 const paidOf = (b: Row): number => (num(b["paid"]) ?? 0) - (num(b["refunded"]) ?? 0);
-const sum = (rows: readonly Row[], of: (r: Row) => number): number => Math.round(rows.reduce((n, r) => n + of(r), 0) * 100) / 100;
+const sum = (rows: readonly Row[], of: (r: Row) => number): number => tidy(rows.reduce((n, r) => n + of(r), 0));
 
 export type Cause = "too_few" | "weather" | "guide" | "supplier" | "other";
 export const CAUSES: readonly Cause[] = ["weather", "too_few", "guide", "supplier", "other"];
@@ -283,15 +283,15 @@ export async function sentBack(port: StaffPort, booking: string, seen: number, r
   if (fresh === null) return null;
   const [payments, refunds] = await Promise.all([port.rows("payments", { where: [eq("booking_id", booking)], order: "id.asc" }), port.rows("refunds", { where: [eq("booking_id", booking)] })]);
   const owed = partsOwed(fresh, payments, refunds, digitsOf(port.currency())).hand;
-  if (owed <= 0 || Math.abs(owed - seen) > 0.004) return null;
+  if (owed <= 0 || Math.abs(owed - seen) > 0.0004) return null;
   const back = groupBy(refunds.filter(went), "payment_id");
-  let left = Math.round(owed * 100);
+  let left = owed;
   // By transfer or over the till first: what came online goes back the way it came.
   for (const p of payments.filter((x) => !yes(x["voided"]) && !goesByItself(fresh, x, refunds)).sort((a, b) => Number(a["method"] === "online") - Number(b["method"] === "online"))) {
-    const open = Math.min(left, Math.round(((num(p["amount"]) ?? 0) - sum(back.get(String(p["id"])) ?? [], (r) => num(r["amount"]) ?? 0)) * 100));
+    const open = Math.min(left, tidy((num(p["amount"]) ?? 0) - sum(back.get(String(p["id"])) ?? [], (r) => num(r["amount"]) ?? 0)));
     if (open <= 0) continue;
-    await noteRefund(port, String(p["id"]), exact(port, open / 100), reason);
-    left -= open;
+    await noteRefund(port, String(p["id"]), exact(port, open), reason);
+    left = tidy(left - open);
   }
   return owed;
 }

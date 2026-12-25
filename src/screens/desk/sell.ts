@@ -1,4 +1,5 @@
 /** What the desk has typed so far, and what may be sold with it. Kept while somebody looks at another page; gone with the tab. */
+import { tidy } from "../../i18n/format.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { createStore } from "../../state/store.ts";
 import { newSale, type DeskParty, type Room, type Sale } from "../../staff/ports/money.ts";
@@ -60,7 +61,7 @@ export interface Party {
 export function partyOf(prices: readonly Row[], counts: Record<string, number>): Party {
   const list = prices.map((price) => ({ price, qty: counts[String(price["id"])] ?? 0 })).filter((p) => p.qty > 0);
   const add = (of: (p: Row) => number) => list.reduce((sum, p) => sum + p.qty * of(p.price), 0);
-  return { prices: list, seats: add((p) => num(p["seats"]) ?? 1), adults: add((p) => num(p["is_adult"]) ?? 0), total: Math.round(add((p) => num(p["price"]) ?? 0) * 100) / 100 };
+  return { prices: list, seats: add((p) => num(p["seats"]) ?? 1), adults: add((p) => num(p["is_adult"]) ?? 0), total: tidy(add((p) => num(p["price"]) ?? 0)) };
 }
 /** To how many the kept places go down: as many as the party does not find free, or all of its places when a booking site sold them. */
 export function keptAfter(room: Room, seats: number, site: boolean): number {

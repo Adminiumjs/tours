@@ -2,6 +2,7 @@
  * A party's way through the guests' pages, over the port alone: the price, the places held, paying, another day, cancelling.
  * What may be done and until when stands on the booking's own row as Adminium worked it out; Adminium checks it once more.
  */
+import { digitsOf, rounded, tidy } from "../../i18n/format.ts";
 import { shownOf } from "../hints.ts";
 import { plainEnough } from "../plain.ts";
 import { idOf, num, str, yes, type Row } from "../rows.ts";
@@ -62,7 +63,7 @@ const valuesOf = (o: Order): Row => ({ program_id: o.departure.tour, departure_i
 /** What it costs, line by line, and whether there is room. Nothing is kept by asking. */
 export const priceOf = (port: PublicPort, o: Order): Promise<Quote> => port.quote("book", valuesOf(o), childrenOf(o));
 /** The price as text, as Adminium compares it with its own. */
-export const exact = (amount: unknown): string => (num(amount) ?? 0).toFixed(2);
+export const exact = (amount: unknown, currency: string): string => (num(amount) ?? 0).toFixed(digitsOf(currency));
 /** Holds the places for whoever books: from here on the clock runs. `key` belongs to this press, so a lost answer books nobody twice. */
 export async function hold(port: PublicPort, o: Order, who: Who, { expect, key, terms }: { expect: string; key: string; terms: string | null }): Promise<Row> {
   const values = {
@@ -142,25 +143,25 @@ export interface CancelStep {
   back: number;
   kept: number;
 }
-/** To the cent, as Adminium keeps a share: what is kept is rounded, what goes back is the rest. */
-function split(paid: number, percent: number): { back: number; kept: number } {
-  const kept = Math.round(Math.round(paid * 100) * percent / 100) / 100;
-  return { kept, back: Math.round((paid - kept) * 100) / 100 };
+/** To the places the currency has, as Adminium keeps a share: what goes back is rounded, what is kept is the rest. */
+function split(paid: number, percent: number, digits: number): { back: number; kept: number } {
+  const back = rounded((paid * (100 - percent)) / 100, digits);
+  return { back, kept: tidy(paid - back) };
 }
 /** The steps of a cancel, dearer one after the other, with what each keeps. A tour with no step in the middle has two. */
-export function stepsOf(b: Pick<Booking, "row">): CancelStep[] {
+export function stepsOf(b: Pick<Booking, "row">, digits: number): CancelStep[] {
   const paid = Math.max(0, (num(b.row["paid"]) ?? 0) - (num(b.row["refunded"]) ?? 0));
   const { free, part, partKeep, lateKeep } = cutsIn(b);
   const out: CancelStep[] = [{ move: "cancelled", until: free, back: paid, kept: 0 }];
-  if (part !== null) out.push({ move: "cancelled_part", until: part, ...split(paid, partKeep) });
-  out.push({ move: "cancelled_late", until: null, ...split(paid, lateKeep) });
+  if (part !== null) out.push({ move: "cancelled_part", until: part, ...split(paid, partKeep, digits) });
+  out.push({ move: "cancelled_late", until: null, ...split(paid, lateKeep, digits) });
   return out;
 }
 /** Which of them is open now; null once the tour has begun, or when it is not a booking to cancel. */
-export function stepNow(b: Pick<Booking, "row">, now: number): CancelStep | null {
+export function stepNow(b: Pick<Booking, "row">, now: number, digits: number): CancelStep | null {
   const starts = at(b, "starts_at");
   if (stateOf(b) !== "booked" || (starts !== null && now >= starts)) return null;
-  return stepsOf(b).find((s) => s.until === null || now < s.until) ?? null;
+  return stepsOf(b, digits).find((s) => s.until === null || now < s.until) ?? null;
 }
 /** `why` is the guest's to say or to leave. */
 export const cancel = (port: PublicPort, b: Pick<Booking, "id" | "doors">, step: Step, why = ""): Promise<Row> =>

@@ -59,7 +59,6 @@
   "Ask on": "Ask on",
   "Ask suppliers, hours before": "Ask suppliers, hours before",
   "Ask the guide": "Ask the guide",
-  "Ask why a tour is no package": "Ask why a tour is no package",
   "Ask, with today's number": "Ask, with today's number",
   "Asked": "Asked",
   "Asked and not booked": "Asked and not booked",
@@ -343,6 +342,7 @@
   "Not confirmed": "Not confirmed",
   "Not in the sum sent": "Not in the sum sent",
   "Not included": "Not included",
+  "Not kept": "Not kept",
   "Not sent": "Not sent",
   "Not this guest's tour": "Not this guest's tour",
   "Note": "Note",
@@ -650,7 +650,6 @@
   "Words sent": "Words sent",
   "Worked": "Worked",
   "Works here": "Works here",
-  "Works with resellers": "Works with resellers",
   "Works with us": "Works with us",
   "Workshop": "Workshop",
   "Worth as a voucher": "Worth as a voucher"

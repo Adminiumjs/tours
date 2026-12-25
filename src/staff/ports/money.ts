@@ -5,7 +5,7 @@
  */
 import { shownOf } from "../../data/hints.ts";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { addDays, dayIn, digitsOf, instantIn } from "../../i18n/format.ts";
+import { addDays, dayIn, digitsOf, instantIn, rounded as roundedTo, tidy } from "../../i18n/format.ts";
 import { newKey, refusalOf, type Condition, type StaffPort } from "../port.ts";
 import { callOff } from "./calloff.ts";
 import { PAYING, partsOwed, sumOf, went } from "./owed.ts";
@@ -21,8 +21,8 @@ const quicker = (): Error => Object.assign(new Error("The row changed while you 
 
 // ── amounts ──
 /** An amount as a column of money takes it, in the company's own currency. */
-export const exact = (port: StaffPort, amount: number): string => amount.toFixed(digitsOf(port.currency()));
-const rounded = (port: StaffPort, amount: number): number => Number(exact(port, amount));
+export const exact = (port: StaffPort, amount: number): string => rounded(port, amount).toFixed(digitsOf(port.currency()));
+const rounded = (port: StaffPort, amount: number): number => roundedTo(amount, digitsOf(port.currency()));
 
 export interface DeskParty {
   tour: Row;
@@ -356,16 +356,16 @@ export async function findPayments(port: StaffPort, word: string): Promise<Row[]
 
 /** What of a payment has not gone back yet. */
 export const leftOf = (payment: Row, refunds: readonly Row[]): number =>
-  yes(payment["voided"]) ? 0 : Math.max(0, Math.round(((num(payment["amount"]) ?? 0) - sumOf(refunds.filter((r) => went(r) && idOf(r["payment_id"]) === String(payment["id"])))) * 100) / 100);
+  yes(payment["voided"]) ? 0 : Math.max(0, tidy((num(payment["amount"]) ?? 0) - sumOf(refunds.filter((r) => went(r) && idOf(r["payment_id"]) === String(payment["id"])))));
 /** What came online goes back first, the way it came; a voucher last, as nobody paid money with it here. */
 const first = (p: Row): number => (p["method"] === "online" ? 0 : p["method"] === "voucher" ? 2 : 1);
 /** The payments an amount comes from, of each kind the last one first. */
 export function splitBack(amount: number, payments: readonly Row[], refunds: readonly Row[]): { payment: Row; amount: number }[] {
-  let open = Math.round(amount * 100);
+  let open = amount;
   return [...payments].sort((a, b) => first(a) - first(b) || Number(b["id"]) - Number(a["id"])).flatMap((payment) => {
-    const take = Math.min(open, Math.round(leftOf(payment, refunds) * 100));
-    open -= take;
-    return take > 0 ? [{ payment, amount: take / 100 }] : [];
+    const take = Math.min(open, leftOf(payment, refunds));
+    open = tidy(open - take);
+    return take > 0 ? [{ payment, amount: take }] : [];
   });
 }
 /**
@@ -486,13 +486,13 @@ export const settleStatement = (port: StaffPort, statement: Row): Promise<Row> =
  * What a line's share was taken from. Worked out from the line, as the booking may be worth something else by now; a cent of
  * a share is several cents of its sum, so the booking's own sums are taken where they fit.
  */
-export function saleOfLine({ booking, amount }: StatementLine): number {
+export function saleOfLine({ booking, amount }: StatementLine, digits: number): number {
   const share = num(booking["share_percent"]) ?? 0;
   const factor = booking["collects"] === "them" ? 1 - share / 100 : share / 100;
   if (factor === 0) return 0;
   const sale = Math.abs(amount) / factor;
-  const known = [num(booking["earned"]) ?? 0, num(booking["total"]) ?? 0].find((x) => Math.abs(x - sale) <= 0.0051 / factor);
-  return Math.sign(amount) * (known ?? Math.round(sale * 100) / 100);
+  const known = [num(booking["earned"]) ?? 0, num(booking["total"]) ?? 0].find((x) => Math.abs(x - sale) <= (0.51 * 10 ** -digits) / factor);
+  return Math.sign(amount) * (known ?? roundedTo(sale, digits));
 }
 
 // ── a bill ──

@@ -9,7 +9,7 @@ import { owedOf } from "../../staff/ports/owed.ts";
 import { digitsOf } from "../../i18n/format.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { clean, control, dialog, field, has, openStaff, press, textOf, type } from "../../testing/render.tsx";
-import { coinsOf } from "./coins.ts";
+import { coinsOf } from "../../i18n/coins.ts";
 
 afterEach(clean);
 const main = (page: HTMLElement) => page.querySelector("main")!;
@@ -50,10 +50,10 @@ describe("still owed", () => {
   });
   it("counts from the rows: a refund that was not sent is owed as before", () => {
     const [paid, sent, failed]: Row[] = [{ id: 1, amount: "127.00", method: "online" }, { payment_id: 1, amount: "20.00", refund_state: "done" }, { payment_id: 1, amount: "43.50", refund_state: "not-sent" }];
-    expect(owedOf({ state: "cancelled_part", paid: "127.00", total: "127.00", kept_total: "63.50" }, [sent!, failed!])).toBe(43.5);
+    expect(owedOf({ state: "cancelled_part", paid: "127.00", total: "127.00", kept_total: "63.50" }, [sent!, failed!], 2)).toBe(43.5);
     // Half a yen cannot be sent: rounded up, for the guest.
-    expect(owedOf({ state: "cancelled_part", paid: "4901", kept_total: "2450.50" }, [], 0)).toBe(2451);
-    expect(owedOf({ state: "cancelled_part", paid: "4901", kept_total: "2450.50" }, [{ amount: "2451", refund_state: null }], 0)).toBe(0);
+    expect(owedOf({ state: "cancelled_part", paid: "4901", kept_total: "2450" }, [], 0)).toBe(2451);
+    expect(owedOf({ state: "cancelled_part", paid: "4901", kept_total: "2450" }, [{ amount: "2451", refund_state: null }], 0)).toBe(0);
     expect(leftOf(paid!, [sent!, failed!])).toBe(107);
   });
   it("goes back to where it came from: online first, a voucher last", () => {
@@ -73,8 +73,8 @@ describe("coins", () => {
   });
   it("are read as they are typed, with a point or a comma", () => {
     const [eur, jpy] = [coinsOf("EUR", "de"), coinsOf("JPY", "en-US")];
-    expect(["63,50", "63.5", " 1 200 ", "63.505", "-5", "0", "abc", ""].map(eur.read)).toEqual([63.5, 63.5, 1200, null, null, null, null, null]);
-    expect(["1,900", "1900", "19.5"].map(jpy.read)).toEqual([1900, 1900, null]);
+    expect(["63,50", "63.5", " 1 200 ", "63.505", "-5", "0", "abc", ""].map(eur.above)).toEqual([63.5, 63.5, 1200, null, null, null, null, null]);
+    expect(["1,900", "1900", "19.5"].map(jpy.above)).toEqual([1900, 1900, null]);
   });
 });
 

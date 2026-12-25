@@ -139,7 +139,7 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
     source: "sample",
     now: () => world.now(),
     zone: () => world.zone,
-    currency: () => "EUR",
+    currency: () => world.currency,
     company: () => shown(DOORS.settings, table("settings")[0] ?? {}),
     rows,
     opens: () => true,

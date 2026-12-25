@@ -3,6 +3,7 @@
  * the made-up company adds up as a real one does. Only the parts of the rules this app uses are here; an unknown one throws.
  */
 import type { Column, Table } from "../manifest/columns.ts";
+import { rounded } from "../i18n/format.ts";
 import { groupBy, type Row } from "./rows.ts";
 
 export type Rows = Map<string, Row[]>;
@@ -75,8 +76,8 @@ const workedOut = (table: Table): Column[] => table.columns.filter((c) => c.rule
 /** A copy that only fills what a save left out: once it holds something, or was emptied by hand, it stays. */
 export const fillsGap = (c: Column): boolean => c.rules?.["copy"] !== undefined && (c.rules["copy"] as { mode?: string }).mode === undefined;
 
-/** Fill every worked-out column of every row, until nothing moves. */
-export function workOut(tables: readonly Table[], rows: Rows): void {
+/** Fill every worked-out column of every row, until nothing moves. Money is rounded to the `digits` of the currency. */
+export function workOut(tables: readonly Table[], rows: Rows, digits = 2): void {
   const index = new Map([...rows].map(([ref, list]) => [ref, new Map(list.map((row) => [String(row["id"]), row]))]));
   const under = new Map<string, Map<string, Row[]>>();
   const childrenOf = (ref: string, via: string, key: string): readonly Row[] => {
@@ -105,6 +106,7 @@ export function workOut(tables: readonly Table[], rows: Rows): void {
             if (rule.latest !== undefined) next = [...mine].sort((a, b) => placeOf(b[rule.latest!.by]) - placeOf(a[rule.latest!.by]))[0]?.[rule.latest.of] ?? null;
             else next = rule.count === true ? mine.length : near(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0));
           } else next = value(rules["formula"] as Expr, row);
+          if (column.scale !== undefined && typeof next === "number") next = rounded(next, column.scale === "currency" ? digits : column.scale);
           const left = (rules["rollup"] as Rollup | undefined)?.balance;
           if (left !== undefined) row[left.column] = near(Number(row[left.of] ?? 0) - Number(next));
           if (row[column.ref] === undefined && next === null) row[column.ref] = null;

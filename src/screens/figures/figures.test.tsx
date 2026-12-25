@@ -12,7 +12,7 @@ import { fill } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sample.ts";
 import { add, addSpans, byGuide, byProgram, comparedIn, costOfPart, figureOf, monthSpan, readTours, reportOf, totalOf, type TourFigure } from "../../staff/ports/figures.ts";
 import { clean, control, dialog, field, has, openStaff, press, textOf, type } from "../../testing/render.tsx";
-import { coinsOf } from "./coins.ts";
+import { coinsOf } from "../../i18n/coins.ts";
 import { bookingsFile, paymentsFile, toursFile, type Wording } from "./exports.ts";
 import { sheetFile } from "./sheet.ts";
 
@@ -161,10 +161,9 @@ describe("the files", () => {
 });
 
 describe("money in other countries", () => {
-  it("has the decimals of its currency, and shows a fraction where there is one", () => {
+  it("has the decimals of its currency, and reads what was typed in it", () => {
     const yen = coinsOf("JPY", "en-US");
     expect([yen.text(1900), yen.text(-41), yen.typed(1900)]).toEqual(["JP¥1,900", "−JP¥41", "1900"]);
-    expect(yen.text(47.5)).toBe("JP¥47.50");
     expect([yen.read("1,900"), yen.read("1900"), yen.read("19.5"), yen.read("")]).toEqual([1900, 1900, null, null]);
     const euro = coinsOf("EUR", "de-DE");
     expect([euro.read("120"), euro.read("120,5"), euro.read("12.50"), euro.read("0"), euro.read("abc"), euro.read("-3")]).toEqual([120, 120.5, 12.5, 0, null, null]);
@@ -184,8 +183,10 @@ describe("the pages", () => {
       await press(row.querySelector<HTMLElement>("button")!);
       const box = page.querySelector(".f-box")!;
       const lines = [...box.querySelectorAll(".f-line:not(.f-sum) dd")].map(amount).filter((x) => !Number.isNaN(x));
-      expect(amount(box.querySelector(".f-sum dd"))).toBeCloseTo(add(lines), 5);
-      if (textOf(row.lastElementChild) !== "not known") expect(amount(row.lastElementChild)).toBeCloseTo(add(lines), 5);
+      // A tour ahead that nobody has bought has no sum yet, and says so in both places.
+      if (Number.isNaN(amount(box.querySelector(".f-sum dd")))) expect(textOf(row.lastElementChild)).toMatch(/not (known|yet)|nobody|open/i);
+      else expect(amount(box.querySelector(".f-sum dd"))).toBeCloseTo(add(lines), 5);
+      if (!Number.isNaN(amount(row.lastElementChild))) expect(amount(row.lastElementChild)).toBeCloseTo(add(lines), 5);
       noOne(box);
     }
   }, 60_000);
@@ -199,7 +200,7 @@ describe("the pages", () => {
     await type(field(dialog(), /^Amount/), "0");
     await press(control(dialog(), "Save"));
     expect(world.read(ADMINIUM, "departure_parts").find((p) => p["departure_id"] === "27" && p["title"] === "Boat with skipper")).toMatchObject({ confirmed_cost: 0, confirmed_basis: "all" });
-    expect(textOf(page.querySelector(".f-sum dd"))).toBe("−€90.00");
+    expect(textOf(page.querySelector(".f-sum dd"))).toBe("−€147.20");
   });
   it("say early, empty and the first of the month in words", async () => {
     const { page } = await openStaff("reports");

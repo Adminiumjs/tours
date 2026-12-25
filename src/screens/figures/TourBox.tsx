@@ -13,7 +13,7 @@ import { add, addCost, KEPT, readMore, saveBill, saveHelpersPay, type PartCost, 
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Amount } from "../office/parts.tsx";
-import type { Coins } from "./coins.ts";
+import type { Coins } from "../../i18n/coins.ts";
 
 interface LineOf {
   key: string;
