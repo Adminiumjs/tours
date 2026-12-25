@@ -10,6 +10,7 @@ import { Brand } from "../../components/Brand.tsx";
 import { Time } from "../../components/tour.tsx";
 import { classes, Icon, Say, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
+import { marksFor } from "../../i18n/format.ts";
 import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -157,5 +158,5 @@ export function lineOf(line: Row, locale: string): string {
     }
   }
   const mine = Object.entries((others ?? {}) as Record<string, string>).find(([tag]) => tag.split("-")[0] === locale.split("-")[0])?.[1];
-  return `${String(num(line["qty"]) ?? 0)} × ${mine ?? str(line["label"]) ?? ""}`;
+  return `${String(num(line["qty"]) ?? 0)} × ${marksFor(locale).own(mine ?? str(line["label"]) ?? "")}`;
 }

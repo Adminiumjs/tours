@@ -145,7 +145,7 @@ export function LinksSent({ port, onAgain }: { port: StaffPort; onAgain: (bookin
           const name = str(b["buyer_name"]) ?? t("found.noName");
           return (
             <li key={String(b["id"])}>
-              <button type="button" className="bare grow" onClick={() => goStaff("booking", String(b["id"]))}><b>{name}</b><br /><span className="mut sm">{str(b["tour"])}<Comma /><Day>{f.when(String(b["starts_at"]))}</Day></span></button>
+              <button type="button" className="bare grow" onClick={() => goStaff("booking", String(b["id"]))}><b>{name}</b><br /><span className="mut sm"><bdi>{str(b["tour"])}</bdi><Comma /><Day>{f.when(String(b["starts_at"]))}</Day></span></button>
               {gone ? <Btn aria-label={t("desk.againFor", { name })} onClick={() => onAgain(b)}>{t("desk.again")}</Btn> : state === "offered" ? <Chip tone="info" icon="hourglass">{t("desk.until", { when: f.dayOf(String(b["offer_until"])) === f.dayOf(new Date(port.now()).toISOString()) ? f.time(String(b["offer_until"])) : f.when(String(b["offer_until"])) })}</Chip> : state === "booked" ? <Chip tone="pos" icon="circle-check">{t("found.paidWord")}</Chip> : <Chip icon="circle-x">{t(`bookings.${state}` as "bookings.lapsed")}</Chip>}
             </li>
           );

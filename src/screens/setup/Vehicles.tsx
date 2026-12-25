@@ -30,7 +30,7 @@ export default function Vehicles({ port }: ScreenProps) {
   const may = port.me().can("vehicles", "create");
   if (open !== null) return <Vehicle key={open === "new" ? "new" : String(open["id"])} port={port} vehicle={open === "new" ? null : open} onClose={() => setOpen(null)} />;
   return (
-    <Page title={t("nav.vehicles")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newVehicle")}</Btn> : undefined}>
+    <Page title={t("nav.vehicles")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newVehicle")}</Btn> : undefined} className="o-list">
       {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : read.value.length === 0 ? <Empty act={may ? <Btn onClick={() => setOpen("new")}>{t("set.firstVehicle")}</Btn> : undefined}>{t("set.noVehicles")}</Empty> : (
         <Rows rows={read.value.map((v) => ({ key: String(v["id"]), title: <span className="row"><Icon name={LOOK[kindOf(v["kind"])]} size={20} /><bdi>{str(v["name"])}</bdi></span>, sub: <Run>{[t("set.placesN", { n: num(v["places"]) ?? 0 }), yes(v["active"]) ? null : t("set.notUsed"), str(v["note"])].filter((x) => x !== null).map((x, k, all) => <bdi key={k}>{k < all.length - 1 ? stop(x) : x}</bdi>)}</Run>, pale: !yes(v["active"]), onOpen: () => setOpen(v) }))} />
       )}

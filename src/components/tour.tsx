@@ -7,14 +7,22 @@ import type { ReactNode } from "react";
 import type { MessageKey } from "../i18n/en.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { useFormat } from "../i18n/useFormat.tsx";
-import { weekdayText } from "../i18n/format.ts";
+import { weekdayMark } from "../i18n/format.ts";
 import type { IconName } from "./icons.ts";
 import { Chip, classes, Icon, type Tone } from "./ui.tsx";
 
 /** A time, a day or an amount: one piece that never breaks, and never turns round in Arabic. */
 export const Time = ({ children }: { children: ReactNode }) => <bdi dir="ltr" className="t">{children}</bdi>;
 export const Day = ({ children }: { children: ReactNode }) => <bdi className="d">{children}</bdi>;
-export const Amount = ({ children }: { children: ReactNode }) => <bdi dir="ltr" className="m">{children}</bdi>;
+export const Amount = ({ children }: { children: ReactNode }) => <bdi className="m">{children}</bdi>;
+
+// ── how to reach somebody ──
+/** A number never breaks over two lines; an address does behind its @. */
+export const PhoneLink = ({ phone }: { phone: string }) => <a className="d" href={`tel:${phone.replace(/[^\d+]/g, "")}`}><bdi dir="ltr">{phone}</bdi></a>;
+export const MailLink = ({ mail }: { mail: string }) => {
+  const at = mail.indexOf("@") + 1;
+  return <a href={`mailto:${mail}`}><bdi dir="ltr">{mail.slice(0, at)}<wbr />{mail.slice(at)}</bdi></a>;
+};
 
 // ── the line of a tour ──
 /** The longest line on a page fills the row; the others are as long as they last beside it, never under two thirds. */
@@ -33,7 +41,7 @@ export function Line({ from, to, where, off = false, width = "100%" }: { from: s
         <span className="stop last" />
         {time(to)}
       </div>
-      {where === undefined ? null : <div className="where">{where}</div>}
+      {where === undefined ? null : <div className="where"><bdi>{where}</bdi></div>}
     </div>
   );
 }
@@ -44,7 +52,7 @@ export function Upright({ from, to, start, end }: { from: string; to: string; st
     <div className="upright">
       <span><Time>{f.time(from)}</Time></span>
       <span className="rail" aria-hidden="true"><span className="stop" /><i /></span>
-      <span className="at"><b>{start}</b></span>
+      <span className="at"><b><bdi>{start}</bdi></b></span>
       <span><Time>{f.time(to)}</Time></span>
       <span className="rail" aria-hidden="true"><span className="stop last" /></span>
       <span>{end}</span>
@@ -110,7 +118,7 @@ export function Days({ days, picked, onPick }: { days: readonly DayFree[]; picke
   const word = (d: DayFree) => (d.state === "none" ? t("days.none") : d.state === "full" ? t("days.full") : d.left !== null ? t("days.left", { n: d.left }) : t("days.free"));
   return (
     <div role="group" aria-label={t("days.pick")}>
-      <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d.day}>{weekdayText(locale, d.day)}</span>)}</div>
+      <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d.day}>{weekdayMark(locale, d.day)}</span>)}</div>
       <div className="days cells">
         {days.map((d) => (
           <button key={d.day} type="button" className="cell" aria-pressed={picked === d.day} aria-disabled={d.state === "none" || undefined} aria-label={f.told(f.day(d.day), word(d))} onClick={() => (d.state === "none" ? undefined : onPick(d.day))}>

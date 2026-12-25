@@ -15,6 +15,7 @@ import { isOtherPrice, isRefusal, isSoldOut, type PublicPort } from "../../data/
 import { labelIn, readDeparture, readShelf, type Departure, type Tour } from "../../data/public/tours.ts";
 import { mailShown } from "../../data/hints.ts";
 import { num, type Row } from "../../data/rows.ts";
+import { marksFor } from "../../i18n/format.ts";
 import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
@@ -74,7 +75,7 @@ function usePrice(port: PublicPort, order: Order, empty: boolean) {
   const now = read.status === "ready" ? read.value : null;
   return { quote: now?.quote ?? null, fresh: !empty && now !== null && now.asked === asked, error: read.status === "error" ? read.error : null, reload: read.reload };
 }
-const linesOf = (rows: readonly Row[], locale: string) => rows.map((r) => ({ label: `${String(num(r["qty"]) ?? 0)} × ${labelIn(r, locale)}`, amount: amount(r["amount"]) }));
+const linesOf = (rows: readonly Row[], locale: string) => rows.map((r) => ({ label: `${String(num(r["qty"]) ?? 0)} × ${marksFor(locale).own(labelIn(r, locale))}`, amount: amount(r["amount"]) }));
 
 function Steps(props: StepProps) {
   const { port, d, tour, where, online, terms, again } = props;

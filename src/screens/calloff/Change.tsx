@@ -12,6 +12,7 @@ import { Btn, classes, Say, SelectField, TextField, Tick } from "../../component
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { formatFor, instantIn } from "../../i18n/format.ts";
 import { Comma, useI18n } from "../../i18n/index.tsx";
+import { matchLanguage, SHORT } from "../../i18n/locale.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -145,7 +146,7 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
     );
   const refused = refusalOf(saving.error);
   const act = <Btn kind="main" size="big" wide icon={heard.length === 0 ? "check" : "send"} busy={saving.busy} disabled={!may || starts === null || past || empty || (nothing && !half)} onClick={press}>{half ? t("chg.tell", { n: heard.length }) : heard.length === 0 ? t("chg.doNobody") : t("chg.do", { n: heard.length })}</Btn>;
-  const languageOf = (l: string) => <button type="button" key={l} className={classes("btn pill", l === look && "on")} aria-pressed={l === look} aria-label={lang(l)} onClick={() => setShown(l)}>{l.split("-")[0]!.toUpperCase()}</button>;
+  const languageOf = (l: string) => <button type="button" key={l} className={classes("btn pill", l === look && "on")} aria-pressed={l === look} aria-label={lang(l)} onClick={() => setShown(l)}>{SHORT[matchLanguage(l) ?? "en-US"]}</button>;
   return (
     <Page title={t("nav.change")} onBack={onBack} className="c-off">
       <p className="o-17"><b><bdi>{nameOfTour(tour)}</bdi><Comma /><Day>{f.day(old.starts)}</Day></b></p>

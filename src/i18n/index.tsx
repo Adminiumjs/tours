@@ -8,7 +8,7 @@ import { Children, createContext, Fragment, isValidElement, useContext, useMemo,
 import { useLanguage } from "./locale.ts";
 import shared from "../../translations/shared/en-US.json" with { type: "json" };
 import type { MessageKey } from "./en.ts";
-import { marksFor, type Marks } from "./format.ts";
+import { marksFor, type Marks, ownText } from "./format.ts";
 import { formOf, type Word, type Words } from "./word.ts";
 
 export type Params = Record<string, string | number>;
@@ -31,8 +31,9 @@ const manyOf = (n: ReactNode): number | null => {
   return shown === "" || Number.isNaN(Number(shown)) ? null : Number(shown);
 };
 const figures = new Map<string, Intl.NumberFormat>();
-/** A number as the language writes it: 2.5 is "2,5" in German. Whole ones stand as they are. */
+/** A number as the language writes it: 2.5 is "2,5" in German. Whole ones stand as they are; a name keeps its own direction. */
 function figure(locale: string, value: ReactNode): ReactNode {
+  if (typeof value === "string") return ownText(locale, value);
   if (typeof value !== "number" || Number.isInteger(value)) return value;
   let f = figures.get(locale);
   if (f === undefined) figures.set(locale, (f = new Intl.NumberFormat(locale.startsWith("ar") ? `${locale}-u-nu-latn` : locale, { maximumFractionDigits: 3 })));
@@ -107,7 +108,7 @@ export function listText(locale: string, rows: readonly string[]): string {
 /** What is written in somebody's own language says which, and runs its way. */
 export const inTheirs = (locale: string): { lang: string; dir: "ltr" | "rtl" } => ({ lang: locale, dir: dirFor(locale) });
 /** Everything said in one language, for a paper or a page that is not in this page's own. */
-export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), ...marksFor(locale) });
+export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows.map((r) => ownText(locale, r))), ...marksFor(locale) });
 
 const Ctx = createContext<I18n>(speak("en-US"));
 

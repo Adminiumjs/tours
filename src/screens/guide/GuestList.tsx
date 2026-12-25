@@ -141,7 +141,7 @@ function Open({ port, id, list, back, off }: { port: StaffPort; id: string; list
           <div className="g-row">{back}<b className="grow"><Day>{f.day(String(tour["starts_at"]))}</Day></b>{over ? <StateChip of="departures" state="called_off" /> : null}</div>
           <div className="g-in">
             <div className="g-top">
-              <div className="grow"><h1>{str(tour["title"])}</h1>{point === null ? null : <p><bdi>{str(point["name"])}</bdi></p>}</div>
+              <div className="grow"><h1><bdi>{str(tour["title"])}</bdi></h1>{point === null ? null : <p><bdi>{str(point["name"])}</bdi></p>}</div>
               <p className={classes("g-count", people > 40 && "long")} role="status"><bdi><span className="t">{there}</span> <span className="t small">{t("phone.of", { n: people })}</span></bdi></p>
             </div>
             <Line from={String(tour["starts_at"])} to={String(tour["ends_at"])} off={over} />

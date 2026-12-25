@@ -174,7 +174,7 @@ export function Page({ title, sub, actions, onBack, act, className, children }: 
       <header className="p-head">
         {onBack !== undefined ? <IconBtn icon="arrow-left" size={24} quiet label={t("common.back")} onClick={onBack} /> : null}
         <h1 ref={head} tabIndex={-1}>
-          {title}
+          <bdi>{title}</bdi>
         </h1>
         {sub !== undefined ? <span className="sub-line">{sub}</span> : null}
         <span className="grow" style={{ flexBasis: 0 }} />

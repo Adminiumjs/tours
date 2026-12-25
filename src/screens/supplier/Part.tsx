@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GuestProps } from "../../app/guestScreens.ts";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
+import { MailLink, PhoneLink } from "../../components/tour.tsx";
 import { Btn, classes, Icon, Say, TextArea, TextField } from "../../components/ui.tsx";
 import type { PublicPort } from "../../data/public/port.ts";
 import { plainEnough } from "../../data/plain.ts";
@@ -42,8 +43,8 @@ async function readPart(port: PublicPort): Promise<Row | null> {
 function Call({ port }: { port: PublicPort }) {
   const { rich } = useI18n();
   const [phone, mail] = [str(port.company()["phone"]), str(port.company()["email"])];
-  if (phone !== null) return <p className="mut">{rich("part.call", { n: <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><bdi dir="ltr">{phone}</bdi></a> })}</p>;
-  return mail === null ? null : <p className="mut">{rich("part.write", { a: <a href={`mailto:${mail}`}><bdi>{mail}</bdi></a> })}</p>;
+  if (phone !== null) return <p className="mut">{rich("part.call", { n: <PhoneLink phone={phone} /> })}</p>;
+  return mail === null ? null : <p className="mut">{rich("part.write", { a: <MailLink mail={mail} /> })}</p>;
 }
 /** Everything the page says instead of the question, with its heading in focus when it came after a press. */
 function Said({ title, icon, focus = false, children }: { title: string; icon?: "circle-check"; focus?: boolean; children: ReactNode }) {
@@ -66,7 +67,7 @@ function Question({ part, who, off }: { part: Row; who: string; off: boolean }) 
   return (
     <section className={classes("sky s-ask", off && "off")}>
       <p className="s-lead">{t(off ? "part.askedFor" : "part.asksFor", { who })}</p>
-      <h1>{str(part["title"])}</h1>
+      <h1><bdi>{str(part["title"])}</bdi></h1>
       <p className="s-when">{n === null ? null : <>{t("part.forPeople", { n })}<br /></>}{when(part)}{str(part["place"]) === null ? null : <><br /><bdi>{str(part["place"])}</bdi></>}</p>
       <p className="s-lead"><bdi>{str(part["tour"])}</bdi></p>
       {str(part["note"]) === null || off ? null : <p className="s-note"><bdi>{str(part["note"])}</bdi></p>}

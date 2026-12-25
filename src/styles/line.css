@@ -860,6 +860,9 @@ body {
   font-weight: 600;
   text-align: center;
 }
+.ln .cell .w {
+  text-align: center;
+}
 .ln .cell {
   display: flex;
   flex-direction: column;
@@ -912,6 +915,9 @@ body {
 @media (max-width: 379px) {
   .ln .cell .w {
     font-size: 12px;
+  }
+  .ln .tbl :is(th, td) {
+    padding-inline: 6px;
   }
 }
 .ln .times {

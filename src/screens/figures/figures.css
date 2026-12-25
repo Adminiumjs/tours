@@ -5,11 +5,12 @@
   appearance: none;
   field-sizing: content;
   min-height: 0;
-  padding: 0;
+  padding: 3px 0;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
+  line-height: 1.5;
   cursor: pointer;
 }
 .ln .f-month select:focus-visible { outline: 0; box-shadow: none; }
@@ -128,20 +129,28 @@
 }
 @media (max-width: 599px) {
   .ln .f-grid { grid-template-columns: minmax(0, 1fr); }
-  .ln .f-tours .f-kind { display: none; }
-  .ln .f-tours td { height: 60px; padding-block: 8px; }
+  /* One tour, three lines: when, which, and how many; what it left stands beside them. */
+  .ln .f-tours :is(.f-kind, .f-many) { display: none; }
+  .ln .f-tours tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .ln .f-tours :is(td, th) { width: auto; height: auto; padding-block: 0; border: 0; }
+  .ln .f-tours th { padding-bottom: 8px; }
+  .ln .f-tours th:nth-child(2) { display: none; }
+  .ln .f-tours thead tr { border-bottom: 2px solid var(--fg); }
+  .ln .f-tours tbody tr { padding-block: 10px; border-bottom: 1px solid var(--border-strong); }
+  .ln .f-tours td:nth-child(2) { grid-row: 2; }
+  .ln .f-tours td:last-child { grid-area: 1 / 2 / 3 / 3; align-self: center; }
   .ln .f-heat { min-width: 0; border-spacing: 2px; font-size: 13px; }
   .ln .f-heat thead td { width: 46px; }
   .ln .f-heat tbody th { font-size: 14px; }
   /* Guests, sales and what is left; the rest stands on a wider page and in the file. */
   .ln .f-by :is(td, th):is(:nth-child(2), :nth-child(5), :nth-child(7)) { display: none; }
   .ln .f-tours td:nth-child(2) { line-height: 1.3; }
-  .ln .f-tours td:first-child .t { display: block; }
-  .ln .f-pick { color: inherit; font-size: 0; }
-  .ln .f-pick > * { font-size: 16px; }
-  .ln .f-pick .vh { font-size: 1px; }
+  .ln .f-pick { min-height: 0; }
   .ln .f-tours :is(td, th) { padding-inline: 6px; }
   .ln .f-under { display: block; font-size: var(--small); }
+  .ln .f-full .tbl :is(td, th) { padding-inline: 5px; font-size: 14.5px; }
+  .ln .f-full .tbl :is(td, th):first-child { padding-inline-start: 0; }
+  .ln .f-full .tbl :is(td, th):last-child { padding-inline-end: 0; }
   .ln .f-one .f-box { border: 0; padding: 0; background: transparent; }
 }
 

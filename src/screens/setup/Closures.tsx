@@ -37,7 +37,7 @@ export default function Closures({ port }: ScreenProps) {
     return { key: String(c["id"]), title: f.days(from, to), sub: yes(c["active"]) ? <bdi>{str(c["reason"])}</bdi> : <Run><Stop><bdi>{str(c["reason"])}</bdi></Stop>{t("set.openAnyway")}</Run>, pale: !yes(c["active"]), onOpen: () => setOpen(c) };
   };
   return (
-    <Page title={t("nav.closures")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newClosure")}</Btn> : undefined}>
+    <Page title={t("nav.closures")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newClosure")}</Btn> : undefined} className="o-list">
       {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : (
         <>
           <p className="mut">{t("set.closuresSub")}</p>

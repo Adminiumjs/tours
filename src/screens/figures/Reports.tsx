@@ -6,7 +6,7 @@ import { useKept } from "../../components/saving.tsx";
 import { NotRead } from "../../components/States.tsx";
 import { Btn, classes } from "../../components/ui.tsx";
 import { useI18n } from "../../i18n/index.tsx";
-import { addDays, monthText, weekdayText } from "../../i18n/format.ts";
+import { addDays, monthText, weekdayMark, weekdayText } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { str } from "../../data/rows.ts";
@@ -146,13 +146,13 @@ function All({ port, read, company, first }: { port: StaffPort; read: Read; comp
 }
 function Heat({ hours, span, share }: { hours: Report["hours"]; span: string; share: Intl.NumberFormat }) {
   const { t, locale } = useI18n();
-  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => weekdayText(locale, addDays("2027-06-07", i)));
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays("2027-06-07", i));
   return (
     <section>
       <h2 className="f-h">{t("fig.heat")}</h2>
       <div className="tbl-in rule" tabIndex={0} role="group" aria-label={t("fig.heat")}>
         <table className="f-heat">
-          <thead><tr><td />{days.map((d) => <th key={d} scope="col">{d}</th>)}</tr></thead>
+          <thead><tr><td />{days.map((d) => <th key={d} scope="col"><span aria-hidden="true">{weekdayMark(locale, d)}</span><span className="vh">{weekdayText(locale, d, "long")}</span></th>)}</tr></thead>
           <tbody>
             {hours.map(({ hour, days: cells }) => (
               <tr key={hour}>

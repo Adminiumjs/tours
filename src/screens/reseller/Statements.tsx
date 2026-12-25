@@ -168,7 +168,7 @@ function Lines({ port, s }: { port: StaffPort; s: Statement }) {
       <tbody>
         {s.lines.map((l) => (
           <tr key={String(l.booking["id"])}>
-            <td><Day>{day(l.booking)}</Day></td><td><bdi className="t">{str(l.booking["ref"])}</bdi></td><td>{str(l.booking["tour"])}{l.correction ? <span className="mut"><Comma />{t("stat.changed")}</span> : null}</td>
+            <td><Day>{day(l.booking)}</Day></td><td><bdi className="t">{str(l.booking["ref"])}</bdi></td><td><bdi>{str(l.booking["tour"])}</bdi>{l.correction ? <span className="mut"><Comma />{t("stat.changed")}</span> : null}</td>
             <td className="end">{num(l.booking["seats"])}</td><td className="end"><Amount>{coins.text(saleOfLine(l, coins.digits))}</Amount></td><td className="end"><Amount>{coins.text(l.amount)}</Amount></td>
           </tr>
         ))}

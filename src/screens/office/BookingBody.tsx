@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { hrefOf } from "../../app/address.ts";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { StateChip } from "../../components/tour.tsx";
+import { StateChip, MailLink, PhoneLink } from "../../components/tour.tsx";
 import { Btn, Go, Say } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { Comma, useI18n } from "../../i18n/index.tsx";
@@ -113,8 +113,8 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
             rows={[
               [t("found.partyWord"), lines.length === 0 ? t("found.people", { n: num(b["seats"]) ?? 0 }) : list(lines.filter((l) => (num(l["qty"]) ?? 0) > 0).map((l) => t("found.line", { n: num(l["qty"]) ?? 0, what: str(l["label"]) ?? "" })))],
               people.length === 0 ? null : [t("found.names"), <bdi>{list(people.map((p) => str(p["name"]) ?? ""))}</bdi>],
-              phone === null ? null : [t("guides.phone"), <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><bdi dir="ltr">{phone}</bdi></a>],
-              mail === null ? null : [t("guides.mail"), <a href={`mailto:${mail}`}><bdi>{mail}</bdi></a>],
+              phone === null ? null : [t("guides.phone"), <PhoneLink phone={phone} />],
+              mail === null ? null : [t("guides.mail"), <MailLink mail={mail} />],
               str(b["company"]) === null ? null : [t("found.company"), <bdi className="o-pre">{[str(b["company"]), str(b["address"])].filter((x) => x !== null).join("\n")}</bdi>],
               [t("common.language"), str(b["language"]) === null ? t("common.notSaid") : lang(b["language"])],
               [t("dep.bookedBy"), <>{str(reseller?.["name"]) ?? t(`bookedBy.${String(b["way"])}` as "bookedBy.desk")}{str(b["reseller_ref"]) === null ? null : <><Comma /><bdi dir="ltr">{str(b["reseller_ref"])}</bdi></>}</>],

@@ -5,7 +5,7 @@ import { hrefOf } from "../../app/address.ts";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { DepRow, StateChip } from "../../components/tour.tsx";
+import { DepRow, StateChip, MailLink, PhoneLink } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Go, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { Comma, useI18n } from "../../i18n/index.tsx";
@@ -71,8 +71,8 @@ function Profile({ port, world, one, heading }: { port: StaffPort; world: World;
       <Facts
         rows={[
           str(one["contact_name"]) === null ? null : [t("suppliers.contact"), <bdi>{str(one["contact_name"])}</bdi>],
-          phone === null ? null : [t("guides.phone"), <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><bdi dir="ltr">{phone}</bdi></a>],
-          mail === null ? null : [t("guides.mail"), <a href={`mailto:${mail}`}><bdi>{mail}</bdi></a>],
+          phone === null ? null : [t("guides.phone"), <PhoneLink phone={phone} />],
+          mail === null ? null : [t("guides.mail"), <MailLink mail={mail} />],
           [t("suppliers.writeIn"), str(one["language"]) === null ? t("common.notSaid") : lang(one["language"])],
           [t("suppliers.paid"), t("suppliers.paidIn", { n: num(one["payment_days"]) ?? 14 })],
           str(one["note"]) === null ? null : [t("suppliers.note"), <bdi className="o-pre">{str(one["note"])}</bdi>],

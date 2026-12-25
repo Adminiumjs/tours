@@ -75,7 +75,7 @@ export function Sky({ title, sub, day, chip, from, to, where, off = false, child
   return (
     <section className="sky gp-sky">
       {chip === undefined ? null : <div className="gp-chip">{chip}</div>}
-      <H>{title}</H>
+      <H><bdi>{title}</bdi></H>
       <p className="on">{sub ?? <Day>{f.day(day)}</Day>}</p>
       <Line from={from} to={to} where={where} off={off} />
       {children === undefined ? null : <div className="gp-more">{children}</div>}
@@ -92,7 +92,7 @@ export const Facts = ({ rows }: { rows: readonly (readonly [ReactNode, ReactNode
   <dl className="gp-facts">{rows.filter((r) => r !== null).map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 );
 export const Bullets = ({ rows }: { rows: readonly { icon: IconName; words: ReactNode }[] }) => (
-  <ul className="gp-bullets">{rows.map((r, i) => <li key={i}><Icon name={r.icon} size={21} /><span>{r.words}</span></li>)}</ul>
+  <ul className="gp-bullets">{rows.map((r, i) => <li key={i}><Icon name={r.icon} size={21} /><span><bdi>{r.words}</bdi></span></li>)}</ul>
 );
 /** A row that leads somewhere, with its price or its last moment in it. */
 export const Act = ({ icon, title, children, onGo, dead = false }: { icon: IconName; title: ReactNode; children: ReactNode; onGo: () => void; dead?: boolean }) => (

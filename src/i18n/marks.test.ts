@@ -56,7 +56,9 @@ describe("the marks between words", () => {
     const say = (tag: string) => { const m = marksFor(tag); return [m.said("a", null, "", "b"), m.told("a", "b"), `a${m.inside("b")}`, m.stop("a"), m.run("a", "b")]; };
     expect(say("en-US")).toEqual(["a, b", "a: b", "a (b)", "a.", "a b"]);
     expect(say("fr-FR")[1]).toBe("a\u00a0: b");
-    expect(say("ar-EG")[0]).toBe("a، b");
+    expect(marksFor("ar-EG").said("غدًا", "14:00")).toBe("غدًا، 14:00");
+    // A name in Latin letters is set apart, or the number behind it is read as part of it.
+    expect(marksFor("ar-EG").said("Harbour walk", "24")).toBe("\u2068Harbour walk\u2069، 24");
     expect(say("zh-TW")).toEqual(["a，b", "a：b", "a（b）", "a。", "a b"]);
     expect(marksFor("zh-CN").run("到了。", false, "走吧。")).toBe("到了。走吧。");
     expect([marksFor("da-DK").stop("13. jun."), marksFor("zh-CN").stop("好！")]).toEqual(["13. jun.", "好！"]);

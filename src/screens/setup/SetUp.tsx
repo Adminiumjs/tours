@@ -11,7 +11,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, classes, Go, Icon, Say, SelectField, TextField, type IconName } from "../../components/ui.tsx";
 import { str, yes, type Row } from "../../data/rows.ts";
 import { Comma, useI18n } from "../../i18n/index.tsx";
-import { weekdayText } from "../../i18n/format.ts";
+import { weekdayMark, weekdayText } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -268,7 +268,7 @@ function Days({ port, program, weeks, onSaved }: { port: StaffPort; program: Row
       <fieldset>
         <legend className="lbl">{t("setup.whichDays")}</legend>
         <div className="o-weekdays set-days">
-          {WEEKDAYS.map((w, i) => <Btn key={w} className={days.includes(w) ? "on" : undefined} aria-pressed={days.includes(w)} onClick={() => setDays(days.includes(w) ? days.filter((x) => x !== w) : [...days, w])}>{weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</Btn>)}
+          {WEEKDAYS.map((w, i) => <Btn key={w} className={days.includes(w) ? "on" : undefined} aria-pressed={days.includes(w)} aria-label={weekdayText(locale, `2027-06-${String(7 + i).padStart(2, "0")}`, "long")} onClick={() => setDays(days.includes(w) ? days.filter((x) => x !== w) : [...days, w])}>{weekdayMark(locale, `2027-06-${String(7 + i).padStart(2, "0")}`)}</Btn>)}
         </div>
         {tried && days.length === 0 ? <p className="bad" role="alert">{t("setup.oneDay")}</p> : null}
       </fieldset>

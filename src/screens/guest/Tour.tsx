@@ -115,7 +115,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
   const weather = wordsIn(port.company()["weather_text"], useI18n().locale);
   const included = (
     <div className="gp-more1">
-      {tour.long === "" ? null : <p className="gp-long">{tour.long}</p>}
+      {tour.long === "" ? null : <p className="gp-long"><bdi>{tour.long}</bdi></p>}
       {tour.included.length === 0 && tour.notIncluded.length === 0 ? null : (
         <Sect title={t("g.trip.inPrice")}>
           <Bullets rows={[...tour.included.map((x) => ({ icon: "check" as const, words: x })), ...(tour.notIncluded.length === 0 ? [] : [{ icon: "minus" as const, words: f.run(t("g.trip.notIn"), tour.notIncluded.join(comma)) }])]} />
@@ -123,11 +123,11 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
       )}
       {tour.point === null ? null : (
         <Sect title={t("g.trip.where")}>
-          {sample === undefined ? <p className="gp-pad"><b>{tour.point.name}</b></p> : <div className="gp-pad"><Upright from={sample.starts} to={sample.ends} start={tour.point.name} end={t("tour.backThere")} /></div>}
+          {sample === undefined ? <p className="gp-pad"><b><bdi>{tour.point.name}</bdi></b></p> : <div className="gp-pad"><Upright from={sample.starts} to={sample.ends} start={tour.point.name} end={t("tour.backThere")} /></div>}
           <div className="gp-meet">
             {tour.point.photo === null ? null : <Picture src={tour.point.photo} />}
             <div className="col">
-              <p>{tour.point.how}{tour.point.address === "" ? null : <>{tour.point.how === "" ? null : <br />}<bdi className="mut">{tour.point.address}</bdi></>}</p>
+              <p><bdi>{tour.point.how}</bdi>{tour.point.address === "" ? null : <>{tour.point.how === "" ? null : <br />}<bdi className="mut">{tour.point.address}</bdi></>}</p>
               {tour.point.map === null ? null : <LinkBtn href={tour.point.map} icon="map-pin" out>{t("g.way")}</LinkBtn>}
             </div>
           </div>
@@ -139,13 +139,13 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
     <div className="gp-more2">
       <Sect title={t("g.trip.who")}>
         <p className="gp-pad"><Run>{tour.ageFrom === null ? t("g.trip.everyone") : t("g.trip.fromAge", { n: tour.ageFrom })}{t("g.trip.noChildAlone")}</Run></p>
-        {tour.served === "" ? null : <p className="li gp-pad row"><Icon name="info" size={21} /><b className="grow">{tour.served}</b></p>}
-        {tour.bring === "" ? null : <p className="li gp-pad"><Run>{t("g.bring")}{tour.bring}</Run></p>}
+        {tour.served === "" ? null : <p className="li gp-pad row"><Icon name="info" size={21} /><b className="grow"><bdi>{tour.served}</bdi></b></p>}
+        {tour.bring === "" ? null : <p className="li gp-pad"><Run>{t("g.bring")}<bdi>{tour.bring}</bdi></Run></p>}
       </Sect>
       {tour.minimum === null && weather === "" ? null : (
         <Sect title={tour.minimum === null ? t("g.trip.weather") : t("know.few")}>
           {tour.minimum === null ? null : <p className="gp-pad"><Run>{t("g.trip.least", { n: tour.minimum })}{sample?.decideAt == null ? null : t("g.trip.decided", { n: Math.max(1, Math.round((Date.parse(sample.starts) - Date.parse(sample.decideAt)) / 3_600_000)) })}</Run></p>}
-          {weather === "" ? null : <p className="gp-pad">{weather}</p>}
+          {weather === "" ? null : <p className="gp-pad"><bdi>{weather}</bdi></p>}
         </Sect>
       )}
       <Sect title={t("know.cancel")}>
@@ -162,8 +162,8 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
   const cover = <div className="gp-cover"><Picture src={tour.photo} kind={tour.kind} /></div>;
   const intro = (
     <div className="gp-intro">
-      <h1>{tour.name}</h1>
-      {tour.short === "" ? null : <p>{tour.short}</p>}
+      <h1><bdi>{tour.name}</bdi></h1>
+      {tour.short === "" ? null : <p><bdi>{tour.short}</bdi></p>}
       {facts}
     </div>
   );
@@ -212,7 +212,7 @@ export function TellMe({ port, d, tour, seats: wanted = 1, onClose }: { port: Pu
     );
   return (
     <Sheet title={t("g.trip.tell")} onClose={onClose}>
-      <p>{rich("g.tell.what", { tour: <b>{tour.name}</b>, d: <b className="d">{f.when(d.starts)}</b> })}</p>
+      <p>{rich("g.tell.what", { tour: <b><bdi>{tour.name}</bdi></b>, d: <b className="d">{f.when(d.starts)}</b> })}</p>
       <form className="col" noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
         <div className="count" role="group" aria-label={t("g.tell.places")}>
           <b>{t("g.tell.places")}</b>

@@ -6,7 +6,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useMedia } from "../../state/useMedia.ts";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { useSaving, Failed } from "../../components/saving.tsx";
-import { DepRow, StateChip } from "../../components/tour.tsx";
+import { DepRow, StateChip, MailLink, PhoneLink } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Go, IconBtn, Say } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
@@ -92,8 +92,8 @@ function Profile({ port, plan, guide, heading }: { port: StaffPort; plan: Plan; 
       {guide["user_id"] === null && yes(guide["active"]) ? <Say tone="info" icon="info" title={t("guides.noSignIn", { who: firstName(name) })}>{t(port.me().roles.includes("owner") ? "guides.noSignInOwner" : "guides.noSignInSub")}</Say> : null}
       <Facts
         rows={[
-          phone === null ? null : [t("guides.phone"), <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><bdi dir="ltr">{phone}</bdi></a>],
-          mail === null ? null : [t("guides.mail"), <a href={`mailto:${mail}`}><bdi>{mail}</bdi></a>],
+          phone === null ? null : [t("guides.phone"), <PhoneLink phone={phone} />],
+          mail === null ? null : [t("guides.mail"), <MailLink mail={mail} />],
           [t("guides.languages"), languagesOf(guide).length === 0 ? t("common.notSaid") : list(languagesOf(guide).map(lang))],
           [t("nav.programs"), leads(guide)],
           licence === null && str(guide["licence_no"]) === null ? null : [t("guides.licence"), <>{f.said(str(guide["licence_no"]), str(guide["licence_by"]))}{licence === null ? null : <> {t("guides.until", { day: f.dayYear(licence) })}</>}</>],

@@ -49,7 +49,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   const sums: [string, number][] = [[t("pays.costs"), n("total")], [t("found.paidWord"), n("paid")], ...(gone > 0 ? [[t("pays.wentBack"), gone] as [string, number]] : []), ...(kept > 0 ? [[t("found.isKept"), kept] as [string, number]] : []), ...(due > 0 ? [[t("found.stillOpen"), due] as [string, number]] : []), ...(owed > 0 ? [[t("pays.owedWord"), owed] as [string, number]] : [])];
   const name = str(b["buyer_name"]) ?? t("found.noName");
   return (
-    <Page title={name} sub={<><bdi className="t">{str(b["ref"])}</bdi><Comma />{str(b["tour"])}{str(b["starts_at"]) === null ? null : <><Comma /><Day>{f.when(String(b["starts_at"]))}</Day></>}</>} actions={<StateChip of="bookings" state={state} />} onBack={back} className="m-money o-form">
+    <Page title={name} sub={<><bdi className="t">{str(b["ref"])}</bdi><Comma /><bdi>{str(b["tour"])}</bdi>{str(b["starts_at"]) === null ? null : <><Comma /><Day>{f.when(String(b["starts_at"]))}</Day></>}</>} actions={<StateChip of="bookings" state={state} />} onBack={back} className="m-money o-form">
       {owed > 0 ? <Say tone="warn" icon="undo-2" title={t("pays.weOwe", { m: coins.text(owed) })} act={may.can("refunds", "create") ? <Btn kind="main" onClick={() => setSheet("back")}>{t("pays.give")}</Btn> : undefined}>{why({ booking: b, refunds, payments, owed })}</Say> : null}
       {alone > 0 ? <Say tone="info" icon="hourglass" title={coins.text(alone)}>{t("pays.alone")}</Say> : null}
       {PAYING.includes(state) && due <= 0 && n("paid") > 0 ? <Say tone="info" icon="info" title={t("pays.isIn")} /> : null}

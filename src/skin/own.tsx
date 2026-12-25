@@ -5,19 +5,19 @@ import { guestHref } from "../app/address.ts";
 import { Brand } from "../components/Brand.tsx";
 import { Go, Icon, IconBtn } from "../components/ui.tsx";
 import { useI18n } from "../i18n/index.tsx";
-import { LANGUAGES, NATIVE, setLanguage, type Language } from "../i18n/locale.ts";
+import { LANGUAGES, NATIVE, setLanguage, SHORT, type Language } from "../i18n/locale.ts";
 import { goCustomer, useCustomer } from "../state/customer.ts";
 import type { CustomerView } from "../surface-nav.ts";
 import { bar, useBar } from "./bar.ts";
 import type { SlotId, SlotProps } from "./props.ts";
 
-/** The language as the bar has room for it: a globe and two letters, over the browser's own list. */
+/** The language as the bar has room for it: a globe and its short mark, over the browser's own list. */
 export function LanguagePicker() {
   const { t, locale } = useI18n();
   return (
     <span className="g-tongue">
       <Icon name="globe" size={19} />
-      <span aria-hidden="true">{locale.split("-")[0]!.toUpperCase()}</span>
+      <span aria-hidden="true">{SHORT[locale as Language]}</span>
       <select className="g-lang" aria-label={t("common.language")} value={locale} onChange={(e) => void setLanguage(e.target.value as Language, true)}>
         {LANGUAGES.map((l) => (
           <option key={l} value={l} lang={l}>{NATIVE[l]}</option>

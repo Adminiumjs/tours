@@ -14,6 +14,7 @@ import { framed, frameLink, outside } from "../../data/public/frame.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { labelIn, readDeparture } from "../../data/public/tours.ts";
 import { idOf, num, str, yes } from "../../data/rows.ts";
+import { marksFor } from "../../i18n/format.ts";
 import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
@@ -118,7 +119,7 @@ function Paying({ port, own }: { port: PublicPort; own: Own }) {
     <Page
       top={off || until === null ? undefined : <Held n={seats} until={new Date(until).toISOString()} />}
       head={<OwnSky own={own} bare off={off} />}
-      side={lines.length === 0 ? undefined : <Money lines={lines.map((l) => ({ label: `${String(num(l["qty"]) ?? 0)} × ${labelIn(l, locale)}`, amount: num(l["amount"]) ?? 0 }))} discount={num(row["discount"]) ?? 0} total={num(row["total"]) ?? 0} />}
+      side={lines.length === 0 ? undefined : <Money lines={lines.map((l) => ({ label: `${String(num(l["qty"]) ?? 0)} × ${marksFor(locale).own(labelIn(l, locale))}`, amount: num(l["amount"]) ?? 0 }))} discount={num(row["discount"]) ?? 0} total={num(row["total"]) ?? 0} />}
       className="gp-who"
     >
       {off ? (
@@ -159,7 +160,7 @@ function Over({ port, own }: { port: PublicPort; own: Own }) {
   const more = <Btn onClick={days}>{t("g.other.days")}</Btn>;
   return (
     <Page className="gp-slim">
-      <h1 className="gp-mid">{own.title === "" ? t("guest.booking") : own.title}</h1>
+      <h1 className="gp-mid"><bdi>{own.title === "" ? t("guest.booking") : own.title}</bdi></h1>
       {off ? <Say tone="danger" icon="ban" title={t("g.off.now")} act={more}>{t(givesVouchers(port) ? "g.off.nowSub" : "g.off.nowSubPlain")}</Say>
         : read.status === "loading" ? <Say tone="warn" icon="clock" title={t("g.over")} />
         : free && mine !== null ? <Say tone="danger" icon="clock" title={t("g.over")} act={<Btn kind="main" icon="refresh-cw" onClick={again}>{t("g.over.again")}</Btn>}>{t("g.over.free", { n: seats })}</Say>
@@ -252,8 +253,8 @@ function Meet({ own, port }: { own: Own; port: PublicPort }) {
     <section className="gp-meetbox">
       {own.point?.photo == null ? null : <Picture src={own.point.photo} />}
       <div className="col">
-        {own.point === null || own.point.how === "" ? null : <p>{own.point.how}</p>}
-        {own.tour === null || own.tour.bring === "" ? null : <p><Run><b>{t("g.bring")}</b>{own.tour.bring}</Run></p>}
+        {own.point === null || own.point.how === "" ? null : <p><bdi>{own.point.how}</bdi></p>}
+        {own.tour === null || own.tour.bring === "" ? null : <p><Run><b>{t("g.bring")}</b><bdi>{own.tour.bring}</bdi></Run></p>}
       </div>
       <div className="gp-two">
         {own.point?.map == null ? null : <LinkBtn href={own.point.map} icon="map-pin" wide out>{t("g.way")}</LinkBtn>}
@@ -289,7 +290,7 @@ function Scan({ own, code, onClose }: { own: Own; code: string; onClose: () => v
   const f = useFormat();
   return (
     <Page className="gp-slim gp-scan">
-      <div className="row"><h1 className="grow">{own.title}</h1><IconBtn icon="x" quiet label={t("common.close")} onClick={onClose} /></div>
+      <div className="row"><h1 className="grow"><bdi>{own.title}</bdi></h1><IconBtn icon="x" quiet label={t("common.close")} onClick={onClose} /></div>
       <p><b className="d">{f.when(own.starts)}{comma}{t("g.people", { n: seatsOf(own.b) })}</b></p>
       <Away />
       <div className="gp-ticket big"><Ticket code={code} size={326} label={t("g.code.label")} /><bdi dir="ltr" className="t">{str(own.b.row["ref"])}</bdi><span>{t("g.code.guide")}</span></div>
@@ -349,7 +350,7 @@ function Changed({ port, own, onKeep }: { port: PublicPort; own: Own; onKeep: ()
           <div><dt>{t("g.changed.now")}</dt><dd>{spot(own.starts, own.point?.name ?? null)}</dd></div>
         </dl>
       ) : null}
-      {was === null || was.words === "" ? null : <p dir="auto">{was.words}</p>}
+      {was === null || was.words === "" ? null : <p><bdi>{was.words}</bdi></p>}
       <h2>{t("g.changed.ask")}</h2>
       <div className="col gp-gap">
         <Btn wide icon="check" onClick={onKeep}>{t("g.changed.yes")}</Btn>
@@ -457,7 +458,7 @@ function Ended({ port, own }: { port: PublicPort; own: Own }) {
     main = (
       <>
         {when === null ? null : <p>{rich(state === "cancelled_by_us" ? "g.end.byUs" : "g.end.byYou", { a: <span className="d">{f.when(when)}</span> })}</p>}
-        {str(b.row["cancelled_text"]) === null ? null : <p dir="auto">{str(b.row["cancelled_text"])}</p>}
+        {str(b.row["cancelled_text"]) === null ? null : <p><bdi>{str(b.row["cancelled_text"])}</bdi></p>}
         {stuck ? <Say tone="warn" icon="landmark" title={t("g.end.stuck")}>{t("g.end.stuckSub")}</Say>
           : sent > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.onWay", { m: <span className="d">{f.money(sent)}</span> })}>{t("g.end.onWaySub")}</Say>
           : back > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.comes", { m: <span className="d">{f.money(back)}</span> })}>{t("g.end.comesSub")}</Say> : null}

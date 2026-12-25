@@ -115,7 +115,7 @@ export default function MyTours({ port }: ScreenProps) {
         <button type="button" className={classes("bare g-tour", marked.has(id) && "changed")} onClick={() => goStaff("guestlist", id)}>
           <span className="g-when">{was === undefined ? null : <s><Time>{f.time(was)}</Time></s>}<Time>{f.time(String(d["starts_at"]))}</Time></span>
           <span>
-            <b>{str(d["title"])}</b>
+            <b><bdi>{str(d["title"])}</bdi></b>
             <br />{people(d)}
             {place(d) === null ? null : <><br /><bdi>{place(d)}</bdi></>}
             {help(d) === undefined ? null : <><br /><b>{t("phone.help")}</b></>}
@@ -140,7 +140,7 @@ export default function MyTours({ port }: ScreenProps) {
       {asked.map((d) => (
         <section key={String(d["id"])} className="g-ask" aria-label={t(help(d) === undefined ? "phone.askTitle" : "phone.askHelp")}>
           <h2>{t(help(d) === undefined ? "phone.askTitle" : "phone.askHelp")}</h2>
-          <p><b><Day>{f.slot(String(d["starts_at"]), String(d["ends_at"]))}</Day></b><br />{str(d["title"])}<Comma />{speaks(d)}{place(d) === null ? null : <><br /><bdi>{place(d)}</bdi></>}</p>
+          <p><b><Day>{f.slot(String(d["starts_at"]), String(d["ends_at"]))}</Day></b><br /><bdi>{str(d["title"])}</bdi><Comma />{speaks(d)}{place(d) === null ? null : <><br /><bdi>{place(d)}</bdi></>}</p>
           <div className="g-yn"><Big disabled={saving.busy || off} onPress={() => answer(d, true)}>{t("common.yes")}</Big><Big disabled={saving.busy || off} onPress={() => answer(d, false)}>{t("common.no")}</Big></div>
         </section>
       ))}
@@ -150,7 +150,7 @@ export default function MyTours({ port }: ScreenProps) {
       ) : (
         <section className="sky g-next">
           <p className="g-on">{called ? <StateChip of="departures" state="called_off" /> : null} {onDay(f.dayOf(String(next["starts_at"])))}</p>
-          <h1>{str(next["title"])}</h1>
+          <h1><bdi>{str(next["title"])}</bdi></h1>
           <Line from={String(next["starts_at"])} to={String(next["ends_at"])} off={called} where={place(next) === null ? undefined : <bdi>{place(next)}</bdi>} />
           {called ? (
             <div className="g-off">{str(next["off_text"]) === null ? null : <p><b><bdi>{str(next["off_text"])}</bdi></b></p>}<p>{t("phone.offSub")}</p></div>

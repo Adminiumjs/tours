@@ -137,8 +137,8 @@ function Row({ tour, d, today }: { tour: Tour; d: Departure | undefined; today: 
       <Go href={guestHref("tour", tour.slug)} onGo={() => goCustomer("tour", tour.slug)} className="gp-row">
         <Picture src={tour.photo} kind={tour.kind} />
         <span className="gp-what">
-          <b className="gp-name">{tour.name}</b>
-          <span>{tour.short}</span>
+          <b className="gp-name"><bdi>{tour.name}</bdi></b>
+          <span><bdi>{tour.short}</bdi></span>
           <span className="gp-inline gp-strong2">{facts}</span>
           <span className="gp-inline row wrap">{when}</span>
         </span>

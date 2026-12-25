@@ -63,6 +63,9 @@ export function weekdayText(locale: string, day: string, width: "short" | "long"
   return formatter(latin(locale), { weekday: width, timeZone: "UTC" }).format(d);
 }
 
+/** Over a column a few digits wide: "Thu", and in Arabic, where even the short name is the whole word, its one letter. */
+export const weekdayMark = (locale: string, day: string): string => (arabic(locale) ? formatter(latin(locale), { weekday: "narrow", timeZone: "UTC" }).format(atNoon(day)) : weekdayText(locale, day));
+
 /** "15 Oct": what stands beside a weekday that is set apart. */
 export function dayMonthText(locale: string, day: string): string {
   const d = atNoon(day);
@@ -108,10 +111,15 @@ export function moneyText(locale: string, currency: string, amount: number): str
 export const numberText = (locale: string, n: number): string => new Intl.NumberFormat(latin(locale), { maximumFractionDigits: 3 }).format(n);
 
 /** What a language puts between things that stand in one line. No screen joins with a comma or a full stop of its own. */
+/** A name in Latin letters within an Arabic line, set apart: else a number behind it is read as part of the name. */
+export const ownText = (locale: string, text: string): string => (arabic(locale) && /\p{Script=Latin}/u.test(text) && !/[\p{Script=Arabic}\u2066-\u2069]/u.test(text) ? `\u2068${text}\u2069` : text);
+
 export interface Marks {
   /** Between two things said in one breath, "Card, 9 Mar", and before what a word tells, "Yes: chain". */
   comma: string;
   colon: string;
+  /** A company's own words within a line of text: they keep their own direction, whatever runs beside them. */
+  own: (text: string) => string;
   /** Between a day and its hour. */
   dayAndHour: string;
   /** "Harbour walk, Thu 15 Oct": those that are there, one behind the other. */
@@ -139,9 +147,10 @@ export function marksFor(locale: string): Marks {
   return {
     comma,
     colon,
+    own: (text) => ownText(locale, text),
     dayAndHour: wide ? " " : comma,
-    said: (...parts) => parts.filter(there).join(comma),
-    told: (what, rest) => what + colon + rest,
+    said: (...parts) => parts.filter(there).map((p) => ownText(locale, p)).join(comma),
+    told: (what, rest) => ownText(locale, what) + colon + ownText(locale, rest),
     inside: (what) => (wide ? `（${what}）` : ` (${what})`),
     stop: (sentence) => (/[.!?…。！？؟]$/.test(sentence) ? sentence : sentence + (wide ? "。" : ".")),
     gap,

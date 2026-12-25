@@ -149,7 +149,7 @@ export default function Scan({ port, rest }: ScreenProps) {
   const head = (
     <header className="sky g-scan-head">
       <BackArrow label={t("phone.toList")} onPress={toList} />
-      <div className="grow"><h1>{tour === undefined ? t("nav.scan") : str(tour["title"])}</h1>{tour === undefined ? null : <Time>{f.time(String(tour["starts_at"]))}</Time>}</div>
+      <div className="grow"><h1>{tour === undefined ? t("nav.scan") : <bdi>{str(tour["title"])}</bdi>}</h1>{tour === undefined ? null : <Time>{f.time(String(tour["starts_at"]))}</Time>}</div>
       {tour === undefined ? null : <p className="g-count" role="status"><bdi><span className="t">{there}</span> <span className="t small">{t("phone.of", { n: people })}</span></bdi></p>}
     </header>
   );

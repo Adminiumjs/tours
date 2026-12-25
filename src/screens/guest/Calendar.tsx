@@ -9,7 +9,7 @@ import { Time } from "../../components/tour.tsx";
 import { Btn, classes, Icon, IconBtn } from "../../components/ui.tsx";
 import { byDay, readDepartures, wordOf, type DayWord, type Departure } from "../../data/public/tours.ts";
 import type { PublicPort } from "../../data/public/port.ts";
-import { addDays, weekdayText } from "../../i18n/format.ts";
+import { addDays, weekdayMark } from "../../i18n/format.ts";
 import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { useAsync } from "../../state/useAsync.ts";
@@ -147,7 +147,7 @@ export function Calendar({ port, tours, title, day, onDay, times, party = 1, own
         </ul>
       ) : (
         <div ref={cells} role="group" aria-label={t("days.pick")} aria-busy={ready === null} onKeyDown={keys}>
-          <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d}>{weekdayText(locale, d)}</span>)}</div>
+          <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d}>{weekdayMark(locale, d)}</span>)}</div>
           {ready === null ? (
             <Waiting />
           ) : (

@@ -26,7 +26,7 @@ export default function MeetingPoints({ port }: ScreenProps) {
   const may = port.me().can("meeting_points", "create");
   if (open !== null) return <Point key={open === "new" ? "new" : String(open["id"])} port={port} point={open === "new" ? null : open} onClose={() => setOpen(null)} />;
   return (
-    <Page title={t("nav.points")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newPoint")}</Btn> : undefined}>
+    <Page title={t("nav.points")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newPoint")}</Btn> : undefined} className="o-list">
       {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : read.value.points.length === 0 ? <Empty act={may ? <Btn onClick={() => setOpen("new")}>{t("set.firstPoint")}</Btn> : undefined}>{t("set.noPoints")}</Empty> : (
         <Rows rows={read.value.points.map((p) => {
           const at = read.value.programs.filter((x) => idOf(x["meeting_point_id"]) === String(p["id"])).length;

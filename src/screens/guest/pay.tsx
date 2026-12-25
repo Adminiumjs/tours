@@ -44,7 +44,7 @@ export function GoodToKnow({ port, cuts, now, minimum, decideAt, onSite, served 
   if (minimum !== null && decideAt !== null && Date.parse(decideAt) > now) rows.push({ title: t("know.few"), children: <>{rich(givesVouchers(port) ? "know.needs" : "know.needsPlain", { n: minimum, when: <b className="d">{f.when(decideAt)}</b> })}{more === "" ? null : ` ${more}`}</> });
   if (noWithdrawal(str(port.company()["country"]))) rows.push({ title: t("g.know.withdrawal"), children: t("g.know.noWithdrawal") });
   rows.push({ title: t("know.onTheDay"), children: onSite === "" ? t("know.nothingToPay") : onSite });
-  if (served !== "") rows.push({ title: t("g.know.served"), children: <b>{served}</b> });
+  if (served !== "") rows.push({ title: t("g.know.served"), children: <b><bdi>{served}</bdi></b> });
   return (
     <section className="gp-know">
       <h2>{t("know.title")}</h2>
