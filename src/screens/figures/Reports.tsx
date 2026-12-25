@@ -99,7 +99,7 @@ function Two({ title, heads, rows, note, wide = false }: { title: string; heads:
   );
 }
 function All({ port, read, company, first }: { port: StaffPort; read: Read; company: string | null; first: string | null }) {
-  const { t, locale } = useI18n();
+  const { t, locale, run } = useI18n();
   const f = useFormat();
   const coins = useCoins(port);
   const month = useMonthName();
@@ -118,7 +118,7 @@ function All({ port, read, company, first }: { port: StaffPort; read: Read; comp
   return (
     <>
       <div className="f-paper"><h1>{at.soFar ? t("fig.soFarTitle", { month: month(at.span.from) }) : monthText(locale, at.span.from)}</h1><p>{company}<br />{t("fig.printed", { d: f.dayYear(todayOf(port)) })}</p></div>
-      <p className="f-17 f-screen">{opening}{first !== null && first > at.before.from ? ` ${t("fig.firstTour", { d: f.dayYear(first) })}` : null}</p>
+      <p className="f-17 f-screen">{run(opening, first !== null && first > at.before.from && t("fig.firstTour", { d: f.dayYear(first) }))}</p>
       <div className="f-grid">
         <Two title={t("fig.tours")} heads={heads} rows={[row(t("fig.went"), (r) => r.went), ...CAUSES.map((c) => row(t(`fig.off.${c}`), (r) => r.off[c])), some(t("fig.nobody"), (r) => r.nobody)]} />
         <Two
@@ -208,7 +208,7 @@ function Programs({ read, port }: { read: Read; port: StaffPort }) {
   );
 }
 function Guides({ read, port }: { read: Read; port: StaffPort }) {
-  const { t } = useI18n();
+  const { t, run } = useI18n();
   const coins = useCoins(port);
   const rows = byGuide(read.now.list, read.guides);
   if (rows.length === 0) return null;
@@ -224,7 +224,7 @@ function Guides({ read, port }: { read: Read; port: StaffPort }) {
           </tbody>
         </table>
       </div>
-      <p className="mut sm">{t("fig.guidesNote")}{helpers > 0 ? ` ${t("fig.helpersApart", { m: coins.text(helpers) })}` : null}</p>
+      <p className="mut sm">{run(t("fig.guidesNote"), helpers > 0 && t("fig.helpersApart", { m: coins.text(helpers) }))}</p>
     </section>
   );
 }

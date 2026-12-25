@@ -74,6 +74,8 @@ export function dayMonthText(locale: string, day: string): string {
 }
 
 /** "October 2026", of any day in it. */
+/** "June": the month alone, where the year is plain. Chinese writes it with its number, as in "6月1日". */
+export const monthName = (locale: string, day: string): string => formatter(latin(locale), { month: locale.startsWith("zh") ? "short" : "long", timeZone: "UTC" }).format(atNoon(`${day.slice(0, 7)}-15`));
 export const monthText = (locale: string, day: string): string => formatter(latin(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(atNoon(day));
 
 /** How many decimals a currency has: two for the euro, none for the yen. */

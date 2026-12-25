@@ -919,6 +919,9 @@ body {
   .ln .tbl :is(th, td) {
     padding-inline: 6px;
   }
+  .ln .tbl .m {
+    font-size: 14px;
+  }
 }
 .ln .times {
   border-top: 3px solid var(--accent);

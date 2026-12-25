@@ -25,7 +25,7 @@ interface LineOf {
 type Asking = { kind: "bill"; part: Row } | { kind: "helpers" } | { kind: "cost" };
 
 export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: TourFigure; coins: Coins }) {
-  const { t, rich, list } = useI18n();
+  const { t, rich, list, run } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useAsync(() => readMore(port, x), [port, x, version]);
@@ -112,7 +112,7 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
         </div>
       </dl>
       {x.unknown === "costs" ? (
-        <Say tone="warn" icon="circle-help" act={maySetCosts ? <Btn onClick={() => setAsking({ kind: "cost" })}>{t("fig.enterCosts")}</Btn> : undefined}>{t("fig.noCosts")}{maySetCosts ? null : ` ${t("fig.officeEnters")}`}</Say>
+        <Say tone="warn" icon="circle-help" act={maySetCosts ? <Btn onClick={() => setAsking({ kind: "cost" })}>{t("fig.enterCosts")}</Btn> : undefined}>{run(t("fig.noCosts"), !maySetCosts && t("fig.officeEnters"))}</Say>
       ) : null}
       {notes.map((n, i) => <p key={i}>{n}</p>)}
       <p><Go href={hrefOf("departure", x.id)} onGo={() => goStaff("departure", x.id)}>{t("fig.openTour")}</Go></p>

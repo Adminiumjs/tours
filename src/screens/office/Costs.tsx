@@ -83,7 +83,7 @@ function PartForm({ port, page, part, suppliers, onClose, onAhead }: { port: Sta
 }
 
 function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
-  const { t } = useI18n();
+  const { t, run } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const company = useStaff((s) => s.company);
@@ -156,7 +156,7 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
             rows={counts.map((n) => { const x = line(n); return { key: String(n), cells: [<b>{n}</b>, <Amount>{f.money(x.sales)}</Amount>, <Amount>{f.money(-x.costs)}</Amount>, <b className={x.left < 0 ? "bad" : undefined}><Amount>{f.money(x.left)}</Amount></b>] }; })}
           />
         )}
-        <p className="mut sm o-kept">{least === null ? t("costs.noLeast", { n: online }) : t("costs.leastIs", { n: least, of: online })}{pay === null ? ` ${t("costs.beforePay")}` : ""}</p>
+        <p className="mut sm o-kept">{run(least === null ? t("costs.noLeast", { n: online }) : t("costs.leastIs", { n: least, of: online }), pay === null && t("costs.beforePay"))}</p>
       </Sect>
     </>
   );

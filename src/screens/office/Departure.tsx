@@ -158,7 +158,7 @@ function useHistory(page: TourPage, now: number): Event[] {
 
 /** What has to be known before anything else is read. */
 function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead: () => void }) {
-  const { t, list } = useI18n();
+  const { t, list, dayAndHour } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [numbers, setNumbers] = useState(false);
@@ -171,7 +171,7 @@ function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead
     const by = str(tour["decide_at"]);
     const left = tour["profit"] !== undefined ? num(tour["profit"]) ?? 0 : tour["sales"] === undefined ? null : (num(tour["sales"]) ?? 0) - (num(tour["commissions"]) ?? 0) - (num(tour["parts_cost"]) ?? 0);
     said.push(
-      <Say key="few" tone="warn" icon="hourglass" title={t("dep.decide", { n: num(tour["booked"]) ?? 0, of: num(tour["minimum"]) ?? 0, when: by === null ? "" : f.dayOf(by) === f.dayOf(new Date(port.now()).toISOString()) ? f.said(f.time(by), t("common.today")) : f.when(by) })} act={!may ? undefined : <span className="row wrap"><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); changed(); })}>{t("today.goesAhead")}</Btn><Btn onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></span>}>
+      <Say key="few" tone="warn" icon="hourglass" title={t("dep.decide", { n: num(tour["booked"]) ?? 0, of: num(tour["minimum"]) ?? 0, when: by === null ? "" : f.dayOf(by) === f.dayOf(new Date(port.now()).toISOString()) ? t("common.today") + dayAndHour + f.time(by) : f.when(by) })} act={!may ? undefined : <span className="row wrap"><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); changed(); })}>{t("today.goesAhead")}</Btn><Btn onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></span>}>
         {left === null ? null : <Run>{t(tour["profit"] !== undefined ? "today.ifAhead" : "today.ifAheadBefore")}<Amount>{f.money(left)}</Amount></Run>}
       </Say>,
     );

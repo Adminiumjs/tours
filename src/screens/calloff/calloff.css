@@ -53,6 +53,7 @@
 .ln .c-mail .btnish { display: inline-block; padding: 10px 16px; border-radius: var(--radius-control); background: var(--accent); color: var(--accent-fg); font-weight: 700; }
 .ln .c-mail p { white-space: pre-line; overflow-wrap: anywhere; }
 .ln .c-fields > :first-child { grid-column: 1 / -1; }
+@media (max-width: 379px) { .ln .c-fields > :last-child { grid-column: 1 / -1; } }
 @media (min-width: 1200px) { .ln .c-pair.c-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ln .c-fields > :first-child { grid-column: auto; } }
 .ln .c-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .ln .c-entry { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; min-height: 64px; padding: 10px 0; }

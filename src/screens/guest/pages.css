@@ -114,9 +114,15 @@
   margin-top: 1px;
   color: var(--accent);
 }
+/* As wide as the longest label asks for, on one line in every language. */
+.ln .gp-facts {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+}
 .ln .gp-facts > div {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   gap: 12px;
   padding: 10px 0;
 }
@@ -684,7 +690,7 @@
   .ln :is(.gp-meet, .gp-meetbox) .gp-pic {
     height: 190px;
   }
-  .ln .gp-trip .gp-facts > div {
+  .ln .gp-trip .gp-facts {
     grid-template-columns: 210px 1fr;
   }
 }

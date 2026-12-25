@@ -1,7 +1,7 @@
 {
   "fig.month": "月份",
-  "fig.oneDay": "{month} {a} 日",
-  "fig.span": "{month} {a} 日至 {b} 日",
+  "fig.oneDay": "{month}{a}日",
+  "fig.span": "{month}{a}日至{b}日",
   "fig.realTours": "實際，{n} 場",
   "fig.plannedTours": "預計，{n} 場",
   "fig.order": "清單排序",

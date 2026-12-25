@@ -158,7 +158,7 @@ function Steps(props: StepProps) {
         foot={
           <>
             <div className="grow">
-              <b className="gp-total" aria-busy={!cost.fresh || undefined}>{seats === 0 || total === null ? "–" : f.money(total)}</b>
+              <b className="gp-total" aria-busy={(seats > 0 && !cost.fresh) || undefined}>{seats === 0 || total === null ? "–" : f.money(total)}</b>
               <br /><span className="sm">{t("g.party.places", { n: seats })}</span>
             </div>
             <Btn kind="main" disabled={!ready} onClick={() => go("who")}>{t("g.party.go")}</Btn>
