@@ -45,7 +45,7 @@
 .ln .set-way b { font-size: 18px; }
 .ln .set-way > span { font-weight: 400; }
 .ln .set-way > span:has(b) { display: flex; flex-direction: column; align-items: center; }
-.ln .set-way svg { display: inline-block; margin-inline-start: 6px; vertical-align: -2px; }
+.ln .set-out { display: inline-flex; align-items: center; gap: 6px; }
 .ln .set-h { min-height: 40px; padding-bottom: 5px; }
 .ln .set-rows > li + li { border-top: 1px solid var(--border-strong); }
 .ln .set-pale { opacity: .75; }
@@ -78,7 +78,7 @@
 .ln .set-menu a[aria-current] b { color: var(--accent); }
 [dir="rtl"] .ln .set-menu a[aria-current], .ln[dir="rtl"] .set-menu a[aria-current] { box-shadow: inset -4px 0 0 var(--accent); }
 .ln .set-body { gap: 20px; max-width: 760px; }
-.ln .set-body h3 { font-size: 19px; }
+.ln .set-sub { font-size: 19px; }
 .ln .set-ticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
 .ln .set-save {
   position: sticky;

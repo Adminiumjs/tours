@@ -355,7 +355,7 @@
   "setup.beingMade": "Its days are being made. That takes a minute or two.",
   "setup.pageShut": "But the page for guests is not open yet.",
   "setup.openPage": "Open the guest's page",
-  "setup.page.off": "The page for guests is switched off in Adminium.",
+  "setup.page.off": "The page for guests is switched off. In Adminium, under Server settings, switch \"Public API\" on.",
   "setup.page.unserved": "This Adminium was started without pages for guests. Whoever looks after the server can switch them on.",
   "setup.page.closed": "Adminium has closed the page for guests.",
   "setup.page.unknown": "We could not find out whether the page for guests is open.",
@@ -573,5 +573,7 @@
   "set.frameList": "A frame only shows on websites that are listed in Adminium:",
   "set.frameWhere": "Your websites",
   "set.noAddressHere": "We do not know the address of the page for guests from here.",
-  "set.onlyHere": "This address only works on this computer. Copy again once Adminium runs under your own address."
+  "set.onlyHere": "This address only works on this computer. Copy again once Adminium runs under your own address.",
+  "fig.noneRan": "No tour has run yet.",
+  "fig.firstAhead": "The first one is on {d}. The day after, its figures stand here."
 }

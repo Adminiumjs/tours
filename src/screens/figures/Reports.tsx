@@ -45,23 +45,24 @@ export default function Reports({ port }: ScreenProps) {
     <Page
       title={t("nav.reports")}
       className="f-page f-report"
-      actions={<span className="f-acts"><MonthPick port={port} value={month} onPick={pick} /><Btn className="pill" icon="download" onClick={() => setFile(true)}>{t("fig.export")}</Btn><Btn className="pill" icon="receipt-text" disabled={!enough} onClick={() => window.print()}>{t("fig.print")}</Btn></span>}
+      actions={<span className="f-acts"><MonthPick port={port} value={month} onPick={pick} /><Btn className="pill" icon="download" onClick={() => setFile(true)}>{t("fig.export")}</Btn><Btn className="pill" icon="printer" disabled={!enough} onClick={() => window.print()}>{t("fig.print")}</Btn></span>}
     >
       {file ? <Export port={port} month={month} onClose={() => setFile(false)} /> : null}
       {at === null ? <Early title={t("fig.firstDay")} sub={t("fig.firstDaySub")} act={<Btn onClick={() => pick(monthBefore(month))}>{monthText(locale, `${monthBefore(month)}-01`)}</Btn>} />
         : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} />
         : got?.read == null ? <Busy at={at} />
-        : got.read.now.tours === 0 ? <None month={month} first={got.first} />
+        : got.read.now.tours === 0 ? <None month={month} first={got.first} now={now} />
         : !enough ? <Early title={t("fig.early", { n: got.read.now.tours })} sub={t("fig.earlySub", { n: ENOUGH })} act={<Btn onClick={() => goStaff("profit")}>{t("fig.seeProfit")}</Btn>} />
         : <All port={port} read={got.read} company={got.company} first={got.first} />}
     </Page>
   );
 }
 const Early = ({ title, sub, act }: { title: string; sub: ReactNode; act?: ReactNode }) => <div className="f-none"><h2>{title}</h2><p>{sub}</p>{act}</div>;
-function None({ month, first }: { month: string; first: string | null }) {
+function None({ month, first, now }: { month: string; first: string | null; now: string }) {
   const { t } = useI18n();
   const f = useFormat();
   const name = useMonthName();
+  if (first !== null && first >= now) return <Early title={t("fig.noneRan")} sub={t("fig.firstAhead", { d: f.dayYear(first) })} />;
   return <Early title={t("fig.noToursIn", { month: name(month) })} sub={first === null ? t("fig.noTourYet") : t("fig.firstTour", { d: f.dayYear(first) })} />;
 }
 function useOpening(at: Compared): string {
@@ -190,7 +191,7 @@ function Programs({ read, port }: { read: Read; port: StaffPort }) {
   if (rows.length === 0) return null;
   const each = (sum: number, n: number) => (n === 0 ? "–" : <Amount>{coins.text(Math.round((sum / n) * 10 ** coins.digits) / 10 ** coins.digits)}</Amount>);
   return (
-    <section className="f-full">
+    <section className="f-full f-by">
       <h2 className="f-h">{t("fig.byTour")}</h2>
       <div className="tbl-in" tabIndex={0} role="group" aria-label={t("fig.byTour")}>
         <table className="tbl">

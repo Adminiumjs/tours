@@ -103,7 +103,7 @@ function Ready({ port, f }: { port: StaffPort; f: First }) {
         {on && f.page.url !== null ? <a className="btn p big" href={f.page.url} target="_blank" rel="noopener"><Icon name="external-link" size={22} /><span>{t("setup.openPage")}</span></a> : null}
       </section>
       <div className="col set-lacks">
-        {on ? null : <Say tone="warn" icon="globe" act={f.page.state === "off" || f.page.state === "closed" ? <Out href={f.page.state === "off" ? "/studio/public-api" : "/studio/apps/tours"}>{t("setup.toAdminium")}</Out> : undefined}>{t(`setup.page.${f.page.state === "on" ? "unknown" : f.page.state}`)}</Say>}
+        {on ? null : <Say tone="warn" icon="globe" act={f.page.state === "off" || f.page.state === "closed" ? <Out href={f.page.state === "off" ? "/studio/settings" : "/studio/apps/tours"}>{t("setup.toAdminium")}</Out> : undefined}>{t(`setup.page.${f.page.state === "on" ? "unknown" : f.page.state}`)}</Say>}
         {f.mails === false ? <Say tone="warn" icon="mail-x" act={<Out href="/studio/settings">{t("setup.toAdminium")}</Out>}>{t("setup.noMail")}</Say> : null}
         {f.paying.online ? null : <Say tone="info" icon="info">{t("setup.noOnline")}</Say>}
       </div>
@@ -295,7 +295,7 @@ function Pay({ port, f, selling, onSaved, onAgain }: { port: StaffPort; f: First
   const { online, on, services, maySwitch } = f.paying;
   const connected = services !== null && services.length > 0;
   const sell = () => void saving.run(async () => { await putOnSale(port, String(f.program!["id"])); }).then((ok) => ok && onSaved());
-  const card = (name: string, sub: string) => <a key={name} className="btn set-way" href="/studio/payments" target="_blank" rel="noopener"><b>{name}</b><span>{sub}<Icon name="external-link" size={16} /></span></a>;
+  const card = (name: string, sub: string) => <a key={name} className="btn set-way" href="/studio/payments" target="_blank" rel="noopener"><b>{name}</b><span className="set-out">{sub}<Icon name="external-link" size={16} /></span></a>;
   return (
     <div className="col">
       <p>{t("setup.payOwn")}</p>

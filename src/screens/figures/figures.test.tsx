@@ -230,4 +230,8 @@ describe("the pages", () => {
       expect(textOf(main(page))).toMatch(/No tours in/);
     }
   });
+  it("does not say that a tour ahead has started already", async () => {
+    const { page } = await openStaff("reports", { prepare: (w) => { const all = w.rows.get("departures")!; const next = all.filter((d) => String(d["starts_at"]) > "2027-06-20").slice(0, 1); all.length = 0; all.push(...next); } });
+    expect(textOf(main(page))).toContain("No tour has run yet.");
+  });
 });

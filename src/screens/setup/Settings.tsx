@@ -72,6 +72,8 @@ function Form({ port, part, row, money }: FormProps) {
   const { t, locale } = useI18n();
   const coins = useCoins(port);
   const saving = useSaving();
+  // On a phone the part is the page, and its name the first heading.
+  const Sub = useMedia("(max-width: 899px)") ? "h2" : "h3";
   /** Only what was changed: somebody else may be at another part of the same row. */
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [logo, setLogo] = useState<Picture>({ kept: row["logo"] ?? null, files: [] });
@@ -146,7 +148,7 @@ function Form({ port, part, row, money }: FormProps) {
       return (
         <>
           {money.mayChange ? <SelectField label={t("setup.currency")} hint={t("set.currencyHint")} value={currency} options={[...(currency === "" ? [{ value: "", label: t("setup.pick") }] : []), ...codes.map((c) => ({ value: c, label: `${c}, ${names.of(c) ?? c}` }))]} onChange={(e) => setCurrency(e.target.value)} /> : <p><b>{t("setup.currency")}</b><br />{port.currency()}, {names.of(port.currency())}. <span className="mut">{t("set.currencyAdmin")}</span></p>}
-          <div><h3>{t("set.transfer")}</h3><p className="mut">{t("set.transferSub")}</p></div>
+          <div><Sub className="set-sub">{t("set.transfer")}</Sub><p className="mut">{t("set.transferSub")}</p></div>
           <div className="set-pair">{field("transfer_holder", { max: 120 })}{field("transfer_iban", { max: 40, mono: true })}{field("transfer_bic", { max: 16, mono: true })}{field("transfer_days", { numeric: true })}</div>
           <TextField label={t("set.f.refund_limit", { sign: coins.sign })} hint={t("set.h.refund_limit")} error={err("refund_limit")} mono inputMode="decimal" autoComplete="off" value={"refund_limit" in draft ? String(draft["refund_limit"]) : num(row["refund_limit"]) === null ? "" : coins.typed(num(row["refund_limit"])!)} onChange={(e) => set({ refund_limit: e.target.value })} />
           {tick("vouchers_on")}
@@ -159,8 +161,8 @@ function Form({ port, part, row, money }: FormProps) {
     messages: () => (
       <>
         <p className="mut">{t("set.mailsSub")}</p>
-        {(["guests", "others"] as const).map((g) => <fieldset key={g}><legend><h3>{t(`set.mails.${g}`)}</h3></legend><div className="set-ticks">{MAILS[g].map((m) => <div key={m}>{tick(`${m}_on`, false)}</div>)}</div></fieldset>)}
-        <fieldset><legend><h3>{t("set.mails.texts")}</h3></legend>{tick("texts_on")}</fieldset>
+        {(["guests", "others"] as const).map((g) => <fieldset key={g}><legend><Sub className="set-sub">{t(`set.mails.${g}`)}</Sub></legend><div className="set-ticks">{MAILS[g].map((m) => <div key={m}>{tick(`${m}_on`, false)}</div>)}</div></fieldset>)}
+        <fieldset><legend><Sub className="set-sub">{t("set.mails.texts")}</Sub></legend>{tick("texts_on")}</fieldset>
         <Say tone="info" icon="info">{t("set.mailsAlways")}</Say>
       </>
     ),
