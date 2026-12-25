@@ -194,7 +194,7 @@
   "chg.halfSub": "{n} 组记得的还是原来的时间或地点。",
   "chg.quicker": "别人刚改过这一场。请再看一遍，然后决定。",
   "chg.guideOut": "{who}在 {time} 带“{tour}”。",
-  "chg.boatOut": "这辆车船在 {time} 用于“{tour}”。",
+  "chg.boatOut": "所选车船在 {time} 用于“{tour}”。",
   "chg.clashSub": "请先更换导游或车船，或选别的时间。",
   "wait.sub": "有名额时想来的客人，先登记的排在前面。",
   "wait.none": "没有人候补。",
