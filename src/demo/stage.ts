@@ -189,7 +189,9 @@ async function forget(): Promise<void> {
   const { pick, made } = await import("../screens/guest/trip.ts");
   pick(null);
   made(null);
-  const [{ desk, EMPTY }, { newSale }] = await Promise.all([import("../screens/desk/sell.ts"), import("../staff/ports/money.ts")]);
+  // One after the other: the second needs the first while it is read.
+  const { newSale } = await import("../staff/ports/money.ts");
+  const { desk, EMPTY } = await import("../screens/desk/sell.ts");
   desk.set({ typed: EMPTY, sale: newSale(), done: null });
 }
 /** The day the page was asked to play; none for today. */
