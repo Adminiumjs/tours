@@ -337,8 +337,13 @@ const OPEN = ["to_choose", "voucher_wanted", "voucher", ...PAYING];
  * What the company still has to give back. Counted from the refunds themselves: one that failed later has given nobody
  * anything, whatever the booking adds up.
  */
-export const owedOf = (booking: Row, refunds: readonly Row[]): number =>
-  OPEN.includes(String(booking["state"])) ? 0 : Math.max(0, Math.round(((num(booking["paid"]) ?? 0) - sumOf(refunds.filter(went)) - (num(booking["kept_total"]) ?? 0)) * 100) / 100);
+export function owedOf(booking: Row, refunds: readonly Row[], digits = 2): number {
+  if (OPEN.includes(String(booking["state"]))) return 0;
+  const cents = Math.round(((num(booking["paid"]) ?? 0) - sumOf(refunds.filter(went)) - (num(booking["kept_total"]) ?? 0)) * 100);
+  // Half of ¥4,901: nobody can send half a yen, so the guest gets the whole one.
+  const least = 10 ** (2 - Math.min(2, digits));
+  return Math.max(0, Math.ceil(cents / least) * least) / 100;
+}
 export interface Owed {
   booking: Row;
   refunds: Row[];
@@ -358,7 +363,7 @@ export async function readOwed(port: StaffPort): Promise<{ owed: Owed[]; onWay: 
   const of = [among("booking_id", idsOf(bookings))];
   const [refunds, payments] = await Promise.all([port.rows("refunds", { where: of }), port.rows("payments", { where: of })]);
   const [back, came] = [groupBy(refunds, "booking_id"), groupBy(payments, "booking_id")];
-  const list = bookings.map((booking) => { const id = String(booking["id"]); return { booking, refunds: back.get(id) ?? [], payments: came.get(id) ?? [], owed: owedOf(booking, back.get(id) ?? []) }; });
+  const list = bookings.map((booking) => { const id = String(booking["id"]); return { booking, refunds: back.get(id) ?? [], payments: came.get(id) ?? [], owed: owedOf(booking, back.get(id) ?? [], digitsOf(port.currency())) }; });
   const since = (o: Owed) => at(o.booking["cancelled_at"] ?? o.booking["called_off_at"] ?? o.payments.at(-1)?.["paid_at"] ?? o.booking["created_at"]);
   return { owed: list.filter((o) => o.owed > 0).sort((a, b) => since(a) - since(b)), onWay };
 }
@@ -469,7 +474,7 @@ export async function readStatements(port: StaffPort, month: string, only: strin
         if (amount !== 0) lines.push({ booking: b, amount, correction: earlier.some((l) => idOf(l["booking_id"]) === b["id"] && l["id"] !== begun?.["id"]) });
       }
     lines.sort((a, b) => at(a.booking["starts_at"]) - at(b.booking["starts_at"]));
-    const since = !sent ? 0 : lines.reduce((sum, l) => sum + (num(l.booking["to_settle"]) ?? 0), 0);
+    const since = !sent ? 0 : lines.reduce((sum, l) => sum + rounded(port, num(l.booking["to_settle"]) ?? 0), 0);
     return { reseller, month, row, lines, total: rounded(port, lines.reduce((sum, l) => sum + l.amount, 0)), sent, since: rounded(port, since) };
   });
 }

@@ -49,6 +49,9 @@ describe("still owed", () => {
   it("counts from the rows: a refund that was not sent is owed as before", () => {
     const [paid, sent, failed]: Row[] = [{ id: 1, amount: "127.00", method: "online" }, { payment_id: 1, amount: "20.00", refund_state: "done" }, { payment_id: 1, amount: "43.50", refund_state: "not-sent" }];
     expect(owedOf({ state: "cancelled_part", paid: "127.00", total: "127.00", kept_total: "63.50" }, [sent!, failed!])).toBe(43.5);
+    // Half a yen cannot be sent: rounded up, for the guest.
+    expect(owedOf({ state: "cancelled_part", paid: "4901", kept_total: "2450.50" }, [], 0)).toBe(2451);
+    expect(owedOf({ state: "cancelled_part", paid: "4901", kept_total: "2450.50" }, [{ amount: "2451", refund_state: null }], 0)).toBe(0);
     expect(leftOf(paid!, [sent!, failed!])).toBe(107);
   });
   it("goes back to where it came from: online first, a voucher last", () => {

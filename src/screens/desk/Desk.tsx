@@ -75,7 +75,9 @@ export default function Desk({ port, rest }: ScreenProps) {
   }, [word]);
 
   const now = port.now();
-  const day = typed.day ?? data?.from ?? from;
+  // Nobody has picked a day yet: the first one with a tour to sell.
+  const soonest = data?.tours.find((x) => saleTime(x, now) !== "late");
+  const day = typed.day ?? (soonest === undefined ? (data?.from ?? from) : f.dayOf(String(soonest["starts_at"])));
   const tours = useMemo(() => (data?.tours ?? []).filter((x) => f.dayOf(String(x["starts_at"])) === day), [data, day, f]);
   const tour = tours.find((x) => x["id"] === typed.tour) ?? null;
   const program = tour === null ? null : (data?.programs.find((p) => p["id"] === tour["program_id"]) ?? null);

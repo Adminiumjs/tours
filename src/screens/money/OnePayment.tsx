@@ -11,7 +11,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { drawInvoice, owedOf, PAYING } from "../../staff/ports/money.ts";
+import { digitsOf, drawInvoice, owedOf, PAYING } from "../../staff/ports/money.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { MoneyHere } from "../desk/Requests.tsx";
@@ -30,7 +30,7 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
   const read = useKept(useAsync(async () => {
     const of = [{ column: "booking_id", op: "eq" as const, value: id }];
     const [booking, payments, refunds] = await Promise.all([port.row("bookings", id), port.rows("payments", { where: of, order: "id.asc" }), port.rows("refunds", { where: of, order: "id.asc" })]);
-    return booking === null ? null : { booking, payments, refunds, owed: owedOf(booking, refunds) };
+    return booking === null ? null : { booking, payments, refunds, owed: owedOf(booking, refunds, digitsOf(port.currency())) };
   }, [port, id, version]));
   const back = () => goStaff("payments");
   if (read.status === "error") return <Page title={t("nav.payments")} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;

@@ -2,6 +2,8 @@
  * The desk and the money on a real Adminium, through the calls the screens make and as the people who make them: a queue at
  * the desk, a private tour offered, money that comes twice, late or in parts, money that goes back, a month with a reseller.
  */
+import { readFileSync } from "node:fs";
+
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -11,7 +13,7 @@ import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import { callOff } from "../staff/ports/calloff.ts";
 import {
-  agreeStatement, awaited, codeFor, confirm, declineRequest, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
+  agreeStatement, awaited, codeFor, confirm, declineRequest, drawInvoice, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
   saveReseller, sellAtTill, sellForReseller, sendOffer, sendPayLink, sendStatement, settleStatement, takeBackOffer, voidPayment, writeRequest, type DeskParty, type OfferDraft, type Statement,
 } from "../staff/ports/money.ts";
 import { companyOn, DAY, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
@@ -19,11 +21,13 @@ import { ENGINES } from "../testing/contract-harness.ts";
 
 const OWN = refOf("own_booking");
 const sums = (row: Row | null, ...columns: string[]) => columns.map((c) => Number(row?.[c] ?? 0));
+/** Whether the app says how an invoice is filled from a booking: without that the add-on has nothing to draw from. */
+const DRAWN = (JSON.parse(readFileSync(process.env["CONTRACT_MANIFEST"] ?? new URL("../../manifest.json", import.meta.url), "utf8")) as { documents?: unknown[] }).documents !== undefined;
 const lost = () => new TypeError("fetch failed");
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
-    const co = companyOn(engine, "desk-money", { online: true });
+    const co = companyOn(engine, "desk-money", { online: true, addOns: ["invoices"] });
     // `trial`: somebody who tries paying out. What they sell is paid on the service that is only rehearsed, for no money.
     const ports = {} as Record<StaffKey | "trial", StaffPort>;
     const of = (id: unknown) => co.row("bookings", id);
@@ -351,6 +355,47 @@ for (const [engine, there] of ENGINES)
       expect((await co.row("reseller_statements", all.row!["id"]))["state"]).toBe("settled");
     });
 
+    it.skipIf(!DRAWN)("an invoice asked for afterwards: the address typed, the lines and the sum as they were sold", async () => {
+      const booking = await sellAtTill(ports.desk, family(await departure(88)), receipt(), newSale());
+      await ports.office.update("bookings", String(booking["id"]), { company: "Moor Ltd", address: "Quay Street 1", tax_id: "DE129273398" });
+      for (const who of ["office", "money", "owner"] as const) {
+        const paper = await drawInvoice(ports[who], String(booking["id"]), "en-US");
+        const page = await (await co.staff[who].caller.fetcher()(new URL(paper.contentUrl, co.base).href)).text();
+        for (const words of ["127.00", "Quay Street 1", "20.28"]) expect(page, who).toContain(words);
+      }
+    });
+    it("a currency without cents is typed, taken and given back in whole ones", async () => {
+      const connection = `/api/v1/connections/${co.connection()}`;
+      const settings = String(co.at.settings["id"]);
+      ok(await co.root.patch(connection, { currency: "JPY" }));
+      await co.set("settings", settings, { currency: "JPY" });
+      try {
+        for (const who of ["desk", "money"] as const) await opens(who);
+        expect(ports.money.currency()).toBe("JPY");
+        const yen = await co.make("program_prices", { program_id: fjord["id"], label: "Yen", price: "4901.00", seats: 1, is_adult: 1 });
+        const booking = await sellAtTill(ports.desk, family(await departure(12.4), { prices: [{ price: yen, qty: 1 }] }), receipt(), newSale());
+        expect(sums(await of(booking["id"]), "total", "paid", "due")).toEqual([4901, 4901, 0]);
+        await cancels(booking["id"], "cancelled_part");
+        const entry = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]))!;
+        // Half of an odd sum: the guest gets the half yen, and nothing stays open that nobody could pay.
+        expect(entry.owed).toBe(2451);
+        await giveBack(ports.money, String(booking["id"]), entry.owed, false, "Cancelled late", entry.refunds, new Set());
+        expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
+        const seller = await saveReseller(ports.money, null, { name: "Yen House", kind: "hotel", email: `yen.${engine}@day-guests.dev`, language: "en-US", collects: "them", percent: 15, code: codeFor(`Yen ${engine}`, []), active: true });
+        const sold = [await departure(102), await departure(103)].map((tour) => sellForReseller(ports.desk, family(tour, { email: null, prices: [{ price: yen, qty: 1 }], reseller: { code: String(seller["code"]) } }), newSale()));
+        await Promise.all(sold);
+        // 85 percent of ¥4,901 is ¥4,165.85: a whole sum on each line, and their sum below it.
+        const june = (await readStatements(ports.money, "2027-06-01", String(seller["id"])))[0]!;
+        expect([june.lines.map((l) => l.amount), june.total]).toEqual([[4166, 4166], 8332]);
+        await sendStatement(ports.money, june);
+        expect((await readStatements(ports.money, "2027-07-01", String(seller["id"])))[0]?.lines ?? []).toEqual([]);
+      } finally {
+        ok(await co.root.patch(connection, { currency: "EUR" }));
+        await co.set("settings", settings, { currency: "EUR" });
+        for (const who of ["desk", "money"] as const) await opens(who);
+      }
+    });
+
     // ── who may see money ──
     it("whoever may not see money sees none, and whoever may not move it is refused", async () => {
       for (const table of ["payments", "refunds", "reseller_statements", "statement_lines"]) expect(refusalOf(await ports.guide.rows(table).catch((e: unknown) => e))?.status, table).toBeGreaterThanOrEqual(400);
@@ -389,6 +434,7 @@ for (const [engine, there] of ENGINES)
       const tour = await co.until(async () => { const d = await co.row("departures", past["id"]); return ["done", "called_off"].includes(String(d["state"])) ? d : undefined; }, "the tour to be over", 200_000, 1_000).catch(() => co.row("departures", past["id"]));
       const booking = await sellAtTill(ports.desk, family(tour, { email: null, name: "Came Late" }), receipt(), newSale());
       expect(booking["state"]).toBe("booked");
-      expect(await co.told("booked", { booking_id: booking["id"] })).toHaveLength(0);
+      // Nobody to write to: whatever Adminium queued for it has no address.
+      expect((await co.told("booked", { booking_id: booking["id"] })).filter((m) => m["email"] != null), JSON.stringify(await co.told("booked", { booking_id: booking["id"] }))).toEqual([]);
     });
   });
