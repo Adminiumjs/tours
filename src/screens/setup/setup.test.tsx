@@ -7,7 +7,7 @@ import type { World } from "../../data/world.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import { clean, control, dialog, field, has, openStaff, press, textOf, type } from "../../testing/render.tsx";
-import { doneIn, readFirst, SAMPLE_SLUGS, waysIn } from "./first.ts";
+import { doneIn, readFirst, removeSample, SAMPLE_SLUGS, waysIn } from "./first.ts";
 import { textsOf, textsToSave } from "./parts.tsx";
 import { spotOf } from "./spot.ts";
 
@@ -95,6 +95,21 @@ describe("the first steps", () => {
   });
 });
 
+describe("taking the sample away", () => {
+  it("looks on when Adminium takes longer than the page waits, and says so when nothing answers", async () => {
+    const answers = (told: (boolean | Error)[]) => ({
+      ...sampleStaff(sampleWorld(), SAMPLE_PEOPLE[0]!), source: "live" as const,
+      call: <T,>(method: string): Promise<T> => {
+        const next = method === "POST" ? new Error("No answer") : told.shift()!;
+        return next instanceof Error ? Promise.reject(next) : Promise.resolve({ loaded: next } as T);
+      },
+    });
+    const left = [true, true, false];
+    await removeSample(answers(left), 1);
+    expect(left).toEqual([]);
+    await expect(removeSample(answers([true, new Error("offline")]), 1)).rejects.toThrow("No answer");
+  });
+});
 describe("the settings", () => {
   it("save only what was changed, and nothing impossible", async () => {
     const { page, world } = await openStaff("settings", { rest: "times" });

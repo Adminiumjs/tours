@@ -7,7 +7,7 @@ import { readSample } from "../../staff/ports/paper.ts";
 import { pageDocument } from "../../staff/ports/online.ts";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
-import type { CustomerPage, Money, OwnText, StaffPort } from "../../staff/port.ts";
+import { refusalOf, type CustomerPage, type Money, type OwnText, type StaffPort } from "../../staff/port.ts";
 import { readSettings } from "../../staff/ports/figures.ts";
 import { hhmm, lackingIn, makeWeekly, saveUnderSlug, today, type Lacking } from "../../staff/ports/office.ts";
 
@@ -64,7 +64,21 @@ export async function switchPaying(port: StaffPort): Promise<void> {
   await port.call("POST", "/api/v1/payments/apps/switch", { connectionId, appKey: APP, enabled: true });
 }
 /** Takes the made-up rows out again; what somebody changed in them stays. */
-export const removeSample = (port: StaffPort): Promise<unknown> => port.call("POST", `/api/v1/apps/${APP}/sample-data/remove`, { keepChanged: true });
+/** A busy Adminium takes longer than a page waits for an answer: then the page looks until the sample is gone. */
+export async function removeSample(port: StaffPort, every = 2_000): Promise<void> {
+  try {
+    await port.call("POST", `/api/v1/apps/${APP}/sample-data/remove`, { keepChanged: true });
+  } catch (error) {
+    if (refusalOf(error) !== null) throw error;
+    for (let n = 0; n < 60; n += 1) {
+      await new Promise((r) => setTimeout(r, every));
+      const there = await readSample(port);
+      if (there === false) return;
+      if (there === null) break;
+    }
+    throw error;
+  }
+}
 
 export async function readFirst(port: StaffPort): Promise<First> {
   const [company, all, page, paying, money, mails, texts, sample] = await Promise.all([
