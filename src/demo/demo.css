@@ -124,20 +124,22 @@
   flex: 1 1 360px;
   min-width: 0;
 }
-.dm-strip p:not(.dm-text) {
+.dm-strip p {
   margin: 0;
+}
+.dm-strip p.dm-text {
+  margin-top: 8px;
 }
 .dm-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 8px 10px;
   font-size: 14px;
   color: var(--fg-muted);
 }
 .dm-text {
   display: flex;
-  margin: 5px 0 0;
   align-items: flex-start;
   gap: 8px;
   font-size: 17px;

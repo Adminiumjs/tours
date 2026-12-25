@@ -22,7 +22,8 @@ export function listen(page: Page): string[] {
 export const holdClock = (page: Page) => page.clock.setFixedTime(new Date("2027-06-11T07:40:00Z"));
 
 export async function drawn(page: Page): Promise<void> {
-  await expect(page.locator(".spin")).toHaveCount(0);
+  // A sum that is still being asked for is drawn faint.
+  await expect(page.locator('.spin, [aria-busy="true"]')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState("networkidle");
 }
