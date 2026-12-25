@@ -1,1 +1,23 @@
-{}
+{
+  "demo.note": "Vymyšlená firma v Kielu, která pořádá jednodenní výlety. Nic odsud se neposílá ani neukládá.",
+  "demo.persona.guest": "Host",
+  "demo.persona.guide": "Průvodce",
+  "demo.persona.office": "Kancelář",
+  "demo.persona.money": "Účtárna",
+  "demo.persona.guest.who": "Rezervuje si výlet na stránce firmy",
+  "demo.persona.guide.who": "Jule Harms výlet vede. Nevidí ceny ani adresy",
+  "demo.persona.office.who": "Ole Brandt výlety plánuje a rozhoduje",
+  "demo.persona.money.who": "Frauke Lorenzen má na starosti čísla",
+  "demo.screen.tours": "Výlety",
+  "demo.screen.mytours": "Moje výlety",
+  "demo.screen.today": "Dnes",
+  "demo.screen.decide": "K rozhodnutí",
+  "demo.screen.week": "Týden",
+  "demo.screen.profit": "Zisk",
+  "demo.book.title": "Rezervujte si plavbu fjordem",
+  "demo.tick.title": "Odškrtněte skupinu na telefonu průvodce",
+  "demo.few.title": "Šest z osmi: zrušit",
+  "demo.choose.title": "Vyberte si jiný den",
+  "demo.cheese.title": "Kolik zbylo z pátečního sýrového večera",
+  "demo.again": "Začít znovu"
+}

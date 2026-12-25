@@ -1,1 +1,23 @@
-{}
+{
+  "demo.note": "Eine erfundene Firma in Kiel, die Tagestouren führt. Nichts hier wird verschickt oder gespeichert.",
+  "demo.persona.guest": "Gast",
+  "demo.persona.guide": "Guide",
+  "demo.persona.office": "Büro",
+  "demo.persona.money": "Buchhaltung",
+  "demo.persona.guest.who": "Bucht eine Tour auf der Seite der Firma",
+  "demo.persona.guide.who": "Jule Harms führt. Sie sieht keine Preise und keine Adressen",
+  "demo.persona.office.who": "Ole Brandt plant die Touren und entscheidet",
+  "demo.persona.money.who": "Frauke Lorenzen führt die Zahlen",
+  "demo.screen.tours": "Die Touren",
+  "demo.screen.mytours": "Meine Touren",
+  "demo.screen.today": "Heute",
+  "demo.screen.decide": "Zu entscheiden",
+  "demo.screen.week": "Die Woche",
+  "demo.screen.profit": "Gewinn",
+  "demo.book.title": "Die Fördefahrt buchen",
+  "demo.tick.title": "Eine Gruppe auf dem Telefon des Guides abhaken",
+  "demo.few.title": "Sechs von acht: absagen",
+  "demo.choose.title": "Einen anderen Tag wählen",
+  "demo.cheese.title": "Was vom Käseabend am letzten Freitag übrig blieb",
+  "demo.again": "Von vorn beginnen"
+}

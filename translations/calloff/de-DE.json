@@ -1,1 +1,429 @@
-{}
+{
+  "off.title": "Touren absagen",
+  "off.titleOne": "Diese Tour absagen",
+  "off.which": "Welche",
+  "off.why": "Warum",
+  "off.what": "Was passiert",
+  "off.boats": "Nur Boote",
+  "off.none": "Niemand hat gebucht",
+  "off.noName": "Kein Name",
+  "off.parties": {
+    "one": "eine Gruppe",
+    "other": "{n} Gruppen"
+  },
+  "off.notTicked": {
+    "one": "Nicht angehakt: eine Tour",
+    "other": "Nicht angehakt: {n} Touren"
+  },
+  "off.isOff": "Abgesagt, {time}",
+  "off.isOffBy": "Abgesagt von {who}, {time}",
+  "off.noTours": "Heute und morgen gibt es keine Tour, die sich absagen lässt.",
+  "off.bothDays": "Heute und morgen",
+  "off.lookOnly": "Du kannst es ansehen, aber nicht absagen. Das macht nur das Büro.",
+  "off.cause.weather": "Wetter",
+  "off.cause.too_few": "Zu wenige",
+  "off.cause.guide": "Guide",
+  "off.cause.supplier": "Dienstleister",
+  "off.cause.other": "Anderes",
+  "off.say.weather": "Das Wetter ist für diese Tour zu schlecht. Es tut uns leid.",
+  "off.say.too_few": "Für diese Tour haben zu wenige Gäste gebucht. Es tut uns leid.",
+  "off.say.guide": "Unser Guide kann nicht kommen, und wir haben keinen Ersatz gefunden. Es tut uns leid.",
+  "off.say.supplier": "Etwas, das diese Tour braucht, fehlt, und wir können es nicht ersetzen. Es tut uns leid.",
+  "off.say.other": "Wir können diese Tour nicht durchführen. Es tut uns leid.",
+  "off.theyRead": "Was die Gäste lesen",
+  "off.textMissing": "Fehlt. Diese Gäste würden es so lesen: {language}.",
+  "off.textNone": "Hier muss etwas stehen.",
+  "off.pick": "Wähl einen Grund. Wir tragen den Satz ein, den deine Gäste lesen, und du kannst ihn ändern.",
+  "off.pickFirst": "Wähl zuerst einen Grund.",
+  "off.enough": {
+    "one": "Ein Gast hat gebucht: Die Mindestzahl ist erreicht. Wähl einen anderen Grund.",
+    "other": "{n} haben gebucht: Die Mindestzahl ist erreicht. Wähl einen anderen Grund."
+  },
+  "off.enoughOf": "{tour} hat {n} Gäste: Die Mindestzahl ist erreicht. „Zu wenige“ stimmt hier nicht.",
+  "off.nothingYet": "Noch nichts.",
+  "off.tickFirst": "Hak zuerst eine Tour an. Dann steht hier, wer Bescheid bekommt und wie viel zurückgehen könnte.",
+  "off.tooLate": "Diese Tour hat begonnen.",
+  "off.tooLateSub": "Absagen geht nicht mehr. Was ein Gast zurückbekommt, regelst du in seiner Buchung.",
+  "off.do": {
+    "one": "Diese Tour absagen",
+    "other": "{n} Touren absagen"
+  },
+  "off.paying": {
+    "one": "Ein Gast bezahlt in dieser Minute. Klappt es, wählt er auch.",
+    "other": "{n} Gäste bezahlen in dieser Minute. Klappt es, wählen sie auch."
+  },
+  "off.nobody": "Niemand hat gebucht. Niemand muss Bescheid bekommen.",
+  "off.nobodySeveral": "Niemand hat eine davon gebucht. Niemand muss Bescheid bekommen.",
+  "off.choose": {
+    "one": "Eine Gruppe wählt bis {until}: ein anderer Tag, ein Gutschein oder das Geld. Wir schreiben ihr innerhalb von zehn Minuten.",
+    "other": "{n} Gruppen wählen bis {until}: ein anderer Tag, ein Gutschein oder das Geld. Wir schreiben ihnen innerhalb von zehn Minuten."
+  },
+  "off.choosePlain": {
+    "one": "Eine Gruppe wählt bis {until}: ein anderer Tag oder das Geld. Wir schreiben ihr innerhalb von zehn Minuten.",
+    "other": "{n} Gruppen wählen bis {until}: ein anderer Tag oder das Geld. Wir schreiben ihnen innerhalb von zehn Minuten."
+  },
+  "off.sum": "{sum} könnten zurückgehen.",
+  "off.unreachable": {
+    "one": "Eine Gruppe hat keine E-Mail-Adresse: Bitte ruf sie an.",
+    "other": "{n} Gruppen haben keine E-Mail-Adresse: Bitte ruf sie an."
+  },
+  "off.unpaid": {
+    "one": "Eine Gruppe hat noch nicht bezahlt. Ihr Angebot endet, und sie bekommt Bescheid.",
+    "other": "{n} Gruppen haben noch nicht bezahlt. Ihre Angebote enden, und sie bekommen Bescheid."
+  },
+  "off.reseller": {
+    "one": "Eine Gruppe kommt von {who}. Dort liegen {sum}: Wir schreiben dorthin.",
+    "other": "{n} Gruppen kommen von {who}. Dort liegen {sum}: Wir schreiben dorthin."
+  },
+  "off.resellerCall": {
+    "one": "Eine Gruppe kommt von {who}. Dort liegen {sum}, und wir haben keine E-Mail-Adresse: Bitte ruf dort an.",
+    "other": "{n} Gruppen kommen von {who}. Dort liegen {sum}, und wir haben keine E-Mail-Adresse: Bitte ruf dort an."
+  },
+  "off.toldToo": "Jetzt auch benachrichtigt: {who}.",
+  "off.holds": {
+    "one": "Eine Gruppe von {who}, dort liegen {sum}.",
+    "other": "{n} Gruppen von {who}, dort liegen {sum}."
+  },
+  "off.suppliers": {
+    "one": "{who} bekommt jetzt Bescheid.",
+    "other": "{who} bekommen jetzt Bescheid."
+  },
+  "off.guides": {
+    "one": "{who} bekommt eine E-Mail.",
+    "other": "{who} bekommen eine E-Mail."
+  },
+  "off.callThem": "Keine E-Mail-Adresse, bitte anrufen: {who}.",
+  "off.waiting": {
+    "one": "Eine Gruppe steht auf der Warteliste. Sie bekommt nicht von selbst Bescheid.",
+    "other": "{n} Gruppen stehen auf der Warteliste. Sie bekommen nicht von selbst Bescheid."
+  },
+  "off.backUntil": "Du kannst sie wieder ansetzen, bis jemand gebucht hat.",
+  "res.one": "Abgesagt",
+  "res.theirs": "Jemand anderes war schneller",
+  "res.all": {
+    "one": "Sie ist abgesagt",
+    "other": "Alle {n} Touren sind abgesagt"
+  },
+  "res.shared": "{n} von dir abgesagt, {m} von jemand anderem",
+  "res.half": "{n} abgesagt, {m} nicht",
+  "res.working": "Wird abgesagt, {n} von {of}",
+  "res.tours": "Die Touren",
+  "res.notYou": "Nicht von dir: Jemand anderes hat um {time} abgesagt.",
+  "res.notYouBy": "Nicht von dir: {who} hat um {time} abgesagt.",
+  "res.byYou": "Von dir abgesagt, {time}.",
+  "res.offNobody": "Abgesagt, {time}. Niemand hatte gebucht.",
+  "res.now": "Diese ist jetzt dran.",
+  "res.next": "Als Nächstes.",
+  "res.notYet": "Noch nicht abgesagt.",
+  "res.broke": "Nicht abgesagt. Die Verbindung ist abgerissen.",
+  "res.refused": "Nicht abgesagt. Inzwischen ist etwas passiert, oder der Grund passt nicht.",
+  "res.isOn": "Sie ist wieder angesetzt.",
+  "res.chip.off": "Abgesagt",
+  "res.chip.theirs": "Abgesagt",
+  "res.chip.working": "Läuft",
+  "res.chip.waiting": "Wartet",
+  "res.chip.on": "Noch angesetzt",
+  "res.chip.refused": "Noch angesetzt",
+  "res.text": "Die Gäste lesen: {text}",
+  "res.stays": "Was erledigt ist, bleibt erledigt.",
+  "res.goOn": {
+    "one": "Mit der anderen weitermachen",
+    "other": "Mit den anderen {n} weitermachen"
+  },
+  "res.told": "Wer Bescheid weiß",
+  "res.nobody": "Niemand hatte gebucht, also bekommt kein Gast eine Nachricht.",
+  "res.beingTold": {
+    "one": "Eine Gruppe wird benachrichtigt",
+    "other": "{n} Gruppen werden benachrichtigt"
+  },
+  "res.mailed": {
+    "one": "{who} hat eine E-Mail",
+    "other": "{who} haben eine E-Mail"
+  },
+  "res.mailing": {
+    "one": "{who} wird benachrichtigt",
+    "other": "{who} werden benachrichtigt"
+  },
+  "res.missed": {
+    "one": "Eine Gruppe hat keine Nachricht bekommen.",
+    "other": "{n} Gruppen haben keine Nachricht bekommen."
+  },
+  "res.missedSub": "Bitte ruf dort an.",
+  "res.byReseller": "gebucht bei {who}; Bescheid kommt von dort",
+  "res.aSupplier": "Dienstleister",
+  "res.aGuide": "Guide",
+  "res.close": "Du kannst diese Seite schließen. Es läuft von selbst weiter.",
+  "res.toToday": "Zurück zu „Heute“",
+  "res.otherReason": "Anderen Grund wählen",
+  "ans.title": "Was sie gewählt haben",
+  "ans.asked": {
+    "one": "Eine Gruppe wird innerhalb von zehn Minuten gefragt",
+    "other": "{n} Gruppen werden innerhalb von zehn Minuten gefragt"
+  },
+  "ans.open": {
+    "one": "Eine Gruppe hat nicht geantwortet. Ohne Antwort bis {until} geht ihr Geld zurück.",
+    "other": "{n} Gruppen haben nicht geantwortet. Ohne Antwort bis {until} geht ihr Geld zurück."
+  },
+  "ans.moved": {
+    "one": "Eine Gruppe nahm einen anderen Tag",
+    "other": "{n} Gruppen nahmen einen anderen Tag"
+  },
+  "ans.voucher": {
+    "one": "Eine Gruppe nahm einen Gutschein",
+    "other": "{n} Gruppen nahmen einen Gutschein"
+  },
+  "ans.money": {
+    "one": "Eine Gruppe wollte ihr Geld zurück",
+    "other": "{n} Gruppen wollten ihr Geld zurück"
+  },
+  "ans.remind": "Link noch einmal senden",
+  "ans.reminded": {
+    "one": "Ein Link ist unterwegs.",
+    "other": "{n} Links sind unterwegs."
+  },
+  "ans.remindedAll": "Alle haben den Link in der letzten Stunde bekommen.",
+  "owed.alone": "{sum} wurden online bezahlt und gehen von selbst zurück.",
+  "owed.title": "Noch zu schicken",
+  "owed.sub": "Das kam per Überweisung oder über die Kasse und geht deshalb nicht von selbst zurück. Schick es und trag es dann hier ein.",
+  "owed.sent": "Geld ist raus",
+  "owed.noted": "Notiert: {sum} zurückgeschickt.",
+  "owed.already": "Dort ist nichts mehr offen. Jemand anderes hat es erledigt.",
+  "owed.ask": "Das schickt der Inhaber.",
+  "owed.stuck": "Der Zahlungsdienst konnte es nicht senden.",
+  "owed.ref": "Buchung {ref}",
+  "owed.reason": "Tour abgesagt",
+  "back.mistake": "Aus Versehen abgesagt?",
+  "back.untilBooked": "Niemand hatte gebucht. Du kannst sie wieder ansetzen.",
+  "back.can": "Du kannst sie wieder ansetzen. Wer noch nicht gewählt hat, ist dann wieder dabei.",
+  "back.allGone": "Du kannst sie wieder ansetzen. Alle haben schon gewählt, also ist niemand wieder dabei.",
+  "back.wait": "Du kannst sie wieder ansetzen, sobald alle gefragt wurden, in etwa zehn Minuten.",
+  "back.do": "Wieder ansetzen",
+  "back.not": "Abgesagt lassen",
+  "back.title": "Wieder ansetzen",
+  "back.stay": {
+    "one": "Eine Gruppe hat noch nicht gewählt: Sie ist wieder bei der Tour, und wir schreiben ihr.",
+    "other": "{n} Gruppen haben noch nicht gewählt: Sie sind wieder bei der Tour, und wir schreiben ihnen."
+  },
+  "back.nobody": "Kein Gast muss Bescheid bekommen.",
+  "back.gone": {
+    "one": "Eine Gruppe hat schon einen Gutschein oder ihr Geld genommen. Das bleibt so.",
+    "other": "{n} Gruppen haben schon einen Gutschein oder ihr Geld genommen. Das bleibt so."
+  },
+  "back.suppliers": "Noch einmal angefragt: {who}.",
+  "back.guides": "Bekommt nicht von selbst Bescheid, bitte anrufen: {who}.",
+  "back.text": "Was sie lesen",
+  "back.say": "Gute Nachricht: Ihre Tour findet doch statt, zur gleichen Zeit am gleichen Ort. Ihre Buchung ist wie vorher. Wenn Sie nicht mehr kommen können, schreiben Sie uns bitte.",
+  "back.subject": "Sie findet doch statt: {tour}, {day}",
+  "back.done": "{tour} ist wieder angesetzt.",
+  "back.left": {
+    "one": "Eine Gruppe ist nicht wieder bei der Tour.",
+    "other": "{n} Gruppen sind nicht wieder bei der Tour."
+  },
+  "back.leftSub": "Ihre Plätze sind weg, oder sie haben gerade eben gewählt. Bitte ruf dort an.",
+  "back.stuck": {
+    "one": "Die Tour ist wieder angesetzt, aber eine Gruppe ist noch nicht wieder dabei.",
+    "other": "Die Tour ist wieder angesetzt, aber {n} Gruppen sind noch nicht wieder dabei."
+  },
+  "back.stuckSub": "Die Verbindung ist zwischendurch abgerissen.",
+  "back.goOn": "Weiter",
+  "dec.few": "Zu wenige Gäste",
+  "dec.silent": "Ein Dienstleister antwortet nicht",
+  "dec.declined": "Ein Dienstleister hat abgesagt",
+  "dec.guides": "Kein Guide oder einer doppelt",
+  "dec.over": "ist vorbei",
+  "dec.passed": "Die Frist zum Entscheiden war am {time}, und niemand hat entschieden. Die Tour ist noch angesetzt.",
+  "dec.ifNot": "Wenn nicht: {sum} gehen vielleicht zurück",
+  "dec.nobody": "Wenn nicht: Niemand hat gebucht, nichts geht zurück.",
+  "dec.days": {
+    "one": "Andere Tage mit Platz für sie:",
+    "other": "Andere Tage mit Platz für alle {n} Gruppen:"
+  },
+  "dec.noDays": "An keinem anderen Tag ist Platz für alle.",
+  "dec.auto": "Am {when} wird sie von selbst abgesagt, es sei denn, du sagst, dass sie stattfindet.",
+  "dec.autoSub": "Das hast du für diese Tour eingeschaltet.",
+  "dec.enough": "Jetzt genug: {n} von {of}.",
+  "dec.enoughSub": "{tour} am {day} findet von selbst statt und steht nicht mehr auf dieser Liste.",
+  "dec.allEnough": "Jede Tour hat genug Gäste.",
+  "dec.none": "Nichts zu entscheiden.",
+  "dec.next": "Die nächste Entscheidung ist am {when}:",
+  "dec.noNext": "Keiner kommenden Tour fehlen Gäste.",
+  "dec.askThem": "{who} fragen",
+  "dec.without": "Ohne geht es auch",
+  "dec.changeGuide": "Guide wechseln",
+  "dec.lookOnly": "Du kannst es ansehen, aber nicht entscheiden. Das macht nur das Büro.",
+  "chg.tooLate": "Diese Tour lässt sich nicht mehr ändern.",
+  "chg.tooLateSub": "Sie hat begonnen oder wurde abgesagt.",
+  "chg.lookOnly": "Du kannst es ansehen, aber nicht ändern. Das macht nur das Büro.",
+  "chg.was": "Bisher",
+  "chg.new": "Neu",
+  "chg.day": "Tag",
+  "chg.starts": "Beginn",
+  "chg.point": "Treffpunkt",
+  "chg.timeBad": "Bitte eine Uhrzeit wie 09:30.",
+  "chg.isBig": "Ist das eine große Änderung?",
+  "chg.small": "Klein",
+  "chg.smallSub": "Die Gäste bekommen nur Bescheid.",
+  "chg.big": "Groß",
+  "chg.bigSub": "Stornieren oder umbuchen ist {n} Stunden lang kostenlos, höchstens bis zum Beginn: hier bis {until}. Ohne Antwort bleibt die Buchung.",
+  "chg.mail": "Die E-Mail an die Gäste",
+  "chg.which": "Sprache der E-Mail",
+  "chg.subject": "Geändert: {tour}, {day}",
+  "chg.subjectIs": "Betreff: {subject}",
+  "chg.text": "Die Nachricht",
+  "chg.edit": "Text ändern",
+  "chg.nothing": "Noch ist nichts geändert.",
+  "chg.both": "Alle bekommen alle Sprachen untereinander.",
+  "chg.say.time": "Ihre Tour beginnt zu einer anderen Zeit: {now} statt {was}. Der Ort bleibt gleich, und Ihre Buchung gilt weiter.",
+  "chg.say.place": "Ihre Tour beginnt an einem anderen Ort: {place}. Die Zeit bleibt gleich, und Ihre Buchung gilt weiter.",
+  "chg.say.both": "Ihre Tour beginnt zu einer anderen Zeit und an einem anderen Ort: {now} statt {was}, Treffpunkt {place}. Ihre Buchung gilt weiter.",
+  "chg.say.free": "Passt Ihnen das nicht, können Sie bis {until} kostenlos stornieren oder einen anderen Tag nehmen.",
+  "chg.mailTo": {
+    "one": "Diese E-Mail geht jetzt raus. {guests} in einer Gruppe.",
+    "other": "Diese E-Mail geht jetzt raus. {guests} in {n} Gruppen."
+  },
+  "chg.notMailed": {
+    "one": "Eine Gruppe bezahlt gerade oder kam über einen Partner. Die E-Mail erreicht sie nicht: Bitte ruf an.",
+    "other": "{n} Gruppen bezahlen gerade oder kamen über einen Partner. Die E-Mail erreicht sie nicht: Bitte ruf an."
+  },
+  "chg.askedAgain": {
+    "one": "{who} wird noch einmal gefragt.",
+    "other": "{who} werden noch einmal gefragt."
+  },
+  "chg.page": "Die Seite zeigt die neue Zeit sofort.",
+  "chg.do": {
+    "one": "Ändern und eine Gruppe informieren",
+    "other": "Ändern und {n} Gruppen informieren"
+  },
+  "chg.doNobody": "Ändern",
+  "chg.tell": {
+    "one": "Die eine Gruppe informieren",
+    "other": "Die {n} Gruppen informieren"
+  },
+  "chg.done": {
+    "one": "Geändert. Eine Gruppe bekommt eine E-Mail.",
+    "other": "Geändert. {n} Gruppen bekommen eine E-Mail."
+  },
+  "chg.doneNobody": "Geändert. Niemand hatte gebucht.",
+  "chg.half": "Die Tour ist geändert, aber niemand hat Bescheid bekommen.",
+  "chg.halfSub": {
+    "one": "Eine Gruppe rechnet noch mit der alten Zeit oder dem alten Ort.",
+    "other": "{n} Gruppen rechnen noch mit der alten Zeit oder dem alten Ort."
+  },
+  "chg.quicker": "Jemand anderes hat diese Tour gerade geändert. Sieh noch einmal nach und entscheide dann.",
+  "chg.guideOut": "{who} ist um {time} bei {tour}.",
+  "chg.boatOut": "Das Boot oder der Bus ist um {time} bei {tour}.",
+  "chg.clashSub": "Wechsle zuerst den Guide oder das Boot oder wähl eine andere Zeit.",
+  "wait.sub": "Wer mitkommen würde, wenn ein Platz frei wird. Wer zuerst kam, steht oben.",
+  "wait.none": "Niemand wartet.",
+  "wait.noneSub": "Ist eine Tour voll, können Gäste sich auf ihre Liste setzen. Du siehst sie dann hier.",
+  "wait.nobody": "Niemand steht auf der Liste dieser Tour.",
+  "wait.free": {
+    "one": "Ein Platz ist frei.",
+    "other": "{n} Plätze sind frei."
+  },
+  "wait.calledOff": "Abgesagt",
+  "wait.calledOffSub": "Die Tour findet nicht statt. Von dieser Liste hat niemand gebucht, und niemand hat Bescheid bekommen.",
+  "wait.over": "Buchungsschluss vorbei",
+  "wait.fits": "passt jetzt",
+  "wait.fitsNot": "noch kein Platz",
+  "wait.since": "Seit {when}",
+  "wait.until": "Das Angebot gilt bis {when}",
+  "wait.half": "Ein Angebot wurde begonnen und ging nie raus.",
+  "wait.is.offered": "Angeboten",
+  "wait.is.claimed": "Gebucht",
+  "wait.is.missed": "Nicht genommen",
+  "wait.is.left": "Hat die Liste verlassen",
+  "wait.is.removed": "Von der Liste genommen",
+  "wait.see": "Buchung ansehen",
+  "wait.waitAgain": "Zurück auf die Liste",
+  "wait.again": "{who} wartet wieder.",
+  "wait.off": "Von der Liste nehmen",
+  "wait.isOff": "{who} steht nicht mehr auf der Liste.",
+  "wait.offerTo": "{who} einen Platz anbieten",
+  "wait.wants": {
+    "one": "Gewünscht ist ein Platz.",
+    "other": "Gewünscht sind {n} Plätze."
+  },
+  "wait.send": "Angebot senden, {sum}",
+  "wait.stands": "Die Plätze sind bis {until} reserviert. Bezahlt wird über den Link in der E-Mail. Danach sind die Plätze wieder frei.",
+  "wait.tooLate": "In ein paar Minuten ist Buchungsschluss. Ruf lieber an.",
+  "wait.nobodyPicked": "Gib an, wie viele Plätze.",
+  "wait.tooMany": {
+    "one": "Nur ein Platz ist frei.",
+    "other": "Nur {n} Plätze sind frei."
+  },
+  "wait.noRoom": "Die Plätze sind gerade an jemand anderen gegangen. Die Gruppe wartet wieder.",
+  "wait.quicker": "Jemand anderes war schneller. Die Liste ist jetzt auf dem neuesten Stand.",
+  "wait.offered": "Das Angebot an {who} ist unterwegs.",
+  "wait.add": "Jemanden auf die Liste setzen",
+  "wait.addShort": "Hinzufügen",
+  "wait.putOn": "Auf die Liste setzen",
+  "wait.added": "{who} steht auf der Liste und bekommt eine E-Mail.",
+  "wait.notAdded": "Das hat nicht geklappt. Ist die Tour noch buchbar?",
+  "wait.tour": "Tour",
+  "wait.name": "Name",
+  "wait.mail": "E-Mail",
+  "wait.mailBad": "Bitte eine E-Mail-Adresse. Dorthin geht das Angebot.",
+  "wait.places": "Plätze",
+  "wait.placesBad": "Bitte eine Zahl von 1 bis 60.",
+  "sent.write": "An eine Tour schreiben",
+  "sent.missed": "Nicht angekommen",
+  "sent.missedSub": "Aus den letzten zwei Wochen. Wer eine spätere Nachricht bekommen hat, steht nicht auf dieser Liste.",
+  "sent.all": "Alle",
+  "sent.tours": "An ganze Touren",
+  "sent.none": "Noch ist nichts rausgegangen.",
+  "sent.noneMissed": "Alles ist angekommen.",
+  "sent.noneMissedSub": "Eine Nachricht, die nicht zugestellt werden kann, erscheint hier, mit Name und Nummer zum Anrufen.",
+  "sent.noTours": "Noch hat niemand an eine ganze Tour geschrieben.",
+  "sent.noReason": "Der Mailserver nannte keinen Grund",
+  "sent.asText": "SMS",
+  "sent.alsoText": "und als SMS",
+  "sent.to": {
+    "one": "An eine Gruppe",
+    "other": "An {n} Gruppen"
+  },
+  "sent.more": "Ältere zeigen",
+  "sent.link": "Link noch einmal senden",
+  "sent.linkSent": "Ein neuer Link an {who} ist unterwegs.",
+  "sent.fixMail": "Buchung öffnen",
+  "sent.toTour": "Tour öffnen",
+  "sent.deaf": {
+    "one": "Diese Gruppe bekommt sie nicht. Bitte ruf an.",
+    "other": "Diese {n} Gruppen bekommen sie nicht. Bitte ruf an."
+  },
+  "sent.is.queued": "Unterwegs",
+  "sent.is.held": "Zurückgehalten",
+  "sent.is.sent": "Gesendet",
+  "sent.is.failed": "Nicht angekommen",
+  "sent.is.skipped": "Nicht gesendet",
+  "sent.kind.booked": "Gebucht",
+  "sent.kind.offer": "Ein Angebot",
+  "sent.kind.transfer_how": "So wird überwiesen",
+  "sent.kind.transfer_reminder": "Überweisung fehlt",
+  "sent.kind.lapsed": "Angebot abgelaufen",
+  "sent.kind.payment_received": "Zahlung erhalten",
+  "sent.kind.day_before": "Der Tag davor",
+  "sent.kind.changed": "Tour geändert",
+  "sent.kind.called_off": "Abgesagt",
+  "sent.kind.choose_reminder": "Wahl steht aus",
+  "sent.kind.moved": "Anderer Tag",
+  "sent.kind.cancelled": "Storniert",
+  "sent.kind.money_back": "Geld zurück",
+  "sent.kind.waitlist_joined": "Auf der Warteliste",
+  "sent.kind.request_received": "Anfrage erhalten",
+  "sent.kind.request_declined": "Anfrage abgelehnt",
+  "sent.kind.message": "Nachricht an eine Tour",
+  "sent.kind.review_ask": "Wie war es?",
+  "sent.kind.link_again": "Link noch einmal gesendet",
+  "sent.kind.guide_asked": "Guide: Führst du sie?",
+  "sent.kind.guide_changed": "Guide: Tour geändert",
+  "sent.kind.guide_off": "Guide: abgesagt",
+  "sent.kind.guide_tomorrow": "Guide: morgen",
+  "sent.kind.part_ask": "Dienstleister: eine Anfrage",
+  "sent.kind.part_changed": "Dienstleister: neue Anzahl",
+  "sent.kind.part_off": "Dienstleister: abgesagt",
+  "sent.kind.statement": "Partner: eine Abrechnung",
+  "sent.kind.reseller_off": "Partner: abgesagt",
+  "off.noVouchers": "Deinen Gästen wird kein Gutschein angeboten.",
+  "off.noVouchersSub": "Gutscheine sind eingeschaltet, aber das Add-on dafür fehlt. Deine Gäste wählen einen anderen Tag oder ihr Geld. Installiere „Angebote“, um auch Gutscheine zu geben."
+}

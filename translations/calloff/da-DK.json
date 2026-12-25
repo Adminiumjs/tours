@@ -1,1 +1,429 @@
-{}
+{
+  "off.title": "Aflys ture",
+  "off.titleOne": "Aflys denne tur",
+  "off.which": "Hvilke",
+  "off.why": "Hvorfor",
+  "off.what": "Det sker der",
+  "off.boats": "Kun både",
+  "off.none": "Ingen har booket",
+  "off.noName": "Intet navn",
+  "off.parties": {
+    "one": "ét selskab",
+    "other": "{n} selskaber"
+  },
+  "off.notTicked": {
+    "one": "Ikke valgt: én tur",
+    "other": "Ikke valgt: {n} ture"
+  },
+  "off.isOff": "Aflyst, {time}",
+  "off.isOffBy": "Aflyst af {who}, {time}",
+  "off.noTours": "Der er ingen tur i dag eller i morgen, der kan aflyses.",
+  "off.bothDays": "I dag og i morgen",
+  "off.lookOnly": "Du kan se det, ikke aflyse. Det gør kun kontoret.",
+  "off.cause.weather": "Vejret",
+  "off.cause.too_few": "For få",
+  "off.cause.guide": "Guide",
+  "off.cause.supplier": "Leverandør",
+  "off.cause.other": "Andet",
+  "off.say.weather": "Vejret er for dårligt til turen. Vi beklager.",
+  "off.say.too_few": "For få har booket turen. Vi beklager.",
+  "off.say.guide": "Vores guide kan ikke komme, og vi har ikke fundet en anden. Vi beklager.",
+  "off.say.supplier": "Noget, som turen har brug for, mangler, og vi kan ikke erstatte det. Vi beklager.",
+  "off.say.other": "Vi kan ikke gennemføre turen. Vi beklager.",
+  "off.theyRead": "Det læser gæsterne",
+  "off.textMissing": "Mangler. De gæster ville læse det på {language}.",
+  "off.textNone": "Her skal stå noget.",
+  "off.pick": "Vælg en grund. Vi skriver den sætning, dine gæster læser, og du kan rette den.",
+  "off.pickFirst": "Vælg en grund først.",
+  "off.enough": {
+    "one": "Én har booket: Minimumsantallet er nået. Vælg en anden grund.",
+    "other": "{n} har booket: Minimumsantallet er nået. Vælg en anden grund."
+  },
+  "off.enoughOf": "{tour} har {n} gæster: Minimumsantallet er nået. “For få” passer ikke her.",
+  "off.nothingYet": "Intet endnu.",
+  "off.tickFirst": "Vælg en tur først. Så står der her, hvem der får besked, og hvad der kan gå tilbage.",
+  "off.tooLate": "Turen er begyndt.",
+  "off.tooLateSub": "Den kan ikke aflyses mere. Det, en gæst skal have tilbage, ordner du på gæstens booking.",
+  "off.do": {
+    "one": "Aflys turen",
+    "other": "Aflys {n} ture"
+  },
+  "off.paying": {
+    "one": "Én gæst betaler lige nu. Går det igennem, skal gæsten også vælge.",
+    "other": "{n} gæster betaler lige nu. Går det igennem, skal de også vælge."
+  },
+  "off.nobody": "Ingen har booket. Ingen skal have besked.",
+  "off.nobodySeveral": "Ingen har booket nogen af dem. Ingen skal have besked.",
+  "off.choose": {
+    "one": "Ét selskab vælger senest {until}: en anden dag, en voucher eller pengene. Vi skriver til dem inden for ti minutter.",
+    "other": "{n} selskaber vælger senest {until}: en anden dag, en voucher eller pengene. Vi skriver til dem inden for ti minutter."
+  },
+  "off.choosePlain": {
+    "one": "Ét selskab vælger senest {until}: en anden dag eller pengene. Vi skriver til dem inden for ti minutter.",
+    "other": "{n} selskaber vælger senest {until}: en anden dag eller pengene. Vi skriver til dem inden for ti minutter."
+  },
+  "off.sum": "{sum} kan gå tilbage.",
+  "off.unreachable": {
+    "one": "Ét selskab har ingen mailadresse: Ring til dem.",
+    "other": "{n} selskaber har ingen mailadresse: Ring til dem."
+  },
+  "off.unpaid": {
+    "one": "Ét selskab har ikke betalt endnu. Deres tilbud slutter, og de får besked.",
+    "other": "{n} selskaber har ikke betalt endnu. Deres tilbud slutter, og de får besked."
+  },
+  "off.reseller": {
+    "one": "Ét selskab kommer fra {who}. De har {sum}: Vi skriver til dem.",
+    "other": "{n} selskaber kommer fra {who}. De har {sum}: Vi skriver til dem."
+  },
+  "off.resellerCall": {
+    "one": "Ét selskab kommer fra {who}. De har {sum}, og vi har ingen mailadresse: Ring til dem.",
+    "other": "{n} selskaber kommer fra {who}. De har {sum}, og vi har ingen mailadresse: Ring til dem."
+  },
+  "off.toldToo": "Får også besked nu: {who}.",
+  "off.holds": {
+    "one": "{who} har ét selskab og {sum}.",
+    "other": "{who} har {n} selskaber og {sum}."
+  },
+  "off.suppliers": {
+    "one": "{who} får besked nu.",
+    "other": "{who} får besked nu."
+  },
+  "off.guides": {
+    "one": "{who} får en mail.",
+    "other": "{who} får en mail."
+  },
+  "off.callThem": "Ingen mailadresse, ring til {who}.",
+  "off.waiting": {
+    "one": "Ét selskab står på ventelisten. De får ikke besked af sig selv.",
+    "other": "{n} selskaber står på ventelisten. De får ikke besked af sig selv."
+  },
+  "off.backUntil": "Du kan sætte den på igen, indtil nogen booker.",
+  "res.one": "Aflyst",
+  "res.theirs": "En anden var hurtigere",
+  "res.all": {
+    "one": "Den er aflyst",
+    "other": "Alle {n} ture er aflyst"
+  },
+  "res.shared": "{n} aflyst af dig, {m} af en anden",
+  "res.half": "{n} aflyst, {m} ikke",
+  "res.working": "Aflyser, {n} af {of}",
+  "res.tours": "Turene",
+  "res.notYou": "Ikke af dig: En anden aflyste den kl. {time}.",
+  "res.notYouBy": "Ikke af dig: {who} aflyste den kl. {time}.",
+  "res.byYou": "Aflyst af dig, {time}.",
+  "res.offNobody": "Aflyst, {time}. Ingen havde booket.",
+  "res.now": "Den er i gang nu.",
+  "res.next": "Den næste.",
+  "res.notYet": "Ikke aflyst endnu.",
+  "res.broke": "Ikke aflyst. Forbindelsen røg.",
+  "res.refused": "Ikke aflyst. Der er sket noget i mellemtiden, eller grunden passer ikke.",
+  "res.isOn": "Den er på igen.",
+  "res.chip.off": "Aflyst",
+  "res.chip.theirs": "Aflyst",
+  "res.chip.working": "I gang",
+  "res.chip.waiting": "Venter",
+  "res.chip.on": "Stadig på",
+  "res.chip.refused": "Stadig på",
+  "res.text": "Gæsterne læser: {text}",
+  "res.stays": "Det, der er gjort, er gjort.",
+  "res.goOn": {
+    "one": "Fortsæt med den anden",
+    "other": "Fortsæt med de andre {n}"
+  },
+  "res.told": "Hvem ved det",
+  "res.nobody": "Ingen havde booket, så ingen gæst får besked.",
+  "res.beingTold": {
+    "one": "Ét selskab får besked",
+    "other": "{n} selskaber får besked"
+  },
+  "res.mailed": {
+    "one": "{who} har fået en mail",
+    "other": "{who} har fået en mail"
+  },
+  "res.mailing": {
+    "one": "{who} får besked",
+    "other": "{who} får besked"
+  },
+  "res.missed": {
+    "one": "Én har ikke fået besked.",
+    "other": "{n} har ikke fået besked."
+  },
+  "res.missedSub": "Ring til dem.",
+  "res.byReseller": "booket hos {who}, som giver dem besked",
+  "res.aSupplier": "leverandør",
+  "res.aGuide": "guide",
+  "res.close": "Du kan lukke siden. Det fortsætter af sig selv.",
+  "res.toToday": "Tilbage til I dag",
+  "res.otherReason": "Vælg en anden grund",
+  "ans.title": "Det har de valgt",
+  "ans.asked": {
+    "one": "Ét selskab bliver spurgt inden for ti minutter",
+    "other": "{n} selskaber bliver spurgt inden for ti minutter"
+  },
+  "ans.open": {
+    "one": "Ét selskab har ikke svaret. Uden svar senest {until} går pengene tilbage.",
+    "other": "{n} selskaber har ikke svaret. Uden svar senest {until} går pengene tilbage."
+  },
+  "ans.moved": {
+    "one": "Ét selskab tog en anden dag",
+    "other": "{n} selskaber tog en anden dag"
+  },
+  "ans.voucher": {
+    "one": "Ét selskab tog en voucher",
+    "other": "{n} selskaber tog en voucher"
+  },
+  "ans.money": {
+    "one": "Ét selskab valgte pengene tilbage",
+    "other": "{n} selskaber valgte pengene tilbage"
+  },
+  "ans.remind": "Send dem linket igen",
+  "ans.reminded": {
+    "one": "Ét link er på vej.",
+    "other": "{n} links er på vej."
+  },
+  "ans.remindedAll": "De har alle fået linket inden for den seneste time.",
+  "owed.alone": "{sum} blev betalt online og går tilbage af sig selv.",
+  "owed.title": "Skal sendes",
+  "owed.sub": "Det kom med overførsel eller i kassen, så det går ikke tilbage af sig selv. Send det, og skriv det så her.",
+  "owed.sent": "Pengene er sendt",
+  "owed.noted": "Noteret: {sum} sendt tilbage.",
+  "owed.already": "Vi skylder ikke mere der. En anden har ordnet det.",
+  "owed.ask": "Det sender ejeren.",
+  "owed.stuck": "Betalingstjenesten kunne ikke sende det.",
+  "owed.ref": "Booking {ref}",
+  "owed.reason": "Turen aflyst",
+  "back.mistake": "Aflyst ved en fejl?",
+  "back.untilBooked": "Ingen havde booket. Du kan sætte den på igen.",
+  "back.can": "Du kan sætte den på igen. De, der ikke har valgt endnu, er så med igen.",
+  "back.allGone": "Du kan sætte den på igen. Alle har allerede valgt, så ingen er med igen.",
+  "back.wait": "Den kan sættes på igen, så snart alle er blevet spurgt, om cirka ti minutter.",
+  "back.do": "Sæt den på igen",
+  "back.not": "Lad den være aflyst",
+  "back.title": "Sæt den på igen",
+  "back.stay": {
+    "one": "Ét selskab har ikke valgt endnu: De er med på turen igen, og vi skriver til dem.",
+    "other": "{n} selskaber har ikke valgt endnu: De er med på turen igen, og vi skriver til dem."
+  },
+  "back.nobody": "Ingen gæst skal have besked.",
+  "back.gone": {
+    "one": "Ét selskab har allerede taget en voucher eller pengene. Det bliver sådan.",
+    "other": "{n} selskaber har allerede taget en voucher eller pengene. Det bliver sådan."
+  },
+  "back.suppliers": "Bliver spurgt igen: {who}.",
+  "back.guides": "Får ikke besked af sig selv. Ring til {who}.",
+  "back.text": "Det læser de",
+  "back.say": "Gode nyheder: Din tur bliver gennemført alligevel, samme tid og sted. Din booking er, som den var. Kan du ikke komme mere, så skriv til os.",
+  "back.subject": "Den bliver gennemført alligevel: {tour}, {day}",
+  "back.done": "{tour} er på igen.",
+  "back.left": {
+    "one": "Ét selskab er ikke med på turen igen.",
+    "other": "{n} selskaber er ikke med på turen igen."
+  },
+  "back.leftSub": "Deres pladser er væk, eller de har lige valgt. Ring til dem.",
+  "back.stuck": {
+    "one": "Turen er på igen, men ét selskab er ikke med på den endnu.",
+    "other": "Turen er på igen, men {n} selskaber er ikke med på den endnu."
+  },
+  "back.stuckSub": "Forbindelsen røg undervejs.",
+  "back.goOn": "Fortsæt",
+  "dec.few": "For få gæster",
+  "dec.silent": "Intet svar fra en leverandør",
+  "dec.declined": "En leverandør sagde nej",
+  "dec.guides": "Ingen guide, eller én guide to steder",
+  "dec.over": "er slut",
+  "dec.passed": "Fristen for at beslutte udløb {time}, og ingen besluttede. Turen er stadig på.",
+  "dec.ifNot": "Hvis ikke: {sum} kan gå tilbage",
+  "dec.nobody": "Hvis ikke: Ingen har booket, intet går tilbage.",
+  "dec.days": {
+    "one": "Andre dage med plads til dem:",
+    "other": "Andre dage med plads til alle {n} selskaber:"
+  },
+  "dec.noDays": "Ingen anden dag har plads til dem alle.",
+  "dec.auto": "Den aflyses af sig selv {when}, medmindre du siger, at den gennemføres.",
+  "dec.autoSub": "Det har du slået til for turen.",
+  "dec.enough": "Nok nu: {n} af {of}.",
+  "dec.enoughSub": "{tour} {day} gennemføres af sig selv. Den er ikke længere på listen.",
+  "dec.allEnough": "Alle ture har gæster nok.",
+  "dec.none": "Intet at beslutte.",
+  "dec.next": "Den næste beslutning er {when}:",
+  "dec.noNext": "Ingen kommende tur mangler gæster.",
+  "dec.askThem": "Spørg {who}",
+  "dec.without": "Klar jer uden",
+  "dec.changeGuide": "Skift guide",
+  "dec.lookOnly": "Du kan se det, ikke beslutte. Det gør kun kontoret.",
+  "chg.tooLate": "Turen kan ikke ændres længere.",
+  "chg.tooLateSub": "Den er begyndt, eller den blev aflyst.",
+  "chg.lookOnly": "Du kan se det, ikke ændre det. Det gør kun kontoret.",
+  "chg.was": "Hidtil",
+  "chg.new": "Nyt",
+  "chg.day": "Dag",
+  "chg.starts": "Begynder kl.",
+  "chg.point": "Mødested",
+  "chg.timeBad": "Et tidspunkt som 09:30, tak.",
+  "chg.isBig": "Er det en stor ændring?",
+  "chg.small": "Lille",
+  "chg.smallSub": "Vi giver dem bare besked.",
+  "chg.big": "Stor",
+  "chg.bigSub": "De kan melde fra eller flytte gratis i {n} timer, dog højst til den begynder: her indtil {until}. Uden svar bliver bookingen.",
+  "chg.mail": "Den mail, de får",
+  "chg.which": "Mailens sprog",
+  "chg.subject": "Ændret: {tour}, {day}",
+  "chg.subjectIs": "Emne: {subject}",
+  "chg.text": "Beskeden",
+  "chg.edit": "Ret teksten",
+  "chg.nothing": "Intet er ændret endnu.",
+  "chg.both": "Alle får dem alle, under hinanden.",
+  "chg.say.time": "Din tur begynder på et andet tidspunkt: {now} i stedet for {was}. Stedet er det samme, og din booking står ved magt.",
+  "chg.say.place": "Din tur begynder et andet sted: {place}. Tidspunktet er det samme, og din booking står ved magt.",
+  "chg.say.both": "Din tur begynder på et andet tidspunkt og et andet sted: {now} i stedet for {was}, mødested {place}. Din booking står ved magt.",
+  "chg.say.free": "Passer det dig ikke, kan du gratis melde fra eller vælge en anden dag indtil {until}.",
+  "chg.mailTo": {
+    "one": "Mailen sendes nu. {guests} i ét selskab.",
+    "other": "Mailen sendes nu. {guests} i {n} selskaber."
+  },
+  "chg.notMailed": {
+    "one": "Ét selskab er ved at betale eller blev solgt af en partner. Mailen når dem ikke: Ring til dem.",
+    "other": "{n} selskaber er ved at betale eller blev solgt af en partner. Mailen når dem ikke: Ring til dem."
+  },
+  "chg.askedAgain": {
+    "one": "{who} bliver spurgt igen.",
+    "other": "{who} bliver spurgt igen."
+  },
+  "chg.page": "Siden viser det nye tidspunkt med det samme.",
+  "chg.do": {
+    "one": "Ret den, og giv ét selskab besked",
+    "other": "Ret den, og giv {n} selskaber besked"
+  },
+  "chg.doNobody": "Ret den",
+  "chg.tell": {
+    "one": "Giv selskabet besked",
+    "other": "Giv de {n} selskaber besked"
+  },
+  "chg.done": {
+    "one": "Ændret. Ét selskab får en mail.",
+    "other": "Ændret. {n} selskaber får en mail."
+  },
+  "chg.doneNobody": "Ændret. Ingen havde booket.",
+  "chg.half": "Turen er ændret, men ingen har fået besked.",
+  "chg.halfSub": {
+    "one": "Ét selskab regner stadig med det gamle tidspunkt eller sted.",
+    "other": "{n} selskaber regner stadig med det gamle tidspunkt eller sted."
+  },
+  "chg.quicker": "En anden har lige ændret turen. Se efter igen, og beslut så.",
+  "chg.guideOut": "{who} er på {tour} kl. {time}.",
+  "chg.boatOut": "Båden eller bussen er på {tour} kl. {time}.",
+  "chg.clashSub": "Skift guide eller båd først, eller vælg et andet tidspunkt.",
+  "wait.sub": "De, der gerne vil med, hvis en plads bliver ledig. Den, der kom først, står øverst.",
+  "wait.none": "Ingen venter.",
+  "wait.noneSub": "Når en tur er fuld, kan gæster skrive sig på dens liste. Du ser dem her.",
+  "wait.nobody": "Ingen står på turens liste.",
+  "wait.free": {
+    "one": "Én plads er ledig.",
+    "other": "{n} pladser er ledige."
+  },
+  "wait.calledOff": "Aflyst",
+  "wait.calledOffSub": "Turen bliver ikke gennemført. Ingen på listen har booket, og ingen har fået besked.",
+  "wait.over": "Bookingen er lukket",
+  "wait.fits": "er der plads til nu",
+  "wait.fitsNot": "ingen plads endnu",
+  "wait.since": "Siden {when}",
+  "wait.until": "Tilbuddet gælder indtil {when}",
+  "wait.half": "Et tilbud blev påbegyndt og aldrig sendt.",
+  "wait.is.offered": "Tilbudt",
+  "wait.is.claimed": "Booket",
+  "wait.is.missed": "Tog det ikke",
+  "wait.is.left": "Har forladt listen",
+  "wait.is.removed": "Taget af listen",
+  "wait.see": "Se bookingen",
+  "wait.waitAgain": "Tilbage på listen",
+  "wait.again": "{who} venter igen.",
+  "wait.off": "Tag af",
+  "wait.isOff": "{who} er taget af listen.",
+  "wait.offerTo": "Tilbyd {who} plads",
+  "wait.wants": {
+    "one": "De bad om én plads.",
+    "other": "De bad om {n} pladser."
+  },
+  "wait.send": "Send tilbuddet, {sum}",
+  "wait.stands": "Pladserne holdes indtil {until}. De betaler med linket i mailen. Derefter er pladserne frie igen.",
+  "wait.tooLate": "Bookingen lukker om få minutter. Ring til dem i stedet.",
+  "wait.nobodyPicked": "Angiv, hvor mange pladser.",
+  "wait.tooMany": {
+    "one": "Kun én plads er ledig.",
+    "other": "Kun {n} pladser er ledige."
+  },
+  "wait.noRoom": "Pladserne gik lige til en anden. De venter igen.",
+  "wait.quicker": "En anden var hurtigere. Listen er opdateret nu.",
+  "wait.offered": "Tilbuddet er på vej til {who}.",
+  "wait.add": "Sæt nogen på listen",
+  "wait.addShort": "Tilføj",
+  "wait.putOn": "Sæt på listen",
+  "wait.added": "{who} står på listen og får en mail.",
+  "wait.notAdded": "Det lykkedes ikke. Kan turen stadig bookes?",
+  "wait.tour": "Tur",
+  "wait.name": "Navn",
+  "wait.mail": "Mail",
+  "wait.mailBad": "En mailadresse, tak. Tilbuddet bliver sendt dertil.",
+  "wait.places": "Pladser",
+  "wait.placesBad": "Et tal fra 1 til 60, tak.",
+  "sent.write": "Skriv til en tur",
+  "sent.missed": "Nåede ikke frem",
+  "sent.missedSub": "Fra de seneste to uger. Har de fået en senere besked, står de ikke på listen.",
+  "sent.all": "Alt",
+  "sent.tours": "Til hele ture",
+  "sent.none": "Der er ikke sendt noget endnu.",
+  "sent.noneMissed": "Alt er nået frem.",
+  "sent.noneMissedSub": "En besked, der ikke kan leveres, vises her med navn og nummer at ringe til.",
+  "sent.noTours": "Ingen har skrevet til en hel tur endnu.",
+  "sent.noReason": "Mailserveren gav ingen grund",
+  "sent.asText": "sms",
+  "sent.alsoText": "og som sms",
+  "sent.to": {
+    "one": "Til ét selskab",
+    "other": "Til {n} selskaber"
+  },
+  "sent.more": "Vis ældre",
+  "sent.link": "Send linket igen",
+  "sent.linkSent": "Et nyt link er på vej til {who}.",
+  "sent.fixMail": "Åbn bookingen",
+  "sent.toTour": "Åbn turen",
+  "sent.deaf": {
+    "one": "Dette selskab får den ikke. Ring til dem.",
+    "other": "Disse {n} selskaber får den ikke. Ring til dem."
+  },
+  "sent.is.queued": "På vej",
+  "sent.is.held": "Holdt tilbage",
+  "sent.is.sent": "Sendt",
+  "sent.is.failed": "Nåede ikke frem",
+  "sent.is.skipped": "Ikke sendt",
+  "sent.kind.booked": "Booket",
+  "sent.kind.offer": "Et tilbud",
+  "sent.kind.transfer_how": "Sådan overfører du",
+  "sent.kind.transfer_reminder": "En overførsel mangler",
+  "sent.kind.lapsed": "Et tilbud er udløbet",
+  "sent.kind.payment_received": "Betaling modtaget",
+  "sent.kind.day_before": "Dagen før",
+  "sent.kind.changed": "Turen er ændret",
+  "sent.kind.called_off": "Aflyst",
+  "sent.kind.choose_reminder": "Mangler at vælge",
+  "sent.kind.moved": "En anden dag",
+  "sent.kind.cancelled": "Afbestilt",
+  "sent.kind.money_back": "Penge tilbage",
+  "sent.kind.waitlist_joined": "På ventelisten",
+  "sent.kind.request_received": "Forespørgsel modtaget",
+  "sent.kind.request_declined": "Forespørgsel afslået",
+  "sent.kind.message": "Besked til en tur",
+  "sent.kind.review_ask": "Hvordan var det?",
+  "sent.kind.link_again": "Link sendt igen",
+  "sent.kind.guide_asked": "Guide: Vil du føre den?",
+  "sent.kind.guide_changed": "Guide: en tur er ændret",
+  "sent.kind.guide_off": "Guide: aflyst",
+  "sent.kind.guide_tomorrow": "Guide: i morgen",
+  "sent.kind.part_ask": "Leverandør: en forespørgsel",
+  "sent.kind.part_changed": "Leverandør: et nyt antal",
+  "sent.kind.part_off": "Leverandør: aflyst",
+  "sent.kind.statement": "Partner: en afregning",
+  "sent.kind.reseller_off": "Partner: aflyst",
+  "off.noVouchers": "Dine gæster får ikke tilbudt en voucher.",
+  "off.noVouchersSub": "Vouchere er slået til, men tilføjelsen, der laver dem, mangler. Dine gæster vælger en anden dag eller pengene. Installer Tilbud for også at give vouchere."
+}
