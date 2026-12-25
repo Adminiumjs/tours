@@ -86,7 +86,7 @@ function requests(s: Sample): void {
     const begins = `${String(r["wish_on"])} ${starts}`;
     s.add("departures", { program_id: link(`program:${program}`), request_id: link(`request:${key}`), title: p.name, starts_at: begins, ends_at: later(begins, p.minutes), language: p.language, meeting_point_id: link(`point:${p.point}`), guide_id: link(`guide:${guide}`), vehicle_id: null, places: Math.max(p.places, people), minimum: p.minimum, kept_back: 0, state: "planned", created_at: at }, `private:${key}`);
     s.add("bookings", { customer_id: link(`guest:${name}`), request_id: link(`request:${key}`), program_id: link(`program:${program}`), departure_id: link(`private:${key}`), way: "request", state, buyer_name: name, email: String(r["email"]), language: "de-DE", seats: people, tour: p.name, created_at: at, ...more }, `offer:${key}`);
-const adult = p.prices.find((x) => x.adult)!;
+    const adult = p.prices.find((x) => x.adult)!;
     s.add("booking_lines", { booking_id: link(`offer:${key}`), customer_id: link(`guest:${name}`), program_id: link(`program:${program}`), price_id: link(priceLabel(program, adult.key)), label: PRICES[adult.key], price: adult.price, qty: people, seats_each: 1, is_adult: 1, tax_rate: 19, tax_way: "normal" });
   };
   ask({ key: "nord", name: "Nora Lichter", program: "cheese", people: 12, wish: "2027-06-16", at: "2027-06-08 11:05", state: "offered", note: LINES.outing });
