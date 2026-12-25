@@ -43,7 +43,7 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
   const [groups, setGroups] = useState<TypedGroup[]>(() => split(people, places > 0 && people > places ? 2 : 1, usualStart(slots)).map((g) => ({ starts: g.starts, people: String(g.people), guide: "" })));
   const [open, setOpen] = useState<number | null>(null);
   const [language, setLanguage] = useState(str(request["language"]) ?? "en-US");
-  const [boat, setBoat] = useState(() => usualBoat(slots) ?? "");
+  const [picked, setBoat] = useState<string | null>(null);
   const usual = usualPrice(prices, people);
   const [price, setPrice] = useState(() => (usual > 0 ? coins.typed(usual) : ""));
   const [transfer, setTransfer] = useState(false);
@@ -55,6 +55,7 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
   if (plan.status === "error") return <NotRead error={plan.error} onRetry={plan.reload} />;
   if (plan.status !== "ready") return <Loading />;
   const p = plan.value;
+  const boat = picked ?? usualBoat(slots, String(program["kind"]), p.vehicles) ?? "";
 
   const at = groups.map((g) => timeTyped(g.starts));
   const options = (d: string, i: number): Option[] => (at[i] == null ? [] : guidesFor(page, p, d, at[i], minutes, language, zone, f.dayOf));

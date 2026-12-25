@@ -47,6 +47,10 @@ export const usualPrice = (prices: readonly Row[], people: number): number => {
 export function capped(moment: number, day: string, starts: string, closeHours: number, zone: string): string {
   return new Date(Math.min(moment, Date.parse(instantIn(day, starts, zone)) - closeHours * 3_600_000)).toISOString();
 }
-export const usualBoat = (slots: readonly Row[]): string | null => slots.map((s) => idOf(s["vehicle_id"])).find((v) => v !== null) ?? null;
+/** The boat or bus it has every week; without a week of its own, the only one there is of that kind. */
+export function usualBoat(slots: readonly Row[], kind: string, vehicles: readonly Row[]): string | null {
+  const ours = vehicles.filter((v) => v["kind"] === kind && v["active"] !== false && v["active"] !== 0);
+  return slots.map((s) => idOf(s["vehicle_id"])).find((v) => v !== null) ?? (ours.length === 1 ? idOf(ours[0]!["id"]) : null);
+}
 export const placesWord = (program: Row | null): number => num(program?.["places"]) ?? 0;
 export const wordOf = (row: Row, column: string): string => str(row[column]) ?? "";

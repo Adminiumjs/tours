@@ -7,7 +7,7 @@ import { num, type Row } from "../../data/rows.ts";
 import { ADMINIUM, type World } from "../../data/world.ts";
 import { newSale } from "../../staff/ports/money.ts";
 import { clean, control, field, has, openStaff, press, settle, textOf, type } from "../../testing/render.tsx";
-import { capped, daysOf, plusMinutes, split, usualPrice } from "./build.ts";
+import { capped, daysOf, plusMinutes, split, usualBoat, usualPrice } from "./build.ts";
 import { contactOf, desk, EMPTY, keptAfter, partyOf, problemsOf, readingOf, saleTime, type Asked } from "./sell.ts";
 
 beforeEach(() => void desk.set({ typed: EMPTY, sale: newSale(), done: null }));
@@ -124,6 +124,10 @@ describe("a private tour", () => {
   it("knows the usual price, and ends an offer when booking ends", () => {
     expect(usualPrice([{ price: "29.00", is_adult: 0, seats: 1 }, { price: "49.90", is_adult: 1, seats: 1 }], 3)).toBe(149.7);
     expect(capped(Date.parse("2027-06-30T00:00:00Z"), "2027-06-22", "10:00", 2, "Europe/Berlin")).toBe("2027-06-22T06:00:00.000Z");
+  });
+  it("takes the usual boat, or the only one there is", () => {
+    const [lotte, bus]: Row[] = [{ id: "1", kind: "boat" }, { id: "2", kind: "bus" }];
+    expect([usualBoat([{ vehicle_id: "7" }], "boat", [lotte!]), usualBoat([], "boat", [lotte!, bus!]), usualBoat([], "walk", [lotte!]), usualBoat([], "boat", [lotte!, { ...lotte!, id: "3" }])]).toEqual(["7", "1", null, null]);
   });
   it("is offered by the office, and only read by the desk", async () => {
     const pick = (as: string) => openStaff("requests", { as }).then(async (o) => (await press(control(main(o.page), /Marta Steen/)), o));
