@@ -442,7 +442,7 @@
   "g.sign.look": "Se i din mail",
   "g.sign.sent": "Hvis nogen har booket med {a}, er der en mail på vej.",
   "g.sign.code": "De seks cifre fra mailen",
-  "g.sign.codeWrong": "Det er ikke det rigtige tal. Se efter igen.",
+  "g.sign.codeWrong": "Tallet passer ikke eller er udløbet. Se efter igen, eller få sendt en ny mail.",
   "g.sign.enter": "Åbn mine bookinger",
   "g.sign.again": "Brug en anden adresse",
   "g.sign.none": "Kom der ikke noget? Kig også i spammappen. Det kan tage et par minutter.",

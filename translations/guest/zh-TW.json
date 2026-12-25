@@ -370,7 +370,7 @@
   "g.sign.look": "請查看信箱",
   "g.sign.sent": "如果有人用 {a} 預訂過，電子郵件已在路上。",
   "g.sign.code": "信裡的六位數字",
-  "g.sign.codeWrong": "數字不對，請再看一下。",
+  "g.sign.codeWrong": "號碼不對，或已過期。請再看一下，或重新寄送郵件。",
   "g.sign.enter": "開啟我的預訂",
   "g.sign.again": "換一個電子郵件",
   "g.sign.none": "沒收到？請看看垃圾郵件匣。可能需要幾分鐘。",

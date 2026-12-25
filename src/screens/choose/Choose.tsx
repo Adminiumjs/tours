@@ -221,6 +221,7 @@ function Chosen({ port, own }: { port: PublicPort; own: Own }) {
   const sum = f.money(paid);
   const whole = (n: number) => tidy(n) >= tidy(paid);
   const how = whole(back.voucher) && paid > 0 ? t("c.money.allVoucher") : back.voucher > 0 ? t("c.money.voucher", { voucher: f.money(back.voucher), rest: f.money(back.online + back.hand) }) : whole(back.online) ? t("c.money.online") : back.online > 0 ? t("c.money.mixed", { card: f.money(back.online), rest: f.money(back.hand) }) : t("c.money.hand");
+  const stillOpen = num(b.row["due"]) ?? 0;
   const vouchers = !shut && givesVouchers(port) && paid > 0;
   const wantVoucher = () => act(async () => {
     try {
@@ -232,7 +233,7 @@ function Chosen({ port, own }: { port: PublicPort; own: Own }) {
     }
   });
   const ways: Way[] = [
-    ...(own.tour === null ? [] : [{ id: "day", icon: "calendar-days" as const, title: t("c.day"), sub: t("c.daySub", { n: seats }), more: <OtherDays port={port} own={own} onTaken={setTaken} /> }]),
+    ...(own.tour === null ? [] : [{ id: "day", icon: "calendar-days" as const, title: t("c.day"), sub: stillOpen > 0 ? t("c.dayOpen", { sum: f.money(stillOpen) }) : t("c.daySub", { n: seats }), more: <OtherDays port={port} own={own} onTaken={setTaken} /> }]),
     ...(vouchers ? [{ id: "voucher", icon: "gift" as const, title: t("c.voucher", { sum }), sub: t("c.voucherSub"), more: <div className="c-stack"><p>{t("c.voucherSure")}</p>{failed}<Btn kind="main" size="big" wide busy={saving.busy} onClick={wantVoucher}>{t("c.voucherDo")}</Btn></div> }] : []),
     { id: "money", icon: "undo-2" as const, title: t("c.money", { sum }), sub: how, more: <div className="c-stack"><p>{t("c.moneySure")}</p>{failed}<Btn kind="main" size="big" wide busy={saving.busy} onClick={() => act(() => port.change(b.doors.booking, b.id, { state: "money_back" }))}>{t("c.moneyDo")}</Btn></div> },
   ];

@@ -370,7 +370,7 @@
   "g.sign.look": "请查看邮箱",
   "g.sign.sent": "如果有人用 {a} 预订过，邮件已在路上。",
   "g.sign.code": "邮件里的六位数字",
-  "g.sign.codeWrong": "数字不对，请再看一下。",
+  "g.sign.codeWrong": "号码不对，或已过期。请再看一下，或重新发送邮件。",
   "g.sign.enter": "打开我的预订",
   "g.sign.again": "换一个邮箱",
   "g.sign.none": "没收到？请看看垃圾邮件文件夹。可能需要几分钟。",

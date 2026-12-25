@@ -442,7 +442,7 @@
   "g.sign.look": "Regardez vos e-mails",
   "g.sign.sent": "Si une réservation a été faite avec {a}, un e-mail est en route.",
   "g.sign.code": "Les six chiffres de l’e-mail",
-  "g.sign.codeWrong": "Ce n’est pas le bon numéro. Regardez de nouveau.",
+  "g.sign.codeWrong": "Ce numéro ne convient pas ou a expiré. Vérifiez-le, ou demandez un nouvel e-mail.",
   "g.sign.enter": "Ouvrir mes réservations",
   "g.sign.again": "Prendre une autre adresse",
   "g.sign.none": "Rien reçu ? Regardez aussi dans les indésirables. Cela peut prendre quelques minutes.",

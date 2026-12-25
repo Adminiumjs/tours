@@ -442,7 +442,7 @@
   "g.sign.look": "Sehen Sie in Ihre E-Mails",
   "g.sign.sent": "Wenn mit {a} gebucht wurde, ist eine E-Mail unterwegs.",
   "g.sign.code": "Die sechs Ziffern aus der E-Mail",
-  "g.sign.codeWrong": "Das ist nicht die richtige Zahl. Bitte sehen Sie noch einmal nach.",
+  "g.sign.codeWrong": "Diese Zahl passt nicht oder ist abgelaufen. Schauen Sie noch einmal, oder lassen Sie sich eine neue Mail schicken.",
   "g.sign.enter": "Meine Buchungen öffnen",
   "g.sign.again": "Andere Adresse nehmen",
   "g.sign.none": "Nichts da? Sehen Sie auch im Spam-Ordner nach. Es kann ein paar Minuten dauern.",

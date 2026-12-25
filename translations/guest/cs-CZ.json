@@ -466,7 +466,7 @@
   "g.sign.look": "Podívejte se do e-mailu",
   "g.sign.sent": "Pokud někdo rezervoval s adresou {a}, e-mail už je na cestě.",
   "g.sign.code": "Šest číslic z e-mailu",
-  "g.sign.codeWrong": "To není správné číslo. Podívejte se prosím ještě jednou.",
+  "g.sign.codeWrong": "Číslo nesedí, nebo už neplatí. Podívejte se znovu, nebo si nechte poslat nový e-mail.",
   "g.sign.enter": "Otevřít moje rezervace",
   "g.sign.again": "Použít jinou adresu",
   "g.sign.none": "Nic nepřišlo? Podívejte se i do spamu. Může to pár minut trvat.",

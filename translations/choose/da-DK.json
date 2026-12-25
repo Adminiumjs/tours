@@ -48,7 +48,7 @@
   "c.voucherMail": "Den ligger i din mail eller gør det om et minut. Er den der ikke? Ring til os, så sender vi den igen.",
   "c.onWay": "Dine penge er på vej",
   "c.onWaySub": "{sum} går tilbage samme vej, som du betalte. Banken bruger et par dage.",
-  "c.onWayHand": "Vi sender selv {sum}. Har vi dit kontonummer? Hvis ikke, så ring til os.",
+  "c.onWayHand": "Vi sender selv {sum}. Har vi dit kontonummer? Hvis ikke, så giv os det.",
   "c.sum": "Beløb",
   "c.sent": "Sendt",
   "c.passed": "Tiden til at vælge er gået",
@@ -74,5 +74,6 @@
   "c.see": "Se min booking",
   "c.not": "Der er ikke noget at vælge her",
   "c.notSub": "Turen er ikke aflyst.",
-  "c.quicker": "Der blev svaret for et øjeblik siden, måske på en anden telefon. Se efter igen."
+  "c.quicker": "Der blev svaret for et øjeblik siden, måske på en anden telefon. Se efter igen.",
+  "c.dayOpen": "På en dag, du vælger. Der mangler stadig {sum}, som før."
 }

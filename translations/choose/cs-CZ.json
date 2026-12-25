@@ -52,7 +52,7 @@
   "c.voucherMail": "Máte ho v e-mailu, nebo tam za minutu bude. Není tam? Zavolejte nám a pošleme ho znovu.",
   "c.onWay": "Vaše peníze jsou na cestě",
   "c.onWaySub": "{sum} se vrací stejnou cestou, jakou jste platili. Bance to pár dní trvá.",
-  "c.onWayHand": "{sum} pošleme ručně. Známe číslo vašeho účtu? Pokud ne, zavolejte nám prosím.",
+  "c.onWayHand": "{sum} pošleme ručně. Známe číslo vašeho účtu? Pokud ne, sdělte nám ho prosím.",
   "c.sum": "Částka",
   "c.sent": "Odesláno",
   "c.passed": "Čas na výběr vypršel",
@@ -78,5 +78,6 @@
   "c.see": "Zobrazit rezervaci",
   "c.not": "Tady není co vybírat",
   "c.notSub": "Tento výlet nebyl zrušen.",
-  "c.quicker": "Před chvílí už někdo odpověděl, možná na jiném telefonu. Podívejte se znovu."
+  "c.quicker": "Před chvílí už někdo odpověděl, možná na jiném telefonu. Podívejte se znovu.",
+  "c.dayOpen": "V den, který si vyberete. Zbývá doplatit {sum} jako dosud."
 }

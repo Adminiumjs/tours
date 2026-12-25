@@ -109,13 +109,15 @@ export default function Desk({ port, rest }: ScreenProps) {
   }, [first, from]);
   // One start that day needs no press; of several the first that has room.
   useEffect(() => {
+    // The tour somebody came from was filled in a moment ago, in this same pass: it is not written over.
+    if (desk.get().typed.tour !== typed.tour) return;
     if (tour === null && tours.length > 0 && data !== null && done === null) {
       const room = tours.filter((x) => roomOf(x, data.kept).free > 0);
       // None left to book by link: the one about to start, for whoever stands at the till.
       const next = room.find((x) => saleTime(x, port.now()) === "open") ?? room.find((x) => saleTime(x, port.now()) === "closed");
       if (next !== undefined) desk.set((s) => ({ typed: { ...s.typed, day, tour: String(next["id"]) } }));
     }
-  }, [tour, tours, data, done, day, port]);
+  }, [tour, tours, data, done, day, port, typed.tour]);
 
   /** The number of a receipt is looked up as soon as it is typed, and again when it is sent. */
   const look = async (receipt: string) => {

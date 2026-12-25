@@ -442,7 +442,7 @@
   "g.sign.look": "Look into your mail",
   "g.sign.sent": "If somebody booked with {a}, a mail is on its way.",
   "g.sign.code": "The six figures from the mail",
-  "g.sign.codeWrong": "That is not the right number. Please look again.",
+  "g.sign.codeWrong": "That number does not fit, or it has ended. Look again, or have a new mail sent.",
   "g.sign.enter": "Open my bookings",
   "g.sign.again": "Take another address",
   "g.sign.none": "Nothing there? Look into the spam folder too. It can take a few minutes.",

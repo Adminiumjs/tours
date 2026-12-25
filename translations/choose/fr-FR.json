@@ -48,7 +48,7 @@
   "c.voucherMail": "Il est dans vos e-mails, ou y sera dans une minute. Vous ne le trouvez pas ? Appelez-nous, nous le renvoyons.",
   "c.onWay": "Votre remboursement est en route",
   "c.onWaySub": "{sum} reviennent par le même moyen que votre paiement. La banque met quelques jours.",
-  "c.onWayHand": "Nous envoyons {sum} nous-mêmes. Avons-nous votre numéro de compte ? Sinon, appelez-nous.",
+  "c.onWayHand": "Nous envoyons {sum} nous-mêmes. Avons-nous votre numéro de compte ? Sinon, donnez-le-nous.",
   "c.sum": "Montant",
   "c.sent": "Envoyé",
   "c.passed": "Le délai pour choisir est passé",
@@ -74,5 +74,6 @@
   "c.see": "Voir ma réservation",
   "c.not": "Il n’y a rien à choisir ici",
   "c.notSub": "Cette sortie n’a pas été annulée.",
-  "c.quicker": "Une réponse vient d’être donnée, peut-être sur un autre téléphone. Regardez de nouveau."
+  "c.quicker": "Une réponse vient d’être donnée, peut-être sur un autre téléphone. Regardez de nouveau.",
+  "c.dayOpen": "Le jour de votre choix. Reste à payer, comme avant : {sum}."
 }

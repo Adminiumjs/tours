@@ -72,6 +72,19 @@ describe("a family at the desk", () => {
   });
 });
 
+describe("opened from a tour", () => {
+  it("sells that tour, not the first one of today, also when it is within the week", async () => {
+    const first = await openStaff("desk", { as: "mats" });
+    const now = first.world.now();
+    const soon = rows(first.world, "departures").filter((d) => ["planned", "going"].includes(String(d["state"])) && num(d["private"]) !== 1 && Date.parse(String(d["starts_at"])) > now + 3 * 86_400_000 && Date.parse(String(d["starts_at"])) < now + 6 * 86_400_000);
+    const wanted = String(soon.at(-1)!["id"]);
+    clean();
+    desk.set({ typed: EMPTY, sale: newSale(), done: null });
+    await openStaff("desk", { as: "mats", rest: wanted });
+    expect(desk.get().typed.tour).toBe(wanted);
+  });
+});
+
 describe("what the desk may sell", () => {
   const price = (id: number, sum: string, adult = 1, seats = 1): Row => ({ id, price: sum, is_adult: adult, seats });
   const tour: Row = { id: 1, starts_at: "2027-06-11T12:00:00Z", ends_at: "2027-06-11T14:00:00Z", sales_close_at: "2027-06-11T10:00:00Z" };

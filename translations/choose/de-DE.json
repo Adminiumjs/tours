@@ -48,7 +48,7 @@
   "c.voucherMail": "Er ist in Ihren E-Mails oder in einer Minute dort. Nicht da? Rufen Sie uns an, dann schicken wir ihn noch einmal.",
   "c.onWay": "Ihr Geld ist unterwegs",
   "c.onWaySub": "{sum} gehen auf dem Weg zurück, auf dem Sie bezahlt haben. Die Bank braucht ein paar Tage.",
-  "c.onWayHand": "Wir überweisen Ihnen {sum} selbst. Haben wir Ihre Kontonummer? Wenn nicht, rufen Sie uns bitte an.",
+  "c.onWayHand": "Wir überweisen Ihnen {sum} selbst. Haben wir Ihre Kontonummer? Wenn nicht, nennen Sie sie uns bitte.",
   "c.sum": "Betrag",
   "c.sent": "Geschickt",
   "c.passed": "Die Zeit zum Wählen ist um",
@@ -74,5 +74,6 @@
   "c.see": "Meine Buchung ansehen",
   "c.not": "Hier gibt es nichts zu wählen",
   "c.notSub": "Diese Tour wurde nicht abgesagt.",
-  "c.quicker": "Das wurde gerade eben beantwortet, vielleicht auf einem anderen Telefon. Sehen Sie noch einmal nach."
+  "c.quicker": "Das wurde gerade eben beantwortet, vielleicht auf einem anderen Telefon. Sehen Sie noch einmal nach.",
+  "c.dayOpen": "An einem Tag Ihrer Wahl. Offen sind wie bisher noch {sum}."
 }

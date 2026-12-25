@@ -1,10 +1,19 @@
 {
   "c.title": "Your {tour} on {day} is called off.",
-  "c.paid": { "one": "One person, {sum} paid", "other": "{n} people, {sum} paid" },
+  "c.paid": {
+    "one": "One person, {sum} paid",
+    "other": "{n} people, {sum} paid"
+  },
   "c.what": "What would you like?",
   "c.day": "Another day",
-  "c.daySub": { "one": "One place on a day you pick. Nothing to pay.", "other": "{n} places on a day you pick. Nothing to pay." },
-  "c.dayNone": { "one": "No other day with a place in the next six weeks.", "other": "No other day with {n} places in the next six weeks." },
+  "c.daySub": {
+    "one": "One place on a day you pick. Nothing to pay.",
+    "other": "{n} places on a day you pick. Nothing to pay."
+  },
+  "c.dayNone": {
+    "one": "No other day with a place in the next six weeks.",
+    "other": "No other day with {n} places in the next six weeks."
+  },
   "c.decide": "We decide {when} if it goes ahead",
   "c.in": "in {language}",
   "c.more": "More days",
@@ -13,7 +22,10 @@
   "c.picked": "Not yours yet. Take it, and it is.",
   "c.take": "Take this day",
   "c.look": "Look at other days",
-  "c.filled": { "one": "{day} has just filled up. There was no place left for you.", "other": "{day} has just filled up. We could not get {n} places." },
+  "c.filled": {
+    "one": "{day} has just filled up. There was no place left for you.",
+    "other": "{day} has just filled up. We could not get {n} places."
+  },
   "c.filledSub": "The other days are still open.",
   "c.voucher": "A voucher for {sum}",
   "c.voucherSub": "By mail in a minute, for any of our tours.",
@@ -36,7 +48,7 @@
   "c.voucherMail": "It is in your mail, or will be in a minute. Not there? Call us, and we send it again.",
   "c.onWay": "Your money is on its way",
   "c.onWaySub": "{sum} goes back the way you paid. The bank needs a few days.",
-  "c.onWayHand": "We send {sum} by hand. Do we know your account? If not, please call us.",
+  "c.onWayHand": "We send {sum} by hand. Do we know your account? If not, please tell us.",
   "c.sum": "Sum",
   "c.sent": "Sent",
   "c.passed": "The time to choose has passed",
@@ -62,5 +74,6 @@
   "c.see": "See my booking",
   "c.not": "There is nothing to choose here",
   "c.notSub": "This tour has not been called off.",
-  "c.quicker": "This was answered a moment ago, perhaps on another phone. Look again."
+  "c.quicker": "This was answered a moment ago, perhaps on another phone. Look again.",
+  "c.dayOpen": "On a day you pick. {sum} are still open, as before."
 }
