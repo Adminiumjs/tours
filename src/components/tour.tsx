@@ -109,21 +109,22 @@ export const SkyHead = ({ title, day, children, level = 2 }: { title: ReactNode;
 export interface DayFree {
   day: string;
   /** Tours that day, and whether one has room; `left` is said only when few are. */
-  state: "none" | "free" | "full";
+  state: "none" | "free" | "full" | "closed";
   left: number | null;
 }
 export function Days({ days, picked, onPick }: { days: readonly DayFree[]; picked: string | null; onPick: (day: string) => void }) {
   const { t, locale } = useI18n();
   const f = useFormat();
-  const word = (d: DayFree) => (d.state === "none" ? t("days.none") : d.state === "full" ? t("days.full") : d.left !== null ? t("days.left", { n: d.left }) : t("days.free"));
+  const word = (d: DayFree) => (d.state === "none" ? t("days.none") : d.state === "closed" ? t("days.closed") : d.state === "full" ? t("days.full") : d.left !== null ? t("days.left", { n: d.left }) : t("days.free"));
+  const dead = (d: DayFree) => d.state === "none" || d.state === "closed";
   return (
     <div role="group" aria-label={t("days.pick")}>
       <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d.day}>{weekdayMark(locale, d.day)}</span>)}</div>
       <div className="days cells">
         {days.map((d) => (
-          <button key={d.day} type="button" className="cell" aria-pressed={picked === d.day} aria-disabled={d.state === "none" || undefined} aria-label={f.told(f.day(d.day), word(d))} onClick={() => (d.state === "none" ? undefined : onPick(d.day))}>
+          <button key={d.day} type="button" className="cell" aria-pressed={picked === d.day} aria-disabled={dead(d) || undefined} aria-label={f.told(f.day(d.day), word(d))} onClick={() => (dead(d) ? undefined : onPick(d.day))}>
             <span className="t">{Number(d.day.slice(8))}</span>
-            <span className={classes("w", d.state === "none" && "none", d.state === "full" && "full", d.state === "free" && d.left !== null && "few")}>{word(d)}</span>
+            <span className={classes("w", dead(d) && "none", d.state === "full" && "full", d.state === "free" && d.left !== null && "few")}>{word(d)}</span>
           </button>
         ))}
       </div>

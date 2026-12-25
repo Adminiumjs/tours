@@ -13,7 +13,7 @@ import { hhmm, today } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { WEEKDAYS } from "./plan.ts";
-import { ProgramChip, useLength } from "./ProgramShell.tsx";
+import { bookable, ProgramChip, useLength } from "./ProgramShell.tsx";
 
 const ORDER = ["on_sale", "draft", "paused", "ended"];
 /** "Mon–Sun 10:00, 14:00": the days by their times, one line for all that run alike. */
@@ -51,7 +51,7 @@ export default function Programs({ port }: ScreenProps) {
         <ul className="rule o-lines">
           {read.value.programs.map((p) => {
             const id = String(p["id"]);
-            const real = (read.value.prices.get(id) ?? []).map((x) => num(x["price"]) ?? 0).filter((x) => x > 0);
+            const real = bookable(read.value.prices.get(id) ?? []);
             const runs = rhythm(read.value.slots.get(id) ?? [], today(port));
             const photo = port.fileUrl(p["photo"]);
             return (

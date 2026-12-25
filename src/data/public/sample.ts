@@ -10,11 +10,7 @@ import { TABLES } from "../../manifest/tables.ts";
 import { idOf, str, type Row } from "../rows.ts";
 import { ADMINIUM, type World } from "../world.ts";
 import { LEGAL } from "../sample/legal.ts";
-import { PLACES } from "../sample/words.ts";
-import fjord from "./pics/fjord.svg";
-import pier from "./pics/pier.svg";
-import quay from "./pics/quay.svg";
-import tabletop from "./pics/table.svg";
+import { fileOf } from "../sample/pictures.ts";
 import { Refused, type Door, type DoorQuery, type KeyName, type PublicPort, type Room } from "./port.ts";
 
 interface Filter { column: string; op: string; value?: unknown }
@@ -47,11 +43,6 @@ const DOORS: Record<Exclude<Door, "room">, Entry> = {
 };
 /** What each private link opens: the one row that carries it. */
 const LINKED: Record<Exclude<KeyName, "customer">, string> = { link: "bookings", supplier: "departure_parts", waiting: "waitlist" };
-/** The made-up company has drawings where a real one has photographs, by a tour's address and a meeting point's name. */
-const DRAWN: Record<string, string> = {
-  "harbour-walk": quay, "fjord-trip": fjord, "cheese-and-cider": tabletop,
-  ...Object.fromEntries(([[PLACES.clock, quay], [PLACES.pier, pier], [PLACES.cellar, tabletop]] as const).flatMap(([place, picture]) => Object.values(place.name.texts).map((name) => [name, picture]))),
-};
 const OPEN_TO_ALL: readonly Door[] = ["settings", "programs", "texts", "prices", "places", "departures"];
 /** One voucher the made-up company gave out; every other code is none. */
 export const SAMPLE_VOUCHER = { code: "TOUREN150", worth: 150 };
@@ -148,7 +139,7 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
     rows,
     opens: () => true,
     row: async (door, id) => (await rows(door)).find((r) => String(r["id"]) === id) ?? null,
-    picture: (_door, row, column) => (str(row[column]) !== null ? `${import.meta.env.BASE_URL}${String(row[column])}` : column === "photo" ? (DRAWN[String(row["slug"] ?? row["name"])] ?? null) : null),
+    picture: (_door, row, column) => (str(row[column]) === null ? null : fileOf(String(row[column]))),
     quote: async (door, values, children = {}) => {
       await Promise.resolve();
       const entry = DOORS[door as "book"];

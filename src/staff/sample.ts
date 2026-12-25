@@ -1,4 +1,5 @@
 /** The staff port on the made-up company: its rows in memory, under the manifest's own rules and the rights of whoever is at it. */
+import { fileOf } from "../data/sample/pictures.ts";
 import type { Row } from "../data/rows.ts";
 import { World, type Who } from "../data/world.ts";
 import { ROLES } from "../manifest/roles.ts";
@@ -84,7 +85,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["ea
         files.set(ref, typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "");
         return ref;
       }),
-    fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : (files.get(ref) ?? `${import.meta.env.BASE_URL}${ref}`)),
+    fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : (files.get(ref) ?? fileOf(ref))),
     terms: async () => ({ version: "1", language: "en-US", body: Array.from({ length: 7 }, (_, i) => `${String(i + 1)}. SAMPLE. The text of the company stands here and scrolls. It is kept in the version you sign.`).join("\n\n") }),
     published: async () => OWN_TEXTS,
     texts: async () => true,

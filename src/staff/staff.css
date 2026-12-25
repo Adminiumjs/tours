@@ -170,8 +170,15 @@
   .ln .top nav a {
     padding-inline: 8px;
   }
-  .ln .brand {
-    max-width: 130px;
+}
+/* Ten words and the company's name in one row: the words give way first. */
+@media (min-width: 900px) and (max-width: 999px) {
+  .ln .top nav {
+    gap: 0;
+  }
+  .ln .top nav a {
+    padding-inline: 5px;
+    font-size: 14px;
   }
 }
 /* The full menu asks for this much; under it a sky head, the bar at the bottom, and the rest behind the face. */

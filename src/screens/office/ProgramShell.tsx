@@ -42,6 +42,9 @@ export const languagesIn = (v: unknown): string[] => {
 /** Its words in the page's language, else in the first it has. */
 export const textOfProgram = (texts: readonly Row[], locale: string): Row => texts.find((x) => String(x["language"]).split("-")[0] === locale.split("-")[0]) ?? texts[0] ?? {};
 
+/** What an adult pays, where it costs anything: "from" names what somebody can book at, and a child does not come alone. */
+export const bookable = (prices: readonly Row[]): number[] => prices.filter((p) => (num(p["is_adult"]) ?? 0) > 0).map((p) => num(p["price"]) ?? 0).filter((x) => x > 0);
+
 /** The guest's page, small, drawn from the same rows: what is missing shows as a gap in it. */
 function Seen({ port, page, next }: { port: StaffPort; page: ProgramPage; next: Row[] | null }) {
   const { t, locale, list, comma } = useI18n();
@@ -50,7 +53,7 @@ function Seen({ port, page, next }: { port: StaffPort; page: ProgramPage; next: 
   const length = useLength();
   const { program, texts, prices } = page;
   const text = textOfProgram(texts, locale);
-  const real = prices.map((p) => num(p["price"]) ?? 0).filter((x) => x > 0);
+  const real = bookable(prices);
   const photo = PHOTOS.map((c) => port.fileUrl(program[c])).find((u) => u !== null) ?? null;
   const included = linesOf(wordsIn(program["included"], locale));
   const not = linesOf(wordsIn(program["not_included"], locale));
@@ -59,7 +62,10 @@ function Seen({ port, page, next }: { port: StaffPort; page: ProgramPage; next: 
   const by = groupBy((next ?? []).filter((x) => ["planned", "going", "to_decide"].includes(String(x["state"])) && !yes(x["private"])).map((x) => ({ ...x, day: f.dayOf(String(x["starts_at"])) })), "day");
   const days = Array.from({ length: 14 }, (_, i): DayFree => {
     const day = addDays(start, i);
-    const left = Math.max(-1, ...(by.get(day) ?? []).map((x) => (num(x["places"]) ?? 0) - (num(x["booked"]) ?? 0) - (num(x["kept_back"]) ?? 0)));
+    const tours = by.get(day) ?? [];
+    const open = tours.filter((x) => Date.parse(String(x["sales_close_at"] ?? x["starts_at"])) > port.now());
+    if (tours.length > 0 && open.length === 0) return { day, state: "closed", left: null };
+    const left = Math.max(-1, ...open.map((x) => (num(x["places"]) ?? 0) - (num(x["booked"]) ?? 0) - (num(x["kept_back"]) ?? 0)));
     return { day, state: left < 0 ? "none" : left === 0 ? "full" : "free", left: left > 0 && left <= 3 ? left : null };
   });
   return (
