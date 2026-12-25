@@ -28,7 +28,8 @@ for (const [engine, there] of ENGINES)
       const load = async () => parseStaffConfig(ok(await co.staff[who].caller.get("/apps/tours/staff/surface-config.json")));
       ports[who] = { ...liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, co.staff[who].caller.fetcher()), now: co.now };
     };
-    const all = async () => { for (const who of ["desk", "office", "money", "owner"] as const) { await co.again(who); await opens(who); } };
+    // A code is good once: the next one is half a minute later.
+    const all = async () => { await co.later(co.now() + 31_000); for (const who of ["desk", "office", "money", "owner"] as const) { await co.again(who); await opens(who); } };
     beforeAll(async () => {
       for (const who of ["desk", "office", "money", "owner"] as const) await opens(who);
       const made = await co.make("programs", { name: "Fjord trip", slug: "fjord-trip", kind: "boat", minutes: 180, places: 45, minimum: 4, max_party: 12, meeting_point_id: co.at.quay["id"], free_hours: 24, part_hours: 6, tax_rate: "19.00" });
