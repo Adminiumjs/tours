@@ -427,7 +427,7 @@
   "set.f.close_hours": "Booking lukker, timer før",
   "set.h.close_hours": "0: indtil turen begynder.",
   "set.f.decide_hours": "Beslut ved for få gæster, timer før",
-  "set.h.decide_hours": "Så beslutter du, eller den aflyses af sig selv.",
+  "set.h.decide_hours": "Så beslutter du dig. Uden en beslutning bliver den til noget; uden gæster kører den ikke. En tur kan også aflyse sig selv, det vælges på dens side.",
   "set.f.ask_hours": "Spørg leverandører, timer før",
   "set.h.ask_hours": "168 timer er en uge.",
   "set.f.remind_hours": "Påmind gæster, timer før",
@@ -583,5 +583,15 @@
   "setup.presetName.tasting": "Smagning",
   "set.drafts": "Udkast at begynde med",
   "set.draftsSub": "Eksempler, som ingen har tjekket. Kopiér et til Adminium, ret det til det, I faktisk gør, og få det læst, før I offentliggør det.",
-  "set.draftWhich": "Hvilken tekst"
+  "set.draftWhich": "Hvilken tekst",
+  "setup.onInvoices": "Det står på fakturaer. Det kan vente.",
+  "setup.countryHint": "Det afgør, hvad gæsterne læser om deres rettigheder.",
+  "setup.tax": "Moms i denne pris, i procent",
+  "setup.taxHint": "0, hvis I ikke opkræver nogen.",
+  "setup.badTax": "Skriv et tal fra 0 til 50.",
+  "fig.kind.empty": "ikke kørt",
+  "fig.emptyAhead": {
+    "one": "1 kommende tur har ingen booking endnu. Den er ikke på listen.",
+    "other": "{n} kommende ture har ingen booking endnu. De er ikke på listen."
+  }
 }

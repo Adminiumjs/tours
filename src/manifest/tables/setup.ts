@@ -19,8 +19,20 @@ export const SETTINGS: Table = table(
     text("email", 254, "Mail", { ...opt, rules: { personal: false, validation: { format: "email" } } }),
     text("phone", 40, "Phone", { ...opt, rules: { personal: false } }),
     text("tax_id", 40, "Tax number", { ...opt, rules: { personal: false } }),
+    // Under every mail; what is empty is left out with the mark before it.
+    // Two parts at a time: text between three columns is lost with an empty middle one.
+    text("mail_place", 400, "Street and city in one line", { ...opt, rules: { personal: false, formula: { join: ["street", ", ", "city"] } } }),
+    text("mail_reach", 200, "Phone and tax number in one line", { ...opt, rules: { personal: false, formula: { join: ["phone", " · ", "tax_id"] } } }),
+    text("mail_name", 500, "Name and address in one line", { ...opt, rules: { personal: false, formula: { join: ["name", " · ", "mail_place"] } } }),
+    text("mail_foot", 600, "Under every mail", { ...opt, rules: { personal: false, formula: { join: ["mail_name", " · ", "mail_reach"] } } }),
+    // Name, address and tax number as Invoices and Offers were last given them: while they differ, neither prints today's.
+    text("paper_as", 600, "On invoices as", { ...opt, rules: { personal: false } }),
+    text("voucher_as", 160, "On vouchers as", { ...opt, rules: { personal: false } }),
     photo("logo", "Logo"),
-    text("country", 2, "Country", { default: "DE" }),
+    // Asked, never guessed: a sentence of the law hangs on it.
+    text("country", 2, "Country", opt),
+    // "1" where the law knows no right of withdrawal from a dated tour (`legal/withdrawal.ts`): written with the country, read by the confirmation.
+    text("no_withdrawal", 1, "No right of withdrawal from a dated tour", { ...opt, rules: { personal: false } }),
     text("currency", 3, "Currency", { default: "EUR" }),
     bool("small_trader", "Charges no VAT", false),
     choice("page_look", "Look of the guests' page", { line: "Line", soft: "Soft", poster: "Poster" }, { default: "line" }),
@@ -28,6 +40,8 @@ export const SETTINGS: Table = table(
     text("transfer_holder", 120, "Account holder", { ...opt, rules: { personal: false } }),
     text("transfer_iban", 40, "IBAN", { ...opt, rules: { personal: false } }),
     text("transfer_bic", 16, "BIC", { ...opt, rules: { personal: false } }),
+    // Without an account nobody is told to pay into one.
+    int("transfer_ready", "Has an account for transfers", { default: 0, rules: { formula: { if: [{ or: [{ isNull: "transfer_holder" }, { isNull: "transfer_iban" }] }, 0, 1] } } }),
     int("transfer_days", "Days to pay a transfer", { default: 7, rules: { validation: { min: 1, max: 60 } } }),
     // ── times: a program may have its own ──
     int("weeks_ahead", "Weeks planned ahead", { default: 12, rules: { validation: { min: 1, max: 52 } } }),

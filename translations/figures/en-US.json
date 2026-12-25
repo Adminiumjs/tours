@@ -427,7 +427,7 @@
   "set.f.close_hours": "Booking closes, hours before",
   "set.h.close_hours": "0: until the tour starts.",
   "set.f.decide_hours": "Decide on too few guests, hours before",
-  "set.h.decide_hours": "Then you decide, or it is called off by itself.",
+  "set.h.decide_hours": "Then you decide. Without a decision it goes ahead; with nobody on it, it does not run. A tour can also call itself off, on its own page.",
   "set.f.ask_hours": "Ask suppliers, hours before",
   "set.h.ask_hours": "168 hours are a week.",
   "set.f.remind_hours": "Remind guests, hours before",
@@ -583,5 +583,15 @@
   "setup.presetName.tasting": "Tasting",
   "set.drafts": "Drafts to start from",
   "set.draftsSub": "Samples nobody has checked. Copy one into Adminium, change it to what you really do, and have it read before you publish it.",
-  "set.draftWhich": "Which text"
+  "set.draftWhich": "Which text",
+  "setup.onInvoices": "It stands on invoices. It can wait.",
+  "setup.countryHint": "What guests read about their rights depends on it.",
+  "setup.tax": "Tax in this price, in percent",
+  "setup.taxHint": "0 if you charge none.",
+  "setup.badTax": "Enter a number from 0 to 50.",
+  "fig.kind.empty": "not run",
+  "fig.emptyAhead": {
+    "one": "1 tour ahead has no booking yet. It is not in the list.",
+    "other": "{n} tours ahead have no booking yet. They are not in the list."
+  }
 }

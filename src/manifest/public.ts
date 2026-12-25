@@ -33,7 +33,7 @@ const NEWS = {
 };
 
 // ── what is on sale ──
-const SETTINGS_SELECT = ["name", "street", "city", "email", "phone", "tax_id", "logo", "country", "currency", "small_trader", "choose_hours", "vouchers_on", "weather_text", "minimum_text", "ack_text", "ack_version", "page_look"];
+const SETTINGS_SELECT = ["name", "street", "city", "email", "phone", "tax_id", "logo", "country", "currency", "small_trader", "transfer_ready", "choose_hours", "vouchers_on", "weather_text", "minimum_text", "ack_text", "ack_version", "page_look"];
 const BANK = ["transfer_holder", "transfer_iban", "transfer_bic", "transfer_days"];
 const PHOTOS = ["photo", "photo_2", "photo_3", "photo_4"];
 const PROGRAM_SELECT = [
@@ -64,8 +64,8 @@ const SHELF: Word[] = [
 
 /** What a guest reads of a booking of theirs. */
 const BOOKING_SELECT = [
-  "id", "ref", "state", "way", "program_id", "departure_id", "tour", "starts_at", "ends_at", "tour_language", "meeting_point_id", "departure_state", "off_cause", "off_text", "called_off_at", "choose_until", "changed_at", "was_starts_at", "was_point_id", "change_text",
-  "buyer_name", "mail_shown", "phone_shown", "acknowledged", "given_back", "company", "address", "tax_id", "language", "seats", "came", "wants_names", "subtotal", "discount", "total", "paid", "refunded", "due", "not_right", "tax_way", "tax_rate",
+  "id", "ref", "state", "way", "program_id", "departure_id", "tour", "starts_at", "ends_at", "tour_language", "meeting_point_id", "departure_state", "off_cause", "off_text", "called_off_at", "least", "decide_at", "choose_until", "changed_at", "was_starts_at", "was_point_id", "change_text",
+  "buyer_name", "mail_shown", "phone_shown", "acknowledged", "given_back", "company", "address", "tax_id", "language", "seats", "came", "wants_names", "subtotal", "discount", "total", "paid", "refunded", "money_in", "pay_step", "due", "not_right", "tax_way", "tax_rate",
   "free_until", "part_until", "free_again_until", "move_until", "part_keep", "late_keep", "held_until", "offer_until", "pay_by", "transfer_ok", "give_back", "voucher_amount", "kept_total", "cancelled_at", "cancelled_text", "code",
 ];
 /** The ticket's code only once the booking stands. */

@@ -48,6 +48,14 @@
       "instances": true,
       "routes": {
         "today": "/today"
+      },
+      "records": {
+        "departures": "/departures/{id}",
+        "bookings": "/booking/{id}",
+        "programs": "/tour/{id}",
+        "requests": "/requests/{id}",
+        "suppliers": "/suppliers/{id}",
+        "guides": "/guides/{id}"
       }
     },
     {
@@ -501,6 +509,148 @@
             }
           },
           {
+            "ref": "mail_place",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "Street and city in one line",
+              "de-DE": "Straße und Ort in einer Zeile",
+              "fr-FR": "Rue et ville sur une ligne",
+              "da-DK": "Gade og by på én linje",
+              "cs-CZ": "Ulice a město na jednom řádku",
+              "ar-EG": "الشارع والمدينة في سطر واحد",
+              "zh-CN": "街道和城市（一行）",
+              "zh-TW": "街道和城市（一行）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "join": [
+                  "street",
+                  ", ",
+                  "city"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "mail_reach",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Phone and tax number in one line",
+              "de-DE": "Telefon und Steuernummer in einer Zeile",
+              "fr-FR": "Téléphone et numéro fiscal sur une ligne",
+              "da-DK": "Telefon og momsnummer på én linje",
+              "cs-CZ": "Telefon a daňové číslo na jednom řádku",
+              "ar-EG": "الهاتف والرقم الضريبي في سطر واحد",
+              "zh-CN": "电话和税号（一行）",
+              "zh-TW": "電話和稅號（一行）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "join": [
+                  "phone",
+                  " · ",
+                  "tax_id"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "mail_name",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Name and address in one line",
+              "de-DE": "Name und Adresse in einer Zeile",
+              "fr-FR": "Nom et adresse sur une ligne",
+              "da-DK": "Navn og adresse på én linje",
+              "cs-CZ": "Jméno a adresa na jednom řádku",
+              "ar-EG": "الاسم والعنوان في سطر واحد",
+              "zh-CN": "单行名称和地址",
+              "zh-TW": "單行名稱和地址"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "join": [
+                  "name",
+                  " · ",
+                  "mail_place"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "mail_foot",
+            "type": "text",
+            "maxLength": 600,
+            "label": {
+              "en-US": "Under every mail",
+              "de-DE": "Unter jeder Mail",
+              "fr-FR": "Au bas de chaque mail",
+              "da-DK": "Under hver mail",
+              "cs-CZ": "Pod každým e-mailem",
+              "ar-EG": "أسفل كل رسالة",
+              "zh-CN": "每封邮件底部",
+              "zh-TW": "每封郵件底部"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "join": [
+                  "mail_name",
+                  " · ",
+                  "mail_reach"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "paper_as",
+            "type": "text",
+            "maxLength": 600,
+            "label": {
+              "en-US": "On invoices as",
+              "de-DE": "Auf Rechnungen als",
+              "fr-FR": "Sur les factures sous",
+              "da-DK": "På fakturaer som",
+              "cs-CZ": "Na fakturách jako",
+              "ar-EG": "على الفواتير باسم",
+              "zh-CN": "发票上的抬头",
+              "zh-TW": "發票上的抬頭"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "voucher_as",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "On vouchers as",
+              "de-DE": "Auf Gutscheinen als",
+              "fr-FR": "Sur les bons sous",
+              "da-DK": "På gavekort som",
+              "cs-CZ": "Na poukazech jako",
+              "ar-EG": "على القسائم باسم",
+              "zh-CN": "礼券上的名称",
+              "zh-TW": "禮券上的名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "logo",
             "type": "text",
             "maxLength": 64,
@@ -541,7 +691,26 @@
               "zh-CN": "国家或地区",
               "zh-TW": "國家或地區"
             },
-            "default": "DE"
+            "nullable": true
+          },
+          {
+            "ref": "no_withdrawal",
+            "type": "text",
+            "maxLength": 1,
+            "label": {
+              "en-US": "No right of withdrawal from a dated tour",
+              "de-DE": "Kein Widerrufsrecht bei Touren mit festem Termin",
+              "fr-FR": "Pas de droit de rétractation pour une sortie datée",
+              "da-DK": "Ingen fortrydelsesret på ture med fast dato",
+              "cs-CZ": "U výletu s termínem není právo na odstoupení",
+              "ar-EG": "لا حق في الرجوع عن جولة محددة التاريخ",
+              "zh-CN": "日期固定的行程不适用无理由撤回",
+              "zh-TW": "日期固定的行程不適用猶豫期解約"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
           },
           {
             "ref": "currency",
@@ -685,6 +854,39 @@
             "nullable": true,
             "rules": {
               "personal": false
+            }
+          },
+          {
+            "ref": "transfer_ready",
+            "type": "int",
+            "label": {
+              "en-US": "Has an account for transfers",
+              "de-DE": "Hat ein Konto für Überweisungen",
+              "fr-FR": "A un compte pour les virements",
+              "da-DK": "Har en konto til overførsler",
+              "cs-CZ": "Má účet pro převody",
+              "ar-EG": "يوجد حساب للتحويلات",
+              "zh-CN": "已有收款账户",
+              "zh-TW": "已有收款帳戶"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "isNull": "transfer_holder"
+                      },
+                      {
+                        "isNull": "transfer_iban"
+                      }
+                    ]
+                  },
+                  0,
+                  1
+                ]
+              }
             }
           },
           {
@@ -2765,7 +2967,7 @@
               "zh-CN": "增值税（%）",
               "zh-TW": "營業稅（%）"
             },
-            "default": 0,
+            "nullable": true,
             "rules": {
               "validation": {
                 "min": 0,
@@ -3191,6 +3393,21 @@
               "ar-EG": "ما ينبغي إحضاره",
               "zh-CN": "需要带的东西",
               "zh-TW": "需要帶的東西"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "included_text",
+            "type": "text",
+            "label": {
+              "en-US": "Included, as the confirmation says it",
+              "de-DE": "Inbegriffen, wie es in der Bestätigung steht",
+              "fr-FR": "Compris, comme dans la confirmation",
+              "da-DK": "Inkluderet, som det står i bekræftelsen",
+              "cs-CZ": "V ceně, jak to stojí v potvrzení",
+              "ar-EG": "ما يشمله السعر كما يرد في التأكيد",
+              "zh-CN": "费用包含（确认邮件用）",
+              "zh-TW": "費用包含（確認郵件用）"
             },
             "nullable": true
           }
@@ -4769,6 +4986,21 @@
             }
           },
           {
+            "ref": "changed_from",
+            "type": "date",
+            "label": {
+              "en-US": "Changed from",
+              "de-DE": "Geändert ab",
+              "fr-FR": "Modifié à partir du",
+              "da-DK": "Ændret fra",
+              "cs-CZ": "Změněno od",
+              "ar-EG": "التغيير ابتداءً من",
+              "zh-CN": "更改起始日",
+              "zh-TW": "更改起始日"
+            },
+            "nullable": true
+          },
+          {
             "ref": "active",
             "type": "bool",
             "default": true,
@@ -6147,6 +6379,21 @@
             }
           },
           {
+            "ref": "language_by_hand",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Language changed by hand",
+              "de-DE": "Sprache von Hand geändert",
+              "fr-FR": "Langue modifiée à la main",
+              "da-DK": "Sprog ændret i hånden",
+              "cs-CZ": "Jazyk změněný ručně",
+              "ar-EG": "اللغة معدَّلة يدويًا",
+              "zh-CN": "语言已手动更改",
+              "zh-TW": "語言已手動更改"
+            }
+          },
+          {
             "ref": "called_off_at",
             "type": "timestamptz",
             "label": {
@@ -6472,6 +6719,7 @@
               "to_decide",
               "going",
               "done",
+              "not_run",
               "called_off",
               "settled"
             ],
@@ -6529,6 +6777,16 @@
                     "zh-CN": "已完成",
                     "zh-TW": "已完成"
                   },
+                  "not_run": {
+                    "en-US": "Not run",
+                    "de-DE": "Nicht durchgeführt",
+                    "fr-FR": "N’a pas eu lieu",
+                    "da-DK": "Ikke gennemført",
+                    "cs-CZ": "Nekonal se",
+                    "ar-EG": "لم تُقَم",
+                    "zh-CN": "未出团",
+                    "zh-TW": "未出團"
+                  },
                   "called_off": {
                     "en-US": "Called off",
                     "de-DE": "Abgesagt",
@@ -6555,6 +6813,7 @@
                   "to_decide": "warn",
                   "going": "pos",
                   "done": "neutral",
+                  "not_run": "neutral",
                   "called_off": "danger",
                   "settled": "neutral"
                 }
@@ -6886,6 +7145,126 @@
                       {
                         "eq": [
                           "enough",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "empty",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Nobody is on it",
+              "de-DE": "Niemand ist dabei",
+              "fr-FR": "Personne n’y est",
+              "da-DK": "Ingen er med",
+              "cs-CZ": "Nikdo na něm není",
+              "ar-EG": "لا أحد مشارك",
+              "zh-CN": "无人参加",
+              "zh-TW": "無人參加"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "lte": [
+                          {
+                            "coalesce": [
+                              "booked",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "coalesce": [
+                              "came",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "unused",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Nobody was on it",
+              "de-DE": "Niemand war dabei",
+              "fr-FR": "Personne n’y était",
+              "da-DK": "Ingen var med",
+              "cs-CZ": "Nikdo na něm nebyl",
+              "ar-EG": "لم يشارك أحد",
+              "zh-CN": "无人参加",
+              "zh-TW": "無人參加"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "to_decide"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "going"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "done"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "coalesce": [
+                              "booked",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "coalesce": [
+                              "came",
+                              0
+                            ]
+                          },
                           0
                         ]
                       }
@@ -7383,41 +7762,62 @@
             },
             "rules": {
               "formula": {
-                "add": [
+                "if": [
                   {
-                    "coalesce": [
-                      "pay_tour",
-                      0
-                    ]
-                  },
-                  {
-                    "mul": [
+                    "or": [
                       {
-                        "coalesce": [
-                          "pay_hour",
-                          0
+                        "eq": [
+                          "state",
+                          "called_off"
                         ]
                       },
                       {
-                        "coalesce": [
-                          "hours",
-                          0
+                        "eq": [
+                          "state",
+                          "not_run"
                         ]
                       }
                     ]
                   },
+                  0,
                   {
-                    "mul": [
+                    "add": [
                       {
                         "coalesce": [
-                          "pay_guest",
+                          "pay_tour",
                           0
                         ]
                       },
                       {
-                        "coalesce": [
-                          "came",
-                          0
+                        "mul": [
+                          {
+                            "coalesce": [
+                              "pay_hour",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "hours",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "coalesce": [
+                              "pay_guest",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "came",
+                              0
+                            ]
+                          }
                         ]
                       }
                     ]
@@ -7483,23 +7883,34 @@
                     ]
                   },
                   {
-                    "add": [
+                    "if": [
                       {
-                        "coalesce": [
-                          "parts_cost",
-                          0
+                        "eq": [
+                          "state",
+                          "not_run"
                         ]
                       },
+                      0,
                       {
-                        "coalesce": [
-                          "pay",
-                          0
-                        ]
-                      },
-                      {
-                        "coalesce": [
-                          "helpers_pay",
-                          0
+                        "add": [
+                          {
+                            "coalesce": [
+                              "parts_cost",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "pay",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "helpers_pay",
+                              0
+                            ]
+                          }
                         ]
                       }
                     ]
@@ -7544,7 +7955,8 @@
             "minutes": "minutes",
             "from": "from_on",
             "until": "until_on",
-            "active": "active"
+            "active": "active",
+            "since": "changed_from"
           },
           "time": {
             "start": "starts_at",
@@ -7558,7 +7970,12 @@
                 {
                   "column": "places",
                   "from": "places"
-                },
+                }
+              ]
+            },
+            {
+              "byHand": "language_by_hand",
+              "columns": [
                 {
                   "column": "program_id",
                   "from": "program_id"
@@ -7567,7 +7984,8 @@
                   "column": "language",
                   "from": "language"
                 }
-              ]
+              ],
+              "kept": true
             },
             {
               "byHand": "vehicle_by_hand",
@@ -7803,6 +8221,22 @@
             "to_decide": [
               "going",
               {
+                "to": "not_run",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "empty",
+                      "eq": 1
+                    }
+                  ],
+                  "time": {
+                    "after": {
+                      "column": "starts_at"
+                    }
+                  }
+                }
+              },
+              {
                 "to": "called_off",
                 "requires": {
                   "where": [
@@ -7816,6 +8250,22 @@
             ],
             "going": [
               "done",
+              {
+                "to": "not_run",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "empty",
+                      "eq": 1
+                    }
+                  ],
+                  "time": {
+                    "after": {
+                      "column": "starts_at"
+                    }
+                  }
+                }
+              },
               {
                 "to": "called_off",
                 "requires": {
@@ -7833,9 +8283,36 @@
               }
             ],
             "done": [
-              "settled"
+              {
+                "to": "settled",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "empty",
+                      "eq": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "to": "not_run",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "empty",
+                      "eq": 1
+                    }
+                  ],
+                  "time": {
+                    "after": {
+                      "column": "starts_at"
+                    }
+                  }
+                }
+              }
             ],
             "settled": [],
+            "not_run": [],
             "called_off": [
               {
                 "to": "planned",
@@ -8430,6 +8907,7 @@
               "to_decide",
               "going",
               "done",
+              "not_run",
               "called_off",
               "settled"
             ],
@@ -8492,6 +8970,16 @@
                     "ar-EG": "انتهى",
                     "zh-CN": "已完成",
                     "zh-TW": "已完成"
+                  },
+                  "not_run": {
+                    "en-US": "Not run",
+                    "de-DE": "Nicht durchgeführt",
+                    "fr-FR": "N’a pas eu lieu",
+                    "da-DK": "Ikke gennemført",
+                    "cs-CZ": "Nekonal se",
+                    "ar-EG": "لم تُقَم",
+                    "zh-CN": "未出团",
+                    "zh-TW": "未出團"
                   },
                   "called_off": {
                     "en-US": "Called off",
@@ -9086,6 +9574,40 @@
                     "eq": [
                       "state",
                       "to_ask"
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "nobody_yet",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Nobody booked yet",
+              "de-DE": "Noch niemand gebucht",
+              "fr-FR": "Personne n’a encore réservé",
+              "da-DK": "Ingen har booket endnu",
+              "cs-CZ": "Zatím nikdo nerezervoval",
+              "ar-EG": "لا حجوزات بعد",
+              "zh-CN": "尚无人预订",
+              "zh-TW": "尚無人預訂"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "lte": [
+                      {
+                        "coalesce": [
+                          "booked_now",
+                          0
+                        ]
+                      },
+                      0
                     ]
                   },
                   1,
@@ -11828,6 +12350,52 @@
             }
           },
           {
+            "ref": "least",
+            "type": "int",
+            "label": {
+              "en-US": "Smallest number of guests",
+              "de-DE": "Mindestzahl an Gästen",
+              "fr-FR": "Nombre minimum de clients",
+              "da-DK": "Mindste antal gæster",
+              "cs-CZ": "Nejmenší počet hostů",
+              "ar-EG": "أقل عدد من الضيوف",
+              "zh-CN": "最少客人数",
+              "zh-TW": "最少客人數"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "minimum",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "decide_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Decided by",
+              "de-DE": "Entschieden bis",
+              "fr-FR": "Décidé au plus tard",
+              "da-DK": "Afgøres senest",
+              "cs-CZ": "Rozhodne se do",
+              "ar-EG": "موعد القرار",
+              "zh-CN": "最晚决定时间",
+              "zh-TW": "最晚決定時間"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "decide_at",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "called_off_at",
             "type": "timestamptz",
             "label": {
@@ -11966,6 +12534,7 @@
               "to_decide",
               "going",
               "done",
+              "not_run",
               "called_off",
               "settled"
             ],
@@ -12028,6 +12597,16 @@
                     "ar-EG": "انتهى",
                     "zh-CN": "已完成",
                     "zh-TW": "已完成"
+                  },
+                  "not_run": {
+                    "en-US": "Not run",
+                    "de-DE": "Nicht durchgeführt",
+                    "fr-FR": "N’a pas eu lieu",
+                    "da-DK": "Ikke gennemført",
+                    "cs-CZ": "Nekonal se",
+                    "ar-EG": "لم تُقَم",
+                    "zh-CN": "未出团",
+                    "zh-TW": "未出團"
                   },
                   "called_off": {
                     "en-US": "Called off",
@@ -12171,6 +12750,37 @@
                 "via": "program_id",
                 "from": "name",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "words_id",
+            "type": "fk",
+            "references": "program_texts",
+            "label": {
+              "en-US": "Text of the program",
+              "de-DE": "Text des Programms",
+              "fr-FR": "Texte du programme",
+              "da-DK": "Programmets tekst",
+              "cs-CZ": "Text programu",
+              "ar-EG": "نص البرنامج",
+              "zh-CN": "行程文字",
+              "zh-TW": "行程文字"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "program_texts",
+                "on": [
+                  {
+                    "column": "program_id",
+                    "equals": "program_id"
+                  },
+                  {
+                    "column": "language",
+                    "equals": "language"
+                  }
+                ]
               }
             }
           },
@@ -12343,6 +12953,12 @@
                           {
                             "eq": [
                               "departure_state",
+                              "not_run"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "departure_state",
                               "settled"
                             ]
                           }
@@ -12383,6 +12999,12 @@
                                 "eq": [
                                   "departure_state",
                                   "called_off"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "departure_state",
+                                  "not_run"
                                 ]
                               },
                               {
@@ -12515,9 +13137,19 @@
                           {
                             "if": [
                               {
-                                "eq": [
-                                  "state",
-                                  "booked"
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "state",
+                                      "booked"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "pay_step",
+                                      2
+                                    ]
+                                  }
                                 ]
                               },
                               1,
@@ -13882,6 +14514,260 @@
             }
           },
           {
+            "ref": "money_in",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Money on it",
+              "de-DE": "Geld darauf",
+              "fr-FR": "Argent reçu dessus",
+              "da-DK": "Penge på den",
+              "cs-CZ": "Peníze na ní",
+              "ar-EG": "المبلغ المسجَّل عليه",
+              "zh-CN": "已收金额",
+              "zh-TW": "已收金額"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  {
+                    "coalesce": [
+                      "paid",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "refunded",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "pay_step",
+            "type": "int",
+            "label": {
+              "en-US": "Money came before it was booked",
+              "de-DE": "Geld kam, bevor gebucht war",
+              "fr-FR": "Argent reçu avant la confirmation",
+              "da-DK": "Penge kom, før der var booket",
+              "cs-CZ": "Peníze přišly před potvrzením",
+              "ar-EG": "وصل المال قبل تأكيد الحجز",
+              "zh-CN": "确认前已收到款项",
+              "zh-TW": "確認前已收到款項"
+            },
+            "default": 0,
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "held"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "offered"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "awaiting_transfer"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "sub": [
+                              {
+                                "coalesce": [
+                                  "paid",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "refunded",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "gte": [
+                              {
+                                "sub": [
+                                  {
+                                    "coalesce": [
+                                      "paid",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "refunded",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "total",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "not_right",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      2
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "part_sum",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Kept in the middle step",
+              "de-DE": "Einbehalten in der mittleren Stufe",
+              "fr-FR": "Gardé à l’étape intermédiaire",
+              "da-DK": "Beholdes i det midterste trin",
+              "cs-CZ": "Necháno v prostředním kroku",
+              "ar-EG": "المخصوم في المرحلة الوسطى",
+              "zh-CN": "中间阶段扣除金额",
+              "zh-TW": "中間階段扣除金額"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  {
+                    "coalesce": [
+                      "total",
+                      0
+                    ]
+                  },
+                  {
+                    "div": [
+                      {
+                        "mul": [
+                          {
+                            "coalesce": [
+                              "total",
+                              0
+                            ]
+                          },
+                          {
+                            "sub": [
+                              100,
+                              {
+                                "coalesce": [
+                                  "part_keep",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      100
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "late_sum",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Kept late",
+              "de-DE": "Einbehalten bei später Stornierung",
+              "fr-FR": "Gardé en cas d’annulation tardive",
+              "da-DK": "Beholdes ved sen afbestilling",
+              "cs-CZ": "Necháno při pozdním stornu",
+              "ar-EG": "المخصوم عند الإلغاء المتأخر",
+              "zh-CN": "临近取消扣除金额",
+              "zh-TW": "臨近取消扣除金額"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  {
+                    "coalesce": [
+                      "total",
+                      0
+                    ]
+                  },
+                  {
+                    "div": [
+                      {
+                        "mul": [
+                          {
+                            "coalesce": [
+                              "total",
+                              0
+                            ]
+                          },
+                          {
+                            "sub": [
+                              100,
+                              {
+                                "coalesce": [
+                                  "late_keep",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      100
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "keep_typed",
             "type": "int",
             "label": {
@@ -14220,6 +15106,45 @@
                               0
                             ]
                           }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "back_sum",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Goes back in all",
+              "de-DE": "Geht insgesamt zurück",
+              "fr-FR": "Remboursé au total",
+              "da-DK": "Går tilbage i alt",
+              "cs-CZ": "Vrací se celkem",
+              "ar-EG": "إجمالي ما يُرد",
+              "zh-CN": "退还总额",
+              "zh-TW": "退還總額"
+            },
+            "rules": {
+              "formula": {
+                "max": [
+                  0,
+                  {
+                    "sub": [
+                      {
+                        "coalesce": [
+                          "paid",
+                          0
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "kept_total",
+                          0
                         ]
                       }
                     ]
@@ -14795,8 +15720,44 @@
               {
                 "to": "lapsed",
                 "requires": {
+                  "where": [
+                    {
+                      "column": "money_in",
+                      "lte": 0
+                    }
+                  ],
                   "noPaymentInFlight": true
                 }
+              },
+              {
+                "to": "to_choose",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "departure_state",
+                      "eq": "called_off"
+                    },
+                    {
+                      "column": "money_in",
+                      "gt": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "to": "cancelled_by_us",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "money_in",
+                      "gt": 0
+                    }
+                  ]
+                },
+                "roles": [
+                  "office",
+                  "owner"
+                ]
               },
               {
                 "to": "offered",
@@ -14834,6 +15795,13 @@
                       "column": "transfer_ok",
                       "eq": true
                     }
+                  ],
+                  "setting": [
+                    {
+                      "table": "settings",
+                      "column": "transfer_ready",
+                      "eq": 1
+                    }
                   ]
                 }
               },
@@ -14852,7 +15820,47 @@
                   ]
                 }
               },
-              "lapsed"
+              {
+                "to": "lapsed",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "money_in",
+                      "lte": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "to": "to_choose",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "departure_state",
+                      "eq": "called_off"
+                    },
+                    {
+                      "column": "money_in",
+                      "gt": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "to": "cancelled_by_us",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "money_in",
+                      "gt": 0
+                    }
+                  ]
+                },
+                "roles": [
+                  "office",
+                  "owner"
+                ]
+              }
             ],
             "awaiting_transfer": [
               {
@@ -14870,7 +15878,47 @@
                   ]
                 }
               },
-              "lapsed"
+              {
+                "to": "lapsed",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "money_in",
+                      "lte": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "to": "to_choose",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "departure_state",
+                      "eq": "called_off"
+                    },
+                    {
+                      "column": "money_in",
+                      "gt": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "to": "cancelled_by_us",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "money_in",
+                      "gt": 0
+                    }
+                  ]
+                },
+                "roles": [
+                  "office",
+                  "owner"
+                ]
+              }
             ],
             "booked": [
               {
@@ -16632,6 +17680,7 @@
               "to_decide",
               "going",
               "done",
+              "not_run",
               "called_off",
               "settled"
             ],
@@ -16694,6 +17743,16 @@
                     "ar-EG": "انتهى",
                     "zh-CN": "已完成",
                     "zh-TW": "已完成"
+                  },
+                  "not_run": {
+                    "en-US": "Not run",
+                    "de-DE": "Nicht durchgeführt",
+                    "fr-FR": "N’a pas eu lieu",
+                    "da-DK": "Ikke gennemført",
+                    "cs-CZ": "Nekonal se",
+                    "ar-EG": "لم تُقَم",
+                    "zh-CN": "未出团",
+                    "zh-TW": "未出團"
                   },
                   "called_off": {
                     "en-US": "Called off",
@@ -20727,9 +21786,6 @@
                   "column": "city"
                 },
                 {
-                  "column": "country"
-                },
-                {
                   "column": "phone"
                 },
                 {
@@ -20823,11 +21879,19 @@
             "email",
             "phone",
             "tax_id",
+            "mail_place",
+            "mail_reach",
+            "mail_name",
+            "mail_foot",
+            "paper_as",
+            "voucher_as",
             "logo",
             "country",
+            "no_withdrawal",
             "currency",
             "small_trader",
             "page_look",
+            "transfer_ready",
             "transfer_days",
             "weeks_ahead",
             "hold_minutes",
@@ -20890,6 +21954,7 @@
             "time_by_hand",
             "places_by_hand",
             "vehicle_by_hand",
+            "language_by_hand",
             "called_off_at",
             "off_cause",
             "off_by",
@@ -20919,6 +21984,8 @@
             "private",
             "enough",
             "undecided",
+            "empty",
+            "unused",
             "may_be_off",
             "keeps",
             "kept_as",
@@ -20980,6 +22047,8 @@
             "was_starts_at",
             "was_point_id",
             "change_text",
+            "least",
+            "decide_at",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -20987,6 +22056,7 @@
             "lead_state",
             "departure_request_id",
             "tour",
+            "words_id",
             "part_keep",
             "late_keep",
             "party_max",
@@ -21031,12 +22101,17 @@
             "net",
             "rate_named",
             "due",
+            "money_in",
+            "pay_step",
+            "part_sum",
+            "late_sum",
             "keep_typed",
             "keep_percent",
             "not_kept",
             "kept_total",
             "earned",
             "give_back",
+            "back_sum",
             "voucher_amount",
             "reseller_code",
             "reseller_id",
@@ -21800,6 +22875,7 @@
             "time_by_hand",
             "places_by_hand",
             "vehicle_by_hand",
+            "language_by_hand",
             "called_off_at",
             "off_cause",
             "off_by",
@@ -21829,6 +22905,8 @@
             "private",
             "enough",
             "undecided",
+            "empty",
+            "unused",
             "may_be_off",
             "keeps",
             "kept_as",
@@ -21856,6 +22934,7 @@
             "time_by_hand",
             "places_by_hand",
             "vehicle_by_hand",
+            "language_by_hand",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -21883,6 +22962,7 @@
             "time_by_hand",
             "places_by_hand",
             "vehicle_by_hand",
+            "language_by_hand",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -22094,7 +23174,8 @@
             "title",
             "short",
             "long",
-            "bring_text"
+            "bring_text",
+            "included_text"
           ],
           "writable": [
             "program_id",
@@ -22102,7 +23183,8 @@
             "title",
             "short",
             "long",
-            "bring_text"
+            "bring_text",
+            "included_text"
           ]
         },
         "program_prices": {
@@ -22199,6 +23281,7 @@
             "vehicle_id",
             "from_on",
             "until_on",
+            "changed_from",
             "active"
           ],
           "writable": [
@@ -22212,6 +23295,7 @@
             "vehicle_id",
             "from_on",
             "until_on",
+            "changed_from",
             "active"
           ]
         },
@@ -22620,6 +23704,8 @@
             "was_starts_at",
             "was_point_id",
             "change_text",
+            "least",
+            "decide_at",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -22627,6 +23713,7 @@
             "lead_state",
             "departure_request_id",
             "tour",
+            "words_id",
             "part_keep",
             "late_keep",
             "party_max",
@@ -22670,12 +23757,17 @@
             "net",
             "rate_named",
             "due",
+            "money_in",
+            "pay_step",
+            "part_sum",
+            "late_sum",
             "keep_typed",
             "keep_percent",
             "not_kept",
             "kept_total",
             "earned",
             "give_back",
+            "back_sum",
             "voucher_amount",
             "reseller_code",
             "reseller_id",
@@ -22842,6 +23934,7 @@
         "privacy:@:people",
         "legal:@:edit",
         "payments:@:refund",
+        "addOn:invoices:settings",
         "table:@settings:read",
         "table:@settings:export",
         "table:@meeting_points:read",
@@ -23053,8 +24146,11 @@
             "email",
             "phone",
             "tax_id",
+            "paper_as",
+            "voucher_as",
             "logo",
             "country",
+            "no_withdrawal",
             "currency",
             "small_trader",
             "page_look",
@@ -23107,8 +24203,11 @@
             "email",
             "phone",
             "tax_id",
+            "paper_as",
+            "voucher_as",
             "logo",
             "country",
+            "no_withdrawal",
             "currency",
             "small_trader",
             "page_look",
@@ -23304,7 +24403,8 @@
             "title",
             "short",
             "long",
-            "bring_text"
+            "bring_text",
+            "included_text"
           ],
           "writable": [
             "program_id",
@@ -23312,7 +24412,8 @@
             "title",
             "short",
             "long",
-            "bring_text"
+            "bring_text",
+            "included_text"
           ]
         },
         "program_prices": {
@@ -23447,6 +24548,7 @@
             "vehicle_id",
             "from_on",
             "until_on",
+            "changed_from",
             "active"
           ],
           "writable": [
@@ -23460,6 +24562,7 @@
             "vehicle_id",
             "from_on",
             "until_on",
+            "changed_from",
             "active"
           ]
         },
@@ -23549,6 +24652,7 @@
             "time_by_hand",
             "places_by_hand",
             "vehicle_by_hand",
+            "language_by_hand",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -23577,6 +24681,7 @@
             "time_by_hand",
             "places_by_hand",
             "vehicle_by_hand",
+            "language_by_hand",
             "called_off_at",
             "off_cause",
             "off_text",
@@ -23901,6 +25006,23 @@
           "actions": [
             "read"
           ]
+        },
+        {
+          "addOn": "offers",
+          "table": "settings",
+          "actions": [
+            "read",
+            "update"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "from_name"
+            ],
+            "writable": [
+              "from_name"
+            ]
+          }
         }
       ]
     }
@@ -24261,6 +25383,7 @@
         "country",
         "currency",
         "small_trader",
+        "transfer_ready",
         "choose_hours",
         "vouchers_on",
         "weather_text",
@@ -24868,6 +25991,8 @@
         "off_cause",
         "off_text",
         "called_off_at",
+        "least",
+        "decide_at",
         "choose_until",
         "changed_at",
         "was_starts_at",
@@ -24890,6 +26015,8 @@
         "total",
         "paid",
         "refunded",
+        "money_in",
+        "pay_step",
         "due",
         "not_right",
         "tax_way",
@@ -25153,6 +26280,7 @@
         "country",
         "currency",
         "small_trader",
+        "transfer_ready",
         "choose_hours",
         "vouchers_on",
         "weather_text",
@@ -25241,6 +26369,8 @@
         "off_cause",
         "off_text",
         "called_off_at",
+        "least",
+        "decide_at",
         "choose_until",
         "changed_at",
         "was_starts_at",
@@ -25263,6 +26393,8 @@
         "total",
         "paid",
         "refunded",
+        "money_in",
+        "pay_step",
         "due",
         "not_right",
         "tax_way",
@@ -26124,14 +27256,14 @@
           "zh-TW": "取消預訂的扣款"
         },
         "does": {
-          "en-US": "Free until 24 hours before, then half, then all is kept. The page says that a guest may show that your loss was lower.",
-          "de-DE": "Kostenlos bis 24 Stunden vorher, danach wird die Hälfte einbehalten, dann alles. Auf der Seite steht, dass ein Gast nachweisen darf, dass euer Schaden geringer war.",
-          "fr-FR": "Gratuit jusqu’à 24 heures avant, puis la moitié est gardée, puis tout. La page dit qu’un client peut prouver que votre perte était moindre.",
-          "da-DK": "Gratis indtil 24 timer før, så beholdes halvdelen, så det hele. Siden siger, at en gæst må vise, at jeres tab var mindre.",
-          "cs-CZ": "Zdarma do 24 hodin předem, pak si necháte polovinu, pak všechno. Na stránce stojí, že host smí doložit, že vaše škoda byla menší.",
-          "ar-EG": "مجاني حتى 24 ساعة قبل الموعد، ثم يُخصم النصف، ثم كامل المبلغ. تذكر الصفحة أن للضيف أن يثبت أن خسارتك كانت أقل.",
-          "zh-CN": "提前 24 小时以上免费，之后扣一半，再之后全扣。页面写明，客人可以证明你的损失更小。",
-          "zh-TW": "提前 24 小時以上免費，之後扣一半，再之後全扣。頁面寫明，客人可以證明你的損失更小。"
+          "en-US": "Free until 24 hours before, then all is kept; a step in between is up to you, on the tour's page. Guests read that they may show that your loss was lower.",
+          "de-DE": "Kostenlos bis 24 Stunden vorher, danach wird alles einbehalten; eine Stufe dazwischen legt ihr auf der Seite der Tour fest. Gäste lesen, dass sie nachweisen dürfen, dass euer Schaden geringer war.",
+          "fr-FR": "Gratuit jusqu’à 24 heures avant, puis tout est gardé ; une étape entre les deux se règle sur la page de la sortie. Les clients lisent qu’ils peuvent prouver que votre perte était moindre.",
+          "da-DK": "Gratis indtil 24 timer før, derefter beholdes det hele; et trin imellem vælger I selv på turens side. Gæsterne læser, at de må vise, at jeres tab var mindre.",
+          "cs-CZ": "Zdarma do 24 hodin předem, pak si necháte všechno; stupeň mezi tím nastavíte na stránce výletu. Hosté čtou, že smí doložit, že vaše škoda byla menší.",
+          "ar-EG": "مجاني حتى 24 ساعة قبل الموعد، ثم يُخصم كامل المبلغ، ويمكن إضافة خطوة بينهما في صفحة الجولة. ويقرأ الضيوف أن لهم أن يثبتوا أن الخسارة كانت أقل.",
+          "zh-CN": "提前 24 小时以上免费，之后全扣；中间一档可在行程页面设置。客人会读到，他们可以证明你的损失更小。",
+          "zh-TW": "提前 24 小時以上免費，之後全扣；中間一檔可在行程頁面設定。客人會讀到，他們可以證明你的損失更小。"
         },
         "why": {
           "en-US": "Flat charges have to match a typical loss and may be void where they are too high.",
@@ -27653,6 +28785,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "Included:\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "If you cancel until {{booking.free_until.date}}, {{booking.free_until.time}}, all your money comes back."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "After that, until {{booking.part_until.date}}, {{booking.part_until.time}}, we keep {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "After that we keep {{booking.late_sum.money}}. You may show that our loss was lower."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "There is no right of withdrawal for this dated tour."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -27672,7 +28853,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Gebucht: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -27809,6 +28990,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "Inbegriffen:\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Stornieren Sie bis {{booking.free_until.date}}, {{booking.free_until.time}}, bekommen Sie alles zurück."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Danach, bis {{booking.part_until.date}}, {{booking.part_until.time}}, behalten wir {{booking.part_sum.money}} ein."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Danach behalten wir {{booking.late_sum.money}} ein. Sie können nachweisen, dass unser Schaden geringer war."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "Für diese Tour mit festem Termin gibt es kein Widerrufsrecht."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -27828,7 +29058,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Réservé : {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -27965,6 +29195,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "Compris :\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Si vous annulez jusqu’au {{booking.free_until.date}}, {{booking.free_until.time}}, tout vous est remboursé."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Ensuite, jusqu’au {{booking.part_until.date}}, {{booking.part_until.time}}, nous gardons {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Après cela, nous gardons {{booking.late_sum.money}}. Vous pouvez démontrer que notre perte est moindre."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "Il n’y a pas de droit de rétractation pour cette sortie à date fixe."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -27984,7 +29263,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Booket: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -28121,6 +29400,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "Inkluderet:\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Hvis du afbestiller senest {{booking.free_until.date}}, {{booking.free_until.time}}, får du alle pengene tilbage."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Derefter, indtil {{booking.part_until.date}}, {{booking.part_until.time}}, beholder vi {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Derefter beholder vi {{booking.late_sum.money}}. Du kan dokumentere, at vores tab var mindre."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "Der er ingen fortrydelsesret på denne tur, fordi den ligger på en bestemt dato."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -28140,7 +29468,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Rezervováno: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -28277,6 +29605,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "V ceně:\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Když rezervaci zrušíte do {{booking.free_until.date}}, {{booking.free_until.time}}, vrátíme vám všechno."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Potom si do {{booking.part_until.date}}, {{booking.part_until.time}} necháváme {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Potom si necháváme {{booking.late_sum.money}}. Můžete doložit, že naše škoda byla nižší."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "U tohoto výletu s pevným termínem není právo na odstoupení od smlouvy."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -28296,7 +29673,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "تم الحجز: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
@@ -28433,6 +29810,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "يشمل السعر:\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "إذا ألغيت الحجز حتى {{booking.free_until.date}}، {{booking.free_until.time}}، يُرد إليك المبلغ كاملًا."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "بعد ذلك وحتى {{booking.part_until.date}}، {{booking.part_until.time}} نخصم {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "بعد ذلك نخصم {{booking.late_sum.money}}. يحق لك إثبات أن خسارتنا كانت أقل."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "لا يوجد حق في الرجوع عن الشراء لهذه الجولة المحددة التاريخ."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -28452,7 +29878,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "预订成功：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -28589,6 +30015,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "费用包含：\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "在 {{booking.free_until.date}} {{booking.free_until.time}} 之前取消，全额退还。"
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "此后至 {{booking.part_until.date}} {{booking.part_until.time}}，扣除 {{booking.part_sum.money}}。"
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "此后扣除 {{booking.late_sum.money}}。您可以证明我们的损失更低。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "本行程日期固定，不适用无理由撤回。"
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -28608,7 +30083,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "預訂成功：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -28745,6 +30220,55 @@
             },
             {
               "block": "email.text",
+              "id": "included",
+              "data": {
+                "paras": [
+                  "費用包含：\n{{booking.words.included_text}}"
+                ],
+                "onlyWith": "booking.words.included_text"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "在 {{booking.free_until.date}} {{booking.free_until.time}} 之前取消，全額退還。"
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "此後至 {{booking.part_until.date}} {{booking.part_until.time}}，扣除 {{booking.part_sum.money}}。"
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "此後扣除 {{booking.late_sum.money}}。您可以證明我們的損失較低。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "本行程日期固定，不適用猶豫期解約。"
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "terms",
               "data": {
                 "paras": [
@@ -28764,7 +30288,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -28797,7 +30321,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, we keep your places ({{booking.seats}}) for you until {{booking.offer_until.date}}, {{booking.offer_until.time}}. Pay by then and you are booked. After that they are free for others."
+                  "Hello {{recipient.name}}, we keep your places ({{booking.seats}}) for you until {{booking.offer_until.date}}, {{booking.offer_until.time}}. Pay by then and you are booked."
                 ]
               }
             },
@@ -28834,6 +30358,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "After that they are free for others."
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "The tour is made for you alone. After that day we take it out of our plan."
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -28842,7 +30386,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Ihre Plätze: {{booking.tour}}",
@@ -28860,7 +30404,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, wir halten Ihre Plätze ({{booking.seats}}) bis {{booking.offer_until.date}}, {{booking.offer_until.time}} für Sie frei. Bezahlen Sie bis dahin, dann sind Sie gebucht. Danach können andere sie nehmen."
+                  "Guten Tag {{recipient.name}}, wir halten Ihre Plätze ({{booking.seats}}) bis {{booking.offer_until.date}}, {{booking.offer_until.time}} für Sie frei. Bezahlen Sie bis dahin, dann sind Sie gebucht."
                 ]
               }
             },
@@ -28897,6 +30441,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "Danach können andere sie nehmen."
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "Die Tour ist für Sie allein. Danach nehmen wir sie aus dem Plan."
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -28905,7 +30469,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Vos places : {{booking.tour}}",
@@ -28923,7 +30487,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bonjour {{recipient.name}}, nous gardons vos places ({{booking.seats}}) jusqu’au {{booking.offer_until.date}}, {{booking.offer_until.time}}. Payez avant cette date et c’est réservé. Ensuite, elles sont libres pour d’autres."
+                  "Bonjour {{recipient.name}}, nous gardons vos places ({{booking.seats}}) jusqu’au {{booking.offer_until.date}}, {{booking.offer_until.time}}. Payez avant cette date et c’est réservé."
                 ]
               }
             },
@@ -28960,6 +30524,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "Ensuite, elles sont libres pour d’autres."
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "La sortie est faite pour vous seul. Ensuite, nous la retirons du planning."
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -28968,7 +30552,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Dine pladser: {{booking.tour}}",
@@ -28986,7 +30570,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hej {{recipient.name}}, vi holder dine pladser ({{booking.seats}}) indtil {{booking.offer_until.date}}, {{booking.offer_until.time}}. Betaler du inden da, er du booket. Derefter kan andre tage dem."
+                  "Hej {{recipient.name}}, vi holder dine pladser ({{booking.seats}}) indtil {{booking.offer_until.date}}, {{booking.offer_until.time}}. Betaler du inden da, er du booket."
                 ]
               }
             },
@@ -29023,6 +30607,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "Derefter kan andre tage dem."
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "Turen er kun for dig. Derefter tager vi den af planen."
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -29031,7 +30635,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Vaše místa: {{booking.tour}}",
@@ -29049,7 +30653,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Dobrý den, {{recipient.name}}, vaše místa ({{booking.seats}}) držíme do {{booking.offer_until.date}}, {{booking.offer_until.time}}. Když do té doby zaplatíte, máte rezervováno. Potom je uvolníme ostatním."
+                  "Dobrý den, {{recipient.name}}, vaše místa ({{booking.seats}}) držíme do {{booking.offer_until.date}}, {{booking.offer_until.time}}. Když do té doby zaplatíte, máte rezervováno."
                 ]
               }
             },
@@ -29086,6 +30690,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "Potom je uvolníme ostatním."
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "Výlet je jen pro vás. Potom ho vyřadíme z plánu."
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -29094,7 +30718,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "أماكنك في {{booking.tour}}",
@@ -29112,7 +30736,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، نحتفظ لك بالأماكن (العدد: {{booking.seats}}) حتى {{booking.offer_until.date}}، {{booking.offer_until.time}}. يتأكد حجزك بالدفع قبل هذا الموعد. وبعده تُتاح للآخرين."
+                  "مرحبًا {{recipient.name}}، نحتفظ لك بالأماكن (العدد: {{booking.seats}}) حتى {{booking.offer_until.date}}، {{booking.offer_until.time}}. يتأكد حجزك بالدفع قبل هذا الموعد."
                 ]
               }
             },
@@ -29149,6 +30773,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "بعد هذا الموعد تُتاح الأماكن للآخرين."
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "هذه الجولة لك وحدك. بعد هذا الموعد نرفعها من خطتنا."
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -29157,7 +30801,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "您在“{{booking.tour}}”的名额",
@@ -29175,7 +30819,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！我们为您保留 {{booking.seats}} 个名额至 {{booking.offer_until.date}} {{booking.offer_until.time}}。在此之前付款，预订即生效；过期后名额会开放给其他人。"
+                  "{{recipient.name}}，您好！我们为您保留 {{booking.seats}} 个名额至 {{booking.offer_until.date}} {{booking.offer_until.time}}。在此之前付款，预订即生效。"
                 ]
               }
             },
@@ -29212,6 +30856,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "过期后名额会开放给其他人。"
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "这是专为您安排的行程，过期后我们会从计划中取消。"
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -29220,7 +30884,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "您在「{{booking.tour}}」的名額",
@@ -29238,7 +30902,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，我們為您保留 {{booking.seats}} 個名額至 {{booking.offer_until.date}} {{booking.offer_until.time}}。在此之前付款，預訂即生效；逾期後名額會開放給其他人。"
+                  "{{recipient.name}} 您好，我們為您保留 {{booking.seats}} 個名額至 {{booking.offer_until.date}} {{booking.offer_until.time}}。在此之前付款，預訂即生效。"
                 ]
               }
             },
@@ -29275,6 +30939,26 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "others",
+              "data": {
+                "paras": [
+                  "逾期後名額會開放給其他人。"
+                ],
+                "onlyWithout": "booking.departure_request_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alone",
+              "data": {
+                "paras": [
+                  "這是專為您安排的行程，逾期後我們會從計畫中取消。"
+                ],
+                "onlyWith": "booking.departure_request_id"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -29283,7 +30967,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -29361,7 +31045,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Bitte überweisen: {{booking.tour}}",
@@ -29424,7 +31108,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Virement à faire : {{booking.tour}}",
@@ -29487,7 +31171,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Betal med overførsel: {{booking.tour}}",
@@ -29550,7 +31234,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Prosíme o převod: {{booking.tour}}",
@@ -29613,7 +31297,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "يُرجى التحويل من أجل {{booking.tour}}",
@@ -29676,7 +31360,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "请为“{{booking.tour}}”转账付款",
@@ -29739,7 +31423,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "請為「{{booking.tour}}」轉帳付款",
@@ -29802,7 +31486,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -29872,7 +31556,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Ihre Überweisung fehlt noch: {{booking.tour}}",
@@ -29927,7 +31611,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Votre virement n’est pas encore arrivé : {{booking.tour}}",
@@ -29982,7 +31666,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Vi mangler din overførsel: {{booking.tour}}",
@@ -30037,7 +31721,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Váš převod zatím nedorazil: {{booking.tour}}",
@@ -30092,7 +31776,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "لم يصل بعد تحويلك من أجل {{booking.tour}}",
@@ -30147,7 +31831,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "尚未收到您为“{{booking.tour}}”的转账",
@@ -30202,7 +31886,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "尚未收到您為「{{booking.tour}}」的轉帳",
@@ -30257,7 +31941,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -30290,7 +31974,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, the places we held for you are free again. You owe nothing. If you still want to come, call us on {{practice.phone|}} or book on our page."
+                  "Hello {{recipient.name}}, the places we held for you are free again. You owe nothing."
                 ]
               }
             },
@@ -30340,9 +32024,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "If you still want to come, call us on {{practice.phone|}} or book on our page."
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "If you still want to come, book on our page."
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Ihre Plätze sind wieder frei: {{booking.tour}}",
@@ -30360,7 +32064,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, die Plätze, die wir für Sie reserviert hatten, sind wieder frei. Sie schulden uns nichts. Möchten Sie weiterhin mitkommen, rufen Sie uns an ({{practice.phone|}}) oder buchen Sie auf unserer Seite."
+                  "Guten Tag {{recipient.name}}, die Plätze, die wir für Sie reserviert hatten, sind wieder frei. Sie schulden uns nichts."
                 ]
               }
             },
@@ -30410,9 +32114,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Möchten Sie weiterhin mitkommen, rufen Sie uns an ({{practice.phone|}}) oder buchen Sie auf unserer Seite."
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "Möchten Sie weiterhin mitkommen, buchen Sie auf unserer Seite."
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Vos places sont de nouveau libres : {{booking.tour}}",
@@ -30430,7 +32154,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bonjour {{recipient.name}}, les places que nous vous gardions sont de nouveau libres. Vous ne devez rien. Si vous voulez toujours venir, appelez-nous au {{practice.phone|}} ou réservez sur notre page."
+                  "Bonjour {{recipient.name}}, les places que nous vous gardions sont de nouveau libres. Vous ne devez rien."
                 ]
               }
             },
@@ -30480,9 +32204,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Si vous voulez toujours venir, appelez-nous au {{practice.phone|}} ou réservez sur notre page."
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "Si vous voulez toujours venir, réservez sur notre page."
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Dine pladser er frigivet: {{booking.tour}}",
@@ -30500,7 +32244,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hej {{recipient.name}}, de pladser, vi holdt til dig, er givet fri igen. Du skylder ikke noget. Vil du stadig med, så ring til os på {{practice.phone|}}, eller book på vores side."
+                  "Hej {{recipient.name}}, de pladser, vi holdt til dig, er givet fri igen. Du skylder ikke noget."
                 ]
               }
             },
@@ -30550,9 +32294,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Vil du stadig med, så ring til os på {{practice.phone|}}, eller book på vores side."
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "Vil du stadig med, så book på vores side."
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Vaše místa jsou zase volná: {{booking.tour}}",
@@ -30570,7 +32334,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Dobrý den, {{recipient.name}}, místa, která jsme vám drželi, jsou zase volná. Nic nám nedlužíte. Pokud chcete pořád jet, zavolejte nám ({{practice.phone|}}), nebo si rezervujte na naší stránce."
+                  "Dobrý den, {{recipient.name}}, místa, která jsme vám drželi, jsou zase volná. Nic nám nedlužíte."
                 ]
               }
             },
@@ -30620,9 +32384,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Pokud chcete pořád jet, zavolejte nám ({{practice.phone|}}), nebo si rezervujte na naší stránce."
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "Pokud chcete pořád jet, rezervujte si na naší stránce."
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "لم نعد نحتفظ بأماكنك في {{booking.tour}}",
@@ -30640,7 +32424,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، الأماكن التي احتفظنا بها لك أصبحت متاحة للجميع من جديد. لا شيء مستحق عليك. إذا كنت ما زلت ترغب في الحضور، يمكنك الاتصال بنا على ⁦{{practice.phone|}}⁩ أو الحجز على صفحتنا."
+                  "مرحبًا {{recipient.name}}، الأماكن التي احتفظنا بها لك أصبحت متاحة للجميع من جديد. لا شيء مستحق عليك."
                 ]
               }
             },
@@ -30690,9 +32474,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "إذا كنت ما زلت ترغب في الحضور، يمكنك الاتصال بنا على ⁦{{practice.phone|}}⁩ أو الحجز على صفحتنا."
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "إذا كنت ما زلت ترغب في الحضور، يمكنك الحجز على صفحتنا."
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "您在“{{booking.tour}}”的名额已释出",
@@ -30710,7 +32514,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！我们为您保留的名额已经释出，您不欠任何款项。如果还想参加，请致电 {{practice.phone|}}，或在我们的页面上预订。"
+                  "{{recipient.name}}，您好！我们为您保留的名额已经释出，您不欠任何款项。"
                 ]
               }
             },
@@ -30760,9 +32564,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "如果还想参加，请致电 {{practice.phone|}}，或在我们的页面上预订。"
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "如果还想参加，请在我们的页面上预订。"
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "您在「{{booking.tour}}」的名額已釋出",
@@ -30780,7 +32604,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，我們為您保留的名額已經釋出，您不欠任何款項。如果還想參加，請致電 {{practice.phone|}}，或在我們的頁面上預訂。"
+                  "{{recipient.name}} 您好，我們為您保留的名額已經釋出，您不欠任何款項。"
                 ]
               }
             },
@@ -30830,9 +32654,29 @@
                 ],
                 "onlyWith": "booking.off_text"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "如果還想參加，請致電 {{practice.phone|}}，或在我們的頁面上預訂。"
+                ],
+                "onlyWith": "practice.phone"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "page",
+              "data": {
+                "paras": [
+                  "如果還想參加，請在我們的頁面上預訂。"
+                ],
+                "onlyWithout": "practice.phone"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -30886,7 +32730,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Zahlung erhalten: {{payment.amount.money}}",
@@ -30925,7 +32769,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Paiement reçu : {{payment.amount.money}}",
@@ -30964,7 +32808,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Betaling modtaget: {{payment.amount.money}}",
@@ -31003,7 +32847,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Platba přijata: {{payment.amount.money}}",
@@ -31042,7 +32886,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "وصلتنا دفعة: {{payment.amount.money}}",
@@ -31081,7 +32925,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "已收到付款：{{payment.amount.money}}",
@@ -31120,7 +32964,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "已收到付款：{{payment.amount.money}}",
@@ -31159,7 +33003,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -31255,7 +33099,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Bald geht es los: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -31336,7 +33180,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "C’est bientôt : {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -31417,7 +33261,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Snart: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -31498,7 +33342,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Už brzy: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -31579,7 +33423,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "قريبًا: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
@@ -31660,7 +33504,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "即将出发：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -31741,7 +33585,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "即將出發：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -31822,7 +33666,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -31885,7 +33729,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Geändert: {{broadcast.tour}}",
@@ -31933,7 +33777,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Modification : {{broadcast.tour}}",
@@ -31981,7 +33825,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Ændret: {{broadcast.tour}}",
@@ -32029,7 +33873,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Změna: {{broadcast.tour}}",
@@ -32077,7 +33921,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "تغيير: {{broadcast.tour}}",
@@ -32125,7 +33969,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "行程变动：{{broadcast.tour}}",
@@ -32173,7 +34017,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "行程變動：{{broadcast.tour}}",
@@ -32221,7 +34065,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -32314,7 +34158,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Abgesagt: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -32392,7 +34236,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Sortie annulée : {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -32470,7 +34314,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Aflyst: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -32548,7 +34392,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Zrušeno: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -32626,7 +34470,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "أُلغيت: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
@@ -32704,7 +34548,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -32782,7 +34626,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -32860,7 +34704,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -32934,7 +34778,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Noch offen: {{booking.tour}}",
@@ -32993,7 +34837,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Il manque votre choix : {{booking.tour}}",
@@ -33052,7 +34896,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Mangler dit svar: {{booking.tour}}",
@@ -33111,7 +34955,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Čekáme na vaši volbu: {{booking.tour}}",
@@ -33170,7 +35014,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "بانتظار اختيارك: {{booking.tour}}",
@@ -33229,7 +35073,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "等待您选择：{{booking.tour}}",
@@ -33288,7 +35132,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "等待您選擇：{{booking.tour}}",
@@ -33347,7 +35191,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -33435,6 +35279,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "If you cancel until {{booking.free_until.date}}, {{booking.free_until.time}}, all your money comes back."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "After that, until {{booking.part_until.date}}, {{booking.part_until.time}}, we keep {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "After that we keep {{booking.late_sum.money}}. You may show that our loss was lower."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "There is no right of withdrawal for this dated tour."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -33443,7 +35326,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Ihr neuer Tag: {{booking.tour}}",
@@ -33516,6 +35399,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Stornieren Sie bis {{booking.free_until.date}}, {{booking.free_until.time}}, bekommen Sie alles zurück."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Danach, bis {{booking.part_until.date}}, {{booking.part_until.time}}, behalten wir {{booking.part_sum.money}} ein."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Danach behalten wir {{booking.late_sum.money}} ein. Sie können nachweisen, dass unser Schaden geringer war."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "Für diese Tour mit festem Termin gibt es kein Widerrufsrecht."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -33524,7 +35446,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Votre nouveau jour : {{booking.tour}}",
@@ -33597,6 +35519,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Si vous annulez jusqu’au {{booking.free_until.date}}, {{booking.free_until.time}}, tout vous est remboursé."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Ensuite, jusqu’au {{booking.part_until.date}}, {{booking.part_until.time}}, nous gardons {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Après cela, nous gardons {{booking.late_sum.money}}. Vous pouvez démontrer que notre perte est moindre."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "Il n’y a pas de droit de rétractation pour cette sortie à date fixe."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -33605,7 +35566,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Din nye dag: {{booking.tour}}",
@@ -33678,6 +35639,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Hvis du afbestiller senest {{booking.free_until.date}}, {{booking.free_until.time}}, får du alle pengene tilbage."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Derefter, indtil {{booking.part_until.date}}, {{booking.part_until.time}}, beholder vi {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Derefter beholder vi {{booking.late_sum.money}}. Du kan dokumentere, at vores tab var mindre."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "Der er ingen fortrydelsesret på denne tur, fordi den ligger på en bestemt dato."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -33686,7 +35686,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Váš nový den: {{booking.tour}}",
@@ -33759,6 +35759,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Když rezervaci zrušíte do {{booking.free_until.date}}, {{booking.free_until.time}}, vrátíme vám všechno."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "Potom si do {{booking.part_until.date}}, {{booking.part_until.time}} necháváme {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Potom si necháváme {{booking.late_sum.money}}. Můžete doložit, že naše škoda byla nižší."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "U tohoto výletu s pevným termínem není právo na odstoupení od smlouvy."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -33767,7 +35806,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "موعدك الجديد: {{booking.tour}}",
@@ -33840,6 +35879,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "إذا ألغيت الحجز حتى {{booking.free_until.date}}، {{booking.free_until.time}}، يُرد إليك المبلغ كاملًا."
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "بعد ذلك وحتى {{booking.part_until.date}}، {{booking.part_until.time}} نخصم {{booking.part_sum.money}}."
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "بعد ذلك نخصم {{booking.late_sum.money}}. يحق لك إثبات أن خسارتنا كانت أقل."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "لا يوجد حق في الرجوع عن الشراء لهذه الجولة المحددة التاريخ."
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -33848,7 +35926,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "已改期：{{booking.tour}}",
@@ -33921,6 +35999,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "在 {{booking.free_until.date}} {{booking.free_until.time}} 之前取消，全额退还。"
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "此后至 {{booking.part_until.date}} {{booking.part_until.time}}，扣除 {{booking.part_sum.money}}。"
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "此后扣除 {{booking.late_sum.money}}。您可以证明我们的损失更低。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "本行程日期固定，不适用无理由撤回。"
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -33929,7 +36046,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "已改期：{{booking.tour}}",
@@ -34002,6 +36119,45 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "在 {{booking.free_until.date}} {{booking.free_until.time}} 之前取消，全額退還。"
+                ],
+                "onlyWith": "booking.free_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "part",
+              "data": {
+                "paras": [
+                  "此後至 {{booking.part_until.date}} {{booking.part_until.time}}，扣除 {{booking.part_sum.money}}。"
+                ],
+                "onlyWith": "booking.part_until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "此後扣除 {{booking.late_sum.money}}。您可以證明我們的損失較低。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "no-withdrawal",
+              "data": {
+                "paras": [
+                  "本行程日期固定，不適用猶豫期解約。"
+                ],
+                "onlyWith": "practice.no_withdrawal"
+              }
+            },
+            {
               "block": "email.button",
               "id": "page",
               "data": {
@@ -34010,7 +36166,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -34078,7 +36234,7 @@
                   },
                   {
                     "label": "You get back",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34102,7 +36258,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Storniert: {{booking.tour}}",
@@ -34155,7 +36311,7 @@
                   },
                   {
                     "label": "Sie bekommen zurück",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34179,7 +36335,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Réservation annulée : {{booking.tour}}",
@@ -34232,7 +36388,7 @@
                   },
                   {
                     "label": "Vous est remboursé",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34256,7 +36412,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Afbestilt: {{booking.tour}}",
@@ -34309,7 +36465,7 @@
                   },
                   {
                     "label": "Du får tilbage",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34333,7 +36489,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Stornováno: {{booking.tour}}",
@@ -34386,7 +36542,7 @@
                   },
                   {
                     "label": "Dostanete zpět",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34410,7 +36566,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "أُلغي الحجز: {{booking.tour}}",
@@ -34463,7 +36619,7 @@
                   },
                   {
                     "label": "ما يُرد إليك",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34487,7 +36643,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "预订已取消：{{booking.tour}}",
@@ -34540,7 +36696,7 @@
                   },
                   {
                     "label": "退还",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34564,7 +36720,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "預訂已取消：{{booking.tour}}",
@@ -34617,7 +36773,7 @@
                   },
                   {
                     "label": "退還",
-                    "amount": "{{booking.give_back.money}}"
+                    "amount": "{{booking.back_sum.money}}"
                   }
                 ]
               }
@@ -34641,7 +36797,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -34695,7 +36851,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Geld zurück: {{refund.amount.money}}",
@@ -34734,7 +36890,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Remboursement : {{refund.amount.money}}",
@@ -34773,7 +36929,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Penge tilbage: {{refund.amount.money}}",
@@ -34812,7 +36968,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Vrácení peněz: {{refund.amount.money}}",
@@ -34851,7 +37007,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "رد المبلغ: {{refund.amount.money}}",
@@ -34890,7 +37046,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "退款：{{refund.amount.money}}",
@@ -34929,7 +37085,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "退款：{{refund.amount.money}}",
@@ -34968,7 +37124,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -35034,7 +37190,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Sie stehen auf der Warteliste: {{waiting.tour}}",
@@ -35085,7 +37241,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Vous êtes sur la liste d’attente : {{waiting.tour}}",
@@ -35136,7 +37292,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Du står på ventelisten: {{waiting.tour}}",
@@ -35187,7 +37343,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Jste na čekací listině: {{waiting.tour}}",
@@ -35238,7 +37394,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "اسمك في قائمة انتظار {{waiting.tour}}",
@@ -35289,7 +37445,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "您已加入“{{waiting.tour}}”的候补名单",
@@ -35340,7 +37496,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "您已加入「{{waiting.tour}}」的候補名單",
@@ -35391,7 +37547,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -35445,7 +37601,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Ihre Anfrage: {{request.tour}}",
@@ -35484,7 +37640,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Votre demande : {{request.tour}}",
@@ -35523,7 +37679,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Din forespørgsel: {{request.tour}}",
@@ -35562,7 +37718,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Vaše poptávka: {{request.tour}}",
@@ -35601,7 +37757,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "طلبك بخصوص {{request.tour}}",
@@ -35640,7 +37796,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "您的包团咨询：{{request.tour}}",
@@ -35679,7 +37835,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "您的包團詢問：{{request.tour}}",
@@ -35718,7 +37874,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -35766,7 +37922,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Zu Ihrer Anfrage: {{request.tour}}",
@@ -35799,7 +37955,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Au sujet de votre demande : {{request.tour}}",
@@ -35832,7 +37988,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Om din forespørgsel: {{request.tour}}",
@@ -35865,7 +38021,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "K vaší poptávce: {{request.tour}}",
@@ -35898,7 +38054,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "بشأن طلبك بخصوص {{request.tour}}",
@@ -35931,7 +38087,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "关于您的包团咨询：{{request.tour}}",
@@ -35964,7 +38120,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "關於您的包團詢問：{{request.tour}}",
@@ -35997,7 +38153,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -36060,7 +38216,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "{{broadcast.subject}}",
@@ -36108,7 +38264,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "{{broadcast.subject}}",
@@ -36156,7 +38312,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "{{broadcast.subject}}",
@@ -36204,7 +38360,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "{{broadcast.subject}}",
@@ -36252,7 +38408,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "{{broadcast.subject}}",
@@ -36300,7 +38456,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "{{broadcast.subject}}",
@@ -36348,7 +38504,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "{{broadcast.subject}}",
@@ -36396,7 +38552,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -36466,7 +38622,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Wie war es: {{booking.tour}}?",
@@ -36521,7 +38677,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Comment était-ce : {{booking.tour}} ?",
@@ -36576,7 +38732,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Hvordan var {{booking.tour}}?",
@@ -36631,7 +38787,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Jaké to bylo: {{booking.tour}}?",
@@ -36686,7 +38842,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "كيف كانت {{booking.tour}}؟",
@@ -36741,7 +38897,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "“{{booking.tour}}”玩得怎么样？",
@@ -36796,7 +38952,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "「{{booking.tour}}」玩得如何？",
@@ -36851,7 +39007,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -36921,7 +39077,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Ihre Buchung {{booking.ref}}",
@@ -36976,7 +39132,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Votre réservation {{booking.ref}}",
@@ -37031,7 +39187,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Din booking {{booking.ref}}",
@@ -37086,7 +39242,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Vaše rezervace {{booking.ref}}",
@@ -37141,7 +39297,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "حجزك ⁦{{booking.ref}}⁩",
@@ -37196,7 +39352,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "您的预订 {{booking.ref}}",
@@ -37251,7 +39407,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "您的預訂 {{booking.ref}}",
@@ -37306,7 +39462,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -37344,7 +39500,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Führst du eine Tour?",
@@ -37367,7 +39523,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Pouvez-vous guider une sortie ?",
@@ -37390,7 +39546,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Vil du føre en tur?",
@@ -37413,7 +39569,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Povedete výlet?",
@@ -37436,7 +39592,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "هل يمكنك قيادة جولة؟",
@@ -37459,7 +39615,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "有一场行程，你能带吗？",
@@ -37482,7 +39638,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "有一場行程，你能帶嗎？",
@@ -37505,7 +39661,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -37563,7 +39719,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Geändert: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -37606,7 +39762,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Modification : {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -37649,7 +39805,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Ændret: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -37692,7 +39848,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Změna: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -37735,7 +39891,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "تغيير: {{departure.title}}، {{departure.starts_at.date}}، {{departure.starts_at.time}}",
@@ -37778,7 +39934,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "变动：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
@@ -37821,7 +39977,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "變動：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
@@ -37864,7 +40020,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -37935,7 +40091,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Abgesagt: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -37991,7 +40147,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Sortie annulée : {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -38047,7 +40203,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Aflyst: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -38103,7 +40259,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Zrušeno: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -38159,7 +40315,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "أُلغيت: {{departure.title}}، {{departure.starts_at.date}}، {{departure.starts_at.time}}",
@@ -38215,7 +40371,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "取消：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
@@ -38271,7 +40427,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "取消：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
@@ -38327,7 +40483,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -38389,7 +40545,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Demnächst: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -38436,7 +40592,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "À venir : {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -38483,7 +40639,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Din næste tur: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -38530,7 +40686,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Brzy: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
@@ -38577,7 +40733,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "قريبًا: {{departure.title}}، {{departure.starts_at.date}}، {{departure.starts_at.time}}",
@@ -38624,7 +40780,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "即将带团：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
@@ -38671,7 +40827,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "即將帶團：{{departure.title}}，{{departure.starts_at.date}} {{departure.starts_at.time}}",
@@ -38718,7 +40874,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -38798,7 +40954,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Anfrage: {{part.title}}, Personen: {{part.people|0}}",
@@ -38863,7 +41019,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Demande : {{part.title}}, personnes : {{part.people|0}}",
@@ -38928,7 +41084,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Forespørgsel: {{part.title}}, personer: {{part.people|0}}",
@@ -38993,7 +41149,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Poptávka: {{part.title}}, osob: {{part.people|0}}",
@@ -39058,7 +41214,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "طلب: {{part.title}}، عدد الأشخاص: {{part.people|0}}",
@@ -39123,7 +41279,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "询问：{{part.title}}，{{part.people|0}} 人",
@@ -39188,7 +41344,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "詢問：{{part.title}}，{{part.people|0}} 人",
@@ -39253,7 +41409,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -39323,7 +41479,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Neue Anzahl: {{part.title}}, Personen: {{part.people|0}}",
@@ -39378,7 +41534,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Nouveau nombre : {{part.title}}, personnes : {{part.people|0}}",
@@ -39433,7 +41589,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Nyt antal: {{part.title}}, personer: {{part.people|0}}",
@@ -39488,7 +41644,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Nový počet: {{part.title}}, osob: {{part.people|0}}",
@@ -39543,7 +41699,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "العدد الجديد: {{part.title}}، عدد الأشخاص: {{part.people|0}}",
@@ -39598,7 +41754,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "人数更新：{{part.title}}，{{part.people|0}} 人",
@@ -39653,7 +41809,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "人數更新：{{part.title}}，{{part.people|0}} 人",
@@ -39708,7 +41864,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -39770,7 +41926,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Nicht mehr nötig: {{part.title}}, {{part.starts_at.date}}, {{part.starts_at.time}}",
@@ -39817,7 +41973,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Plus nécessaire : {{part.title}}, {{part.starts_at.date}}, {{part.starts_at.time}}",
@@ -39864,7 +42020,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Ikke længere brug for: {{part.title}}, {{part.starts_at.date}}, {{part.starts_at.time}}",
@@ -39911,7 +42067,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Už není potřeba: {{part.title}}, {{part.starts_at.date}}, {{part.starts_at.time}}",
@@ -39958,7 +42114,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "لم يعد مطلوبًا: {{part.title}}، {{part.starts_at.date}}، {{part.starts_at.time}}",
@@ -40005,7 +42161,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "不需要了：{{part.title}}，{{part.starts_at.date}} {{part.starts_at.time}}",
@@ -40052,7 +42208,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "不需要了：{{part.title}}，{{part.starts_at.date}} {{part.starts_at.time}}",
@@ -40099,7 +42255,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -40175,7 +42331,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Abrechnung {{statement.number}} für {{statement.month}}",
@@ -40236,7 +42392,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Relevé {{statement.number}}, {{statement.month}}",
@@ -40297,7 +42453,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Afregning {{statement.number}} for {{statement.month}}",
@@ -40358,7 +42514,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Vyúčtování {{statement.number}}, {{statement.month}}",
@@ -40419,7 +42575,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "كشف الحساب ⁦{{statement.number}}⁩ عن {{statement.month}}",
@@ -40480,7 +42636,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "{{statement.month}} 对账单 {{statement.number}}",
@@ -40541,7 +42697,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "{{statement.month}} 對帳單 {{statement.number}}",
@@ -40602,7 +42758,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     },
@@ -40691,7 +42847,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
           "subject": "Abgesagt: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -40765,7 +42921,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
           "subject": "Sortie annulée : {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -40839,7 +42995,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
           "subject": "Aflyst: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -40913,7 +43069,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
           "subject": "Zrušeno: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
@@ -40987,7 +43143,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
           "subject": "أُلغيت: {{booking.tour}}، {{booking.starts_at.date}}، {{booking.starts_at.time}}",
@@ -41061,7 +43217,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
           "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -41135,7 +43291,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
           "subject": "行程取消：{{booking.tour}}，{{booking.starts_at.date}} {{booking.starts_at.time}}",
@@ -41209,7 +43365,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+          "footer": "{{practice.mail_foot|}}"
         }
       }
     }
@@ -41690,6 +43846,230 @@
       }
     },
     {
+      "key": "nobody-came",
+      "name": {
+        "en-US": "A tour nobody booked did not run",
+        "de-DE": "Eine Tour ohne Gäste hat nicht stattgefunden",
+        "fr-FR": "Une sortie sans réservation n’a pas eu lieu",
+        "da-DK": "En tur uden gæster blev ikke gennemført",
+        "cs-CZ": "Výlet bez hostů se nekonal",
+        "ar-EG": "جولة بلا حجوزات لم تُقَم",
+        "zh-CN": "无人预订的行程未出团",
+        "zh-TW": "無人預訂的行程未出團"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "departures",
+          "where": [
+            {
+              "left": {
+                "field": "unused"
+              },
+              "op": "is",
+              "right": 1
+            },
+            {
+              "left": {
+                "field": "ends_at"
+              },
+              "op": "within_last",
+              "right": {
+                "amount": 60,
+                "unit": "days"
+              }
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A tour nobody booked did not run",
+              "de-DE": "Eine Tour ohne Gäste hat nicht stattgefunden",
+              "fr-FR": "Une sortie sans réservation n’a pas eu lieu",
+              "da-DK": "En tur uden gæster blev ikke gennemført",
+              "cs-CZ": "Výlet bez hostů se nekonal",
+              "ar-EG": "جولة بلا حجوزات لم تُقَم",
+              "zh-CN": "无人预订的行程未出团",
+              "zh-TW": "無人預訂的行程未出團"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "End it as not run",
+              "de-DE": "Als nicht durchgeführt beenden",
+              "fr-FR": "Clore comme n’ayant pas eu lieu",
+              "da-DK": "Afslut som ikke gennemført",
+              "cs-CZ": "Ukončit jako nekonaný",
+              "ar-EG": "إنهاؤها على أنها لم تُقَم",
+              "zh-CN": "以未出团结束",
+              "zh-TW": "以未出團結束"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "not_run"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "book-paid",
+      "name": {
+        "en-US": "The money for a booking is all there",
+        "de-DE": "Das Geld für eine Buchung ist vollständig da",
+        "fr-FR": "Tout l’argent d’une réservation est arrivé",
+        "da-DK": "Pengene for en booking er der alle",
+        "cs-CZ": "Peníze za rezervaci jsou všechny tady",
+        "ar-EG": "وصل المبلغ الكامل لحجز",
+        "zh-CN": "某笔预订的款项已全部到账",
+        "zh-TW": "某筆預訂的款項已全部到帳"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "bookings",
+        "changedColumn": "pay_step",
+        "when": [
+          {
+            "left": {
+              "field": "pay_step"
+            },
+            "op": "is",
+            "right": 1
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "The money for a booking is all there",
+              "de-DE": "Das Geld für eine Buchung ist vollständig da",
+              "fr-FR": "Tout l’argent d’une réservation est arrivé",
+              "da-DK": "Pengene for en booking er der alle",
+              "cs-CZ": "Peníze za rezervaci jsou všechny tady",
+              "ar-EG": "وصل المبلغ الكامل لحجز",
+              "zh-CN": "某笔预订的款项已全部到账",
+              "zh-TW": "某筆預訂的款項已全部到帳"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Book it",
+              "de-DE": "Buchen",
+              "fr-FR": "Confirmer la réservation",
+              "da-DK": "Book den",
+              "cs-CZ": "Potvrdit rezervaci",
+              "ar-EG": "تأكيد الحجز",
+              "zh-CN": "确认预订",
+              "zh-TW": "確認預訂"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "booked"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "book-paid-later",
+      "name": {
+        "en-US": "A booking that is paid and not booked yet",
+        "de-DE": "Eine bezahlte Buchung, die noch nicht gebucht ist",
+        "fr-FR": "Une réservation payée et pas encore confirmée",
+        "da-DK": "En betalt booking, der ikke er booket endnu",
+        "cs-CZ": "Zaplacená rezervace, která ještě není potvrzená",
+        "ar-EG": "حجز مدفوع لم يُؤكَّد بعد",
+        "zh-CN": "已付款但尚未确认的预订",
+        "zh-TW": "已付款但尚未確認的預訂"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "bookings",
+          "where": [
+            {
+              "left": {
+                "field": "pay_step"
+              },
+              "op": "is",
+              "right": 1
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A booking that is paid and not booked yet",
+              "de-DE": "Eine bezahlte Buchung, die noch nicht gebucht ist",
+              "fr-FR": "Une réservation payée et pas encore confirmée",
+              "da-DK": "En betalt booking, der ikke er booket endnu",
+              "cs-CZ": "Zaplacená rezervace, která ještě není potvrzená",
+              "ar-EG": "حجز مدفوع لم يُؤكَّد بعد",
+              "zh-CN": "已付款但尚未确认的预订",
+              "zh-TW": "已付款但尚未確認的預訂"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Book it",
+              "de-DE": "Buchen",
+              "fr-FR": "Confirmer la réservation",
+              "da-DK": "Book den",
+              "cs-CZ": "Potvrdit rezervaci",
+              "ar-EG": "تأكيد الحجز",
+              "zh-CN": "确认预订",
+              "zh-TW": "確認預訂"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "booked"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "key": "call-off-guests",
       "name": {
         "en-US": "Guests of a tour called off may choose",
@@ -42015,6 +44395,13 @@
               },
               "op": "is",
               "right": 1
+            },
+            {
+              "left": {
+                "field": "nobody_yet"
+              },
+              "op": "is",
+              "right": 0
             },
             {
               "left": {
@@ -42720,14 +45107,14 @@
                 "zh-TW": "人數不足：請決定"
               },
               "body": {
-                "en-US": "{{record.title}}: {{record.booked}}",
-                "de-DE": "{{record.title}}: {{record.booked}}",
-                "fr-FR": "{{record.title}}: {{record.booked}}",
-                "da-DK": "{{record.title}}: {{record.booked}}",
-                "cs-CZ": "{{record.title}}: {{record.booked}}",
-                "ar-EG": "{{record.title}}: {{record.booked}}",
-                "zh-CN": "{{record.title}}: {{record.booked}}",
-                "zh-TW": "{{record.title}}: {{record.booked}}"
+                "en-US": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}",
+                "de-DE": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}",
+                "fr-FR": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}",
+                "da-DK": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}",
+                "cs-CZ": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}",
+                "ar-EG": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}",
+                "zh-CN": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}",
+                "zh-TW": "{{record.title}} {{record.slot_on|}}: {{record.booked}} / {{record.minimum}}"
               }
             }
           }

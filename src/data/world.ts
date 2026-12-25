@@ -55,7 +55,7 @@ interface Test { left: { field: string }; op: string; right?: unknown }
 interface Act { kind: string; table?: string; name?: string; values?: Row }
 interface Rule { key: string; trigger: Trigger; graph: { nodes: { action?: Act }[] } }
 interface HoursBefore { column: string; hoursBefore: { via?: string; table?: string; column: string }[]; neverEarlier?: true }
-interface Carry { byHand: string; columns: { column: string; from: string }[] }
+interface Carry { byHand: string; kept?: boolean; columns: { column: string; from: string }[] }
 
 const HOUR = 3_600_000;
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -560,9 +560,10 @@ export class World {
       for (const c of t.columns) {
         const by = c.rules?.["linkBy"] as { table: string; on: { column: string; equals: string }[] } | undefined;
         if (by === undefined) continue;
-        const [{ column, equals }] = by.on as [{ column: string; equals: string }];
-        const there = new Map(this.rows.get(by.table)!.filter((r) => !empty(r[column])).map((r) => [String(r[column]).toLowerCase(), r["id"]]));
-        for (const row of this.rows.get(t.ref)!) row[c.ref] = there.get(String(row[equals] ?? "").toLowerCase()) ?? null;
+        const key = (r: Row, columns: readonly string[]) => (columns.some((x) => empty(r[x])) ? null : columns.map((x) => String(r[x]).toLowerCase()).join("|"));
+        const there = new Map(this.rows.get(by.table)!.map((r) => [key(r, by.on.map((x) => x.column)), r["id"]]));
+        there.delete(null);
+        for (const row of this.rows.get(t.ref)!) row[c.ref] = there.get(key(row, by.on.map((x) => x.equals))) ?? null;
       }
   }
   private issue(): void {
@@ -635,24 +636,25 @@ export class World {
       if (!moved) return;
     }
   }
-  /** A weekly one that changed takes its tours along: those with guests keep their day and time, and what was set by hand stays. */
+  /** A weekly one that changed takes its tours along from that day on: those with guests keep their day, and what was set by hand stays. */
   private inStep(t: Table, { slots, time, carries, person, state, held }: InStep): void {
     for (const row of [...this.rows.get(t.ref)!]) {
       if (empty(row[slots["link"]!]) || row[state.column] !== state.open || Date.parse(String(row[time["start"]!])) <= this.now()) continue;
       const slot = this.rows.get(slots["table"]!)!.find((s) => alike(s["id"], row[slots["link"]!]));
       if (slot === undefined) continue;
       const stands = String(row[slots["day"]!]).slice(0, 10);
-      const day = addDays(stands, (DAYS.indexOf(String(slot[slots["weekday"]!])) + 6) % 7 - ((new Date(`${stands}T12:00:00Z`).getUTCDay() + 6) % 7));
-      const runs = yes(slot[slots["active"]!]) && String(slot[slots["from"]!] ?? "") <= day && (empty(slot[slots["until"]!]) || day <= String(slot[slots["until"]!]));
+      if (!empty(slot[slots["since"]!]) && stands < String(slot[slots["since"]!]).slice(0, 10)) continue;
       const booked = held.some((c) => Number(row[c] ?? 0) > 0);
+      const day = booked ? stands : addDays(stands, (DAYS.indexOf(String(slot[slots["weekday"]!])) + 6) % 7 - ((new Date(`${stands}T12:00:00Z`).getUTCDay() + 6) % 7));
+      const runs = yes(slot[slots["active"]!]) && String(slot[slots["from"]!] ?? "") <= day && (empty(slot[slots["until"]!]) || day <= String(slot[slots["until"]!]));
       if (!runs) {
         if (!booked) this.dropped(t.ref, row);
         continue;
       }
       const next: Row = {};
       const start = instantIn(day, String(slot[slots["starts"]!]).slice(0, 5), this.zone);
-      if (!booked && !yes(row[time["byHand"]!]) && Date.parse(start) > this.now()) Object.assign(next, { [slots["day"]!]: day, [time["start"]!]: start, [time["end"]!]: iso(Date.parse(start) + Number(slot[slots["minutes"]!]) * 60_000) });
-      for (const group of carries) if (!yes(row[group.byHand])) for (const { column, from } of group.columns) next[column] = slot[from] ?? null;
+      if (!yes(row[time["byHand"]!]) && Date.parse(start) > this.now()) Object.assign(next, { [slots["day"]!]: day, [time["start"]!]: start, [time["end"]!]: iso(Date.parse(start) + Number(slot[slots["minutes"]!]) * 60_000) });
+      for (const group of carries) if (!yes(row[group.byHand]) && !(group.kept === true && booked)) for (const { column, from } of group.columns) next[column] = slot[from] ?? null;
       const theirs = slot[person["from"]!] ?? null;
       next[person["usual"]!] = theirs;
       if (alike(row[person["column"]!] ?? null, row[person["usual"]!] ?? null)) next[person["column"]!] = theirs;

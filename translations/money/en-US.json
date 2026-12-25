@@ -253,7 +253,7 @@
   "pays.giveTo": "Give money back to {name}",
   "pays.waiting": "Waiting for a transfer",
   "pays.until": "to arrive by {when}",
-  "pays.isIn": "The money is in. The office books it now.",
+  "pays.isIn": "The money is in. The booking stands within a few minutes.",
   "pays.hereFrom": "The money from {name} is here",
   "pays.onWay": "On its way back",
   "pays.alone": "Was paid online and goes back by itself, the way it came.",
@@ -321,7 +321,6 @@
   "pays.invoice": "Make the invoice",
   "pays.invoiceOpen": "Open the invoice",
   "pays.invoiceNot": "The invoice could not be made. Is the add-on for invoices set up?",
-  "req.moneyIsIn": "The money is in.",
   "req.bookIt": "Book it",
   "req.nowBooked": "Booked. They get a mail.",
   "res.add": "Add a reseller",
@@ -427,5 +426,14 @@
   "stat.invoice": "Invoice number",
   "stat.invoiceHint": "If you have one for this. It can stay empty.",
   "stat.fixed": "Once it is sent, it does not change any more. What changes later comes on the next one.",
-  "pays.costs": "To pay in all"
+  "pays.costs": "To pay in all",
+  "req.keepsOpen": "While money is on it, it does not run out.",
+  "req.takeBackAll": "Take it back and give everything back",
+  "req.lateMoney": "{m} came for it and has to go back.",
+  "req.noBank": "Nobody can pay by transfer yet: the settings name no account.",
+  "req.toBank": "Enter the account",
+  "pays.paperLacks": "No invoice can be made yet. The settings lack: {what}.",
+  "pays.paperOld": "The company's name and address have not reached the invoices yet.",
+  "pays.paperOwner": "The owner enters it there.",
+  "pays.toCompany": "Open the company's settings"
 }

@@ -52,6 +52,8 @@ export const SURFACE_NAV = [
   { id: "part", path: "part", view: "part", side: "customer", labelKey: "guest.part" },
   { id: "waiting", path: "waiting", view: "waiting", side: "customer", labelKey: "guest.waiting" },
   { id: "mine", path: "mine", view: "mine", side: "customer", labelKey: "guest.mine" },
+  // Where the button of Adminium's sign-in mail leads; the page itself keeps the name above.
+  { id: "signed-in", path: "c", view: "mine", side: "customer", labelKey: "guest.mine" },
   // ── the staff side: a row is offered in Adminium's sidebar to whoever holds its `requires` ──
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today", requires: FRONT },
   { id: "week", path: "week", view: "week", side: "staff", icon: "calendar-days", labelKey: "nav.week", requires: FRONT },

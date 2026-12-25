@@ -324,7 +324,7 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     keys = { ...doc.publicKeys, customer: doc.publishableKey };
     for (const who of EVERYBODY) await hire(who);
 
-    const company = { name: "Lotsenweg Touren", street: "Am Kai 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@day-guests.dev", phone: "0431 0000 42", transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00" };
+    const company = { name: "Lotsenweg Touren", street: "Am Kai 4", city: "24103 Kiel", country: "DE", no_withdrawal: "1", currency: "EUR", email: "hallo@day-guests.dev", phone: "0431 0000 42", transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00" };
     const [found] = await rows("settings");
     at.settings = found === undefined ? await make("settings", company) : await set("settings", found["id"], company);
     const words = (en: string) => ({ "en-US": en });

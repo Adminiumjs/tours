@@ -244,5 +244,7 @@
   "parts.name": "Vaše jméno",
   "parts.mail": "Vaše e-mailová adresa",
   "parts.tick": "Toto mám přečtené",
-  "parts.pay": "Zaplatit {sum}"
+  "parts.pay": "Zaplatit {sum}",
+  "party.noFee": "Bez poplatků.",
+  "departures.not_run": "Nekonalo se"
 }

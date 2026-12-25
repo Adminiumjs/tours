@@ -284,10 +284,10 @@ for (const [engine, there] of ENGINES) {
       expect(doneIn(await readFirst(owner))).toEqual({ company: false, tour: false, days: false, pay: false });
       const money = await owner.money();
       expect([money.currency, money.mayChange]).toEqual(["EUR", expect.any(Boolean)]);
-      await saveSettings(owner, { name: "Kai & Co", city: "Kiel", email: "hello@day-guests.dev", phone: null });
+      await saveSettings(owner, { name: "Kai & Co", city: "Kiel", country: "DE", email: "hello@day-guests.dev", phone: null });
       expect(doneIn(await readFirst(owner))).toMatchObject({ company: true, tour: false });
       const boat = PRESETS.find((p) => p.key === "boat")!;
-      const make = () => makeFirstTour(owner, { preset: boat, name: "Round the lighthouse", price: 38.5, point: { name: "Pier 2" }, language: "en-US", words: { adult: "Adult", part: "Boat with skipper" } });
+      const make = () => makeFirstTour(owner, { preset: boat, name: "Round the lighthouse", price: 38.5, tax: 0, point: { name: "Pier 2" }, language: "en-US", words: { adult: "Adult", part: "Boat with skipper" } });
       const program = await make();
       expect(program).toMatchObject({ state: "draft", slug: "round-the-lighthouse" });
       const after = await readFirst(owner);

@@ -35,7 +35,7 @@ export interface Tour {
   photo: string | null;
   photos: string[];
   prices: Price[];
-  /** The lowest price that is one. */
+  /** The lowest price somebody can book at alone. */
   from: number | null;
   minimum: number | null;
   /** The most one party books online. */
@@ -56,6 +56,8 @@ export interface Tour {
   partHours: number | null;
   partKeep: number;
   lateKeep: number;
+  tax_way: unknown;
+  tax_rate: unknown;
 }
 export type Free = "free" | "full" | "closed";
 export interface Departure {
@@ -132,14 +134,15 @@ export async function readShelf(port: PublicPort, locale: string): Promise<Shelf
     const list = (asked.get(String(p["id"])) ?? [])
       .sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || Number(a["id"]) - Number(b["id"]))
       .map((x): Price => ({ id: String(x["id"]), label: labelIn(x, locale), price: num(x["price"]) ?? 0, seats: num(x["seats"]) ?? 1, adults: num(x["is_adult"]) ?? 0, ageTo: num(x["age_to"]) }));
-    const real = list.map((x) => x.price).filter((x) => x > 0);
+    // A price somebody can really book at: a child does not come alone.
+    const real = list.filter((x) => x.adults > 0).map((x) => x.price).filter((x) => x > 0);
     const photos = ["photo", "photo_2", "photo_3", "photo_4"].map((c) => port.picture("programs", p, c)).filter((x) => x !== null);
     return {
       id: String(p["id"]), slug: str(p["slug"]) ?? String(p["id"]), name: str(text["title"]) ?? str(p["name"]) ?? "", kind: str(p["kind"]) ?? "other", minutes: num(p["minutes"]) ?? 0,
       short: str(text["short"]) ?? "", long: str(text["long"]) ?? "", photo: photos[0] ?? null, photos, prices: list, from: real.length === 0 ? null : Math.min(...real),
       minimum: num(p["minimum"]), maxParty: num(p["max_party"]) ?? 12, languages: listOf(p["languages"]), ageFrom: num(p["age_from"]), point: points.get(idOf(p["meeting_point_id"]) ?? "") ?? null,
       included: lines(wordsIn(p["included"], locale)), notIncluded: lines(wordsIn(p["not_included"], locale)), bring: str(text["bring_text"]) ?? wordsIn(p["bring"], locale), served: wordsIn(p["served_text"], locale), onSite: wordsIn(p["pay_on_site"], locale),
-      privateOk: yes(p["private_ok"]), names: yes(p["names_wanted"]), freeHours: num(p["free_hours"]) ?? 0, partHours: num(p["part_hours"]), partKeep: num(p["part_keep"]) ?? 100, lateKeep: num(p["late_keep"]) ?? 100,
+      privateOk: yes(p["private_ok"]), names: yes(p["names_wanted"]), freeHours: num(p["free_hours"]) ?? 0, partHours: num(p["part_hours"]), partKeep: num(p["part_keep"]) ?? 100, lateKeep: num(p["late_keep"]) ?? 100, tax_way: p["tax_way"], tax_rate: p["tax_rate"],
     };
   });
   return { tours, places: points };

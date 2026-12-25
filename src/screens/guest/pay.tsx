@@ -9,6 +9,7 @@ import { num, str, wordsIn, yes } from "../../data/rows.ts";
 import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { noWithdrawal } from "../../legal/withdrawal.ts";
+import { useAsync } from "../../state/useAsync.ts";
 import { companyName, To } from "./parts.tsx";
 import { ackText } from "./words.ts";
 
@@ -68,18 +69,24 @@ export function PayButton({ port, sum, busy, disabled = false, onPay, children }
   const { t, rich } = useI18n();
   const f = useFormat();
   const company = <bdi>{companyName(port)}</bdi>;
+  // Terms are named where there are any to read.
+  const legal = useAsync(() => port.legal().catch(() => null), [port]);
+  const terms = legal.status === "ready" && legal.value?.texts.terms !== undefined;
   return (
     <div className="col gp-pay">
       <Btn kind="main" size="big" wide busy={busy} disabled={disabled} onClick={onPay}>{busy ? t(sum > 0 ? "g.pay.opening" : "g.pay.booking") : sum > 0 ? t("g.pay.go", { m: f.money(sum) }) : t("g.pay.free")}</Btn>
       {children}
-      <p className="sm"><Run>{rich(sum > 0 ? "g.pay.who" : "g.pay.nothing", { company })}{rich("g.pay.terms", { terms: <To view="legal" rest="terms">{t("legal.terms")}</To> })}</Run></p>
+      <p className="sm"><Run>{rich(sum > 0 ? "g.pay.who" : "g.pay.nothing", { company })}{terms ? rich("g.pay.terms", { terms: <To view="legal" rest="terms">{t("legal.terms")}</To> }) : null}</Run></p>
     </div>
   );
 }
+/** "Tax included" is said only where the company answered how much; nought is an answer. */
+type Taxed = { readonly tax_way?: unknown; readonly tax_rate?: unknown };
+export const taxSaid = (row: Taxed): boolean => row.tax_way === "margin" || num(row.tax_rate) !== null;
 /** A sum as Adminium worked it out: its lines, what a code took off, and what is left to pay. */
-export function Money({ lines, discount, total, note, label }: { lines: readonly SumRow[]; discount: number; total: number; note?: ReactNode; label?: ReactNode }) {
+export function Money({ lines, discount, total, of, note, label }: { lines: readonly SumRow[]; discount: number; total: number; /** Its program or its booking: whether the company ever said what tax is in it. */ of: Taxed; note?: ReactNode; label?: ReactNode }) {
   const { t } = useI18n();
-  return <Sum rows={[...lines, ...(discount > 0 ? [{ label: t("g.sum.code"), amount: -discount }] : [])]} total={total} totalLabel={label ?? (discount > 0 ? t("g.sum.toPay") : t("party.total"))} note={note ?? t("party.taxIn")} />;
+  return <Sum rows={[...lines, ...(discount > 0 ? [{ label: t("g.sum.code"), amount: -discount }] : [])]} total={total} totalLabel={label ?? (discount > 0 ? t("g.sum.toPay") : t("party.total"))} note={note ?? t(taxSaid(of) ? "party.taxIn" : "party.noFee")} />;
 }
 export const vatFree = (port: PublicPort): boolean => yes(port.company()["small_trader"]);
 export const amount = (v: unknown): number => num(v) ?? 0;

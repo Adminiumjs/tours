@@ -11,14 +11,15 @@ import { Comma, Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { readSettings, saveSettings } from "../../staff/ports/figures.ts";
-import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
+import { goStaff, tell, useStaff } from "../../staff/state.ts";
+import { refresh } from "../../staff/enter.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
 import { useCoins } from "../../i18n/coins.ts";
 import { whole } from "../office/fields.tsx";
 import { Pills } from "../office/parts.tsx";
 import { Drafts } from "./Drafts.tsx";
-import { CURRENCIES, MAIL, Out, PictureField, pictureToSave, TextsField, textsOf, textsToSave, type Picture, type Texts } from "./parts.tsx";
+import { CountryField, CURRENCIES, MAIL, Out, PictureField, pictureToSave, TextsField, textsOf, textsToSave, type Picture, type Texts } from "./parts.tsx";
 import { Website } from "./Website.tsx";
 
 const PARTS = ["company", "money", "times", "words", "messages", "page"] as const;
@@ -120,7 +121,7 @@ function Form({ port, part, row, money }: FormProps) {
       setLogo((l) => ({ ...l, files: [] }));
       setTried(false);
       tell(t("programs.saved"));
-      changed();
+      void refresh(port);
     });
   };
   const err = (c: string) => (tried || c in TIMES ? problems[c] : undefined);
@@ -130,13 +131,10 @@ function Form({ port, part, row, money }: FormProps) {
   const tick = (c: string, sub = true) => <Tick on={flag(c)} onChange={(on) => set({ [c]: on })} label={t(`set.f.${c}` as "set.f.name")} sub={sub ? t(`set.h.${c}` as "set.h.tax_id") : undefined} />;
   const forms: Record<Part, () => ReactNode> = {
     company: () => {
-      const names = new Intl.DisplayNames([locale], { type: "region" });
-      const country = (code: string) => { try { return names.of(code) ?? code; } catch { return code; } };
-      const codes = [...new Set([text("country").toUpperCase(), ...COUNTRIES])].filter((c) => c !== "").sort((a, b) => country(a).localeCompare(country(b), locale));
       return (
         <>
           <div className="set-pair">{field("name", { max: 120, complete: "organization" })}{field("tax_id", { max: 40, hint: t("set.h.tax_id") })}{field("street", { complete: "street-address" })}{field("city")}
-            <SelectField label={t("set.f.country")} value={text("country").toUpperCase()} options={codes.map((c) => ({ value: c, label: country(c) }))} onChange={(e) => set({ country: e.target.value })} />
+            <CountryField value={text("country").toUpperCase()} hint={t("setup.countryHint")} error={err("country")} onChange={(country) => set({ country })} />
             {field("phone", { type: "tel", max: 40 })}{field("email", { type: "email", max: 254 })}</div>
           <PictureField port={port} label={t("set.f.logo")} value={logo} onChange={setLogo} />
           {tick("small_trader")}
@@ -187,4 +185,3 @@ function Form({ port, part, row, money }: FormProps) {
     </form>
   );
 }
-const COUNTRIES = ["DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "MC", "IT", "ES", "PT", "IE", "GB", "DK", "SE", "NO", "FI", "IS", "EE", "LV", "LT", "PL", "CZ", "SK", "HU", "SI", "HR", "RO", "BG", "GR", "CY", "MT", "TR", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CO", "CR", "AU", "NZ", "JP", "KR", "CN", "TW", "HK", "SG", "TH", "VN", "ID", "MY", "PH", "IN", "NP", "LK", "AE", "SA", "QA", "JO", "EG", "MA", "TN", "KE", "TZ", "ZA", "NA"] as const;

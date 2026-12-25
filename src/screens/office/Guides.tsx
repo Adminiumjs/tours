@@ -89,7 +89,7 @@ function Profile({ port, plan, guide, heading }: { port: StaffPort; plan: Plan; 
       </div>
       {stuck.length === 0 || !may ? null : <Say tone="warn" icon="triangle-alert" title={t("guides.stillTheirs", { who: firstName(name), n: stuck.length })} act={<Btn onClick={() => goStaff("guides", `away-${id}`)}>{t("today.handOver")}</Btn>}>{t("guides.stillSub")}</Say>}
       {beyond === undefined ? null : <Say tone="danger" icon="circle-x" title={t("guides.licenceBefore", { day: f.day(licence!), tour: f.day(String(beyond["starts_at"])) })}>{t("guides.licenceSub", { who: firstName(name), day: f.day(licence!) })}</Say>}
-      {guide["user_id"] === null && yes(guide["active"]) ? <Say tone="info" icon="info" title={t("guides.noSignIn", { who: firstName(name) })}>{t(port.me().roles.includes("owner") ? "guides.noSignInOwner" : "guides.noSignInSub")}</Say> : null}
+      {guide["user_id"] === null && yes(guide["active"]) ? <Say tone="info" icon="info" title={t("guides.noSignIn", { who: firstName(name) })} act={port.me().roles.includes("owner") && port.source === "live" ? <a className="btn" href="/settings/team" target="_blank" rel="noopener">{t("guides.toPeople")}</a> : undefined}>{t(port.me().roles.includes("owner") ? "guides.noSignInOwner" : "guides.noSignInSub")}</Say> : null}
       <Facts
         rows={[
           phone === null ? null : [t("guides.phone"), <PhoneLink phone={phone} />],

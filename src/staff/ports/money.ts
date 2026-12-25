@@ -9,7 +9,7 @@ import { addDays, dayIn, digitsOf, instantIn, rounded as roundedTo, tidy } from 
 import { newKey, refusalOf, type Condition, type StaffPort } from "../port.ts";
 import { callOff } from "./calloff.ts";
 import { PAYING, partsOwed, sumOf, went } from "./owed.ts";
-import { addHelper, removeHelper, RUNNING, saveDeparture, toursBetween } from "./office.ts";
+import { addHelper, cancelByUs, removeHelper, RUNNING, saveDeparture, toursBetween } from "./office.ts";
 
 const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
 const among = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value });
@@ -70,8 +70,13 @@ export const holdAtDesk = (port: StaffPort, party: DeskParty): Promise<Row> => s
 /** What the company's own till took; the app keeps the receipt's number and prints none. */
 export const takeAtTill = (port: StaffPort, booking: Row, receipt: string, clientKey: string, amount = num(booking["due"]) ?? 0): Promise<Row> =>
   port.save("payments", { booking_id: booking["id"], amount: exact(port, amount), method: "till", till_receipt: receipt }, { clientKey });
-/** The booking stands: refused while anything is still to be paid. */
-export const confirm = (port: StaffPort, booking: string): Promise<Row> => port.update("bookings", booking, { state: "booked" });
+/** The booking stands: refused while anything is still to be paid. Adminium books a paid one by itself, and may be quicker. */
+export const confirm = (port: StaffPort, booking: string): Promise<Row> =>
+  port.update("bookings", booking, { state: "booked" }).catch(async (error: unknown) => {
+    const now = await port.row("bookings", booking);
+    if (now?.["state"] === "booked") return now;
+    throw error;
+  });
 /** Money sent back by transfer; what came online goes back the way it came. */
 export const noteRefund = (port: StaffPort, payment: string, amount: string, reason: string): Promise<Row> => port.save("refunds", { payment_id: payment, amount, method: "bank", reason });
 
@@ -283,7 +288,8 @@ export async function freeTour(port: StaffPort, tour: Row | null): Promise<void>
   await callOff(port, String(tour["id"]), "other", null);
 }
 export async function takeBackOffer(port: StaffPort, { offer }: RequestPage): Promise<void> {
-  await port.update("bookings", String(offer!["id"]), { state: "lapsed" }, undefined, { state: offer!["state"] });
+  // With money on it, it is given back whole; nothing else lets such a booking go.
+  await ((num(offer!["money_in"]) ?? 0) > 0 ? cancelByUs(port, offer!, 0) : port.update("bookings", String(offer!["id"]), { state: "lapsed" }, undefined, { state: offer!["state"] }));
   await freeTour(port, await port.row("departures", String(offer!["departure_id"])));
 }
 /** Until when they may pay: of an offer, or of the transfer they have announced. */
@@ -311,7 +317,7 @@ export function costOf(parts: readonly Row[], groups: readonly Group[], program:
 // ── what came in, what goes back ──
 /** One transfer, as the account shows it. */
 export const noteTransfer = (port: StaffPort, booking: string, amount: number, clientKey: string): Promise<Row> => port.save("payments", { booking_id: booking, amount: exact(port, amount), method: "bank" }, { clientKey });
-/** The money is here: written down, and the booking stands when nothing is open. Paid in part, it goes on waiting for the rest. */
+/** The money is here: written down, and the booking stands when nothing is open, at once or, for whoever may not book, within seconds. Paid in part, it goes on waiting for the rest. */
 export async function moneyIsHere(port: StaffPort, booking: Row, amount: number, clientKey: string): Promise<Row> {
   const id = String(booking["id"]);
   await noteTransfer(port, id, amount, clientKey);

@@ -253,7 +253,7 @@
   "pays.giveTo": "Giv {name} penge tilbage",
   "pays.waiting": "Venter på en overførsel",
   "pays.until": "skal være her senest {when}",
-  "pays.isIn": "Pengene er her. Nu booker kontoret.",
+  "pays.isIn": "Pengene er her. Om få minutter er bookingen på plads.",
   "pays.hereFrom": "Pengene fra {name} er her",
   "pays.onWay": "På vej tilbage",
   "pays.alone": "Blev betalt online og går tilbage af sig selv, samme vej som det kom.",
@@ -321,7 +321,6 @@
   "pays.invoice": "Lav fakturaen",
   "pays.invoiceOpen": "Åbn fakturaen",
   "pays.invoiceNot": "Fakturaen kunne ikke laves. Er tilføjelsen til fakturaer sat op?",
-  "req.moneyIsIn": "Pengene er her.",
   "req.bookIt": "Book den",
   "req.nowBooked": "Booket. De får en mail.",
   "res.add": "Tilføj en partner",
@@ -427,5 +426,14 @@
   "stat.invoice": "Fakturanummer",
   "stat.invoiceHint": "Hvis du har et til denne. Det må være tomt.",
   "stat.fixed": "Når den er sendt, ændres den ikke mere. Det, der ændres senere, kommer på den næste.",
-  "pays.costs": "At betale i alt"
+  "pays.costs": "At betale i alt",
+  "req.keepsOpen": "Så længe der er penge på den, udløber den ikke.",
+  "req.takeBackAll": "Træk tilbage og giv det hele tilbage",
+  "req.lateMoney": "{m} kom ind for den og skal tilbage.",
+  "req.noBank": "Ingen kan betale med overførsel endnu: Der står ingen konto i indstillingerne.",
+  "req.toBank": "Indtast kontoen",
+  "pays.paperLacks": "Der kan ikke laves en faktura endnu. I indstillingerne mangler: {what}.",
+  "pays.paperOld": "Firmaets navn og adresse er ikke nået frem til fakturaerne endnu.",
+  "pays.paperOwner": "Det skriver ejeren der.",
+  "pays.toCompany": "Åbn firmaets indstillinger"
 }

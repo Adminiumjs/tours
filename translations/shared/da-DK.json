@@ -239,5 +239,7 @@
   "parts.name": "Dit navn",
   "parts.mail": "Din mailadresse",
   "parts.tick": "Jeg har læst det",
-  "parts.pay": "Betal {sum}"
+  "parts.pay": "Betal {sum}",
+  "party.noFee": "Ingen gebyrer.",
+  "departures.not_run": "Ikke kørt"
 }

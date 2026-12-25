@@ -253,7 +253,7 @@
   "pays.giveTo": "Rembourser {name}",
   "pays.waiting": "En attente d’un virement",
   "pays.until": "à recevoir avant le {when}",
-  "pays.isIn": "L’argent est arrivé. Le bureau fait maintenant la réservation.",
+  "pays.isIn": "L’argent est arrivé. La réservation est confirmée dans quelques minutes.",
   "pays.hereFrom": "L’argent de {name} est arrivé",
   "pays.onWay": "En cours de remboursement",
   "pays.alone": "Payé en ligne, remboursé automatiquement par le même moyen.",
@@ -321,7 +321,6 @@
   "pays.invoice": "Établir la facture",
   "pays.invoiceOpen": "Ouvrir la facture",
   "pays.invoiceNot": "La facture n’a pas pu être établie. L’extension Factures est-elle configurée ?",
-  "req.moneyIsIn": "L’argent est arrivé.",
   "req.bookIt": "Réserver",
   "req.nowBooked": "Réservé. Un e-mail part.",
   "res.add": "Ajouter un revendeur",
@@ -427,5 +426,14 @@
   "stat.invoice": "Numéro de facture",
   "stat.invoiceHint": "Si vous en avez un pour ce relevé. Peut rester vide.",
   "stat.fixed": "Une fois envoyé, il ne change plus. Ce qui change ensuite figure sur le suivant.",
-  "pays.costs": "À payer en tout"
+  "pays.costs": "À payer en tout",
+  "req.keepsOpen": "Tant qu’il y a de l’argent dessus, elle n’expire pas.",
+  "req.takeBackAll": "Retirer et tout rembourser",
+  "req.lateMoney": "{m} ont été reçus et doivent être rendus.",
+  "req.noBank": "Personne ne peut encore payer par virement : les réglages n’indiquent aucun compte.",
+  "req.toBank": "Saisir le compte",
+  "pays.paperLacks": "Aucune facture possible pour l’instant. Il manque dans les réglages : {what}.",
+  "pays.paperOld": "Le nom et l’adresse de l’entreprise ne sont pas encore arrivés sur les factures.",
+  "pays.paperOwner": "La direction le saisit à cet endroit.",
+  "pays.toCompany": "Ouvrir les réglages de l’entreprise"
 }

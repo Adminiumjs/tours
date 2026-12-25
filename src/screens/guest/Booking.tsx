@@ -22,7 +22,7 @@ import { useStore } from "../../state/store.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { checkout, linkProps, toPay } from "./checkout.ts";
 import { shownState } from "./Mine.tsx";
-import { IntoCalendar, OwnBooking, OwnSky, paidOf, seatsOf, Ticket, Transfer, useOnline, type Own } from "./ownBooking.tsx";
+import { IntoCalendar, leastOf, type Own, OwnBooking, OwnSky, paidOf, PartHere, partPaid, seatsOf, Ticket, Transfer, useOnline } from "./ownBooking.tsx";
 import { Act, Ask, CallUs, LinkBtn, Page, Picture, Sect, To, useNow } from "./parts.tsx";
 import { GoodToKnow, Held, Money, PayButton } from "./pay.tsx";
 import { anew, forget, goOwn, justMade, made, pick, picked, trip } from "./trip.ts";
@@ -103,6 +103,7 @@ function Paying({ port, own }: { port: PublicPort; own: Own }) {
     goCustomer(to === null ? "tours" : "book", to);
   });
   const url = link !== null && link.id === id ? link.url : null;
+  if (partPaid(own.b)) return <PartPaid port={port} own={own} />;
   const gone = stateOf(own.b) !== "held" || standing === "over" || standing === "gone";
   // A payment that is on its way is waited for, even past the fifteen minutes: Adminium frees no place under it.
   if (!gone && standing === "confirming")
@@ -119,7 +120,7 @@ function Paying({ port, own }: { port: PublicPort; own: Own }) {
     <Page
       top={off || until === null ? undefined : <Held n={seats} until={new Date(until).toISOString()} />}
       head={<OwnSky own={own} bare off={off} />}
-      side={lines.length === 0 ? undefined : <Money lines={lines.map((l) => ({ label: `${String(num(l["qty"]) ?? 0)} × ${marksFor(locale).own(labelIn(l, locale))}`, amount: num(l["amount"]) ?? 0 }))} discount={num(row["discount"]) ?? 0} total={num(row["total"]) ?? 0} />}
+      side={lines.length === 0 ? undefined : <Money lines={lines.map((l) => ({ label: `${String(num(l["qty"]) ?? 0)} × ${marksFor(locale).own(labelIn(l, locale))}`, amount: num(l["amount"]) ?? 0 }))} discount={num(row["discount"]) ?? 0} total={num(row["total"]) ?? 0} of={row} />}
       className="gp-who"
     >
       {off ? (
@@ -129,7 +130,7 @@ function Paying({ port, own }: { port: PublicPort; own: Own }) {
           {away ? <Say tone="warn" icon="triangle-alert" title={t("g.away")} act={<Btn icon="refresh-cw" busy={saving.busy} onClick={pay}>{t("common.tryAgain")}</Btn>}>{until === null ? null : rich("g.away.hold", { t: <bdi dir="ltr" className="t">{f.time(new Date(until).toISOString())}</bdi> })}</Say> : null}
           {!away && url === null && standing !== null ? <Say tone="info" icon="info" title={t(out || standing === "checking" ? "g.unpaid.back" : "g.unpaid")}>{t("g.unpaid.sub")}</Say> : null}
           <p>{rich("g.held.for", { name: <b><bdi>{str(row["buyer_name"])}</bdi></b> })}</p>
-          <GoodToKnow port={port} cuts={cutsIn(own.b)} now={now} minimum={own.tour?.minimum ?? null} decideAt={null} onSite={own.tour?.onSite ?? ""} served={own.tour?.served ?? ""} />
+          <GoodToKnow port={port} cuts={cutsIn(own.b)} now={now} {...leastOf(row)} onSite={own.tour?.onSite ?? ""} served={own.tour?.served ?? ""} />
           <Failed saving={saving} onRetry={pay} />
           {url === null ? (
             <PayButton port={port} sum={due} busy={saving.busy} onPay={pay} />
@@ -171,10 +172,21 @@ function Over({ port, own }: { port: PublicPort; own: Own }) {
     </Page>
   );
 }
+/** Some of the money is here: the places stay, and the office gets in touch about the rest. */
+function PartPaid({ port, own }: { port: PublicPort; own: Own }) {
+  return (
+    <Page back={useBackToList()} head={<OwnSky own={own} />}>
+      <PartHere own={own} />
+      <CallUs port={port} wide />
+    </Page>
+  );
+}
 function Owed({ port, own }: { port: PublicPort; own: Own }) {
   const { t } = useI18n();
+  const back = useBackToList();
+  if (partPaid(own.b)) return <Page back={back} head={<OwnSky own={own} />}><PartHere own={own} /><Transfer port={port} own={own} /><CallUs port={port} wide /></Page>;
   return (
-    <Page back={useBackToList()} head={<OwnSky own={own} title={t("g.owed")} bare chip={<StateChip of="bookings" state="awaiting_transfer" />} />}>
+    <Page back={back} head={<OwnSky own={own} title={t("g.owed")} bare chip={<StateChip of="bookings" state="awaiting_transfer" />} />}>
       <p>{t("g.owed.sub")}</p>
       <Transfer port={port} own={own} />
     </Page>
@@ -185,6 +197,7 @@ function Off({ port, own }: { port: PublicPort; own: Own }) {
   const f = useFormat();
   return (
     <Page back={useBackToList()} head={<OwnSky own={own} title={t("g.off.title")} bare off chip={<StateChip of="departures" state="called_off" />} />}>
+      <WhyOff own={own} />
       <p className="gp-strong">{rich(givesVouchers(port) ? "g.off.choose" : "g.off.choosePlain", { m: <b className="d">{f.money(paidOf(own.b))}</b> })}</p>
       <Btn kind="main" size="big" wide onClick={() => goOwn("choose")}>{t("g.off.do")}</Btn>
     </Page>
@@ -193,7 +206,8 @@ function Off({ port, own }: { port: PublicPort; own: Own }) {
 
 // ── booked ──
 function Stands({ port, own }: { port: PublicPort; own: Own }) {
-  const { t } = useI18n();
+  const { t, rich } = useI18n();
+  const f = useFormat();
   const now = useNow(port);
   const fresh = justMade();
   const [first, setFirst] = useState(framed() || fresh?.id === own.b.id);
@@ -219,6 +233,7 @@ function Stands({ port, own }: { port: PublicPort; own: Own }) {
   return (
     <Page back={back} head={<OwnSky own={own} chip={<StateChip of={booked.of} state={booked.state} />} />} side={<History own={own} />}>
       <Away />
+      {(num(row["give_back"]) ?? 0) > 0 ? <Say tone="info" icon="undo-2" title={rich("g.end.comes", { m: <span className="d">{f.money(num(row["give_back"]) ?? 0)}</span> })}>{t("g.end.comesSub")}</Say> : null}
       {over ? <p>{t("g.after.over")}</p> : null}
       {stateOf(own.b) === "moving" ? <Say tone="info" icon="calendar-clock" title={t("g.move.unfinished")} act={<Btn onClick={() => goOwn("move")}>{t("g.move.goOn")}</Btn>} /> : null}
       {over || code === null ? null : (
@@ -283,6 +298,11 @@ function Fresh({ port, own, mail, code, onSee, onInvoice }: { port: PublicPort; 
       <Meet own={own} port={port} />
     </Page>
   );
+}
+/** What the company wrote when it called the tour off, before anything is asked of anybody. */
+function WhyOff({ own }: { own: Own }) {
+  const words = str(own.b.row["off_text"]);
+  return words === null ? null : <p style={{ whiteSpace: "pre-line" }}><bdi>{words}</bdi></p>;
 }
 /** For the pier: the code as large as the screen, and nothing else. */
 function Scan({ own, code, onClose }: { own: Own; code: string; onClose: () => void }) {
@@ -451,6 +471,7 @@ function Ended({ port, own }: { port: PublicPort; own: Own }) {
   const stuck = b.refunds.some((r) => r["refund_state"] === "not-sent");
   const kept = num(b.row["kept_total"]) ?? 0;
   const when = str(b.row["cancelled_at"]);
+  const off = calledOff(b.row);
   let main: ReactNode;
   if (state === "to_choose") main = <><p className="gp-strong">{rich(givesVouchers(port) ? "g.off.choose" : "g.off.choosePlain", { m: <b className="d">{f.money(paidOf(b))}</b> })}</p><Btn kind="main" size="big" wide onClick={() => goOwn("choose")}>{t("g.off.do")}</Btn></>;
   else if (state === "voucher_wanted" || state === "voucher") main = <Say tone="info" icon="tag" title={t(state === "voucher" ? "g.end.voucher" : "g.end.voucherSoon")}>{t("g.end.voucherSub")}</Say>;
@@ -466,7 +487,8 @@ function Ended({ port, own }: { port: PublicPort; own: Own }) {
       </>
     );
   return (
-    <Page back={useBackToList()} head={<OwnSky own={own} chip={<StateChip of="bookings" state={state} />} />} side={<History own={own} />}>
+    <Page back={useBackToList()} head={off ? <OwnSky own={own} title={t("g.off.title")} bare off chip={<StateChip of="departures" state="called_off" />} /> : <OwnSky own={own} over chip={<StateChip of="bookings" state={state} />} />} side={<History own={own} />}>
+      {off ? <WhyOff own={own} /> : null}
       {main}
       <To view="tours" className="btn w">{t("g.back.seeAll")}</To>
       <CallUs port={port} wide />

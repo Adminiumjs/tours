@@ -267,7 +267,7 @@
   "pays.giveTo": "Vrátit peníze: {name}",
   "pays.waiting": "Čekáme na převod",
   "pays.until": "má dorazit do {when}",
-  "pays.isIn": "Peníze dorazily. Teď to zarezervuje kancelář.",
+  "pays.isIn": "Peníze dorazily. Rezervace platí během několika minut.",
   "pays.hereFrom": "Peníze dorazily: {name}",
   "pays.onWay": "Na cestě zpět",
   "pays.alone": "Zaplaceno online, vrátí se samo stejnou cestou.",
@@ -335,7 +335,6 @@
   "pays.invoice": "Vystavit fakturu",
   "pays.invoiceOpen": "Otevřít fakturu",
   "pays.invoiceNot": "Fakturu se nepodařilo vystavit. Je doplněk Faktury nastavený?",
-  "req.moneyIsIn": "Peníze dorazily.",
   "req.bookIt": "Rezervovat",
   "req.nowBooked": "Rezervováno. Dostanou e-mail.",
   "res.add": "Přidat partnera",
@@ -445,5 +444,14 @@
   "stat.invoice": "Číslo faktury",
   "stat.invoiceHint": "Pokud k tomu nějaké máte. Může zůstat prázdné.",
   "stat.fixed": "Po odeslání se už nemění. Pozdější změny budou na příštím.",
-  "pays.costs": "Celkem k zaplacení"
+  "pays.costs": "Celkem k zaplacení",
+  "req.keepsOpen": "Dokud jsou na ní peníze, nevyprší.",
+  "req.takeBackAll": "Stáhnout a všechno vrátit",
+  "req.lateMoney": "Přišlo na ni {m} a musí se to vrátit.",
+  "req.noBank": "Převodem zatím nikdo platit nemůže: v nastavení není žádný účet.",
+  "req.toBank": "Zadat účet",
+  "pays.paperLacks": "Fakturu zatím nejde vystavit. V nastavení chybí: {what}.",
+  "pays.paperOld": "Název a adresa firmy se zatím nedostaly na faktury.",
+  "pays.paperOwner": "Vyplní to tam majitel.",
+  "pays.toCompany": "Otevřít nastavení firmy"
 }

@@ -17,6 +17,8 @@ type Fact = [label: string, value: string];
 interface Words {
   label: (key: string) => string;
   say: (part: string) => string;
+  /** A sentence several mails have. */
+  common: (key: string) => string;
 }
 interface Layout {
   marks: Marks;
@@ -45,7 +47,7 @@ const BOOKING = "{{manage_url}}#{{booking.link_token}}";
 const own = (label = "open") => ({ url: BOOKING, label });
 
 const COMMON: Marks = { "{SHOP}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{PHONE}": "{{practice.phone|}}" };
-const OF_BOOKING: Marks = { "{N}": "{{booking.ref}}", "{TOUR}": "{{booking.tour}}", "{WHEN}": day("booking.starts_at"), "{SEATS}": "{{booking.seats}}", "{TOTAL}": "{{booking.total.money}}" };
+const OF_BOOKING: Marks = { "{N}": "{{booking.ref}}", "{TOUR}": "{{booking.tour}}", "{WHEN}": day("booking.starts_at"), "{SEATS}": "{{booking.seats}}", "{TOTAL}": "{{booking.total.money}}", "{FREE}": day("booking.free_until"), "{PARTUNTIL}": day("booking.part_until"), "{PARTSUM}": "{{booking.part_sum.money}}", "{LATESUM}": "{{booking.late_sum.money}}" };
 const BOOKED: Fact[] = [["booking", "{N}"], ["tour", "{TOUR}"], ["when", "{WHEN}"], ["seats", "{SEATS}"]];
 const ON_TOUR: Layout = { marks: OF_BOOKING, facts: BOOKED, link: own() };
 
@@ -61,6 +63,17 @@ const lines = ({ label }: Words): Block[] => [
   facts("total", [[label("total"), "{{booking.total.money}}"], [label("paid"), "{{booking.paid.money}}"]]),
 ];
 const terms = ({ say }: Words): Block[] => [{ ...text("terms", `${say("terms")}\n{{booking.legal.terms}}`), showWhen: { var: "booking.legal.terms" } }];
+/** What a cancel costs, step by step and to the cent, and that nobody may simply withdraw: the law wants both in the confirmation. */
+const steps = ({ common }: Words): Block[] => [
+  text("free", common("steps.free"), "booking.free_until"),
+  text("part", common("steps.part"), "booking.part_until"),
+  text("late", common("steps.late")),
+  text("no-withdrawal", common("steps.noWithdrawal"), "practice.no_withdrawal"),
+];
+const included = ({ say }: Words): Block[] => [
+  text("included", `${say("included")}\n{{booking.words.included_text}}`, "booking.words.included_text"),
+];
+const again = ({ say }: Words): Block[] => [text("call", say("call"), "practice.phone"), { block: "email.text", id: "page", data: { paras: [say("page")], onlyWithout: "practice.phone" } }];
 const why = ({ label }: Words): Block[] => [facts("why", [[label("why"), "{{booking.off_cause.label}}"]], "booking.off_cause"), text("words", "{{booking.off_text}}", "booking.off_text")];
 
 const OF_DEPARTURE: Marks = { "{TOUR}": "{{departure.title}}", "{WHEN}": day("departure.starts_at"), "{SEATS}": "{{departure.booked}}" };
@@ -72,22 +85,22 @@ const OF_CAST: Marks = { "{TOUR}": "{{broadcast.tour}}", "{WHEN}": day("broadcas
 const CAST: Layout = { marks: OF_CAST, facts: [["tour", "{TOUR}"], ["when", "{WHEN}"]], body: "{{broadcast.body}}" };
 
 export const LAYOUTS: Record<string, Layout> = {
-  booked: { ...ON_TOUR, more: (w) => [...meeting(w), ...lines(w), { block: "email.image", id: "code", data: { qr: "{{booking.code.qr}}", size: 160 } }, text("code-text", "{{booking.code.grouped}}"), ...terms(w)] },
-  offer: { marks: { ...OF_BOOKING, "{UNTIL}": day("booking.offer_until") }, facts: [...BOOKED, ["total", "{TOTAL}"], ["until", "{UNTIL}"]], link: own("pay") },
+  booked: { ...ON_TOUR, more: (w) => [...meeting(w), ...lines(w), { block: "email.image", id: "code", data: { qr: "{{booking.code.qr}}", size: 160 } }, text("code-text", "{{booking.code.grouped}}"), ...included(w), ...steps(w), ...terms(w)] },
+  offer: { marks: { ...OF_BOOKING, "{UNTIL}": day("booking.offer_until") }, facts: [...BOOKED, ["total", "{TOTAL}"], ["until", "{UNTIL}"]], link: own("pay"), more: ({ say }) => [{ block: "email.text", id: "others", data: { paras: [say("others")], onlyWithout: "booking.departure_request_id" } }, text("alone", say("alone"), "booking.departure_request_id")] },
   transfer_how: {
     marks: { ...OF_BOOKING, "{UNTIL}": "{{booking.pay_by.date}}" },
     facts: [["amount", "{{booking.due.money}}"], ["holder", "{{practice.transfer_holder|}}"], ["iban", "{{practice.transfer_iban|}}"], ["bic", "{{practice.transfer_bic|}}"], ["reference", "{N}"], ["until", "{UNTIL}"]],
     link: own(),
   },
   transfer_reminder: { marks: { ...OF_BOOKING, "{UNTIL}": "{{booking.pay_by.date}}" }, facts: [["amount", "{{booking.due.money}}"], ["iban", "{{practice.transfer_iban|}}"], ["reference", "{N}"], ["until", "{UNTIL}"]], link: own() },
-  lapsed: { marks: OF_BOOKING, facts: BOOKED, more: why },
+  lapsed: { marks: OF_BOOKING, facts: BOOKED, more: (w) => [...why(w), ...again(w)] },
   payment_received: { marks: { "{N}": "{{payment.booking_ref}}", "{AMOUNT}": "{{payment.amount.money}}" }, facts: [["booking", "{N}"], ["amount", "{AMOUNT}"]] },
   day_before: { ...ON_TOUR, more: meeting },
   changed: CAST,
   called_off: { marks: { ...OF_BOOKING, "{UNTIL}": day("booking.choose_until") }, facts: BOOKED, more: why, link: own("choose") },
   choose_reminder: { marks: { ...OF_BOOKING, "{UNTIL}": day("booking.choose_until") }, facts: [...BOOKED, ["until", "{UNTIL}"]], link: own("choose") },
-  moved: { ...ON_TOUR, more: meeting },
-  cancelled: { marks: OF_BOOKING, facts: [...BOOKED, ["paid", "{{booking.paid.money}}"], ["kept", "{{booking.kept_total.money}}"], ["back", "{{booking.give_back.money}}"]], more: () => [text("words", "{{booking.cancelled_text}}", "booking.cancelled_text")], link: own() },
+  moved: { ...ON_TOUR, more: (w) => [...meeting(w), ...steps(w)] },
+  cancelled: { marks: OF_BOOKING, facts: [...BOOKED, ["paid", "{{booking.paid.money}}"], ["kept", "{{booking.kept_total.money}}"], ["back", "{{booking.back_sum.money}}"]], more: () => [text("words", "{{booking.cancelled_text}}", "booking.cancelled_text")], link: own() },
   money_back: { marks: { "{N}": "{{refund.booking_ref}}", "{AMOUNT}": "{{refund.amount.money}}" }, facts: [["booking", "{N}"], ["amount", "{AMOUNT}"]] },
   waitlist_joined: { marks: { "{TOUR}": "{{waiting.tour}}", "{WHEN}": day("waiting.starts_at"), "{SEATS}": "{{waiting.seats}}" }, facts: [["tour", "{TOUR}"], ["when", "{WHEN}"], ["seats", "{SEATS}"]], link: { url: "{{booking_url}}waiting#{{waiting.link_token}}", label: "leave" } },
   request_received: { marks: { "{TOUR}": "{{request.tour}}", "{SEATS}": "{{request.people}}" }, facts: [["tour", "{TOUR}"], ["people", "{SEATS}"]] },
@@ -118,15 +131,16 @@ function letter(kind: string, tag: Tag) {
   const say = (part: string) => fill(w[`${kind}.${part}`]!, layout.marks, tag);
   // A language still to be written says a label in English.
   const label = (key: string) => (w[`label.${key}`] ?? MAIL_WORDS["en-US"][`label.${key}`])!;
+  const common = (key: string) => fill(w[key]!, layout.marks, tag);
   const blocks: Block[] = [
     { block: "email.heading", id: "heading", data: { text: say("heading") } },
     { block: "email.text", id: "body", data: { paras: [say("body")] } },
   ];
   if (layout.body !== undefined) blocks.push({ block: "email.text", id: "words", data: { paras: [layout.body] } });
   if (layout.facts !== undefined) blocks.push(facts("facts", layout.facts.map(([key, value]) => [label(key), fill(value, layout.marks, tag)])));
-  if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
+  if (layout.more !== undefined) blocks.push(...layout.more({ label, say, common }));
   if (layout.link !== undefined) blocks.push({ block: "email.button", id: "page", data: { label: label(layout.link.label), url: layout.link.url } });
-  return joined(tag, { subject: say("subject"), preheader: say("preheader"), blocks, footer: "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}" });
+  return joined(tag, { subject: say("subject"), preheader: say("preheader"), blocks, footer: "{{practice.mail_foot|}}" });
 }
 /** The languages a mail is written in: a language with a kind's words missing is left out, and Adminium sends the English one. */
 const writtenIn = (kind: string) => LOCALES.filter((tag) => ["subject", "preheader", "heading", "body"].every((part) => MAIL_WORDS[tag][`${kind}.${part}`] !== undefined));

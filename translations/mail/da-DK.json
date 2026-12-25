@@ -7,7 +7,9 @@
   "offer.subject": "Dine pladser: {TOUR}",
   "offer.preheader": "De er dine indtil {UNTIL}.",
   "offer.heading": "Vi holder pladserne til dig",
-  "offer.body": "Hej {NAME}, vi holder dine pladser ({SEATS}) indtil {UNTIL}. Betaler du inden da, er du booket. Derefter kan andre tage dem.",
+  "offer.body": "Hej {NAME}, vi holder dine pladser ({SEATS}) indtil {UNTIL}. Betaler du inden da, er du booket.",
+  "offer.others": "Derefter kan andre tage dem.",
+  "offer.alone": "Turen er kun for dig. Derefter tager vi den af planen.",
   "transfer_how.subject": "Betal med overførsel: {TOUR}",
   "transfer_how.preheader": "Vi holder dine pladser indtil {UNTIL}.",
   "transfer_how.heading": "Sådan betaler du",
@@ -19,7 +21,7 @@
   "lapsed.subject": "Dine pladser er frigivet: {TOUR}",
   "lapsed.preheader": "De blev holdt til dig, men ikke betalt.",
   "lapsed.heading": "Tilbuddet er udløbet",
-  "lapsed.body": "Hej {NAME}, de pladser, vi holdt til dig, er givet fri igen. Du skylder ikke noget. Vil du stadig med, så ring til os på {PHONE}, eller book på vores side.",
+  "lapsed.body": "Hej {NAME}, de pladser, vi holdt til dig, er givet fri igen. Du skylder ikke noget.",
   "payment_received.subject": "Betaling modtaget: {AMOUNT}",
   "payment_received.preheader": "Tak. Den hører til booking {N}.",
   "payment_received.heading": "Din betaling er kommet frem",
@@ -147,5 +149,12 @@
   "label.statement": "Afregning",
   "label.month": "Måned",
   "label.theirs": "Dit nummer",
-  "label.openParts": "Ikke bekræftet"
+  "label.openParts": "Ikke bekræftet",
+  "booked.included": "Inkluderet:",
+  "steps.free": "Hvis du afbestiller senest {FREE}, får du alle pengene tilbage.",
+  "steps.part": "Derefter, indtil {PARTUNTIL}, beholder vi {PARTSUM}.",
+  "steps.late": "Derefter beholder vi {LATESUM}. Du kan dokumentere, at vores tab var mindre.",
+  "steps.noWithdrawal": "Der er ingen fortrydelsesret på denne tur, fordi den ligger på en bestemt dato.",
+  "lapsed.call": "Vil du stadig med, så ring til os på {PHONE}, eller book på vores side.",
+  "lapsed.page": "Vil du stadig med, så book på vores side."
 }

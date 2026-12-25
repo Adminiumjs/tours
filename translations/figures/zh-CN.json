@@ -352,7 +352,7 @@
   "set.f.close_hours": "截止预订（提前小时数）",
   "set.h.close_hours": "0：开始前都能预订。",
   "set.f.decide_hours": "人数不足时决定（提前小时数）",
-  "set.h.decide_hours": "到时由你决定，或自动取消。",
+  "set.h.decide_hours": "到时由你决定。不作决定则照常出行；无人预订则不出行。也可在行程页面设置自动取消。",
   "set.f.ask_hours": "询问供应商（提前小时数）",
   "set.h.ask_hours": "168 小时是一周。",
   "set.f.remind_hours": "提醒客人（提前小时数）",
@@ -490,5 +490,12 @@
   "setup.presetName.tasting": "品尝会",
   "set.drafts": "起草用的样本",
   "set.draftsSub": "没有人检查过的样本。复制到 Adminium，按实际情况修改，发布前请人审阅。",
-  "set.draftWhich": "哪一份"
+  "set.draftWhich": "哪一份",
+  "setup.onInvoices": "会印在发票上，可以稍后再填。",
+  "setup.countryHint": "客人看到的权利说明取决于此。",
+  "setup.tax": "此价格所含税率（%）",
+  "setup.taxHint": "不收税请填 0。",
+  "setup.badTax": "请输入 0 到 50 之间的数字。",
+  "fig.kind.empty": "未出团",
+  "fig.emptyAhead": "之后有 {n} 场还没有预订，不在列表里。"
 }

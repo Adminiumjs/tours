@@ -7,7 +7,9 @@
   "offer.subject": "Vaše místa: {TOUR}",
   "offer.preheader": "Jsou vaše do {UNTIL}.",
   "offer.heading": "Držíme vám místa",
-  "offer.body": "Dobrý den, {NAME}, vaše místa ({SEATS}) držíme do {UNTIL}. Když do té doby zaplatíte, máte rezervováno. Potom je uvolníme ostatním.",
+  "offer.body": "Dobrý den, {NAME}, vaše místa ({SEATS}) držíme do {UNTIL}. Když do té doby zaplatíte, máte rezervováno.",
+  "offer.others": "Potom je uvolníme ostatním.",
+  "offer.alone": "Výlet je jen pro vás. Potom ho vyřadíme z plánu.",
   "transfer_how.subject": "Prosíme o převod: {TOUR}",
   "transfer_how.preheader": "Místa vám držíme do {UNTIL}.",
   "transfer_how.heading": "Jak zaplatit",
@@ -19,7 +21,7 @@
   "lapsed.subject": "Vaše místa jsou zase volná: {TOUR}",
   "lapsed.preheader": "Drželi jsme je pro vás, ale nebyla zaplacená.",
   "lapsed.heading": "Nabídka vypršela",
-  "lapsed.body": "Dobrý den, {NAME}, místa, která jsme vám drželi, jsou zase volná. Nic nám nedlužíte. Pokud chcete pořád jet, zavolejte nám ({PHONE}), nebo si rezervujte na naší stránce.",
+  "lapsed.body": "Dobrý den, {NAME}, místa, která jsme vám drželi, jsou zase volná. Nic nám nedlužíte.",
   "payment_received.subject": "Platba přijata: {AMOUNT}",
   "payment_received.preheader": "Děkujeme. Patří k rezervaci {N}.",
   "payment_received.heading": "Vaše platba dorazila",
@@ -147,5 +149,12 @@
   "label.statement": "Vyúčtování",
   "label.month": "Měsíc",
   "label.theirs": "Vaše číslo",
-  "label.openParts": "Nepotvrzeno"
+  "label.openParts": "Nepotvrzeno",
+  "booked.included": "V ceně:",
+  "steps.free": "Když rezervaci zrušíte do {FREE}, vrátíme vám všechno.",
+  "steps.part": "Potom si do {PARTUNTIL} necháváme {PARTSUM}.",
+  "steps.late": "Potom si necháváme {LATESUM}. Můžete doložit, že naše škoda byla nižší.",
+  "steps.noWithdrawal": "U tohoto výletu s pevným termínem není právo na odstoupení od smlouvy.",
+  "lapsed.call": "Pokud chcete pořád jet, zavolejte nám ({PHONE}), nebo si rezervujte na naší stránce.",
+  "lapsed.page": "Pokud chcete pořád jet, rezervujte si na naší stránce."
 }

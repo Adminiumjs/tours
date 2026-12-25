@@ -12,10 +12,11 @@ import { Amount, Day } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Field, Say, SelectField, TextArea, TextField, type IconName, type Tone } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { instantIn, tidy } from "../../i18n/format.ts";
-import { Comma, useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
+import { mayOpen } from "../../staff/nav.ts";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { confirm, declineRequest, freeTour, moneyIsHere, moreTime, readRequest, readRequests, takeBackOffer, writeRequest, type RequestPage } from "../../staff/ports/money.ts";
 import { RUNNING, today } from "../../staff/ports/office.ts";
@@ -184,10 +185,11 @@ function Waiting({ port, page, may }: { port: StaffPort; page: RequestPage; may:
   const [here, setHere] = useState(false);
   const offer = page.offer!;
   const by = str(offer["pay_by"]);
+  const came = num(offer["money_in"]) ?? 0;
   if ((num(offer["due"]) ?? 0) <= 0 && may)
     return (
       <>
-        <Say tone="pos" icon="circle-check" title={t("req.moneyIsIn")} act={<Btn kind="main" busy={step.busy} onClick={() => step.run(() => confirm(port, String(offer["id"])), t("req.nowBooked"))}>{t("req.bookIt")}</Btn>} />
+        <Say tone="pos" icon="circle-check" title={t("pays.isIn")} act={<Btn kind="main" busy={step.busy} onClick={() => step.run(() => confirm(port, String(offer["id"])), t("req.nowBooked"))}>{t("req.bookIt")}</Btn>} />
         {step.failed}
         <OfferFacts offer={offer} by={<Amount>{coins.text(num(offer["total"]) ?? 0)}</Amount>} />
         <SeeTour offer={offer} />
@@ -196,10 +198,10 @@ function Waiting({ port, page, may }: { port: StaffPort; page: RequestPage; may:
   const days = by === null ? null : Math.max(0, Math.ceil((Date.parse(by) - port.now()) / 86_400_000));
   return (
     <>
-      <Say tone="warn" icon="landmark" title={<>{rich("req.waitFor", { m: <Amount>{coins.text(num(offer["due"]) ?? 0)}</Amount> })}{f.stop(days === null ? "" : f.comma + t("req.daysLeft", { n: days }))}</>}>{by === null ? undefined : rich("req.freeAgain", { day: <Day>{f.day(by)}</Day> })}</Say>
+      {came > 0 ? <Say tone="warn" icon="landmark" title={<Run>{t("found.came", { m: coins.text(came) })}{t("found.missing", { m: coins.text(num(offer["due"]) ?? 0) })}</Run>}>{t("req.keepsOpen")}</Say> : <Say tone="warn" icon="landmark" title={<>{rich("req.waitFor", { m: <Amount>{coins.text(num(offer["due"]) ?? 0)}</Amount> })}{f.stop(days === null ? "" : f.comma + t("req.daysLeft", { n: days }))}</>}>{by === null ? undefined : rich("req.freeAgain", { day: <Day>{f.day(by)}</Day> })}</Say>}
       <OfferFacts offer={offer} />
       {step.failed}
-      {may ? <div className="row wrap"><Btn kind="main" onClick={() => setHere(true)}>{t("req.moneyHere")}</Btn><Btn onClick={() => setAsking(true)}>{t("req.moreTime")}</Btn><Btn busy={step.busy} onClick={() => step.run(() => takeBackOffer(port, page), t("req.taken"))}>{t("req.takeBack")}</Btn></div> : null}
+      {may ? <div className="row wrap"><Btn kind="main" onClick={() => setHere(true)}>{t("req.moneyHere")}</Btn>{came > 0 ? null : <Btn onClick={() => setAsking(true)}>{t("req.moreTime")}</Btn>}<Btn busy={step.busy} onClick={() => step.run(() => takeBackOffer(port, page), t("req.taken"))}>{t(came > 0 ? "req.takeBackAll" : "req.takeBack")}</Btn></div> : null}
       <SeeTour offer={offer} />
       {here ? <MoneyHere port={port} booking={offer} onClose={() => setHere(false)} /> : null}
       {asking ? <MoreTime port={port} offer={offer} onClose={() => setAsking(false)} /> : null}
@@ -208,10 +210,13 @@ function Waiting({ port, page, may }: { port: StaffPort; page: RequestPage; may:
 }
 function RanOut({ port, page, may, left, onAgain }: { port: StaffPort; page: RequestPage; may: boolean; left: boolean; onAgain: () => void }) {
   const { t } = useI18n();
+  const coins = useCoins(port);
+  const back = num(page.offer?.["give_back"]) ?? 0;
   const step = useStep(port);
   return (
     <>
       <Say tone="n" icon="clock" title={t("req.over")}>{left ? t("req.overStill") : t("req.overSub")}</Say>
+      {back <= 0 ? null : <Say tone="warn" icon="undo-2" title={t("req.lateMoney", { m: coins.text(back) })} act={mayOpen(port.me(), "payments") ? <Btn onClick={() => goStaff("payments", String(page.offer!["id"]))}>{t("nav.payments")}</Btn> : undefined} />}
       {step.failed}
       {may ? <div className="row wrap"><Btn kind="main" icon="send" onClick={onAgain}>{t("req.again")}</Btn>{left ? <Btn busy={step.busy} onClick={() => step.run(() => freeTour(port, page.tour), t("req.freed"))}>{t("req.outOfPlan")}</Btn> : null}</div> : null}
     </>

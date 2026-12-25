@@ -259,5 +259,7 @@
   "parts.name": "اسمك",
   "parts.mail": "بريدك الإلكتروني",
   "parts.tick": "قرأتُ هذا",
-  "parts.pay": "دفع {sum}"
+  "parts.pay": "دفع {sum}",
+  "party.noFee": "بلا رسوم إضافية.",
+  "departures.not_run": "لم تُنفَّذ"
 }

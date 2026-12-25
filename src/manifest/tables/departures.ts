@@ -9,8 +9,8 @@ import { EARNINGS, PAY } from "../add-ons.ts";
 import { ANSWERS } from "./people.ts";
 import { COST_BASES, PART_KINDS, SOURCES } from "./programs.ts";
 
-export const DEPARTURE_STATES = { planned: "Planned", to_decide: "To decide", going: "It goes ahead", done: "Done", called_off: "Called off", settled: "Closed" };
-export const DEPARTURE_TONES = { planned: "info", to_decide: "warn", going: "pos", done: "neutral", called_off: "danger", settled: "neutral" } as const;
+export const DEPARTURE_STATES = { planned: "Planned", to_decide: "To decide", going: "It goes ahead", done: "Done", not_run: "Not run", called_off: "Called off", settled: "Closed" };
+export const DEPARTURE_TONES = { planned: "info", to_decide: "warn", going: "pos", done: "neutral", not_run: "neutral", called_off: "danger", settled: "neutral" } as const;
 export const OFF_CAUSES = { too_few: "Too few guests", weather: "Weather", guide: "No guide", supplier: "A supplier", other: "Something else" };
 /** The tour is still ahead, or under way. */
 export const ON = ["planned", "to_decide", "going"];
@@ -28,6 +28,8 @@ export const DEPARTURE_SLOTS: Table = table("departure_slots", "Weekly departure
   fk("vehicle_id", "vehicles", "Boat or bus", true),
   date("from_on", "From"),
   date("until_on", "Until", { ...opt, rules: { notBefore: { column: "from_on" } } }),
+  // A change counts from this day: earlier tours stay as they are.
+  date("changed_from", "Changed from", opt),
   bool("active", "Runs", true),
   text("made_by", 120, "Added by", { ...opt, rules: stampWho }),
 ]);
@@ -35,10 +37,12 @@ export const DEPARTURE_SLOTS: Table = table("departure_slots", "Weekly departure
 /** So many hours before the start: the program's own number, else the company's. */
 const before = (column: string, hours: string, company: boolean, more: Record<string, unknown> = {}) => ({ column, hoursBefore: [{ via: "program_id", column: hours }, ...(company ? [setting(hours)] : [])], ...more });
 const TIMETABLE = {
-  slots: { table: "departure_slots", link: "slot_id", day: "slot_on", weekday: "weekday", starts: "starts", minutes: "minutes", from: "from_on", until: "until_on", active: "active" },
+  slots: { table: "departure_slots", link: "slot_id", day: "slot_on", weekday: "weekday", starts: "starts", minutes: "minutes", from: "from_on", until: "until_on", active: "active", since: "changed_from" },
   time: { start: "starts_at", end: "ends_at", byHand: "time_by_hand" },
   carries: [
-    { byHand: "places_by_hand", columns: [{ column: "places", from: "places" }, { column: "program_id", from: "program_id" }, { column: "language", from: "language" }] },
+    { byHand: "places_by_hand", columns: [{ column: "places", from: "places" }] },
+    // Whoever booked a tour in one language is not taken along in another.
+    { byHand: "language_by_hand", columns: [{ column: "program_id", from: "program_id" }, { column: "language", from: "language" }], kept: true },
     { byHand: "vehicle_by_hand", columns: [{ column: "vehicle_id", from: "vehicle_id" }] },
   ],
   person: { column: "guide_id", from: "guide_id", usual: "usual_guide_id" },
@@ -93,6 +97,7 @@ export const DEPARTURES: Table = table(
     bool("time_by_hand", "Time changed by hand", false),
     bool("places_by_hand", "Places changed by hand", false),
     bool("vehicle_by_hand", "Boat or bus changed by hand", false),
+    bool("language_by_hand", "Language changed by hand", false),
     // ── called off: written in the save that says so, and by nothing else ──
     at("called_off_at", "Called off", opt),
     choice("off_cause", "Why", OFF_CAUSES, opt),
@@ -130,6 +135,10 @@ export const DEPARTURES: Table = table(
     // Heard by the rule that lets a tour go ahead: a total alone tells nobody that it moved.
     int("enough", "Enough guests", { default: 0, rules: { announce: true, formula: { if: [{ isNull: "request_id" }, { if: [{ gte: [zero("booked"), zero("minimum")] }, 1, 0] }, 1] } } }),
     flag("undecided", "Too few, and not decided", { and: [eq("state", "to_decide"), eq("enough", 0)] }),
+    // Nobody is on it and nobody came: once it is over a rule ends it as "not run", and it is never closed and paid.
+    // Whatever its state: a move is judged on the row as it will be.
+    flag("empty", "Nobody is on it", { and: [{ lte: [zero("booked"), 0] }, { lte: [zero("came"), 0] }] }),
+    flag("unused", "Nobody was on it", { and: [among("state", "to_decide", "going", "done"), { lte: [zero("booked"), 0] }, { lte: [zero("came"), 0] }] }),
     flag("may_be_off", "May be called off", { or: [eq("booked", 0), eq("enough", 0), { neq: ["off_cause", "too_few"] }] }),
     // Places for booking sites are a booking of their own, made with the departure.
     flag("keeps", "Keeps places back", { gt: [zero("kept_back"), 0] }),
@@ -149,10 +158,11 @@ export const DEPARTURES: Table = table(
     int("code_due", "The code is there now", { default: 0, rules: { formula: { if: [{ and: [eq("state", "settled"), { isNull: "payee_code" }, { isNull: "late_code" }] }, { if: [{ isNull: "code_now" }, 0, 1] }, 0] } } }),
     bool("ask_lead", "The guide is asked first", null, { nullable: true, rules: taken("guide_id", "asks") }),
     decimal("hours", "Hours", 2, { ...opt, rules: { formula: { hoursBetween: ["starts_at", "ends_at"] } } }),
-    worked("pay", "The guide's pay", { add: [zero("pay_tour"), { mul: [zero("pay_hour"), zero("hours")] }, { mul: [zero("pay_guest"), zero("came")] }] }),
+    // Nobody leads a tour that was called off or did not run.
+    worked("pay", "The guide's pay", { if: [among("state", "called_off", "not_run"), 0, { add: [zero("pay_tour"), { mul: [zero("pay_hour"), zero("hours")] }, { mul: [zero("pay_guest"), zero("came")] }] }] }),
     // Written by whoever plans the further guides: what they get, added up.
     money("helpers_pay", "Further guides' pay", { default: 0, rules: { validation: { min: 0, max: 100_000 } } }),
-    worked("profit", "Left over", { sub: [{ sub: [zero("sales"), zero("commissions")] }, { add: [zero("parts_cost"), zero("pay"), zero("helpers_pay")] }] }),
+    worked("profit", "Left over", { sub: [{ sub: [zero("sales"), zero("commissions")] }, { if: [eq("state", "not_run"), 0, { add: [zero("parts_cost"), zero("pay"), zero("helpers_pay")] }] }] }),
   ],
   {
     keyField: "title",
@@ -231,6 +241,8 @@ export const DEPARTURE_PARTS: Table = table(
     }),
     choice("state", "State", PART_STATES, { default: "not_needed", tones: { not_needed: "neutral", to_ask: "warn", asked: "info", confirmed: "pos", declined: "danger", cancelled: "neutral" } }),
     flag("unasked", "Still to be asked", eq("state", "to_ask")),
+    // Nobody is asked for nobody: the first guest sets it off.
+    flag("nobody_yet", "Nobody booked yet", { lte: [zero("booked_now"), 0] }),
     flag("open", "Not confirmed", among("state", "to_ask", "asked", "declined")),
     at("asked_at", "Asked", { ...opt, rules: stampNow("state", ["asked"]) }),
     at("answered_at", "Answered", { ...opt, rules: stampNow("state", ["confirmed", "declined"]) }),

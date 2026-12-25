@@ -824,7 +824,6 @@
   "weekly.fromThen": "Od {day}:",
   "weekly.quietly": "Pozdější dny bez hostů tiše zmizí.",
   "weekly.earlierStay": "Dřívější dny zůstanou, jak jsou.",
-  "weekly.noneBooked": "Na dotčené dny nikdo rezervaci nemá.",
   "weekly.stay": {
     "one": "Jeden s hosty zůstává.",
     "few": "{n} s hosty zůstávají.",
@@ -836,7 +835,6 @@
     "few": "{n} osoby už mají rezervaci.",
     "other": "{n} osob už má rezervaci."
   },
-  "weekly.keepTheirs": "Jejich výlety zůstanou, jak jsou, dokud je nezměníte jeden po druhém.",
   "weekly.show": {
     "one": "Zobrazit výlet",
     "few": "Zobrazit {n} výlety",
@@ -1192,5 +1190,61 @@
   "found.receiptHint": "Jak ho vytiskla vaše pokladna.",
   "found.takePaid": "Zapsat {m} jako zaplacené",
   "found.tillDone": "Platba je uložená.",
-  "found.nameBad": "Jméno prosím bez číslic a znaků."
+  "found.nameBad": "Jméno prosím bez číslic a znaků.",
+  "weekly.offStays": "Zrušeno. Jiný výlet se ten den nevytvoří.",
+  "weekly.staysWhole": "Zůstává, jak je.",
+  "weekly.keeps": "Ponechává si: {what}.",
+  "weekly.placesOf": {
+    "one": "{n} místo",
+    "few": "{n} místa",
+    "many": "{n} místa",
+    "other": "{n} míst"
+  },
+  "weekly.allFollow": "Všechny výlety od toho dne se změní také.",
+  "weekly.someStay": {
+    "one": "V {n} dni něco zůstává",
+    "few": "Ve {n} dnech něco zůstává",
+    "many": "V {n} dne něco zůstává",
+    "other": "V {n} dnech něco zůstává"
+  },
+  "weekly.oneADay": "Žádný den nedostane druhý výlet.",
+  "weekly.notBefore": "Dřívější změna začíná {day}.",
+  "weekly.tooEarly": "Nejdříve {day}, prosím.",
+  "weekly.changedBut": "Změněno. Podívejte se na tyto dny, průvodce nebo loď jsou na jiném výletě: {days}.",
+  "found.came": "Přišlo {m}.",
+  "found.missing": "Chybí {m}.",
+  "found.notCounted": "Počet osob nesedí s místy.",
+  "found.shortSub": "Zatím to není rezervováno a zůstane to tak, dokud se nerozhodnete. Vyžádejte si zbytek, nebo zrušte a vraťte všechno.",
+  "found.shortAsk": "Zatím to není rezervováno a zůstane to tak, dokud nerozhodne kancelář.",
+  "found.restHere": "Zbytek dorazil",
+  "found.allBack": "Zrušit a vrátit peníze",
+  "found.costOnce": "byla cena",
+  "found.cancelThis": "Zrušit tuto rezervaci?",
+  "found.cancelledCall": "Zrušeno. E-mailová adresa není známá, dejte prosím vědět sami.",
+  "found.partyWas": {
+    "one": "Nově {n} osoba místo {from}",
+    "few": "Nově {n} osoby místo {from}",
+    "many": "Nově {n} osoby místo {from}",
+    "other": "Nově {n} osob místo {from}"
+  },
+  "found.dayWas": "Přesunuto na jiný výlet",
+  "found.dayFrom": "Přesunuto z {from} na {to}",
+  "today.shortSub": "Zatím nerezervováno.",
+  "programs.taxIn": "Daň v ceně",
+  "programs.taxHint": "Daň v ceně, v procentech. 0, pokud žádnou neúčtujete.",
+  "programs.taxNeeded": "Zadejte sazbu; i 0 je odpověď.",
+  "programs.taxOpen": "Zatím bez odpovědi. Do té doby hosté nečtou „Včetně daně“ a faktury žádnou neuvádějí.",
+  "dep.notRun": "Nikdo na něm nebyl, takže se nekonal. Nic nestojí a v žádných číslech není jako ztráta.",
+  "costs.alsoWho": {
+    "one": "{part} teď zajišťuje {who}. Platí to i pro jeden už naplánovaný výlet?",
+    "few": "{part} teď zajišťuje {who}. Platí to i pro {n} už naplánované výlety?",
+    "other": "{part} teď zajišťuje {who}. Platí to i pro {n} už naplánovaných výletů?"
+  },
+  "costs.askedInTime": "Na každý se zeptáme včas.",
+  "costs.saidKeep": "Kde už jsme se někoho zeptali, se nic nemění.",
+  "today.noTax": "{tour} se prodává a nikdo neuvedl, jaká daň je v ceně.",
+  "today.noTaxSub": "Do té doby hosté nečtou „Včetně daně“. I 0 % je odpověď.",
+  "today.enterTax": "Zadat daň",
+  "programs.notAlone": "Bez dospělého v ceně si ji nikdo nemůže rezervovat samostatně.",
+  "guides.toPeople": "Otevřít osoby v Adminiu"
 }

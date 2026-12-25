@@ -12,6 +12,19 @@ type Cell = string | number | boolean | null;
 const near = (n: number) => Math.round((n + Number.EPSILON) * 1e6) / 1e6;
 const same = (a: unknown, b: unknown): boolean => (typeof a === "boolean" || typeof b === "boolean" ? Number(a ?? 0) === Number(b ?? 0) && a != null && b != null : (a ?? null) === (b ?? null));
 
+/** Columns and the texts between them, as Adminium joins them: a text stays only where both its neighbours say something. */
+export function joined(parts: readonly string[], row: Row): string | null {
+  const column = parts.map((p) => /^[a-z][a-z0-9_]*$/.test(p));
+  const says = parts.map((p, i) => !column[i] || String(row[p] ?? "").trim() !== "");
+  const near = (from: number, step: 1 | -1): boolean => {
+    let i = from + step;
+    while (i >= 0 && i < parts.length && !column[i]) i += step;
+    return i < 0 || i >= parts.length || says[i]!;
+  };
+  const out = parts.map((p, i) => (column[i] ? (says[i] ? String(row[p]).trim() : "") : near(i, -1) && near(i, 1) ? p : "")).join("").trim();
+  return parts.some((_, i) => column[i] && says[i]) && out !== "" ? out : null;
+}
+
 export function value(expr: Expr, row: Row): Cell {
   if (typeof expr === "number") return expr;
   if (typeof expr === "string") return (row[expr] ?? null) as Cell;
@@ -40,6 +53,8 @@ export function value(expr: Expr, row: Row): Cell {
       const [from, to] = (raw as [string, string]).map((c) => row[c]);
       return typeof from !== "string" || typeof to !== "string" ? null : near((Date.parse(to) - Date.parse(from)) / 3_600_000);
     }
+    // Texts and columns in a row; a part that is empty goes with the text before it.
+    case "join": return joined(raw as readonly string[], row);
     default: throw new Error(`the sample does not work out "${op}"`);
   }
 }

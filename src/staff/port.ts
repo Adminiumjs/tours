@@ -94,7 +94,7 @@ export interface StaffPort {
    * One question to Adminium beyond rows, under this person's session: a pay link, a paper, a text. A part of the app that
    * needs one asks here from its own file in `ports/`, and gives the sample its answer (`src/data/sample/<part>.ts`).
    */
-  call<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T>;
+  call<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T>;
   /** Where a table of the app is in this Adminium, for such a question. */
   place(table: string): Promise<{ connectionId: string; table: string }>;
   signOut(): Promise<void>;

@@ -253,7 +253,7 @@
   "pays.giveTo": "Geld an {name} zurückgeben",
   "pays.waiting": "Warten auf Überweisung",
   "pays.until": "fällig bis {when}",
-  "pays.isIn": "Das Geld ist da. Jetzt bucht das Büro.",
+  "pays.isIn": "Das Geld ist da. In wenigen Minuten steht die Buchung.",
   "pays.hereFrom": "Das Geld von {name} ist da",
   "pays.onWay": "Auf dem Weg zurück",
   "pays.alone": "Wurde online bezahlt und geht von selbst auf demselben Weg zurück.",
@@ -321,7 +321,6 @@
   "pays.invoice": "Rechnung erstellen",
   "pays.invoiceOpen": "Rechnung öffnen",
   "pays.invoiceNot": "Die Rechnung ließ sich nicht erstellen. Ist das Add-on „Rechnungen“ eingerichtet?",
-  "req.moneyIsIn": "Das Geld ist da.",
   "req.bookIt": "Buchen",
   "req.nowBooked": "Gebucht. Eine E-Mail geht raus.",
   "res.add": "Partner hinzufügen",
@@ -427,5 +426,14 @@
   "stat.invoice": "Rechnungsnummer",
   "stat.invoiceHint": "Falls du dafür eine hast. Es kann leer bleiben.",
   "stat.fixed": "Nach dem Senden ändert sie sich nicht mehr. Was sich später ändert, kommt auf die nächste.",
-  "pays.costs": "Insgesamt zu zahlen"
+  "pays.costs": "Insgesamt zu zahlen",
+  "req.keepsOpen": "Solange Geld darauf liegt, läuft es nicht ab.",
+  "req.takeBackAll": "Zurückziehen und alles zurückgeben",
+  "req.lateMoney": "{m} sind dafür gekommen und müssen zurück.",
+  "req.noBank": "Per Überweisung kann noch niemand bezahlen: In den Einstellungen steht kein Konto.",
+  "req.toBank": "Konto eintragen",
+  "pays.paperLacks": "Es kann noch keine Rechnung geben. In den Einstellungen fehlt: {what}.",
+  "pays.paperOld": "Name und Adresse der Firma sind noch nicht bei den Rechnungen angekommen.",
+  "pays.paperOwner": "Das trägt der Inhaber dort ein.",
+  "pays.toCompany": "Einstellungen der Firma öffnen"
 }

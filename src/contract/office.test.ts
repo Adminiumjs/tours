@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { idOf, yes } from "../data/rows.ts";
 import { addDays, dayIn, timeIn } from "../i18n/format.ts";
-import { clashOf, dayPart, optionsFor, troublesOf, weekdayOf } from "../screens/office/plan.ts";
+import { clashOf, optionsFor, troublesOf, weekdayOf } from "../screens/office/plan.ts";
 import { needsOf } from "../screens/office/needs.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
@@ -183,17 +183,20 @@ for (const [engine, there] of ENGINES)
       await co.pays(held);
       await co.set("bookings", held["id"], { state: "booked" }, co.staff.desk.caller);
       const next = await changeWeekly(ports.office, made.slot, day(11), { starts: "10:00" });
-      expect(id(next)).not.toBe(id(made.slot));
+      expect(id(next)).toBe(id(made.slot));
+      const timeOf = (t: Row) => timeIn(String(t["starts_at"]), ZONE);
+      const was = timeOf(kept);
       const after = await co.until(async () => {
-        const [old, now] = [await toursOfSlots(ports.office, [id(made.slot)], day(11)), await toursOfSlots(ports.office, [id(next)], day(11))];
-        return now.length >= 2 && old.length === 1 ? { old, now } : undefined;
+        const all = await toursOfSlots(ports.office, [id(made.slot)], day(11));
+        return all.length >= 3 && all.every((t) => id(t) === id(kept) || timeOf(t) === "10:00") ? all : undefined;
       }, "the weeks at the new time", 200_000, 1_000);
-      expect(after.old.map(id)).toEqual([id(kept)]);
-      expect([...new Set(after.now.map((t) => timeIn(String(t["starts_at"]), ZONE)))]).toEqual(["10:00"]);
-      expect(dayPart((await fresh("departure_slots", made.slot))["until_on"])).toBe(day(10));
+      expect(was).not.toBe("10:00");
+      expect(timeOf(after.find((t) => id(t) === id(kept))!)).toBe(was);
+      // One tour a day, whoever stayed at the old hour.
+      expect(new Set(after.map((t) => dayOf(String(t["starts_at"])))).size).toBe(after.length);
       await endWeekly(ports.office, [next], day(12));
-      await co.until(async () => ((await toursOfSlots(ports.office, [id(next)], day(13))).length === 0 ? true : undefined), "no more weeks", 200_000, 1_000);
-      expect((await toursOfSlots(ports.office, [id(made.slot)], day(11))).map(id)).toEqual([id(kept)]);
+      await co.until(async () => ((await toursOfSlots(ports.office, [id(next)], day(13))).length === 1 ? true : undefined), "no more weeks", 200_000, 1_000);
+      expect((await toursOfSlots(ports.office, [id(made.slot)], day(13))).map(id)).toEqual([id(kept)]);
     });
 
     it("asks a supplier, who answers on their own page and sees nothing of a guest", async () => {

@@ -53,7 +53,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
   const [tell, setTell] = useState<Departure | null>(null);
   const nextFree = next.find((d) => d.state === "free");
   const first = next[0];
-  const pick = (d: Departure) => setDep(dep?.id === d.id ? null : d);
+  const pick = (d: Departure) => setDep(d);
   // A time that is over while the page stood open is not picked any more.
   useEffect(() => {
     if (dep !== null && dep.closesAt !== null && Date.parse(dep.closesAt) <= now) setDep(null);
@@ -86,7 +86,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
   const calendar = (
     <Calendar
       port={port} tours={[tour.id]} title={t("days.pick")} day={day?.day ?? null} asList under={under}
-      onDay={(d, on) => { setDay(d === null ? null : { day: d, on }); if (dep !== null && !on.some((x) => x.id === dep.id)) setDep(null); }}
+      onDay={(d, on) => { setDay(d === null ? null : { day: d, on }); const free = on.filter((x) => x.state === "free"); if (d !== null && free.length === 1) setDep(free[0]!); else if (dep !== null && !on.some((x) => x.id === dep.id)) setDep(null); }}
       times={{ picked: dep?.id ?? null, onPick: pick }}
       none={(show) => {
         const later = next.find((d) => d.state === "free");
@@ -108,7 +108,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
       <li>{list((main.length > 0 ? main : tour.languages).map(language))}</li>
     </ul>
   );
-  const sample = nextFree ?? first;
+  const sample = dep ?? nextFree ?? first;
   const until = (h: number) => (h >= 48 && h % 24 === 0 ? t("g.trip.untilDays", { n: h / 24 }) : t("g.trip.untilHours", { n: h }));
   const keeps = (share: number) => (share >= 100 ? t("g.trip.allKept") : share === 50 ? t("g.trip.halfKept") : share === 0 ? t("g.trip.free") : t("g.trip.shareKept", { n: share }));
   const middle = tour.partHours !== null && tour.partHours < tour.freeHours;
@@ -144,7 +144,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
       </Sect>
       {tour.minimum === null && weather === "" ? null : (
         <Sect title={tour.minimum === null ? t("g.trip.weather") : t("know.few")}>
-          {tour.minimum === null ? null : <p className="gp-pad"><Run>{t("g.trip.least", { n: tour.minimum })}{sample?.decideAt == null ? null : t("g.trip.decided", { n: Math.max(1, Math.round((Date.parse(sample.starts) - Date.parse(sample.decideAt)) / 3_600_000)) })}</Run></p>}
+          {tour.minimum === null ? null : <p className="gp-pad"><Run>{t("g.trip.least", { n: tour.minimum })}{sample?.decideAt == null || Date.parse(sample.decideAt) <= now ? null : t("g.trip.decided", { n: Math.max(1, Math.round((Date.parse(sample.starts) - Date.parse(sample.decideAt)) / 3_600_000)) })}</Run></p>}
           {weather === "" ? null : <p className="gp-pad"><bdi>{weather}</bdi></p>}
         </Sect>
       )}

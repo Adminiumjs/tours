@@ -211,7 +211,7 @@
   "pays.giveTo": "退款给{name}",
   "pays.waiting": "等待转账",
   "pays.until": "{when} 前到账",
-  "pays.isIn": "款已到账，接下来由办公室完成预订。",
+  "pays.isIn": "款已到账，几分钟内预订生效。",
   "pays.hereFrom": "{name}的款已到账",
   "pays.onWay": "退款途中",
   "pays.alone": "在线支付的款项会按原路自动退回。",
@@ -279,7 +279,6 @@
   "pays.invoice": "开发票",
   "pays.invoiceOpen": "打开发票",
   "pays.invoiceNot": "没能开出发票。发票插件设置好了吗？",
-  "req.moneyIsIn": "款已到账。",
   "req.bookIt": "完成预订",
   "req.nowBooked": "已预订。客人会收到邮件。",
   "res.add": "添加代售商",
@@ -373,5 +372,14 @@
   "stat.invoice": "发票号",
   "stat.invoiceHint": "如果有对应的发票就填写，也可以留空。",
   "stat.fixed": "发出后就不再变动。之后的变化列入下一份。",
-  "pays.costs": "总价"
+  "pays.costs": "总价",
+  "req.keepsOpen": "已有款项时不会过期。",
+  "req.takeBackAll": "撤回并全额退款",
+  "req.lateMoney": "已收到 {m}，需要退还。",
+  "req.noBank": "暂不能转账付款：设置中还没有账户。",
+  "req.toBank": "填写账户",
+  "pays.paperLacks": "暂不能开发票。设置中缺少：{what}。",
+  "pays.paperOld": "公司名称和地址尚未同步到发票。",
+  "pays.paperOwner": "请由老板在设置中填写。",
+  "pays.toCompany": "打开公司设置"
 }

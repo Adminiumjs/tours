@@ -7,7 +7,9 @@
   "offer.subject": "Vos places : {TOUR}",
   "offer.preheader": "Elles sont à vous jusqu’au {UNTIL}.",
   "offer.heading": "Nous vous gardons ces places",
-  "offer.body": "Bonjour {NAME}, nous gardons vos places ({SEATS}) jusqu’au {UNTIL}. Payez avant cette date et c’est réservé. Ensuite, elles sont libres pour d’autres.",
+  "offer.body": "Bonjour {NAME}, nous gardons vos places ({SEATS}) jusqu’au {UNTIL}. Payez avant cette date et c’est réservé.",
+  "offer.others": "Ensuite, elles sont libres pour d’autres.",
+  "offer.alone": "La sortie est faite pour vous seul. Ensuite, nous la retirons du planning.",
   "transfer_how.subject": "Virement à faire : {TOUR}",
   "transfer_how.preheader": "Vos places sont gardées jusqu’au {UNTIL}.",
   "transfer_how.heading": "Comment payer",
@@ -19,7 +21,7 @@
   "lapsed.subject": "Vos places sont de nouveau libres : {TOUR}",
   "lapsed.preheader": "Elles étaient gardées pour vous et n’ont pas été payées.",
   "lapsed.heading": "L’offre a expiré",
-  "lapsed.body": "Bonjour {NAME}, les places que nous vous gardions sont de nouveau libres. Vous ne devez rien. Si vous voulez toujours venir, appelez-nous au {PHONE} ou réservez sur notre page.",
+  "lapsed.body": "Bonjour {NAME}, les places que nous vous gardions sont de nouveau libres. Vous ne devez rien.",
   "payment_received.subject": "Paiement reçu : {AMOUNT}",
   "payment_received.preheader": "Merci. Il concerne la réservation {N}.",
   "payment_received.heading": "Votre paiement est arrivé",
@@ -147,5 +149,12 @@
   "label.statement": "Relevé",
   "label.month": "Mois",
   "label.theirs": "Votre numéro",
-  "label.openParts": "Non confirmé"
+  "label.openParts": "Non confirmé",
+  "booked.included": "Compris :",
+  "steps.free": "Si vous annulez jusqu’au {FREE}, tout vous est remboursé.",
+  "steps.part": "Ensuite, jusqu’au {PARTUNTIL}, nous gardons {PARTSUM}.",
+  "steps.late": "Après cela, nous gardons {LATESUM}. Vous pouvez démontrer que notre perte est moindre.",
+  "steps.noWithdrawal": "Il n’y a pas de droit de rétractation pour cette sortie à date fixe.",
+  "lapsed.call": "Si vous voulez toujours venir, appelez-nous au {PHONE} ou réservez sur notre page.",
+  "lapsed.page": "Si vous voulez toujours venir, réservez sur notre page."
 }

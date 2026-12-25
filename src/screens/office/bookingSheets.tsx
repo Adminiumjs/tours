@@ -17,10 +17,11 @@ import { cancelBooking, cancelByUs, cancelStep, changeParty, changeWho, chooseFo
 import { changed, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Num, useTyped, whole } from "./fields.tsx";
+import { MoneyHere } from "../desk/Requests.tsx";
 import { Amount, Pills, useLang } from "./parts.tsx";
 import { amountTyped } from "./plan.ts";
 
-export type SheetName = "move" | "party" | "cancel" | "by-us" | "let-move" | "choose" | "till" | "who" | "note";
+export type SheetName = "move" | "party" | "cancel" | "by-us" | "let-move" | "choose" | "till" | "rest" | "who" | "note";
 interface Props { port: StaffPort; page: BookingPage; office: boolean; onOpen: (s: SheetName) => void; onClose: () => void }
 
 const Figures = ({ rows }: { rows: readonly (readonly [string, string])[] }) => (
@@ -120,7 +121,7 @@ function Cancel({ port, page, onClose }: Props) {
   const free = [str(b["free_again_until"]), str(b["free_until"])].flatMap((x) => (x === null ? [] : [x])).sort().at(-1);
   const alone = step.keep === 0 && payments.length > 0 && payments.every((p) => p["method"] === "online");
   return (
-    <Frame title={t("found.cancelFor", { who: str(b["buyer_name"]) ?? "" })} label={t("found.cancelDo")} leave={t("found.keepIt")} said={t("found.cancelledNow")} onClose={onClose} run={() => cancelBooking(port, b, step)} wrong={() => t("found.stepOver")}>
+    <Frame title={str(b["buyer_name"]) === null ? t("found.cancelThis") : t("found.cancelFor", { who: str(b["buyer_name"])! })} label={t("found.cancelDo")} leave={t("found.keepIt")} said={t(str(b["email"]) === null ? "found.cancelledCall" : "found.cancelledNow")} onClose={onClose} run={() => cancelBooking(port, b, step)} wrong={() => t("found.stepOver")}>
       <p>{step.keep === 0 && free !== undefined ? t("found.freeUntil", { when: f.when(free) }) : t("found.keepNow", { n: step.keep })}</p>
       <Figures rows={[[t("found.paidWord"), f.money(paidOf(b))], [t("found.isKept"), f.money(Math.min(kept, paidOf(b)))], [t("found.goesBackWord"), f.money(back)]]} />
       {back === 0 ? null : <p className="mut">{t(alone ? "found.byItself" : "found.byHand")}</p>}
@@ -131,6 +132,8 @@ function ByUs({ port, page, onClose }: Props) {
   const { t } = useI18n();
   const f = useFormat();
   const { booking: b, reseller } = page;
+  // Money that came for less than the whole goes back whole; only a booking that stood can cost something.
+  const short = num(b["pay_step"]) === 2;
   const [text, setText] = useState("0");
   const [why, setWhy] = useState("");
   const share = whole(text, 0, 100);
@@ -138,10 +141,10 @@ function ByUs({ port, page, onClose }: Props) {
   const back = Math.max(0, paidOf(b) - kept);
   const theirs = b["collects"] === "them";
   return (
-    <Frame title={t("found.weCancel")} label={back > 0 ? t("found.weCancelBack", { m: f.money(back) }) : t("found.cancelDo")} can={share !== null} said={t("found.cancelledNow")} onClose={onClose} run={() => cancelByUs(port, b, share ?? 0, why)}>
+    <Frame title={t("found.weCancel")} label={back > 0 ? t("found.weCancelBack", { m: f.money(back) }) : t("found.cancelDo")} can={share !== null} said={t(str(b["email"]) === null ? "found.cancelledCall" : "found.cancelledNow")} onClose={onClose} run={() => cancelByUs(port, b, share ?? 0, why)}>
       <p>{t("found.weCancelSub")}</p>
       {theirs ? <Say tone="info" icon="handshake">{t("found.theyPayBack", { who: str(reseller?.["name"]) ?? t("bookedBy.reseller") })}</Say> : null}
-      <Num label={t("found.weKeep")} before={t("found.weKeep")} value={text} onChange={setText} after={t("found.ofSum", { m: f.money(num(b["total"]) ?? 0) })} bad={share === null} />
+      {short ? null : <Num label={t("found.weKeep")} before={t("found.weKeep")} value={text} onChange={setText} after={t("found.ofSum", { m: f.money(num(b["total"]) ?? 0) })} bad={share === null} />}
       <Figures rows={[[t("found.paidWord"), f.money(paidOf(b))], [t("found.isKept"), f.money(Math.min(kept, paidOf(b)))], [t("found.goesBackWord"), f.money(back)]]} />
       {back === 0 ? null : <p className="mut">{t("found.byHand")}</p>}
       <TextArea label={t("found.why")} hint={t("found.whyHint")} rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} />
@@ -209,6 +212,7 @@ function Till({ port, page, onClose }: Props) {
     </Frame>
   );
 }
+const Rest = ({ port, page, onClose }: Props) => <MoneyHere port={port} booking={page.booking} onClose={onClose} />;
 function Who({ port, page, onClose }: Props) {
   const { t } = useI18n();
   const lang = useLang();
@@ -241,7 +245,7 @@ function Note({ port, page, onClose }: Props) {
     </Frame>
   );
 }
-const SHEETS: Record<SheetName, (p: Props) => ReactNode> = { move: Move, party: Party, cancel: Cancel, "by-us": ByUs, "let-move": LetMove, choose: ChooseSheet, till: Till, who: Who, note: Note };
+const SHEETS: Record<SheetName, (p: Props) => ReactNode> = { move: Move, party: Party, cancel: Cancel, "by-us": ByUs, "let-move": LetMove, choose: ChooseSheet, till: Till, rest: Rest, who: Who, note: Note };
 export function BookingSheet({ name, ...rest }: Props & { name: SheetName }) {
   const One = SHEETS[name];
   return <One key={name} {...rest} />;

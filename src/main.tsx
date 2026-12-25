@@ -56,8 +56,10 @@ async function openLink(port: PublicPort, view: CustomerView): Promise<void> {
   if (link === null) return;
   // The link says which booking it is, whatever was looked at in this tab before.
   if (view !== "mine") (await import("./screens/guest/trip.ts")).pick(null);
-  if (view === "mine") await port.openSignIn(link.token);
-  else await port.open(view === "part" ? "supplier" : view === "waiting" ? "waiting" : "link", link.token);
+  if (view === "mine") {
+    // Used once, or too old: the page says so, and sends a new one.
+    if (!(await port.openSignIn(link.token))) (await import("./screens/guest/SignIn.tsx")).stale.set({ link: true });
+  } else await port.open(view === "part" ? "supplier" : view === "waiting" ? "waiting" : "link", link.token);
   history.replaceState(history.state, "", `${location.pathname}${location.search}`);
 }
 

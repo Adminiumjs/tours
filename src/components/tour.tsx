@@ -63,7 +63,7 @@ export function Upright({ from, to, start, end }: { from: string; to: string; st
 // ── how a thing stands ──
 type Look = readonly [Tone, IconName];
 const STATE_LOOKS = {
-  departures: { planned: ["n", "calendar-days"], to_decide: ["warn", "circle-help"], going: ["pos", "circle-check"], done: ["n", "flag"], settled: ["n", "lock"], called_off: ["danger", "ban"] },
+  departures: { planned: ["n", "calendar-days"], to_decide: ["warn", "circle-help"], going: ["pos", "circle-check"], done: ["n", "flag"], not_run: ["n", "moon"], settled: ["n", "lock"], called_off: ["danger", "ban"] },
   bookings: {
     held: ["info", "hourglass"], offered: ["info", "mail"], awaiting_transfer: ["warn", "clock"], booked: ["pos", "circle-check"], moving: ["info", "calendar-clock"], resold: ["pos", "handshake"], kept: ["n", "lock"], to_choose: ["warn", "circle-help"],
     voucher_wanted: ["info", "tag"], voucher: ["n", "tag"], money_back: ["n", "undo-2"], cancelled: ["n", "circle-x"], cancelled_part: ["n", "circle-x"], cancelled_late: ["n", "circle-x"], cancelled_by_us: ["n", "circle-x"], lapsed: ["n", "clock-alert"], let_go: ["n", "undo-2"],

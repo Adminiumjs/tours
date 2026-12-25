@@ -239,5 +239,7 @@
   "parts.name": "Ihr Name",
   "parts.mail": "Ihre E-Mail-Adresse",
   "parts.tick": "Ich habe das gelesen",
-  "parts.pay": "{sum} bezahlen"
+  "parts.pay": "{sum} bezahlen",
+  "party.noFee": "Ohne Gebühren.",
+  "departures.not_run": "Nicht gelaufen"
 }

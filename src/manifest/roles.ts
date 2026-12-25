@@ -10,7 +10,7 @@
  * Whoever reaches many guests' addresses or gives money back signs in with a second factor.
  */
 import type { Column } from "./columns.ts";
-import { EARNINGS } from "./add-ons.ts";
+import { EARNINGS, OFFERS } from "./add-ons.ts";
 import { PAGE_TABLES } from "./pages.ts";
 import { DESK, GUIDE, MONEY, OFFICE, OWNER } from "./role-keys.ts";
 import { TABLES, tableOf } from "./tables.ts";
@@ -191,6 +191,8 @@ const OWNER_PERMISSIONS = [
   "privacy:@:people",
   "legal:@:edit",
   "payments:@:refund",
+  // The company's name, address and tax number, handed to the add-on that prints them. The owner alone: its settings name an account too.
+  "addOn:invoices:settings",
   ...grant(EVERYTHING, "read", "export"),
   ...grant(PERSONAL, "read_pii"),
   ...grant(EVERYTHING.filter((t) => !NEVER_BY_HAND.includes(t)), "create"),
@@ -200,6 +202,8 @@ const OWNER_PERMISSIONS = [
   "texts:@:reply",
   ...pagesFor(EVERYTHING),
 ];
+/** The name a voucher's mail is signed with. */
+const OFFERS_NAME = { addOn: OFFERS, table: "settings", actions: ["read", "update"], limit: { readable: ["id", "from_name"], writable: ["from_name"] } };
 const OWNER_LIMITS: Record<string, Limit> = {
   payments: { ...paidBy("till", "voucher", "bank"), writable: ["voided", "void_reason"] },
   refunds: BACK_BY_HAND,
@@ -211,7 +215,7 @@ const WRITTEN: Role[] = [
   { key: GUIDE, name: "Guide", permissions: GUIDE_PERMISSIONS, limits: GUIDE_LIMITS, tables: GUIDE_TABLES },
   { key: OFFICE, name: "Office", secondFactor: true, permissions: OFFICE_PERMISSIONS, limits: OFFICE_LIMITS },
   { key: MONEY, name: "Money", secondFactor: true, permissions: MONEY_PERMISSIONS, limits: MONEY_LIMITS, tables: EARNINGS_WHOLE },
-  { key: OWNER, name: "Owner", secondFactor: true, permissions: OWNER_PERMISSIONS, limits: OWNER_LIMITS, tables: EARNINGS_WHOLE },
+  { key: OWNER, name: "Owner", secondFactor: true, permissions: OWNER_PERMISSIONS, limits: OWNER_LIMITS, tables: [...EARNINGS_WHOLE, OFFERS_NAME] },
 ];
 
 /** Whoever writes a table whole writes every column but those Adminium works out. */

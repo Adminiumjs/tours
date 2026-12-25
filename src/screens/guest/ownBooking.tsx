@@ -8,7 +8,7 @@ import { Btn, Say } from "../../components/ui.tsx";
 import { readBooking, type Booking } from "../../data/public/booking.ts";
 import { isSignedOut, type PublicPort } from "../../data/public/port.ts";
 import { labelIn, readShelf, type Place, type Tour } from "../../data/public/tours.ts";
-import { idOf, num, str } from "../../data/rows.ts";
+import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { marksFor } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -82,15 +82,24 @@ export function useParty(): (b: Booking) => string {
 export const seatsOf = (b: Booking): number => num(b.row["seats"]) ?? 0;
 export const paidOf = (b: Booking): number => (num(b.row["paid"]) ?? 0) - (num(b.row["refunded"]) ?? 0);
 
+/** Money is here and something is missing: nothing lets these places go by itself. */
+export const partPaid = (b: Booking): boolean => num(b.row["pay_step"]) === 2;
+/** How many it needs and by when they hear, while nobody has decided yet. */
+export const leastOf = (row: Row): { minimum: number | null; decideAt: string | null } => (["planned", "to_decide"].includes(String(row["departure_state"])) ? { minimum: num(row["least"]), decideAt: str(row["decide_at"]) } : { minimum: null, decideAt: null });
+export function PartHere({ own }: { own: Own }) {
+  const { t } = useI18n();
+  const f = useFormat();
+  return <Say tone="info" icon="wallet" title={t("g.part.title", { a: f.money(paidOf(own.b)), b: f.money(num(own.b.row["due"]) ?? 0) })}>{t("g.part.sub")}</Say>;
+}
 /** The sky of a booking: its tour and day, and under the line who comes and what was paid. */
-export function OwnSky({ own, chip, title, off = false, bare = false, dayOnly = false, level = 1 }: { own: Own; chip?: ReactNode; title?: ReactNode; off?: boolean; bare?: boolean; /** The title says already which tour it is. */ dayOnly?: boolean; level?: 1 | 2 }) {
+export function OwnSky({ own, chip, title, off = false, bare = false, dayOnly = false, over = false, level = 1 }: { own: Own; chip?: ReactNode; title?: ReactNode; off?: boolean; bare?: boolean; /** The title says already which tour it is. */ dayOnly?: boolean; /** No booking any more: who came is said, not what was paid. */ over?: boolean; level?: 1 | 2 }) {
   const { t, comma } = useI18n();
   const f = useFormat();
   const party = useParty();
   const { b } = own;
   return (
     <Sky level={level} title={title ?? own.title} sub={title === undefined || dayOnly ? undefined : <><bdi>{own.title}</bdi>{comma}<span className="d">{f.day(own.starts)}</span></>} day={own.starts} chip={chip} from={own.starts} to={own.ends} where={own.point?.name} off={off}>
-      {bare ? undefined : <p>{party(b)}{comma}{t("g.paid", { m: f.money(paidOf(b)) })}</p>}
+      {bare ? undefined : <p>{party(b)}{over ? null : <>{comma}{t("g.paid", { m: f.money(paidOf(b)) })}</>}</p>}
     </Sky>
   );
 }

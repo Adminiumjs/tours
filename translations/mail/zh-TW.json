@@ -7,7 +7,9 @@
   "offer.subject": "您在「{TOUR}」的名額",
   "offer.preheader": "為您保留至 {UNTIL}。",
   "offer.heading": "我們為您保留了名額",
-  "offer.body": "{NAME} 您好，我們為您保留 {SEATS} 個名額至 {UNTIL}。在此之前付款，預訂即生效；逾期後名額會開放給其他人。",
+  "offer.body": "{NAME} 您好，我們為您保留 {SEATS} 個名額至 {UNTIL}。在此之前付款，預訂即生效。",
+  "offer.others": "逾期後名額會開放給其他人。",
+  "offer.alone": "這是專為您安排的行程，逾期後我們會從計畫中取消。",
   "transfer_how.subject": "請為「{TOUR}」轉帳付款",
   "transfer_how.preheader": "您的名額保留至 {UNTIL}。",
   "transfer_how.heading": "付款方式",
@@ -19,7 +21,7 @@
   "lapsed.subject": "您在「{TOUR}」的名額已釋出",
   "lapsed.preheader": "名額曾為您保留，但沒有付款。",
   "lapsed.heading": "保留期限已過",
-  "lapsed.body": "{NAME} 您好，我們為您保留的名額已經釋出，您不欠任何款項。如果還想參加，請致電 {PHONE}，或在我們的頁面上預訂。",
+  "lapsed.body": "{NAME} 您好，我們為您保留的名額已經釋出，您不欠任何款項。",
   "payment_received.subject": "已收到付款：{AMOUNT}",
   "payment_received.preheader": "謝謝您。這筆款項用於預訂 {N}。",
   "payment_received.heading": "款項已收到",
@@ -147,5 +149,12 @@
   "label.statement": "對帳單",
   "label.month": "月份",
   "label.theirs": "您的單號",
-  "label.openParts": "未確認項目"
+  "label.openParts": "未確認項目",
+  "booked.included": "費用包含：",
+  "steps.free": "在 {FREE} 之前取消，全額退還。",
+  "steps.part": "此後至 {PARTUNTIL}，扣除 {PARTSUM}。",
+  "steps.late": "此後扣除 {LATESUM}。您可以證明我們的損失較低。",
+  "steps.noWithdrawal": "本行程日期固定，不適用猶豫期解約。",
+  "lapsed.call": "如果還想參加，請致電 {PHONE}，或在我們的頁面上預訂。",
+  "lapsed.page": "如果還想參加，請在我們的頁面上預訂。"
 }

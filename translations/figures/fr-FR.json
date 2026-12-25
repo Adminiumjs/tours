@@ -427,7 +427,7 @@
   "set.f.close_hours": "Fin des réservations, heures avant",
   "set.h.close_hours": "0 : jusqu’au départ.",
   "set.f.decide_hours": "Décider s’il y a trop peu de monde, heures avant",
-  "set.h.decide_hours": "Vous décidez alors, ou elle est annulée toute seule.",
+  "set.h.decide_hours": "C’est alors à vous de décider. Sans décision, elle a lieu ; sans personne, elle n’a pas lieu. Une sortie peut aussi s’annuler d’elle-même, à régler sur sa page.",
   "set.f.ask_hours": "Demande aux prestataires, heures avant",
   "set.h.ask_hours": "168 heures font une semaine.",
   "set.f.remind_hours": "Rappel aux clients, heures avant",
@@ -583,5 +583,15 @@
   "setup.presetName.tasting": "Dégustation",
   "set.drafts": "Modèles pour commencer",
   "set.draftsSub": "Des modèles que personne n’a vérifiés. Copiez-en un dans Adminium, adaptez-le à ce que vous faites vraiment et faites-le relire avant de le publier.",
-  "set.draftWhich": "Quel texte"
+  "set.draftWhich": "Quel texte",
+  "setup.onInvoices": "Figure sur les factures. Peut attendre.",
+  "setup.countryHint": "Ce que les clients lisent sur leurs droits en dépend.",
+  "setup.tax": "Taxe comprise dans ce prix, en pour cent",
+  "setup.taxHint": "0 si vous n’en facturez pas.",
+  "setup.badTax": "Saisissez un nombre de 0 à 50.",
+  "fig.kind.empty": "non effectuée",
+  "fig.emptyAhead": {
+    "one": "{n} sortie à venir n’a pas encore de réservation. Elle n’est pas dans la liste.",
+    "other": "{n} sorties à venir n’ont pas encore de réservation. Elles ne sont pas dans la liste."
+  }
 }

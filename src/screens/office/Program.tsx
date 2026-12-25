@@ -11,7 +11,7 @@ import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { typed } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { savePrices, saveText, type ProgramPage } from "../../staff/ports/office.ts";
+import { includedFor, savePrices, saveText, type ProgramPage } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Num, SaveRow, useTyped, whole, type Saving } from "./fields.tsx";
@@ -80,7 +80,7 @@ function TextsForm(p: FormProps) {
       {area("short", t("programs.short"), 300, 2)}
       {area("long", t("programs.long"), 5000, 5)}
       {area("bring_text", t("programs.bring"), 1000, 2)}
-      <SaveRow saving={p.saving} can={can} why={t("programs.needsName")} onClose={p.close} onSave={() => save({ name: name.trim(), kind }, async () => { for (const l of touched) await saveText(p.port, String(program["id"]), l, Object.fromEntries(Object.entries(all[l]!).map(([k, v]) => [k, str(v)?.trim() ?? null]))); })} />
+      <SaveRow saving={p.saving} can={can} why={t("programs.needsName")} onClose={p.close} onSave={() => save({ name: name.trim(), kind }, async () => { for (const l of touched) await saveText(p.port, String(program["id"]), l, { ...Object.fromEntries(Object.entries(all[l]!).map(([k, v]) => [k, str(v)?.trim() ?? null])), included_text: includedFor(program["included"], l) }); })} />
     </div>
   );
 }
@@ -206,6 +206,7 @@ function PricesForm(p: FormProps) {
                 {others.map((l) => <TextField key={l} label={t("programs.forWhomIn", { language: lang(l) })} maxLength={80} value={x.texts[l] ?? ""} onChange={(e) => set(x.key, { texts: { ...x.texts, [l]: e.target.value } })} />)}
                 <div className="row wrap"><Num label={t("programs.ageFrom")} before={t("programs.ageFrom")} value={x.from} onChange={(from) => set(x.key, { from })} bad={bad(x).from} /><Num label={t("programs.ageTo")} before={t("programs.ageTo")} value={x.to} onChange={(to) => set(x.key, { to })} bad={bad(x).to} /></div>
                 <div className="row wrap"><Num label={t("programs.takesPlaces")} before={t("programs.takesPlaces")} value={x.seats} onChange={(seats) => set(x.key, { seats })} bad={bad(x).seats} /><Num label={t("programs.adultsIn")} before={t("programs.adultsIn")} value={x.adults} onChange={(adults) => set(x.key, { adults })} bad={bad(x).adults} /></div>
+                {Number(x.adults) > 0 ? null : <p className="mut">{t("programs.notAlone")}</p>}
                 {list.length < 2 ? null : <div><Btn icon="trash-2" onClick={() => setList(list.filter((y) => y.key !== x.key))}>{t("programs.dropPrice")}</Btn></div>}
               </div>
             )}
@@ -215,7 +216,7 @@ function PricesForm(p: FormProps) {
       {dearer === undefined || program["state"] === "draft" ? null : <Say tone="info" icon="users" title={t("programs.bookedKeep", { m: f.money(num(prices.find((y) => String(y["id"]) === dearer.id)!["price"]) ?? 0) })}>{t("programs.bookedKeepSub")}</Say>}
       <SaveRow
         saving={p.saving} can={can} why={list.some((x) => Number(x.adults) > 0) ? t("programs.priceBad") : t("programs.needsAdult")} onClose={p.close}
-        extra={<Btn icon="plus" onClick={() => { setList([...list, { key: `new-${String(made)}`, id: null, label: "", texts: {}, from: "", to: "", price: "", seats: "1", adults: "0", open: true }]); setMade(made + 1); }}>{t("programs.anotherPrice")}</Btn>}
+        extra={<Btn icon="plus" onClick={() => { setList([...list, { key: `new-${String(made)}`, id: null, label: "", texts: {}, from: "", to: "", price: "", seats: "1", adults: "1", open: true }]); setMade(made + 1); }}>{t("programs.anotherPrice")}</Btn>}
         onSave={() => void p.saving.run(async () => {
           await savePrices(p.port, String(program["id"]), list.map((x) => {
             const words = Object.fromEntries(Object.entries(x.texts).filter(([, v]) => v.trim() !== "").map(([k, v]) => [k, v.trim()]));
@@ -246,7 +247,7 @@ function InsideForm(p: FormProps) {
     <div className="col">
       <Pills label={t("programs.textIn")} list={(offered.length === 0 ? [mine] : offered).map((l) => ({ value: l, label: lang(l) }))} value={mine} onPick={setMine} />
       {INSIDE.map((c) => <TextArea key={c} label={t(`programs.inside.${c}`)} hint={t(`programs.insideHint.${c}`)} rows={3} maxLength={1000} value={all[c][mine] ?? ""} onChange={(e) => setAll({ ...all, [c]: { ...all[c], [mine]: e.target.value } })} />)}
-      <SaveRow saving={p.saving} onClose={p.close} onSave={() => save(Object.fromEntries(INSIDE.map((c) => [c, clean(all[c])])))} />
+      <SaveRow saving={p.saving} onClose={p.close} onSave={() => save(Object.fromEntries(INSIDE.map((c) => [c, clean(all[c])])), async () => { for (const x of texts) await saveText(p.port, String(program["id"]), String(x["language"]), { included_text: includedFor(clean(all.included), String(x["language"])) }); })} />
     </div>
   );
 }
@@ -347,14 +348,15 @@ function TaxForm(p: FormProps) {
   const f = useFormat();
   const save = useSave(p);
   const { program, prices } = p.page;
-  const [v, set] = useTyped({ way: str(program["tax_way"]) ?? "normal", rate: f.number(num(program["tax_rate"]) ?? 0), two: (num(program["services"]) ?? 1) > 1, why: str(program["no_package_reason"]) ?? "" });
+  const [v, set] = useTyped({ way: str(program["tax_way"]) ?? "normal", rate: num(program["tax_rate"]) === null ? "" : f.number(num(program["tax_rate"])!), two: (num(program["services"]) ?? 1) > 1, why: str(program["no_package_reason"]) ?? "" });
   const rate = amountTyped(v.rate, 2);
   const dear = Math.max(0, ...prices.map((x) => num(x["price"]) ?? 0));
   const law = v.two && dear > 500;
   return (
     <div className="col">
       <Pills label={t("programs.taxWay")} list={[{ value: "normal", label: t("programs.taxNormal") }, { value: "margin", label: t("programs.taxMargin") }]} value={v.way as "normal"} onPick={(way) => set({ way })} />
-      {v.way === "normal" ? <Num wide label={t("programs.taxRate")} before={t("programs.taxRate")} value={v.rate} onChange={(x) => set({ rate: x })} after="%" bad={rate === null || Number(rate) > 50} /> : null}
+      {v.way === "normal" ? <Num wide label={t("programs.taxRate")} before={t("programs.taxRate")} value={v.rate} onChange={(x) => set({ rate: x })} after="%" bad={(v.rate.trim() !== "" && rate === null) || Number(rate) > 50} /> : null}
+      {v.way === "normal" ? <p className="mut">{t("programs.taxHint")}</p> : null}
       <Tick on={v.two} onChange={(two) => set({ two })} label={t("programs.twoServices")} sub={t("programs.twoServicesSub")} />
       {law ? (
         <>
@@ -362,7 +364,7 @@ function TaxForm(p: FormProps) {
           <TextArea label={t("programs.reason")} hint={t("programs.reasonHint")} rows={3} maxLength={2000} value={v.why} onChange={(e) => set({ why: e.target.value })} />
         </>
       ) : null}
-      <SaveRow saving={p.saving} can={rate !== null && Number(rate) <= 50 && (!law || v.why.trim() !== "" || program["state"] === "draft")} why={t(law ? "programs.reasonNeeded" : "programs.numberBad")} onClose={p.close} onSave={() => save({ tax_way: v.way, tax_rate: rate, services: v.two ? Math.max(2, num(program["services"]) ?? 2) : 1, no_package_reason: v.why.trim() === "" ? null : v.why.trim() })} />
+      <SaveRow saving={p.saving} can={(v.way === "margin" || rate !== null) && Number(rate) <= 50 && (!law || v.why.trim() !== "" || program["state"] === "draft")} why={t(v.way === "normal" && v.rate.trim() === "" ? "programs.taxNeeded" : law ? "programs.reasonNeeded" : "programs.numberBad")} onClose={p.close} onSave={() => save({ tax_way: v.way, tax_rate: rate, services: v.two ? Math.max(2, num(program["services"]) ?? 2) : 1, no_package_reason: v.why.trim() === "" ? null : v.why.trim() })} />
     </div>
   );
 }
@@ -397,7 +399,7 @@ function useShort(port: StaffPort, page: ProgramPage, company: Row, place: strin
     least: num(p["minimum"]) === null ? t("programs.noLeast") : <Run>{t("programs.leastIs", { n: n("minimum"), h: f.count(n("decide_hours") || 48, "hour") })}{t(num(p["auto_off_hours"]) === null ? "programs.notByItself" : "programs.byItself")}</Run>,
     cancel: cancelling(p),
     booking: <Run>{t("programs.closesIs", { n: n("close_hours") })}{t("programs.remindIs", { n: n("remind_hours") })}</Run>,
-    tax: <>{p["tax_way"] === "margin" ? t("programs.taxMarginIs") : t("programs.taxNormalIs", { n: f.number(num(p["tax_rate"]) ?? 0) })}{num(p["package_open"]) === 1 ? <> <span className="bad">{t("programs.lack.package")}</span></> : null}</>,
+    tax: <>{p["tax_way"] === "margin" ? t("programs.taxMarginIs") : num(p["tax_rate"]) === null ? <span className="wrn">{t("programs.taxOpen")}</span> : t("programs.taxNormalIs", { n: f.number(num(p["tax_rate"]) ?? 0) })}{num(p["package_open"]) === 1 ? <> <span className="bad">{t("programs.lack.package")}</span></> : null}</>,
   };
 }
 function Basics({ port, page, open }: { port: StaffPort; page: ProgramPage; open: Key | null }) {

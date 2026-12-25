@@ -28,15 +28,17 @@ interface Said { key: string; at: number; title: ReactNode; text: ReactNode; red
 
 /** Whether anything was ever offered or planned: the first day says so, and what comes first. */
 type Begun = "nothing" | "no-days" | "running";
-async function read(port: StaffPort): Promise<{ w: Waiting; suppliers: Row[]; begun: Begun; unsent: number }> {
+async function read(port: StaffPort): Promise<{ w: Waiting; suppliers: Row[]; begun: Begun; unsent: number; untaxed: Row[] }> {
   const w = await readToday(port);
-  const [suppliers, program, tour, sent] = await Promise.all([
+  const [suppliers, program, tour, sent, sold] = await Promise.all([
     port.me().can("suppliers", "read") ? port.rows("suppliers") : [],
     port.rows("programs", { limit: 1 }),
     w.plan.tours.length > 0 ? w.plan.tours : port.rows("departures", { limit: 1 }),
     port.me().can("messages", "read") ? readSent(port, { only: "missed" }) : null,
+    port.me().can("programs", "update") ? port.rows("programs", { where: [{ column: "state", op: "eq", value: "on_sale" }] }) : [],
   ]);
-  return { w, suppliers, unsent: sent?.posts.length ?? 0, begun: program.length === 0 ? "nothing" : tour.length === 0 ? "no-days" : "running" };
+  const untaxed = sold.filter((p) => p["tax_way"] !== "margin" && num(p["tax_rate"]) === null);
+  return { w, suppliers, untaxed, unsent: sent?.posts.length ?? 0, begun: program.length === 0 ? "nothing" : tour.length === 0 ? "no-days" : "running" };
 }
 
 function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) => void, lead: (tour: Row) => void): (n: Need) => Said {
@@ -94,6 +96,14 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
         return {
           key: `part/${String(part["id"])}`, at: n.at, red: true, title: t(n.kind === "silent" ? "today.silent" : "today.saidNo", { who: n.supplier }), text: what,
           acts: n.kind === "silent" ? [{ label: t("office.askAgain"), press: () => run(async () => { await askAgain(port, part, people); tell(t("office.asked", { who: n.supplier })); }) }, ...call] : [{ label: t("today.another"), press: () => goStaff("departure", String(part["departure_id"])) }, ...call],
+        };
+      }
+      case "short": {
+        const b = n.booking;
+        return {
+          key: `short/${String(b["id"])}`, at: n.at, red: true, title: <Run>{t("found.came", { m: f.money(num(b["money_in"]) ?? 0) })}{(num(b["due"]) ?? 0) > 0 ? t("found.missing", { m: f.money(num(b["due"]) ?? 0) }) : t("found.notCounted")}</Run>,
+          text: <Run><Stop><bdi>{str(b["buyer_name"]) ?? t("found.noName")}</bdi><Comma /><bdi>{str(b["tour"])}</bdi>{str(b["starts_at"]) === null ? null : <><Comma />{day(b["starts_at"])}</>}</Stop>{t("today.shortSub")}</Run>,
+          acts: [{ label: t("today.open"), press: () => goStaff("booking", String(b["id"])) }],
         };
       }
       case "request":
@@ -242,6 +252,7 @@ export default function Today({ port }: ScreenProps) {
   return (
     <Page title={f.day(today)} actions={actions} className="o-today">
       {ready === null || ready.unsent === 0 ? null : <Say tone="danger" icon="circle-x" title={t("today.untold", { n: ready.unsent })} act={<Btn kind="main" icon="send" onClick={() => goStaff("messages")}>{t("today.tellNow")}</Btn>}>{t("today.untoldSub")}</Say>}
+      {ready?.untaxed[0] === undefined ? null : <Say tone="warn" icon="receipt-text" title={t("today.noTax", { tour: str(ready.untaxed[0]["name"]) ?? "" })} act={<Btn onClick={() => goStaff("program", `tax-${String(ready.untaxed[0]!["id"])}`)}>{t("today.enterTax")}</Btn>}>{t("today.noTaxSub")}</Say>}
       <div className="o-side">
         <section className="o-sect">
           {ready === null ? <div className="o-h"><h2 className="grow">{t("today.needs")}</h2></div> : null}

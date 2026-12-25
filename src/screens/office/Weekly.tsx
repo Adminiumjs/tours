@@ -9,11 +9,11 @@ import { DepRow, StateChip } from "../../components/tour.tsx";
 import { Btn, classes, Field, Go, Icon, Say, SelectField } from "../../components/ui.tsx";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, weekdayMark, weekdayText } from "../../i18n/format.ts";
-import { Comma, useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { changeWeekly, endWeekly, hhmm, makeWeekly, readPlan, today, toursOfSlots, type Plan } from "../../staff/ports/office.ts";
+import { changeableFrom, changeWeekly, daysOfSlots, endWeekly, hhmm, makeWeekly, readPlan, staysOn, today, type Plan } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useTyped, whole } from "./fields.tsx";
@@ -23,6 +23,8 @@ import { liveSlots, useSlotLines } from "./ProgramDays.tsx";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAYS_SHOWN = 21;
+/** So many days are named at once; the others behind a press. */
+const NAMED = 5;
 /** What makes some rows one line: the same tour at the same time with the same guide, for the same stretch. */
 const lineOf = (s: Row): string => [s["program_id"], hhmm(s["starts"]), s["guide_id"], s["vehicle_id"], s["language"], s["from_on"], s["until_on"]].join("|");
 const spokenBy = (program: Row | undefined): string[] => { const l = languagesOf(program); return l.length === 0 ? ["de-DE"] : l; };
@@ -193,13 +195,12 @@ function Edit({ port, plan, slots, id }: { port: StaffPort; plan: Plan; slots: r
   const [ending, setEnding] = useState(false);
   const [open, setOpen] = useState(false);
   const was = { starts: hhmm(slot["starts"]), guide: idOf(slot["guide_id"]) ?? "", vehicle: idOf(slot["vehicle_id"]) ?? "", places: String(num(slot["places"]) ?? ""), language: str(slot["language"]) ?? "de-DE" };
-  const [v, set] = useTyped({ ...was, weekdays: WEEKDAYS.filter((w) => line.some((s) => s["weekday"] === w)) as string[], from: addDays(now, 1), last: addDays(now, 6) });
+  const [v, set] = useTyped({ ...was, weekdays: WEEKDAYS.filter((w) => line.some((s) => s["weekday"] === w)) as string[], from: addDays(changeableFrom(port, line), 1), last: addDays(now, 6) });
   const chosen = line.filter((s) => v.weekdays.includes(String(s["weekday"])));
   const from = ending ? (DAY.test(v.last) ? addDays(v.last, 1) : "") : DAY.test(v.from) ? v.from : "";
+  const first = changeableFrom(port, chosen);
   const ids = chosen.map((s) => String(s["id"])).join(",");
-  const tours = useAsync(() => (from === "" || ids === "" ? Promise.resolve([]) : toursOfSlots(port, ids.split(","), from)), [port, ids, from]);
-  const held = tours.status === "ready" ? tours.value.filter((x) => (num(x["booked"]) ?? 0) > 0) : [];
-  const booked = held.reduce((n, x) => n + (num(x["booked"]) ?? 0), 0);
+  const tours = useAsync(() => (from === "" || ids === "" ? Promise.resolve([]) : daysOfSlots(port, ids.split(","), from)), [port, ids, from]);
   const starts = timeTyped(v.starts);
   const places = whole(v.places, 1, 2000);
   const guides = guideOptions(plan, program);
@@ -215,7 +216,16 @@ function Edit({ port, plan, slots, id }: { port: StaffPort; plan: Plan; slots: r
   ].filter((x) => x !== null);
   const values: Row = { ...(starts === was.starts ? {} : { starts }), ...(v.guide === was.guide ? {} : { guide_id: v.guide === "" ? null : v.guide }), ...(v.vehicle === was.vehicle ? {} : { vehicle_id: v.vehicle === "" ? null : v.vehicle }), ...(String(places) === was.places ? {} : { places }), ...(v.language === was.language ? {} : { language: v.language }) };
   const back = () => goStaff("weekly");
-  const can = chosen.length > 0 && from !== "" && tours.status === "ready" && (ending || (news.length > 0 && starts !== null && places !== null && v.from >= now));
+  /** The days that do not simply follow, each with what happens to it. */
+  const stays = (tours.status === "ready" ? tours.value : []).flatMap((tour) => {
+    if (tour["state"] === "called_off") return ending ? [] : [{ tour, words: t("weekly.offStays") }];
+    if (ending) return (num(tour["booked"]) ?? 0) > 0 ? [{ tour, words: t("weekly.staysWhole") }] : [];
+    const kept = staysOn(tour, values);
+    const says = { starts: f.time(String(tour["starts_at"])), language: lang(str(tour["language"]) ?? ""), guide_id: who(idOf(tour["guide_id"]) ?? ""), vehicle_id: boat(idOf(tour["vehicle_id"]) ?? ""), places: t("weekly.placesOf", { n: num(tour["places"]) ?? 0 }) };
+    return kept.length === 0 ? [] : [{ tour, words: kept.length === Object.keys(values).length ? t("weekly.staysWhole") : t("weekly.keeps", { what: list(kept.map((c) => says[c])) }) }];
+  });
+  const booked = stays.reduce((n, { tour }) => n + (tour["state"] === "called_off" ? 0 : (num(tour["booked"]) ?? 0)), 0);
+  const can = chosen.length > 0 && from !== "" && tours.status === "ready" && (ending || (news.length > 0 && starts !== null && places !== null && v.from >= first));
   return (
     <div className="o-weekly">
       <div>
@@ -225,7 +235,7 @@ function Edit({ port, plan, slots, id }: { port: StaffPort; plan: Plan; slots: r
         {ending ? <DateField label={t("weekly.lastDay")} value={v.last} min={addDays(now, -1)} onChange={(last) => set({ last })} /> : (
           <>
             <div className="o-pair">
-              <DateField label={t("weekly.fromDay")} value={v.from} min={now} onChange={(x) => set({ from: x })} />
+              <DateField label={t("weekly.fromDay")} value={v.from} min={first} hint={first > now ? t("weekly.notBefore", { day: f.day(first) }) : undefined} error={v.from !== "" && v.from < first ? t("weekly.tooEarly", { day: f.day(first) }) : undefined} onChange={(x) => set({ from: x })} />
               <Field label={t("weekly.time")} error={starts === null ? t("weekly.timeBad") : undefined}>{(x) => <input inputMode="numeric" {...x} value={v.starts} onChange={(e) => set({ starts: e.target.value })} />}</Field>
               <SelectField label={t("dep.guide")} value={v.guide} onChange={(e) => set({ guide: e.target.value })} options={[{ value: "", label: t("weekly.noGuideYet") }, ...plan.guides.filter((g) => guides.includes(g) || g["id"] === was.guide).map((g) => ({ value: String(g["id"]), label: str(g["name"]) ?? "" }))]} />
               {plan.vehicles.length === 0 ? null : <SelectField label={t("dep.boat")} value={v.vehicle} onChange={(e) => set({ vehicle: e.target.value })} options={[{ value: "", label: t("weekly.onFoot") }, ...plan.vehicles.filter((x) => yes(x["active"]) || x["id"] === was.vehicle).map((x) => ({ value: String(x["id"]), label: str(x["name"]) ?? "" }))]} />}
@@ -243,17 +253,18 @@ function Edit({ port, plan, slots, id }: { port: StaffPort; plan: Plan; slots: r
               <h3 className="o-say-h">{ending ? t("weekly.endAfter", { tour: str(program?.["name"]) ?? "", time: was.starts, day: DAY.test(v.last) ? f.day(v.last) : "" }) : f.run(t("weekly.fromThen", { day: from === "" ? "" : f.day(from) }), list(news))}</h3>
               <p className="o-17">{t(ending ? "weekly.quietly" : "weekly.earlierStay")}</p>
             </div>
-            {held.length === 0 ? <p>{t("weekly.noneBooked")}</p> : (
-              <Say tone={ending ? "info" : "warn"} icon="users" title={ending ? t("weekly.stay", { n: held.length }) : t("weekly.haveBooked", { n: booked })} act={<Btn aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "weekly.hide" : "weekly.show", { n: held.length })}</Btn>}>{t(ending ? "weekly.staySub" : "weekly.keepTheirs")}</Say>
+            {tours.status !== "ready" ? <Loading /> : stays.length === 0 ? <p>{t("weekly.allFollow")}</p> : (
+              <Say tone={ending ? "info" : "warn"} icon="users" title={ending ? t("weekly.stay", { n: stays.length }) : t("weekly.someStay", { n: stays.length })} act={stays.length <= NAMED ? undefined : <Btn aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "weekly.hide" : "weekly.show", { n: stays.length })}</Btn>}>{ending ? t("weekly.staySub") : <Run>{booked === 0 ? null : t("weekly.haveBooked", { n: booked })}{t("weekly.oneADay")}</Run>}</Say>
             )}
-            {open ? <ul className="o-deps">{held.map((x) => <li key={String(x["id"])}><Go className="o-go" href={hrefOf("departure", String(x["id"]))} onGo={() => goStaff("departure", String(x["id"]))}><DepRow starts={String(x["starts_at"])} title={<Day>{f.day(String(x["starts_at"]))}</Day>} chip={<StateChip of="departures" state={String(x["state"])} />}>{t("office.nOf", { n: num(x["booked"]) ?? 0, of: num(x["places"]) ?? 0 })}</DepRow></Go></li>)}</ul> : null}
+            {stays.length === 0 ? null : <ul className="o-deps">{(open ? stays : stays.slice(0, NAMED)).map(({ tour: x, words }) => <li key={String(x["id"])}><Go className="o-go" href={hrefOf("departure", String(x["id"]))} onGo={() => goStaff("departure", String(x["id"]))}><DepRow starts={String(x["starts_at"])} title={<Day>{f.day(String(x["starts_at"]))}</Day>} chip={<StateChip of="departures" state={String(x["state"])} />}><Run>{words}{x["state"] === "called_off" ? null : t("office.nOf", { n: num(x["booked"]) ?? 0, of: num(x["places"]) ?? 0 })}</Run></DepRow></Go></li>)}</ul>}
           </>
         )}
         <Failed saving={saving} />
         <div><Btn kind="main" size="big" busy={saving.busy} disabled={!can} onClick={() => void saving.run(async () => {
+          const left: Row[] = [];
           if (ending) await endWeekly(port, chosen, v.last);
-          else for (const s of chosen) await changeWeekly(port, s, v.from, values);
-          tell(t(ending ? "weekly.ended" : "weekly.changed"));
+          else for (const s of chosen) await changeWeekly(port, s, v.from, values, left);
+          tell(left.length === 0 ? t(ending ? "weekly.ended" : "weekly.changed") : t("weekly.changedBut", { days: list(left.map((x) => f.day(String(x["starts_at"])))) }));
           changed();
           back();
         })}>{ending ? t("weekly.endIt") : from === "" ? t("weekly.changeIt") : t("weekly.changeFrom", { day: f.day(from) })}</Btn></div>

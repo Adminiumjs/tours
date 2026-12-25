@@ -42,7 +42,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   const offset = config.now === null ? 0 : Date.parse(config.now) - Date.now();
   // A write needs the session's token, which `config()` reads: asked once.
   let ready: Promise<unknown> | null = null;
-  const send = async <T,>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
+  const send = async <T,>(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
     await (ready ??= transport.port.config());
     for (let tries = 0; ; tries += 1) {
       try {
@@ -145,7 +145,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       return users === undefined ? null : new Map(users.map((u) => [u.id, u.email]));
     },
     signIns: async () => (await ask<{ people?: { id: string; name: string; sample?: boolean }[] }>("/api/v1/people?limit=200")).body?.people?.filter((p) => p.sample !== true).map(({ id, name }) => ({ id, name })) ?? null,
-    call: async <T,>(method: "GET" | "POST" | "PATCH" | "DELETE", at: string, body?: unknown): Promise<T> => {
+    call: async <T,>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", at: string, body?: unknown): Promise<T> => {
       if (method !== "GET") return send<T>(at, method, body);
       const reply = await (fetchImpl ?? fetch)(at, { credentials: "same-origin" });
       const said = (await reply.json().catch(() => null)) as (T & { error?: { code?: string; message?: string; details?: Record<string, unknown> } }) | null;

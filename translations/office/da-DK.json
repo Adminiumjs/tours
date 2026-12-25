@@ -769,7 +769,6 @@
   "weekly.fromThen": "Fra {day}:",
   "weekly.quietly": "Senere dage uden gæster forsvinder stille.",
   "weekly.earlierStay": "Tidligere dage bliver, som de er.",
-  "weekly.noneBooked": "Ingen har booket en af de dage, det gælder.",
   "weekly.stay": {
     "one": "Én med gæster bliver.",
     "other": "{n} med gæster bliver."
@@ -779,7 +778,6 @@
     "one": "Én person har allerede booket.",
     "other": "{n} personer har allerede booket."
   },
-  "weekly.keepTheirs": "Deres ture bliver, som de er, til du retter dem én for én.",
   "weekly.show": {
     "one": "Vis turen",
     "other": "Vis de {n} ture"
@@ -1115,5 +1113,54 @@
   "found.receiptHint": "Som kassen har trykt det.",
   "found.takePaid": "Registrer {m} som betalt",
   "found.tillDone": "Betalingen er gemt.",
-  "found.nameBad": "Et navn uden tal og tegn, tak."
+  "found.nameBad": "Et navn uden tal og tegn, tak.",
+  "weekly.offStays": "Aflyst. Der laves ingen anden tur den dag.",
+  "weekly.staysWhole": "Bliver, som den er.",
+  "weekly.keeps": "Beholder: {what}.",
+  "weekly.placesOf": {
+    "one": "{n} plads",
+    "other": "{n} pladser"
+  },
+  "weekly.allFollow": "Alle ture fra den dag følger med.",
+  "weekly.someStay": {
+    "one": "På {n} dag bliver noget stående",
+    "other": "På {n} dage bliver noget stående"
+  },
+  "weekly.oneADay": "Ingen dag får en tur nummer to.",
+  "weekly.notBefore": "En tidligere ændring begynder {day}.",
+  "weekly.tooEarly": "Ikke før {day}, tak.",
+  "weekly.changedBut": "Ændret. Se på disse dage, guiden eller båden er på en anden tur: {days}.",
+  "found.came": "{m} er kommet.",
+  "found.missing": "{m} mangler.",
+  "found.notCounted": "Antallet af personer passer ikke til pladserne.",
+  "found.shortSub": "Den er ikke booket endnu og bliver stående, til du beslutter dig. Bed om resten, eller annuller og giv det hele tilbage.",
+  "found.shortAsk": "Den er ikke booket endnu og bliver stående, til kontoret beslutter sig.",
+  "found.restHere": "Resten er kommet",
+  "found.allBack": "Annuller og giv tilbage",
+  "found.costOnce": "var prisen",
+  "found.cancelThis": "Annuller denne booking?",
+  "found.cancelledCall": "Annulleret. Der er ingen mailadresse, så giv selv besked.",
+  "found.partyWas": {
+    "one": "Nu {n} person i stedet for {from}",
+    "other": "Nu {n} personer i stedet for {from}"
+  },
+  "found.dayWas": "Flyttet til en anden tur",
+  "found.dayFrom": "Flyttet fra {from} til {to}",
+  "today.shortSub": "Ikke booket endnu.",
+  "programs.taxIn": "Moms i prisen",
+  "programs.taxHint": "Moms i prisen, i procent. 0, hvis I ikke opkræver nogen.",
+  "programs.taxNeeded": "Skriv satsen; 0 er også et svar.",
+  "programs.taxOpen": "Ikke besvaret endnu. Indtil da læser gæsterne ikke “Inklusive moms”, og fakturaer nævner ingen.",
+  "dep.notRun": "Ingen var med, så den blev ikke til noget. Den koster ikke noget og står ikke som tab i nogen tal.",
+  "costs.alsoWho": {
+    "one": "{part} kommer nu fra {who}. Også for den ene planlagte tur?",
+    "other": "{part} kommer nu fra {who}. Også for de {n} planlagte ture?"
+  },
+  "costs.askedInTime": "De bliver spurgt i god tid til hver enkelt.",
+  "costs.saidKeep": "Hvor nogen allerede er spurgt, ændres intet.",
+  "today.noTax": "{tour} sælges, og ingen har sagt, hvilken moms der er i prisen.",
+  "today.noTaxSub": "Indtil da læser gæster ikke, at moms er med. 0 % er også et svar.",
+  "today.enterTax": "Indtast momsen",
+  "programs.notAlone": "Uden en voksen i den kan ingen booke denne pris alene.",
+  "guides.toPeople": "Åbn personerne i Adminium"
 }

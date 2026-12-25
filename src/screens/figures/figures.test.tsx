@@ -202,7 +202,7 @@ describe("the pages", () => {
     await type(field(dialog(), /^Amount/), "0");
     await press(control(dialog(), "Save"));
     expect(world.read(ADMINIUM, "departure_parts").find((p) => p["departure_id"] === "27" && p["title"] === "Boat with skipper")).toMatchObject({ confirmed_cost: 0, confirmed_basis: "all" });
-    expect(textOf(page.querySelector(".f-sum dd"))).toBe("−€147.20");
+    expect(textOf(page.querySelector(".f-sum dd"))).toBe("−€57.20");
   });
   it("say early, empty and the first of the month in words", async () => {
     const { page } = await openStaff("reports");

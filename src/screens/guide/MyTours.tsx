@@ -84,7 +84,7 @@ export default function MyTours({ port }: ScreenProps) {
   const soon = ahead.filter((d) => f.dayOf(String(d["starts_at"])) <= addDays(today, AHEAD));
   const later = ahead.find((d) => !soon.includes(d));
   const asked = all.filter((d) => ends(d) > now && isAsked(d));
-  const over = all.filter((d) => ends(d) <= now && d["state"] !== "called_off");
+  const over = all.filter((d) => ends(d) <= now && d["state"] !== "called_off" && d["state"] !== "not_run");
   const [next, ...rest] = soon;
   const changes = changesSince(before, all, now);
   const marked = new Set([...changes.moved.keys(), ...changes.place]);

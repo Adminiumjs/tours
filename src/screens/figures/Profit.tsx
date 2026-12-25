@@ -115,7 +115,8 @@ function Sums({ tours, coins }: { tours: Tours; coins: Coins }) {
     back > 0 ? t("fig.mayGoBack", { m: coins.text(back) }) : null,
     ran.some((f) => f.tour["state"] !== "settled" && f.kind === "real") ? t("fig.notClosed", { n: ran.filter((f) => f.tour["state"] !== "settled" && f.kind === "real").length }) : null,
     ran.some((f) => num(f.tour["pay_waits"]) === 1) ? t("fig.payWaits", { n: ran.filter((f) => num(f.tour["pay_waits"]) === 1).length }) : null,
-    empty.length > 0 ? t("fig.emptyTours", { n: empty.length }) : null,
+    empty.some((f) => f.kind !== "planned") ? t("fig.emptyTours", { n: empty.filter((f) => f.kind !== "planned").length }) : null,
+    empty.some((f) => f.kind === "planned") ? t("fig.emptyAhead", { n: empty.filter((f) => f.kind === "planned").length }) : null,
   ].filter((x) => x !== null);
   const big = (sumOf: number, n: number, key: "fig.realTours" | "fig.plannedTours") => <p><span className={sumOf < 0 ? "f-big bad" : "f-big"}><Amount>{coins.text(sumOf)}</Amount></span><br />{t(key, { n })}</p>;
   return (

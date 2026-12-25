@@ -8,7 +8,7 @@ import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { Run, useI18n } from "../../i18n/index.tsx";
 import { typed } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { addAhead, costAhead, partsAhead, type ProgramPage } from "../../staff/ports/office.ts";
+import { addAhead, costAhead, openTo, partsAhead, supplierAhead, type ProgramPage } from "../../staff/ports/office.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -28,7 +28,7 @@ export const payWith = (guide: Row | undefined, minutes: number, guests: number)
   guide === undefined || guide["pay_tour"] === undefined ? null : (num(guide["pay_tour"]) ?? 0) + ((num(guide["pay_hour"]) ?? 0) * minutes) / 60 + (num(guide["pay_guest"]) ?? 0) * guests;
 
 /** After a part was saved: whether the departures to come follow. */
-interface Ahead { part: Row; kind: "cost" | "new"; tours: Row[]; parts: Row[] }
+interface Ahead { part: Row; kind: "cost" | "new" | "who"; tours: Row[]; parts: Row[] }
 
 function PartForm({ port, page, part, suppliers, onClose, onAhead }: { port: StaffPort; page: ProgramPage; part: Row | null; suppliers: readonly Row[]; onClose: () => void; onAhead: (a: Ahead) => void }) {
   const { t, locale } = useI18n();
@@ -42,30 +42,51 @@ function PartForm({ port, page, part, suppliers, onClose, onAhead }: { port: Sta
     cost: num(part?.["cost"]) === null ? "" : typed(num(part!["cost"])!, locale, f.digits), basis: str(part?.["cost_basis"]) ?? "person", group: String(num(part?.["group_of"]) ?? ""), confirm: part === null ? true : yes(part["needs_confirming"]), note: str(part?.["note"]) ?? "",
   });
   const [dropping, setDropping] = useState(false);
+  // Somebody new is written here: what was typed about the part stays.
+  const [fresh, setFresh] = useState<{ name: string; email: string } | null>(null);
+  const freshOk = fresh === null || (fresh.name.trim() !== "" && (fresh.email.trim() === "" || /^\S+@\S+\.\S+$/.test(fresh.email.trim())));
+  const mayAdd = port.me().can("suppliers", "create");
   const cost = v.cost.trim() === "" ? "0" : amountTyped(v.cost, f.digits);
   const group = whole(v.group, 1, 2000);
-  const ok = v.title.trim() !== "" && v.who !== "" && cost !== null && (v.basis !== "group" || group !== null);
-  const bought = v.who !== "ours" && v.who !== "";
+  const ok = freshOk && v.title.trim() !== "" && (v.who !== "" || fresh !== null) && cost !== null && (v.basis !== "group" || group !== null);
+  const bought = fresh !== null || (v.who !== "ours" && v.who !== "");
   const id = String(program["id"]);
   const save = () =>
     void saving.run(async () => {
-      const values: Row = { title: v.title.trim(), kind: v.kind, source: bought ? "supplier" : "ours", supplier_id: bought ? v.who : null, cost, cost_basis: v.basis, group_of: v.basis === "group" ? group : null, needs_confirming: bought && v.confirm, note: v.note.trim() === "" ? null : v.note.trim() };
+      let who = v.who;
+      if (fresh !== null) {
+        who = String((await port.save("suppliers", { name: fresh.name.trim(), kind: v.kind, email: fresh.email.trim() === "" ? null : fresh.email.trim(), language: locale, payment_days: 14, active: true }))["id"]);
+        // Saved: a second try after a broken one does not make them twice.
+        setFresh(null);
+        set({ who });
+      }
+      const values: Row = { title: v.title.trim(), kind: v.kind, source: bought ? "supplier" : "ours", supplier_id: bought ? who : null, cost, cost_basis: v.basis, group_of: v.basis === "group" ? group : null, needs_confirming: bought && v.confirm, note: v.note.trim() === "" ? null : v.note.trim() };
       const made = part === null ? await port.save("program_parts", { program_id: id, position: Math.max(-1, ...page.parts.map((p) => num(p["position"]) ?? 0)) + 1, ...values }) : await port.update("program_parts", String(part["id"]), values);
       const costs = part !== null && (num(part["cost"]) !== Number(cost) || part["cost_basis"] !== v.basis || num(part["group_of"]) !== (v.basis === "group" ? group : null));
       // Read by its old name: the parts of the departures still carry it.
-      const ahead = part === null || costs ? await partsAhead(port, id, part ?? made) : null;
+      const other = part !== null && (idOf(part["supplier_id"]) !== (bought ? who : null) || yes(part["needs_confirming"]) !== (bought && v.confirm));
+      const ahead = part === null || costs || other ? await partsAhead(port, id, part ?? made) : null;
       tell(t("costs.saved"));
       changed();
       onClose();
-      if (ahead !== null && (part === null ? ahead.tours.length : ahead.parts.length) > 0) onAhead({ part: made, kind: part === null ? "new" : "cost", ...ahead });
+      if (ahead === null) return;
+      if (part === null) return ahead.tours.length > 0 ? onAhead({ part: made, kind: "new", ...ahead }) : undefined;
+      const open = openTo(ahead.parts);
+      if (other && open.length > 0) onAhead({ part: made, kind: "who", tours: ahead.tours, parts: open });
+      else if (costs && ahead.parts.length > 0) onAhead({ part: made, kind: "cost", ...ahead });
     });
   return (
     <div className="o-box col">
       <h2>{t(part === null ? "costs.newPart" : "costs.change")}</h2>
       <Pills label={t("costs.what")} list={KINDS.map((k) => ({ value: k, label: t(`costs.kind.${k}`) }))} value={v.kind as "food"} onPick={(kind) => set({ kind })} />
       <TextField label={t("costs.title")} hint={t("costs.titleHint")} maxLength={160} value={v.title} onChange={(e) => set({ title: e.target.value })} />
-      <Pills label={t("costs.who")} list={[{ value: "ours", label: t("costs.ours") }, ...suppliers.filter((s) => yes(s["active"]) || s["id"] === v.who).map((s) => ({ value: String(s["id"]), label: str(s["name"]) ?? "" }))]} value={v.who} onPick={(who) => set({ who })} />
-      {suppliers.length === 0 ? <div><Btn kind="quiet" icon="plus" onClick={() => goStaff("suppliers", "new")}>{t("suppliers.new")}</Btn></div> : null}
+      <Pills label={t("costs.who")} list={[{ value: "ours", label: t("costs.ours") }, ...suppliers.filter((s) => yes(s["active"]) || s["id"] === v.who).map((s) => ({ value: String(s["id"]), label: str(s["name"]) ?? "" }))]} value={fresh === null ? v.who : ""} onPick={(who) => { setFresh(null); set({ who }); }} />
+      {!mayAdd ? null : fresh === null ? <div><Btn kind="quiet" icon="plus" onClick={() => setFresh({ name: "", email: "" })}>{t("suppliers.new")}</Btn></div> : (
+        <div className="row wrap o-gap">
+          <TextField label={t("suppliers.name")} maxLength={160} autoComplete="off" autoFocus value={fresh.name} onChange={(e) => setFresh({ ...fresh, name: e.target.value })} />
+          <TextField label={t("guides.mail")} type="email" maxLength={254} autoComplete="off" value={fresh.email} onChange={(e) => setFresh({ ...fresh, email: e.target.value })} />
+        </div>
+      )}
       <div className="row wrap o-gap">
         <Num wide label={t("costs.cost")} before={t("costs.cost")} value={v.cost} onChange={(x) => set({ cost: x })} after={f.money(0).replace(/[\d.,\s]/g, "")} bad={cost === null} />
         <Pills hidden label={t("costs.basis")} list={[{ value: "tour", label: t("costs.forAll") }, { value: "person", label: t("costs.aPerson") }, { value: "group", label: t("costs.aGroup") }]} value={v.basis as "tour"} onPick={(basis) => set({ basis })} />
@@ -119,8 +140,8 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
   return (
     <>
       {ahead === null ? null : (
-        <Say tone="warn" icon="euro" title={ahead.kind === "new" ? t("costs.alsoNew", { part: str(ahead.part["title"]) ?? "", n: ahead.tours.length }) : t("costs.alsoCost", { part: str(ahead.part["title"]) ?? "", m: f.money(num(ahead.part["cost"]) ?? 0), n: ahead.parts.length })} act={<span className="row wrap"><Btn kind="main" busy={saving.busy} onClick={() => void saving.run(async () => { await (ahead.kind === "new" ? addAhead(port, ahead.tours, ahead.part) : costAhead(port, ahead.parts, { cost: ahead.part["cost"], cost_basis: ahead.part["cost_basis"], group_of: ahead.part["group_of"] ?? null })); tell(t("costs.alsoDone")); setAhead(null); changed(); })}>{t("costs.alsoThese", { n: ahead.kind === "new" ? ahead.tours.length : ahead.parts.length })}</Btn><Btn onClick={() => setAhead(null)}>{t("costs.onlyNew")}</Btn></span>}>
-          {ahead.kind === "cost" ? t("costs.confirmedKeep") : null}
+        <Say tone="warn" icon="euro" title={ahead.kind === "who" ? t("costs.alsoWho", { part: str(ahead.part["title"]) ?? "", who: nameOf(ahead.part), n: ahead.parts.length }) : ahead.kind === "new" ? t("costs.alsoNew", { part: str(ahead.part["title"]) ?? "", n: ahead.tours.length }) : t("costs.alsoCost", { part: str(ahead.part["title"]) ?? "", m: f.money(num(ahead.part["cost"]) ?? 0), n: ahead.parts.length })} act={<span className="row wrap"><Btn kind="main" busy={saving.busy} onClick={() => void saving.run(async () => { await (ahead.kind === "who" ? supplierAhead(port, ahead.parts, ahead.part) : ahead.kind === "new" ? addAhead(port, ahead.tours, ahead.part) : costAhead(port, ahead.parts, { cost: ahead.part["cost"], cost_basis: ahead.part["cost_basis"], group_of: ahead.part["group_of"] ?? null })); tell(t("costs.alsoDone")); setAhead(null); changed(); })}>{t("costs.alsoThese", { n: ahead.kind === "new" ? ahead.tours.length : ahead.parts.length })}</Btn><Btn onClick={() => setAhead(null)}>{t("costs.onlyNew")}</Btn></span>}>
+          {ahead.kind === "cost" ? t("costs.confirmedKeep") : ahead.kind === "who" ? run(yes(ahead.part["needs_confirming"]) && t("costs.askedInTime"), t("costs.saidKeep")) : null}
         </Say>
       )}
       <Failed saving={saving} />
@@ -143,7 +164,7 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
           ))}
           <li>
             <span><b className="o-17">{t("dep.guide")}</b><br />{guide === undefined ? t("costs.noGuide") : <bdi>{str(guide["name"])}</bdi>}</span>
-            <span className="end">{pay === null ? <span className="mut">{t("costs.payHidden")}</span> : <><Amount>{f.money(pay)}</Amount>{aGuest === 0 ? null : <><br />{t("costs.andGuest", { m: f.money(aGuest) })}</>}</>}</span>
+            <span className="end">{guide === undefined ? null : pay === null ? <span className="mut">{t("costs.payHidden")}</span> : <><Amount>{f.money(pay)}</Amount>{aGuest === 0 ? null : <><br />{t("costs.andGuest", { m: f.money(aGuest) })}</>}</>}</span>
             <span /><span />
           </li>
         </ul>

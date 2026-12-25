@@ -7,7 +7,9 @@
  */
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, dayIn, instantIn, tidy, timeIn } from "../../i18n/format.ts";
+import { noWithdrawal } from "../../legal/withdrawal.ts";
 import type { Condition, StaffPort } from "../port.ts";
+import { handOver } from "./paper.ts";
 
 export interface LeftOver {
   sales: number;
@@ -114,7 +116,8 @@ export interface PartCost {
   /** False on a tour that did not run, for what nobody had been asked for: nobody bills that. */
   owed: boolean;
 }
-export type Kind = "real" | "planned" | "off";
+/** `empty`: nobody was on it, so it did not run and cost nothing. */
+export type Kind = "real" | "planned" | "off" | "empty";
 export interface TourFigure {
   id: string;
   tour: Row;
@@ -151,13 +154,16 @@ export function costOfPart(part: Row, booked: number, ran: boolean): PartCost {
   return { part, amount: amount === null ? null : add([amount]), heads, owed: true };
 }
 export function figureOf(tour: Row, parts: readonly Row[], bookings: readonly Row[], planned: readonly Row[], now: number): TourFigure {
-  const kind: Kind = tour["state"] === "called_off" ? "off" : ["done", "settled"].includes(String(tour["state"])) || Date.parse(String(tour["ends_at"])) <= now ? "real" : "planned";
+  const over = ["done", "settled"].includes(String(tour["state"])) || Date.parse(String(tour["ends_at"])) <= now;
+  // Adminium ends an empty tour as not run within minutes of its start; until then it is one here already.
+  const nobody = tour["state"] !== "settled" && over && n(tour, "booked") <= 0 && n(tour, "came") <= 0;
+  const kind: Kind = tour["state"] === "called_off" ? "off" : tour["state"] === "not_run" || nobody ? "empty" : over ? "real" : "planned";
   const guests = kind === "off" ? 0 : n(tour, "booked");
   const ran = kind === "planned" || (kind === "real" && guests > 0);
   // The parts of a weekly tour are copied onto it days before it runs: until then its program says what it will need.
-  const list = (parts.length === 0 && kind === "planned" ? planned.map((p): Row => ({ ...p, state: "to_ask" })) : parts).map((p) => costOfPart(p, guests, ran));
-  const [sales, commissions, helpers] = [n(tour, "sales"), n(tour, "commissions"), n(tour, "helpers_pay")];
-  const pay = kind === "planned" ? add([n(tour, "pay_tour"), n(tour, "pay_hour") * n(tour, "hours"), n(tour, "pay_guest") * Math.max(guests, n(tour, "came"))]) : n(tour, "pay");
+  const list = kind === "empty" ? [] : (parts.length === 0 && kind === "planned" ? planned.map((p): Row => ({ ...p, state: "to_ask" })) : parts).map((p) => costOfPart(p, guests, ran));
+  const [sales, commissions, helpers] = [n(tour, "sales"), n(tour, "commissions"), kind === "empty" ? 0 : n(tour, "helpers_pay")];
+  const pay = kind === "planned" ? add([n(tour, "pay_tour"), n(tour, "pay_hour") * n(tour, "hours"), n(tour, "pay_guest") * Math.max(guests, n(tour, "came"))]) : kind === "empty" ? 0 : n(tour, "pay");
   const costs = list.filter((p) => p.amount !== null);
   const nothing = pay === 0 && helpers === 0 && costs.length === 0;
   const unknown = kind === "planned" && sales === 0 ? "unsold" : ran && (nothing || (parts.length === 0 && planned.length > 0 && kind === "real")) ? "costs" : null;
@@ -203,7 +209,7 @@ export async function readTours(port: StaffPort, span: Span): Promise<Tours> {
   const left = new Set(moved.map((m) => String(m["moving_from_id"])));
   const all = tours.map((t) => figureOf(t, p.get(String(t["id"])) ?? [], b.get(String(t["id"])) ?? [], q.get(String(t["program_id"])) ?? [], port.now()));
   const says = (f: TourFigure): boolean =>
-    f.guests > 0 || f.sales !== 0 || idOf(f.tour["request_id"]) !== null || (f.kind !== "planned" && f.parts.some((x) => x.owed && x.amount !== 0)) || (f.kind === "off" && (left.has(f.id) || f.bookings.some((x) => x["state"] !== "cancelled")));
+    f.guests > 0 || f.sales !== 0 || (f.kind !== "empty" && idOf(f.tour["request_id"]) !== null) || (f.kind !== "planned" && f.parts.some((x) => x.owed && x.amount !== 0)) || (f.kind === "off" && (left.has(f.id) || f.bookings.some((x) => x["state"] !== "cancelled")));
   return { shown: all.filter(says), empty: all.filter((f) => !says(f)), moved };
 }
 export interface Total {
@@ -290,10 +296,11 @@ export interface Report {
 const weekday = (day: string): number => (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
 export function reportOf({ shown, empty, moved }: Tours, zone: string): Report {
   const [ran, off] = [shown.filter((f) => f.kind === "real" && f.guests > 0), shown.filter((f) => f.kind === "off")];
-  const open = [...ran, ...empty.filter((f) => f.kind === "real"), ...shown.filter((f) => f.kind === "real" && f.guests === 0)].filter((f) => idOf(f.tour["request_id"]) === null);
+  const none = [...empty, ...shown].filter((f) => f.kind === "empty" || (f.kind === "real" && f.guests === 0));
+  const open = [...ran, ...none].filter((f) => idOf(f.tour["request_id"]) === null);
   const people = (rows: readonly Row[], ...states: string[]) => add(rows.filter((b) => states.includes(String(b["state"]))).map((b) => n(b, "seats")));
   const theirs = off.flatMap((f) => f.bookings);
-  const bookings = [...ran, ...off, ...shown.filter((f) => f.kind === "real" && f.guests === 0)].flatMap((f) => f.bookings);
+  const bookings = [...ran, ...off, ...none].flatMap((f) => f.bookings);
   const cells = new Map<string, ({ sold: number; places: number } | null)[]>();
   for (const f of open) {
     const [hour, day] = [`${timeIn(String(f.tour["starts_at"]), zone).slice(0, 2)}:00`, weekday(dayIn(String(f.tour["starts_at"]), zone))];
@@ -304,7 +311,7 @@ export function reportOf({ shown, empty, moved }: Tours, zone: string): Report {
   const cause = (c: string) => off.filter((f) => (c === "other" ? !["weather", "too_few"].includes(String(f.tour["off_cause"])) : f.tour["off_cause"] === c)).length;
   const way = (w: string) => bookings.filter((b) => b["way"] === w);
   return {
-    tours: shown.length + empty.filter((f) => f.kind === "real").length, went: ran.length, nobody: open.filter((f) => f.guests === 0).length,
+    tours: shown.length + empty.filter((f) => f.kind !== "planned" && f.kind !== "off").length, went: ran.length, nobody: open.filter((f) => f.guests === 0).length,
     off: { weather: cause("weather"), too_few: cause("too_few"), other: cause("other") },
     offered: add(open.map((f) => n(f.tour, "places"))), sold: add(open.map((f) => f.guests)), came: add(open.map((f) => n(f.tour, "came"))), uncounted: open.filter((f) => f.guests > 0 && n(f.tour, "came") === 0).length,
     sales: add(bookings.map((b) => n(b, "earned"))),
@@ -366,7 +373,7 @@ export function byGuide(list: readonly TourFigure[], guides: readonly Row[]): Gu
   const out = new Map<string, GuideSum>();
   for (const f of list) {
     const id = idOf(f.tour["guide_id"]);
-    if (id === null || (f.kind === "off" && f.pay === 0)) continue;
+    if (id === null || f.kind === "empty" || (f.kind === "off" && f.pay === 0)) continue;
     const row = out.get(id) ?? { id, name: str(guides.find((g) => idOf(g["id"]) === id)?.["name"]), tours: 0, hours: 0, guests: 0, pay: 0, waits: 0 };
     const led = f.kind === "real";
     out.set(id, { ...row, tours: row.tours + (led ? 1 : 0), hours: add([row.hours, led ? n(f.tour, "hours") : 0]), guests: row.guests + (led ? n(f.tour, "came") : 0), pay: add([row.pay, f.pay]), waits: row.waits + (yes(f.tour["pay_waits"]) ? 1 : 0) });
@@ -390,9 +397,11 @@ export async function paidIn(port: StaffPort, span: Span): Promise<{ payments: R
 // ── the company, and its first steps ──
 /** The company's one row of settings, or null on the first day. */
 export const readSettings = async (port: StaffPort): Promise<Row | null> => (await port.rows("settings", { limit: 1 }))[0] ?? null;
-export async function saveSettings(port: StaffPort, patch: Row): Promise<Row> {
+/** Saved, with what hangs on it: the law's sentence goes with the country, and the add-ons that print the company's name are told. */
+export async function saveSettings(port: StaffPort, typed: Row): Promise<Row> {
+  const patch = "country" in typed ? { ...typed, no_withdrawal: noWithdrawal(str(typed["country"])) ? "1" : null } : typed;
   const now = await readSettings(port);
-  return now === null ? port.save("settings", patch) : port.update("settings", String(now["id"]), patch);
+  return handOver(port, now === null ? await port.save("settings", patch) : await port.update("settings", String(now["id"]), patch));
 }
 
 /** The first steps, in the order they are done; each says whether it is. */

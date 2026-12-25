@@ -769,7 +769,6 @@
   "weekly.fromThen": "From {day}:",
   "weekly.quietly": "Later days with no guests go away quietly.",
   "weekly.earlierStay": "Earlier days stay as they are.",
-  "weekly.noneBooked": "Nobody has booked a day it concerns.",
   "weekly.stay": {
     "one": "One with guests stays.",
     "other": "{n} with guests stay."
@@ -779,7 +778,6 @@
     "one": "One person has booked already.",
     "other": "{n} people have booked already."
   },
-  "weekly.keepTheirs": "Their tours stay as they are until you change these one by one.",
   "weekly.show": {
     "one": "Show the tour",
     "other": "Show the {n} tours"
@@ -1115,5 +1113,54 @@
   "found.receiptHint": "As your till printed it.",
   "found.takePaid": "Take {m} as paid",
   "found.tillDone": "The payment is kept.",
-  "found.nameBad": "A name without digits and signs, please."
+  "found.nameBad": "A name without digits and signs, please.",
+  "weekly.offStays": "Called off. No other tour is made that day.",
+  "weekly.staysWhole": "Stays as it is.",
+  "weekly.keeps": "Keeps: {what}.",
+  "weekly.placesOf": {
+    "one": "{n} place",
+    "other": "{n} places"
+  },
+  "weekly.allFollow": "Every tour from that day on follows.",
+  "weekly.someStay": {
+    "one": "On {n} day something stays",
+    "other": "On {n} days something stays"
+  },
+  "weekly.oneADay": "No day gets a second tour.",
+  "weekly.notBefore": "An earlier change begins on {day}.",
+  "weekly.tooEarly": "Not before {day}, please.",
+  "weekly.changedBut": "Changed. Look at these days, their guide or boat is on another tour: {days}.",
+  "found.came": "{m} came.",
+  "found.missing": "{m} is missing.",
+  "found.notCounted": "The number of people does not fit the places.",
+  "found.shortSub": "It is not booked yet, and it stays until you decide. Ask for the rest, or cancel and give everything back.",
+  "found.shortAsk": "It is not booked yet, and it stays until the office decides.",
+  "found.restHere": "The rest is here",
+  "found.allBack": "Cancel and give it back",
+  "found.costOnce": "was the price",
+  "found.cancelThis": "Cancel this booking?",
+  "found.cancelledCall": "Cancelled. No mail address is known, so please tell them.",
+  "found.partyWas": {
+    "one": "Now {n} person instead of {from}",
+    "other": "Now {n} people instead of {from}"
+  },
+  "found.dayWas": "Moved to another tour",
+  "found.dayFrom": "Moved from {from} to {to}",
+  "today.shortSub": "Not booked yet.",
+  "programs.taxIn": "Tax in it",
+  "programs.taxHint": "Tax in the price, in percent. 0 if you charge none.",
+  "programs.taxNeeded": "Enter the rate; 0 is an answer too.",
+  "programs.taxOpen": "Not answered yet. Until then guests do not read “Tax included”, and invoices name none.",
+  "dep.notRun": "Nobody was on it, so it did not run. It costs nothing and is in no figure as a loss.",
+  "costs.alsoWho": {
+    "one": "{part} comes from {who} now. Also for the one tour already planned?",
+    "other": "{part} comes from {who} now. Also for the {n} tours already planned?"
+  },
+  "costs.askedInTime": "They are asked in time for each of them.",
+  "costs.saidKeep": "Where somebody was asked already, nothing changes.",
+  "today.noTax": "{tour} is on sale, and nobody has said what tax is in its price.",
+  "today.noTaxSub": "Until then guests do not read “Tax included”. 0 % is an answer too.",
+  "today.enterTax": "Enter the tax",
+  "programs.notAlone": "With no adult in it, nobody can book this price alone.",
+  "guides.toPeople": "Open the people in Adminium"
 }

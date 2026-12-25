@@ -43,7 +43,7 @@ const SPECS: Spec[] = [
   page("vehicles", "Boats and buses", "company", "ship", 2, "vehicles", [title("name"), sel("kind"), num("places"), yes("active"), wide("note")]),
   page("meeting-points", "Meeting points", "company", "map-pin", 3, "meeting_points", [title("name"), f("street"), f("postcode"), f("town"), yes("active")]),
   page("closures", "Days without tours", "company", "calendar-off", 4, "closures", [title("reason"), day("from_on"), day("to_on"), yes("active")]),
-  page("settings", "Company settings", "company", "settings", 5, "settings", [title("name"), f("street"), f("city"), f("country"), f("phone"), f("email", "email"), f("tax_id"), f("currency"), num("weeks_ahead"), num("hold_minutes"), num("choose_hours")]),
+  page("settings", "Company settings", "company", "settings", 5, "settings", [title("name"), f("street"), f("city"), f("phone"), f("email", "email"), f("tax_id"), f("currency"), num("weeks_ahead"), num("hold_minutes"), num("choose_hours")]),
 ];
 
 export const pages = (): unknown[] =>

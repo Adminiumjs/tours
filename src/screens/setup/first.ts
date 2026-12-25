@@ -84,7 +84,7 @@ export async function readFirst(port: StaffPort): Promise<First> {
 }
 export function doneIn(f: First): Record<FirstStep, boolean> {
   return {
-    company: str(f.settings?.["name"]) !== null && str(f.settings?.["city"]) !== null && str(f.settings?.["email"]) !== null,
+    company: str(f.settings?.["name"]) !== null && str(f.settings?.["city"]) !== null && str(f.settings?.["country"]) !== null && str(f.settings?.["email"]) !== null,
     tour: f.program !== null && f.lacking.length === 0,
     days: f.slots.length > 0 || f.ahead !== null,
     pay: f.program?.["state"] === "on_sale",
@@ -109,20 +109,22 @@ export interface FirstTour {
   preset: Preset;
   name: string;
   price: number;
+  /** Percent of tax in the price; 0 is an answer, and nobody guesses it. */
+  tax: number;
   /** A meeting point that is there, or the name of a new one. */
   point: { id: string } | { name: string };
   language: string;
   words: { adult: string; part: string };
 }
 /** The tour with all it needs to go on sale. A second try after a broken one finds the meeting point of the first. */
-export async function makeFirstTour(port: StaffPort, { preset, name, price, point, language, words }: FirstTour): Promise<Row> {
+export async function makeFirstTour(port: StaffPort, { preset, name, price, tax, point, language, words }: FirstTour): Promise<Row> {
   let at = "id" in point ? point.id : null;
   if ("name" in point) {
     const there = (await port.rows("meeting_points", { order: "id.asc" })).find((p) => str(p["name"])?.trim().toLowerCase() === point.name.trim().toLowerCase());
     at = idOf(there?.["id"]) ?? String((await port.save("meeting_points", { name: point.name.trim() }))["id"]);
   }
   return saveUnderSlug(port, {
-    program: { name: name.trim(), kind: preset.key, minutes: preset.minutes, places: preset.places, languages: [language], meeting_point_id: at, ...(preset.minimum === null ? {} : { minimum: preset.minimum }) },
+    program: { name: name.trim(), kind: preset.key, minutes: preset.minutes, places: preset.places, languages: [language], meeting_point_id: at, tax_rate: tax, ...(preset.minimum === null ? {} : { minimum: preset.minimum }) },
     texts: [{ language, title: name.trim() }],
     prices: [{ label: words.adult, price, seats: 1, is_adult: 1, position: 0 }],
     parts: preset.part === null ? [] : [{ title: words.part, kind: preset.part.kind, source: "ours", cost_basis: preset.part.basis, position: 0 }],

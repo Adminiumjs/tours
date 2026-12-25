@@ -1,7 +1,7 @@
 /** The guests' rows: who booked an ordinary tour of the five weeks, and the parties the guests' own pages are about. */
 import { addDays } from "../../i18n/format.ts";
 import { FIRST_DAY, LAST_DAY, PROGRAMS, tour, weekdayOf, type ProgramKey } from "./company.ts";
-import { CLOCK, later, type Sample } from "./maker.ts";
+import { CLOCK, later, type Made, type Sample } from "./maker.ts";
 import { guest, party } from "./parties.ts";
 
 const FIRST = ["Anna", "Bernd", "Carla", "Deniz", "Elif", "Felix", "Gesa", "Holger", "Irina", "Jonna", "Kai", "Lotte", "Milan", "Nele", "Omar", "Pia", "Quirin", "Renate", "Tilda"];
@@ -20,19 +20,24 @@ function pages(s: Sample): void {
     ack_version: 2,
     weather_text: both("We go in rain too. When the wind is too strong we call the tour off, and you choose: another day, a voucher or your money.", "Wir fahren auch bei Regen. Ist der Wind zu stark, sagen wir ab, und Sie wählen: anderer Tag, Gutschein oder Ihr Geld."),
   });
-  s.change("program:fjord", {
+  // The confirmation prints what is included from the tour's text in the guest's language.
+  const pageOf = (key: string, words: Made & { included: Record<string, string> }) => {
+    s.change(`program:${key}`, words);
+    for (const [language, included_text] of Object.entries(words.included)) s.change(`text:${key}:${language}`, { included_text });
+  };
+  pageOf("fjord", {
     age_from: 6,
     included: both("The boat and its skipper\nA guide on board\nOne fish roll for each guest", "Schiff und Schiffsführer\nFührung an Bord\nEin Fischbrötchen je Gast"),
     not_included: both("drinks\nthe way to the pier", "Getränke\nder Weg zur Brücke"),
     bring: both("A warm jacket and shoes with a grip.", "Eine warme Jacke und feste Schuhe."),
     served_text: both("Rolls come with fish. Please ask us before you book.", "Die Brötchen sind mit Fisch. Bitte fragen Sie uns vor dem Buchen."),
   });
-  s.change("program:harbour", {
+  pageOf("harbour", {
     included: both("A guide for the whole way\nA map of the harbour to take home", "Führung auf dem ganzen Weg\nEin Hafenplan zum Mitnehmen"),
     not_included: both("food and drinks", "Essen und Getränke"),
     bring: both("Good shoes. We walk two hours, also over cobbles.", "Gute Schuhe. Wir gehen zwei Stunden, auch über Pflaster."),
   });
-  s.change("program:cheese", {
+  pageOf("cheese", {
     included: both("Six cheeses with bread\nFour ciders, or apple juice", "Sechs Käse mit Brot\nVier Cidres oder Apfelsaft"),
     served_text: both("Everything is made with milk, and some of it with nuts.", "Alles enthält Milch, manches auch Nüsse."),
   });

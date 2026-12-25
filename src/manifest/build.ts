@@ -54,7 +54,7 @@ export function buildManifest(): Record<string, unknown> {
     compatibility: { minAdminiumVersion: MIN_ADMINIUM, engines: ["sqlite", "postgres", "mysql"] },
     capabilities: ["email-delivery"],
     frontends: [
-      { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", instances: true, routes: { today: "/today" } },
+      { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", instances: true, routes: { today: "/today" }, records: { departures: "/departures/{id}", bookings: "/booking/{id}", programs: "/tour/{id}", requests: "/requests/{id}", suppliers: "/suppliers/{id}", guides: "/guides/{id}" } },
       { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { list: "/", tour: "/tour", book: "/book", request: "/request", booking: "/b", supplier: "/part", waiting: "/waiting", mine: "/mine" }, embed: { paths: ["/", "/tour", "/book"], modes: ["inline"] }, skin: { contract: SKIN_CONTRACT } },
     ],
     navGroups: NAV_GROUPS,

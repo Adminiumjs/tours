@@ -17,12 +17,15 @@ import { CallUs, Page } from "./parts.tsx";
 const asked = createStore<{ email: string; sent: boolean }>({ email: "", sent: false });
 carry<{ email: string; sent: boolean }>("guest-sign-in", () => (asked.get().email === "" ? undefined : asked.get()), (kept) => asked.set(kept));
 
+/** The button of a sign-in mail that was pressed twice, or a day late. */
+export const stale = createStore<{ link: boolean }>({ link: false });
 /** `ended`: a private link that opens nothing any more. `over`: somebody was signed in for half an hour. */
 export function SignIn({ port, ended = false, over = false, onDone }: { port: PublicPort; ended?: boolean; over?: boolean; onDone: () => void }) {
   const { t, locale, rich } = useI18n();
   const { email, sent } = useStore(asked, (s) => s);
   const [code, setCode] = useState("");
   const [wrong, setWrong] = useState<"mail" | "code" | null>(null);
+  const old = useStore(stale, (s) => s.link);
   const saving = useSaving();
   const send = () => {
     if (!isMail(email)) return setWrong("mail");
@@ -30,6 +33,7 @@ export function SignIn({ port, ended = false, over = false, onDone }: { port: Pu
     void saving.run(async () => {
       await port.sendLink(email.trim(), locale);
       asked.set({ sent: true });
+      stale.set({ link: false });
       setCode("");
     });
   };
@@ -51,7 +55,7 @@ export function SignIn({ port, ended = false, over = false, onDone }: { port: Pu
   const said = often ? t("g.sign.often") : away ? t("g.sign.away") : undefined;
   return (
     <Page className="gp-slim" back={{ label: t("g.back.tours"), go: () => goCustomer("tours") }}>
-      <h1 className="gp-mid">{t(sent ? "g.sign.look" : ended ? "g.sign.ended" : "g.sign.title")}</h1>
+      <h1 className="gp-mid">{t(sent ? "g.sign.look" : ended || old ? "g.sign.ended" : "g.sign.title")}</h1>
       {sent ? (
         <>
           <p>{rich("g.sign.sent", { a: <b><bdi dir="ltr">{email.trim()}</bdi></b> })}</p>
@@ -66,7 +70,7 @@ export function SignIn({ port, ended = false, over = false, onDone }: { port: Pu
       ) : (
         <form className="col gp-gap" noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
           {over ? <Say tone="info" icon="clock" title={t("g.sign.over")}>{t("g.sign.overSub")}</Say> : null}
-          <p>{t(ended ? "g.sign.endedSub" : "g.sign.sub")}</p>
+          <p>{t(ended ? "g.sign.endedSub" : old ? "g.sign.usedSub" : "g.sign.sub")}</p>
           <TextField label={t("g.who.mail")} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => asked.set({ email: e.target.value })} error={wrong === "mail" ? t("g.who.mailMissing") : undefined} />
           <Failed saving={saving} onRetry={send}>{said}</Failed>
           <Btn kind="main" size="big" wide type="submit" icon="mail" busy={saving.busy}>{t(ended ? "g.sign.newLink" : "g.sign.send")}</Btn>

@@ -96,7 +96,7 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
           <h2><bdi>{str(x.tour["title"])}</bdi></h2>
           <p><b>{f.day(at)}</b><Comma /><span className="t">{f.time(at)}</span></p>
         </div>
-        {off ? <Chip tone="danger" icon="ban">{t("departures.called_off")}</Chip> : planned ? <Chip icon="clock">{t("fig.kind.planned")}</Chip> : <Chip tone="pos" icon="check">{t("fig.kind.real")}</Chip>}
+        {off ? <Chip tone="danger" icon="ban">{t("departures.called_off")}</Chip> : planned ? <Chip icon="clock">{t("fig.kind.planned")}</Chip> : x.kind === "empty" ? <Chip icon="moon">{t("departures.not_run")}</Chip> : <Chip tone="pos" icon="check">{t("fig.kind.real")}</Chip>}
       </div>
       {read.status === "error" ? <p className="wrn">{t("fig.noNames")}</p> : null}
       <dl>

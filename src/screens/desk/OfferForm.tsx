@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day, Time } from "../../components/tour.tsx";
-import { Btn, classes, Field, Icon, SelectField, TextField, Tick } from "../../components/ui.tsx";
+import { hrefOf } from "../../app/address.ts";
+import { Btn, classes, Field, Go, Icon, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str } from "../../data/rows.ts";
 import { addDays, tidy } from "../../i18n/format.ts";
 import { Comma, useI18n } from "../../i18n/index.tsx";
@@ -13,7 +14,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { costOf, lengthOf, sendOffer, type Group, type RequestPage } from "../../staff/ports/money.ts";
 import { readPlan, today } from "../../staff/ports/office.ts";
-import { changed, tell, useStaff } from "../../staff/state.ts";
+import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useCoins } from "../../i18n/coins.ts";
 import { whole } from "../office/fields.tsx";
@@ -46,7 +47,10 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
   const [picked, setBoat] = useState<string | null>(null);
   const usual = usualPrice(prices, people);
   const [price, setPrice] = useState(() => (usual > 0 ? coins.typed(usual) : ""));
-  const [transfer, setTransfer] = useState(false);
+  const [allowed, setTransfer] = useState(false);
+  // Without an account nobody could transfer anything.
+  const bank = num(company["transfer_ready"]) === 1;
+  const transfer = allowed && bank;
   const [hours, setHours] = useState(num(company["offer_hours"]) ?? 48);
   const [pressed, setPressed] = useState(false);
 
@@ -180,7 +184,7 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
           {sum === null || (cost.total === 0 && !seesPay) ? null : <p className="o-17"><b>{t(stays >= 0 ? "req.stay" : "req.less", { m: coins.text(Math.abs(stays)) })}</b></p>}
         </div>
       </section>
-      <Tick on={transfer} onChange={setTransfer} label={t("req.byTransfer")} sub={transfer ? t("req.moneyBy", { day: f.day(payBy) }) : undefined} />
+      {bank ? <Tick on={transfer} onChange={setTransfer} label={t("req.byTransfer")} sub={transfer ? t("req.moneyBy", { day: f.day(payBy) }) : undefined} /> : <p className="mut">{t("req.noBank")}{port.me().can("settings", "update") ? <> <Go className="o-link" href={hrefOf("settings", "money")} onGo={() => goStaff("settings", "money")}>{t("req.toBank")}</Go></> : null}</p>}
       <Failed saving={saving}>{refused?.code === "ROW_CHANGED" ? t("req.quicker") : refused?.code === "BOOKING_TAKEN" ? t("week.takenNow") : undefined}</Failed>
       {over ? <p className="bad" role="alert">{t("req.tooSoon")}</p> : pressed && wrong ? <p className="bad" role="alert">{t("programs.lookAbove")}</p> : null}
       <div className="row wrap m-send">

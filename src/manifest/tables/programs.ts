@@ -74,7 +74,8 @@ export const PROGRAMS: Table = table(
     int("kept_until_hours", "Kept back until, hours before", { default: 24, ...HOURS }),
     // ── tax and package law ──
     choice("tax_way", "Tax", TAX_WAYS, { default: "normal" }),
-    decimal("tax_rate", "VAT, percent", 2, { default: 0, rules: { validation: { min: 0, max: 50 } } }),
+    // Empty until somebody answered: 0 is an answer, and nobody's guess.
+    decimal("tax_rate", "VAT, percent", 2, { ...opt, rules: { validation: { min: 0, max: 50 } } }),
     int("services", "Kinds of service sold", { default: 1, rules: { validation: { min: 1, max: 9 } } }),
     longText("no_package_reason", "Why this is no package"),
     choice("state", "State", PROGRAM_STATES, { default: "draft", tones: { draft: "neutral", on_sale: "pos", paused: "warn", ended: "neutral" } }),
@@ -100,6 +101,8 @@ export const PROGRAM_TEXTS: Table = table(
     text("short", 300, "In one sentence", opt),
     longText("long", "Text"),
     longText("bring_text", "To bring"),
+    // What a mail can print: the program's own list is one text for all languages, which only a page can take apart.
+    longText("included_text", "Included, as the confirmation says it"),
   ],
   { keyField: "title", unique: [["program_id", "language"]] },
 );

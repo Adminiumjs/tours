@@ -769,7 +769,6 @@
   "weekly.fromThen": "Ab {day}:",
   "weekly.quietly": "Spätere Tage ohne Gäste verschwinden still.",
   "weekly.earlierStay": "Frühere Tage bleiben, wie sie sind.",
-  "weekly.noneBooked": "Niemand hat einen der betroffenen Tage gebucht.",
   "weekly.stay": {
     "one": "Einer mit Gästen bleibt.",
     "other": "{n} mit Gästen bleiben."
@@ -779,7 +778,6 @@
     "one": "Eine Person hat schon gebucht.",
     "other": "{n} Personen haben schon gebucht."
   },
-  "weekly.keepTheirs": "Diese Touren bleiben, wie sie sind, bis du sie einzeln änderst.",
   "weekly.show": {
     "one": "Tour zeigen",
     "other": "{n} Touren zeigen"
@@ -1115,5 +1113,54 @@
   "found.receiptHint": "Wie deine Kasse sie gedruckt hat.",
   "found.takePaid": "{m} als bezahlt eintragen",
   "found.tillDone": "Die Zahlung ist gespeichert.",
-  "found.nameBad": "Einen Namen ohne Ziffern und Zeichen, bitte."
+  "found.nameBad": "Einen Namen ohne Ziffern und Zeichen, bitte.",
+  "weekly.offStays": "Abgesagt. An dem Tag entsteht keine andere Tour.",
+  "weekly.staysWhole": "Bleibt, wie sie ist.",
+  "weekly.keeps": "Behält: {what}.",
+  "weekly.placesOf": {
+    "one": "{n} Platz",
+    "other": "{n} Plätze"
+  },
+  "weekly.allFollow": "Jede Tour ab diesem Tag folgt.",
+  "weekly.someStay": {
+    "one": "An {n} Tag bleibt etwas",
+    "other": "An {n} Tagen bleibt etwas"
+  },
+  "weekly.oneADay": "Kein Tag bekommt eine zweite Tour.",
+  "weekly.notBefore": "Eine frühere Änderung beginnt am {day}.",
+  "weekly.tooEarly": "Bitte nicht vor dem {day}.",
+  "weekly.changedBut": "Geändert. Schau diese Tage an, Guide oder Boot sind auf einer anderen Tour: {days}.",
+  "found.came": "{m} sind da.",
+  "found.missing": "{m} fehlen.",
+  "found.notCounted": "Die Zahl der Leute passt nicht zu den Plätzen.",
+  "found.shortSub": "Es ist noch nicht gebucht und bleibt stehen, bis du entscheidest. Frag nach dem Rest oder storniere und gib alles zurück.",
+  "found.shortAsk": "Es ist noch nicht gebucht und bleibt stehen, bis das Büro entscheidet.",
+  "found.restHere": "Der Rest ist da",
+  "found.allBack": "Stornieren und zurückgeben",
+  "found.costOnce": "war der Preis",
+  "found.cancelThis": "Diese Buchung stornieren?",
+  "found.cancelledCall": "Storniert. Es gibt keine E-Mail-Adresse, bitte sag selbst Bescheid.",
+  "found.partyWas": {
+    "one": "Jetzt {n} Person statt {from}",
+    "other": "Jetzt {n} Personen statt {from}"
+  },
+  "found.dayWas": "Auf eine andere Tour verlegt",
+  "found.dayFrom": "Verlegt von {from} auf {to}",
+  "today.shortSub": "Noch nicht gebucht.",
+  "programs.taxIn": "Steuer darin",
+  "programs.taxHint": "Steuer im Preis, in Prozent. 0, wenn ihr keine erhebt.",
+  "programs.taxNeeded": "Gib den Satz ein; auch 0 ist eine Antwort.",
+  "programs.taxOpen": "Noch nicht beantwortet. Bis dahin lesen Gäste nicht „Inklusive Steuer“, und Rechnungen nennen keine.",
+  "dep.notRun": "Niemand hatte gebucht, also fand sie nicht statt. Sie kostet nichts und steht in keiner Zahl als Verlust.",
+  "costs.alsoWho": {
+    "one": "{part} kommt jetzt von: {who}. Auch für die eine schon geplante Tour?",
+    "other": "{part} kommt jetzt von: {who}. Auch für die {n} schon geplanten Touren?"
+  },
+  "costs.askedInTime": "Für jede wird rechtzeitig angefragt.",
+  "costs.saidKeep": "Wo schon jemand gefragt ist, ändert sich nichts.",
+  "today.noTax": "{tour} wird verkauft, und niemand hat gesagt, welche Steuer im Preis steckt.",
+  "today.noTaxSub": "Bis dahin lesen Gäste nicht „Inklusive Steuer“. 0 % ist auch eine Antwort.",
+  "today.enterTax": "Steuer eintragen",
+  "programs.notAlone": "Ohne Erwachsenen darin kann diesen Preis niemand allein buchen.",
+  "guides.toPeople": "Personen in Adminium öffnen"
 }

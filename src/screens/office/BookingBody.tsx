@@ -7,7 +7,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { StateChip, MailLink, PhoneLink } from "../../components/tour.tsx";
 import { Btn, Go, Say } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
-import { Comma, useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import type { StaffPort } from "../../staff/port.ts";
@@ -21,7 +21,7 @@ import { Day, Dot, Facts, Sect, Time, useLang } from "./parts.tsx";
 const PAYING = ["held", "offered", "awaiting_transfer", "booked"];
 const CALLED_OFF = ["to_choose", "voucher_wanted", "voucher", "money_back"];
 
-function useStory({ booking, payments, refunds }: BookingPage): { what: ReactNode; at: string; who: string | null }[] {
+function useStory({ booking, payments, refunds, changes }: BookingPage): { what: ReactNode; at: string; who: string | null }[] {
   const { t } = useI18n();
   const f = useFormat();
   const at = (row: Row, column: string) => str(row[column]);
@@ -32,6 +32,7 @@ function useStory({ booking, payments, refunds }: BookingPage): { what: ReactNod
     { what: online ? t("found.bookedPaid") : t("bookings.booked"), at: at(booking, "created_at"), who: by },
     ...(online ? [] : payments.filter((p) => !yes(p["voided"])).map((p) => ({ what: t("found.paidOf", { m: f.money(num(p["amount"]) ?? 0) }), at: at(p, "paid_at") ?? at(p, "created_at"), who: t(`found.by.${String(p["method"])}` as "found.by.till") }))),
     ...refunds.map((r) => ({ what: t(r["refund_state"] === "not-sent" ? "found.refused" : r["refund_state"] === "done" || r["method"] === "bank" ? "found.sentBack" : "found.goesBack", { m: f.money(num(r["amount"]) ?? 0) }), at: at(r, "created_at"), who: str(r["reason"]) })),
+    ...changes.map((c) => ({ what: c.seats !== undefined ? t("found.partyWas", { from: c.seats[0], n: c.seats[1] }) : c.day?.[0] == null || c.day[1] === null ? t("found.dayWas") : t("found.dayFrom", { from: f.when(c.day[0]), to: f.when(c.day[1]) }), at: c.at, who: c.who })),
     { what: t("found.wasOff"), at: at(booking, "called_off_at"), who: str(booking["off_text"]) },
     { what: t(booking["cancelled_by"] === "guest" ? "found.byGuest" : "found.byUs"), at: at(booking, "cancelled_at"), who: [kept === 0 ? t("found.keptNone") : t("found.keptShare", { n: kept }), at(booking, booking["cancelled_by"] === "guest" ? "leave_reason" : "cancelled_text")].filter((x) => x !== null).join(" · ") },
     { what: t("found.voucherOut"), at: at(booking, "voucher_at"), who: null },
@@ -39,7 +40,7 @@ function useStory({ booking, payments, refunds }: BookingPage): { what: ReactNod
   return list.flatMap((e) => (e.at === null ? [] : [{ ...e, at: e.at }])).sort((a, b) => b.at.localeCompare(a.at));
 }
 
-function Notices({ port, page, onOpen }: { port: StaffPort; page: BookingPage; onOpen: (s: SheetName) => void }) {
+function Notices({ port, page, office, onOpen }: { port: StaffPort; page: BookingPage; office: boolean; onOpen: (s: SheetName) => void }) {
   const { t } = useI18n();
   const f = useFormat();
   const saving = useSaving();
@@ -47,6 +48,7 @@ function Notices({ port, page, onOpen }: { port: StaffPort; page: BookingPage; o
   const state = String(b["state"]);
   const m = (column: string) => f.money(num(b[column]) ?? 0);
   const [due, back] = [num(b["due"]) ?? 0, num(b["give_back"]) ?? 0];
+  const short = num(b["pay_step"]) === 2;
   const failed = refunds.find((r) => r["refund_state"] === "not-sent");
   const onWay = refunds.some((r) => r["refund_state"] === "asked" || r["refund_state"] === "pending");
   const mail = [...messages].sort((x, y) => String(y["created_at"]).localeCompare(String(x["created_at"])))[0];
@@ -57,11 +59,12 @@ function Notices({ port, page, onOpen }: { port: StaffPort; page: BookingPage; o
     <>
       <Failed saving={saving} />
       {state === "resold" ? <Say tone="info" icon="handshake" title={t("found.theyHave", { who: str(page.reseller?.["name"]) ?? t("bookedBy.reseller") })}>{t("found.theyHaveSub")}</Say> : null}
-      {state === "held" ? <Say tone="info" icon="hourglass" title={t("found.held", { when: until("held_until") })}>{t("found.heldSub")}</Say> : null}
-      {state === "offered" ? <Say tone="info" icon="hourglass" title={t("found.offered", { when: until("offer_until") })} /> : null}
-      {state === "awaiting_transfer" ? <Say tone="info" icon="hourglass" title={t("found.transfer", { when: until("pay_by") })} /> : null}
+      {short ? <Say tone="warn" icon="wallet" title={<Run>{t("found.came", { m: m("money_in") })}{due > 0 ? t("found.missing", { m: m("due") }) : t("found.notCounted")}</Run>} act={may ? <span className="row wrap">{due > 0 ? <Btn kind="main" icon="landmark" onClick={() => onOpen("rest")}>{t("found.restHere")}</Btn> : null}{office ? <Btn onClick={() => onOpen("by-us")}>{t("found.allBack")}</Btn> : null}</span> : undefined}>{t(office ? "found.shortSub" : "found.shortAsk")}</Say> : null}
+      {short ? null : state === "held" ? <Say tone="info" icon="hourglass" title={t("found.held", { when: until("held_until") })}>{t("found.heldSub")}</Say> : null}
+      {short ? null : state === "offered" ? <Say tone="info" icon="hourglass" title={t("found.offered", { when: until("offer_until") })} /> : null}
+      {short ? null : state === "awaiting_transfer" ? <Say tone="info" icon="hourglass" title={t("found.transfer", { when: until("pay_by") })} /> : null}
       {state === "to_choose" ? <Say tone="warn" icon="circle-help" title={t("found.choose", { when: until("choose_until") })} act={may ? <Btn onClick={() => onOpen("choose")}>{t("found.chooseFor")}</Btn> : undefined}>{t("found.chooseSub")}</Say> : null}
-      {PAYING.includes(state) && due > 0 ? <Say tone="warn" icon="wallet" title={t("found.open", { m: m("due") })} act={may ? <span className="row wrap"><Btn icon="receipt" onClick={() => onOpen("till")}>{t("found.atTill")}</Btn>{str(b["email"]) === null ? null : <Btn icon="send" busy={saving.busy} onClick={() => void saving.run(async () => { await linkAgain(port, String(b["id"])); tell(t("found.linkSent")); changed(); })}>{t("found.payLink")}</Btn>}</span> : undefined}>{t("found.openSub")}</Say> : null}
+      {PAYING.includes(state) && due > 0 && !short ? <Say tone="warn" icon="wallet" title={t("found.open", { m: m("due") })} act={may ? <span className="row wrap"><Btn icon="receipt" onClick={() => onOpen("till")}>{t("found.atTill")}</Btn>{str(b["email"]) === null ? null : <Btn icon="send" busy={saving.busy} onClick={() => void saving.run(async () => { await linkAgain(port, String(b["id"])); tell(t("found.linkSent")); changed(); })}>{t("found.payLink")}</Btn>}</span> : undefined}>{t("found.openSub")}</Say> : null}
       {failed !== undefined && back > 0 ? <Say tone="danger" icon="circle-x" title={t("found.notSent", { m: f.money(num(failed["amount"]) ?? 0) })} act={toMoney}>{t(toMoney === undefined ? "found.owedAsk" : "found.notSentSub")}</Say>
         : back > 0 && !onWay ? <Say tone="warn" icon="wallet" title={t("found.owed", { m: m("give_back") })} act={toMoney}>{t(toMoney === undefined ? "found.owedAsk" : "found.owedSub")}</Say>
         : onWay ? <Say tone="info" icon="hourglass" title={t("found.onWay")} /> : null}
@@ -88,12 +91,12 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
   const m = (column: string) => f.money(num(b[column]) ?? 0);
   const theirs = b["collects"] === "them";
   const over = !["booked", "held", "offered", "awaiting_transfer", "moving", "resold"].includes(state);
-  const sums: [string, string][] = b["total"] === undefined ? [] : theirs ? [[m("total"), t("found.paidThem", { who: str(reseller?.["name"]) ?? t("bookedBy.reseller") })]] : [[m("total"), t("found.costs")], [m("paid"), t("found.paid")], ...((num(b["refunded"]) ?? 0) > 0 || over ? [[m("refunded"), t("found.back")] as [string, string]] : []), ...(over && !CALLED_OFF.includes(state) ? [[m("kept_total"), t("found.kept")] as [string, string]] : [])];
+  const sums: [string, string][] = b["total"] === undefined ? [] : theirs ? [[m("total"), t("found.paidThem", { who: str(reseller?.["name"]) ?? t("bookedBy.reseller") })]] : [[m("total"), t(over ? "found.costOnce" : "found.costs")], [m("paid"), t("found.paid")], ...((num(b["refunded"]) ?? 0) > 0 || over ? [[m("refunded"), t("found.back")] as [string, string]] : []), ...(over && !CALLED_OFF.includes(state) ? [[m("kept_total"), t("found.kept")] as [string, string]] : [])];
   const act = (icon: "calendar-days" | "users" | "x" | "ban" | "calendar-clock", key: SheetName, label: string) => <Btn icon={icon} onClick={() => setSheet(key)}>{label}</Btn>;
   return (
     <div className="col o-booking">
       <div className="row o-top"><div className="grow">{heading ? <h2 className="o-guide-h"><bdi>{name ?? t("found.noName")}</bdi></h2> : null}<p><bdi dir="ltr" className="m">{str(b["ref"])}</bdi></p></div>{CALLED_OFF.includes(state) ? <ChosenChip booking={b} /> : <StateChip of="bookings" state={state} />}</div>
-      <Notices port={port} page={page} onOpen={setSheet} />
+      <Notices port={port} page={page} office={office} onOpen={setSheet} />
       <p className="o-17">{tour === null ? <b><bdi>{str(b["tour"])}</bdi></b> : <Go className="o-link" href={hrefOf("departure", String(tour["id"]))} onGo={() => goStaff("departure", String(tour["id"]))}><b><bdi>{str(b["tour"])}</bdi></b></Go>}{starts === null ? null : <><br /><Day>{f.day(starts)}</Day><Comma /><b><Time>{f.time(starts)}</Time></b></>}</p>
       {sums.length === 0 ? null : <div className="rule o-sums">{sums.map(([v, w]) => <p key={w}><b className="m">{v}</b><br />{w}</p>)}</div>}
       {!may ? null : (

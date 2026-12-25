@@ -7,7 +7,9 @@
   "offer.subject": "Your places on {TOUR}",
   "offer.preheader": "They are yours until {UNTIL}.",
   "offer.heading": "We hold these places for you",
-  "offer.body": "Hello {NAME}, we keep your places ({SEATS}) for you until {UNTIL}. Pay by then and you are booked. After that they are free for others.",
+  "offer.body": "Hello {NAME}, we keep your places ({SEATS}) for you until {UNTIL}. Pay by then and you are booked.",
+  "offer.others": "After that they are free for others.",
+  "offer.alone": "The tour is made for you alone. After that day we take it out of our plan.",
   "transfer_how.subject": "Please transfer for {TOUR}",
   "transfer_how.preheader": "Your places are held until {UNTIL}.",
   "transfer_how.heading": "How to pay",
@@ -19,7 +21,7 @@
   "lapsed.subject": "Your places on {TOUR} are free again",
   "lapsed.preheader": "They were held for you and not paid.",
   "lapsed.heading": "The offer ran out",
-  "lapsed.body": "Hello {NAME}, the places we held for you are free again. You owe nothing. If you still want to come, call us on {PHONE} or book on our page.",
+  "lapsed.body": "Hello {NAME}, the places we held for you are free again. You owe nothing.",
   "payment_received.subject": "Payment received: {AMOUNT}",
   "payment_received.preheader": "Thank you. This belongs to booking {N}.",
   "payment_received.heading": "Your payment arrived",
@@ -147,5 +149,12 @@
   "label.statement": "Statement",
   "label.month": "Month",
   "label.theirs": "Your number",
-  "label.openParts": "Not confirmed"
+  "label.openParts": "Not confirmed",
+  "booked.included": "Included:",
+  "steps.free": "If you cancel until {FREE}, all your money comes back.",
+  "steps.part": "After that, until {PARTUNTIL}, we keep {PARTSUM}.",
+  "steps.late": "After that we keep {LATESUM}. You may show that our loss was lower.",
+  "steps.noWithdrawal": "There is no right of withdrawal for this dated tour.",
+  "lapsed.call": "If you still want to come, call us on {PHONE} or book on our page.",
+  "lapsed.page": "If you still want to come, book on our page."
 }

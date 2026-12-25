@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Failed, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day, StateChip } from "../../components/tour.tsx";
-import { Btn, Chip, Empty, Say } from "../../components/ui.tsx";
+import { hrefOf } from "../../app/address.ts";
+import { Btn, Chip, Empty, Go, Say } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { digitsOf, tidy } from "../../i18n/format.ts";
 import { Colon, Comma, useI18n } from "../../i18n/index.tsx";
@@ -13,6 +14,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { drawInvoice } from "../../staff/ports/money.ts";
+import { lackingOnPaper, paperReady } from "../../staff/ports/paper.ts";
 import { partsOwed, PAYING } from "../../staff/ports/owed.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -105,10 +107,21 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
 
 /** Drawn by the add-on from the booking as it is, in its guest's language, and opened beside this page. */
 export function Invoice({ port, booking }: { port: StaffPort; booking: Row }) {
-  const { t, locale } = useI18n();
+  const { t, locale, list } = useI18n();
   const saving = useSaving();
   const [made, setMade] = useState<string | null>(null);
   const code = refusalOf(saving.error);
+  const company = useStaff((s) => s.company);
+  const lacking = lackingOnPaper(company);
+  const owner = port.me().can("settings", "update");
+  // Without who sends it, it is no invoice.
+  if (port.source === "live" && (lacking.length > 0 || !paperReady(company)))
+    return (
+      <p className="mut m-all">
+        {lacking.length > 0 ? t("pays.paperLacks", { what: list(lacking.map((c) => t(`set.f.${c}`))) }) : t("pays.paperOld")}{" "}
+        {owner ? <Go className="o-link" href={hrefOf("settings", "company")} onGo={() => goStaff("settings", "company")}>{t("pays.toCompany")}</Go> : t("pays.paperOwner")}
+      </p>
+    );
   return (
     <>
       <Btn icon="file-text" busy={saving.busy} onClick={() => void saving.run(async () => { const paper = await drawInvoice(port, String(booking["id"]), str(booking["language"]) ?? locale); setMade(paper.contentUrl); })}>{t("pays.invoice")}</Btn>

@@ -7,7 +7,9 @@
   "offer.subject": "Ihre Plätze: {TOUR}",
   "offer.preheader": "Bis {UNTIL} für Sie reserviert.",
   "offer.heading": "Wir halten diese Plätze für Sie frei",
-  "offer.body": "Guten Tag {NAME}, wir halten Ihre Plätze ({SEATS}) bis {UNTIL} für Sie frei. Bezahlen Sie bis dahin, dann sind Sie gebucht. Danach können andere sie nehmen.",
+  "offer.body": "Guten Tag {NAME}, wir halten Ihre Plätze ({SEATS}) bis {UNTIL} für Sie frei. Bezahlen Sie bis dahin, dann sind Sie gebucht.",
+  "offer.others": "Danach können andere sie nehmen.",
+  "offer.alone": "Die Tour ist für Sie allein. Danach nehmen wir sie aus dem Plan.",
   "transfer_how.subject": "Bitte überweisen: {TOUR}",
   "transfer_how.preheader": "Ihre Plätze sind bis {UNTIL} reserviert.",
   "transfer_how.heading": "So bezahlen Sie",
@@ -19,7 +21,7 @@
   "lapsed.subject": "Ihre Plätze sind wieder frei: {TOUR}",
   "lapsed.preheader": "Sie waren für Sie reserviert und wurden nicht bezahlt.",
   "lapsed.heading": "Das Angebot ist abgelaufen",
-  "lapsed.body": "Guten Tag {NAME}, die Plätze, die wir für Sie reserviert hatten, sind wieder frei. Sie schulden uns nichts. Möchten Sie weiterhin mitkommen, rufen Sie uns an ({PHONE}) oder buchen Sie auf unserer Seite.",
+  "lapsed.body": "Guten Tag {NAME}, die Plätze, die wir für Sie reserviert hatten, sind wieder frei. Sie schulden uns nichts.",
   "payment_received.subject": "Zahlung erhalten: {AMOUNT}",
   "payment_received.preheader": "Vielen Dank. Sie gehört zur Buchung {N}.",
   "payment_received.heading": "Ihre Zahlung ist da",
@@ -147,5 +149,12 @@
   "label.statement": "Abrechnung",
   "label.month": "Monat",
   "label.theirs": "Ihre Nummer",
-  "label.openParts": "Nicht bestätigt"
+  "label.openParts": "Nicht bestätigt",
+  "booked.included": "Inbegriffen:",
+  "steps.free": "Stornieren Sie bis {FREE}, bekommen Sie alles zurück.",
+  "steps.part": "Danach, bis {PARTUNTIL}, behalten wir {PARTSUM} ein.",
+  "steps.late": "Danach behalten wir {LATESUM} ein. Sie können nachweisen, dass unser Schaden geringer war.",
+  "steps.noWithdrawal": "Für diese Tour mit festem Termin gibt es kein Widerrufsrecht.",
+  "lapsed.call": "Möchten Sie weiterhin mitkommen, rufen Sie uns an ({PHONE}) oder buchen Sie auf unserer Seite.",
+  "lapsed.page": "Möchten Sie weiterhin mitkommen, buchen Sie auf unserer Seite."
 }

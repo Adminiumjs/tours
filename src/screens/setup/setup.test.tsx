@@ -35,8 +35,12 @@ describe("the first steps", () => {
     await press(control(page, "Save and go on"));
     expect(textOf(main(page))).toContain("A mail address, please.");
     await type(field(page, "Mail for guests"), "hello@example.com");
+    // Where they are is asked, never guessed: a sentence of the law hangs on it.
     await press(control(page, "Save and go on"));
-    expect(all(world, "settings")).toMatchObject([{ name: "Kai & Co", city: "Kiel", email: "hello@example.com" }]);
+    expect(all(world, "settings")).toHaveLength(0);
+    await type(field(page, "Country"), "DE");
+    await press(control(page, "Save and go on"));
+    expect(all(world, "settings")).toMatchObject([{ name: "Kai & Co", city: "Kiel", email: "hello@example.com", country: "DE", no_withdrawal: "1" }]);
 
     expect(textOf(main(page))).toContain("1 of 4 done");
     await press(control(page, /^A boat trip/));
@@ -48,8 +52,12 @@ describe("the first steps", () => {
     await press(control(page, /^A boat trip/));
     await type(field(page, /^Price for an adult/), "38,50");
     await type(field(page, /^Meeting point|^Where/), "Pier 2");
+    // So is the tax; none is an answer.
     await press(control(page, "Save and go on"));
-    expect(all(world, "programs")).toMatchObject([{ name: "Round the lighthouse", minutes: 180, places: 45, minimum: 8, state: "draft" }]);
+    expect(all(world, "programs")).toHaveLength(0);
+    await type(field(page, /^Tax in this price/), "0");
+    await press(control(page, "Save and go on"));
+    expect(all(world, "programs")).toMatchObject([{ tax_rate: 0, name: "Round the lighthouse", minutes: 180, places: 45, minimum: 8, state: "draft" }]);
     expect(Number(all(world, "program_prices")[0]!["price"])).toBe(38.5);
     expect(all(world, "meeting_points")).toMatchObject([{ name: "Pier 2" }]);
 

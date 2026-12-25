@@ -170,6 +170,8 @@ export interface Waiting {
   /** How many parties each of those tours had to ask, by its id. */
   asked: Map<string, number>;
   waitlist: Row[];
+  /** Bookings that do not stand yet though money came for them: something is missing, and no clock lets them go. */
+  short: Row[];
   requests: Row[];
   /** Parts nobody has answered, or answered with no. */
   parts: Row[];
@@ -180,20 +182,21 @@ export async function readToday(port: StaffPort): Promise<Waiting> {
   const day = today(port);
   const plan = await readPlan(port, day, addDays(day, 14));
   const now = port.now();
-  const [open, choosing, waitlist, requests, parts, unpaid] = await Promise.all([
+  const [open, choosing, waitlist, requests, parts, unpaid, short] = await Promise.all([
     port.rows("departures", { where: [among("state", ["planned", "to_decide"]), eq("enough", 0), { column: "decide_at", op: "lte", value: new Date(now + 86_400_000).toISOString() }, { column: "starts_at", op: "gt", value: new Date(now).toISOString() }], order: "starts_at.asc" }),
     readable(port, "bookings", { where: [eq("state", "to_choose")] }),
     readable(port, "waitlist", { where: [eq("state", "waiting")], order: "id.asc" }),
     readable(port, "requests", { where: [eq("state", "new")], order: "id.asc" }),
     readable(port, "departure_parts", { where: [among("state", ["asked", "declined"]), among("departure_state", RUNNING)], order: "starts_at.asc" }),
     port.addOns().includes("earnings") && port.me().can("guides", "read") ? port.rows("departures", { where: [eq("pay_waits", 1)], order: "settled_at.asc" }) : [],
+    readable(port, "bookings", { where: [eq("pay_step", 2)], order: "starts_at.asc" }),
   ]);
   const off = idsOf(choosing, "departure_id");
   const [offTours, parties] = off.length === 0 ? [[], []] : await Promise.all([port.rows("departures", { where: [among("id", off)] }), port.rows("bookings", { where: [among("departure_id", off), among("state", ["to_choose", "voucher_wanted", "voucher", "money_back"])] })]);
   // Whoever has a place on a tour that lies further ahead is on the list too.
   const waitedFor = idsOf(waitlist, "departure_id").filter((id) => !plan.tours.some((t) => t["id"] === id));
   const later = waitedFor.length === 0 ? [] : await port.rows("departures", { where: [among("id", waitedFor)] });
-  return { plan, few: open, choosing, asked: new Map([...groupBy(parties, "departure_id")].map(([id, list]) => [id, list.length])), offTours: [...offTours, ...later], waitlist, requests, parts, unpaid };
+  return { plan, few: open, choosing, asked: new Map([...groupBy(parties, "departure_id")].map(([id, list]) => [id, list.length])), offTours: [...offTours, ...later], waitlist, requests, parts, unpaid, short };
 }
 /**
  * The parts of the tours a supplier must be asked about soon, for those made from a weekly departure that nobody has opened
@@ -409,6 +412,12 @@ export async function saveText(port: StaffPort, program: string, language: strin
   const [there] = await port.rows("program_texts", { where: [eq("program_id", program), eq("language", language)], limit: 1 });
   return there === undefined ? port.save("program_texts", { program_id: program, language, ...values }) : port.update("program_texts", String(there["id"]), values);
 }
+/** What is included, in one language or the next best: a mail prints the text of its tour, and cannot look for another. */
+export function includedFor(included: unknown, language: string): string | null {
+  const v: unknown = typeof included === "string" && included.trimStart().startsWith("{") ? JSON.parse(included) : included;
+  const words = typeof v === "object" && v !== null ? (v as Record<string, string>) : {};
+  return str(words[language]) ?? str(words["en-US"]) ?? Object.values(words).find((x) => str(x) !== null) ?? null;
+}
 /** The prices as the form holds them. One somebody has booked at is taken off the page and kept in the books. */
 export async function savePrices(port: StaffPort, program: string, list: readonly Row[]): Promise<void> {
   const there = await port.rows("program_prices", { where: [eq("program_id", program)] });
@@ -427,6 +436,20 @@ export async function partsAhead(port: StaffPort, program: string, part: Row): P
   const tours = await port.rows("departures", { where: [eq("program_id", program), among("state", RUNNING), { column: "starts_at", op: "gt", value: new Date(port.now()).toISOString() }], order: "starts_at.asc" });
   const all = tours.length === 0 ? [] : await port.rows("departure_parts", { where: [among("departure_id", idsOf(tours))] });
   return { tours, parts: all.filter((p) => p["title"] === part["title"] && p["kind"] === part["kind"] && p["confirmed_cost"] === null) };
+}
+/** Nobody was asked for these yet, or said no: they can come from somebody else. */
+export const openTo = (parts: readonly Row[]): Row[] => parts.filter((p) => ["not_needed", "to_ask", "declined"].includes(String(p["state"])));
+/** The tours to come take a part from whoever brings it now; one that has to say yes is asked in time, as for a new tour. */
+export async function supplierAhead(port: StaffPort, parts: readonly Row[], part: Row): Promise<void> {
+  const state = yes(part["needs_confirming"]) ? "to_ask" : "not_needed";
+  const values = Object.fromEntries((["source", "supplier_id", "cost", "cost_basis", "group_of", "needs_confirming", "note"] as const).map((c) => [c, part[c] ?? null]));
+  const one = async (p: Row): Promise<void> => {
+    const id = String(p["id"]);
+    // A no can only be asked anew; from there it may need nobody.
+    if (p["state"] === "declined") await port.update("departure_parts", id, { ...values, state: "to_ask" });
+    if (p["state"] !== "declined" || state !== "to_ask") await port.update("departure_parts", id, { ...values, ...(p["state"] === state ? {} : { state }) });
+  };
+  for (let i = 0; i < parts.length; i += 4) await Promise.all(parts.slice(i, i + 4).map(one));
 }
 /** A few at a time: a year of departures is hundreds of rows, and Adminium counts what one person asks in a minute. */
 export async function costAhead(port: StaffPort, parts: readonly Row[], values: Row): Promise<void> {
@@ -464,16 +487,73 @@ export async function makeWeekly(port: StaffPort, d: WeeklyDraft, done: Set<stri
 /** The tours made from some weekly departures from a day on: those with guests keep their time whatever the plan becomes. */
 export const toursOfSlots = (port: StaffPort, slots: readonly string[], from: string): Promise<Row[]> =>
   slots.length === 0 ? Promise.resolve([]) : port.rows("departures", { where: [among("slot_id", slots), among("state", RUNNING), { column: "starts_at", op: "gte", value: instantIn(from, "00:00", port.zone()) }], order: "starts_at.asc" });
-/** No more after a day. Adminium takes the later ones with no guest away; the others stay. */
+/** Decided, or waiting for a decision: Adminium's timetable leaves such a tour alone, so whoever changes the plan changes it too. */
+const decided = (tour: Row): boolean => tour["state"] !== "planned";
+const held = (tour: Row): boolean => (num(tour["booked"]) ?? 0) > 0;
+/** No more after a day. Adminium takes the later ones with no guest away, and those already decided are called off; the others stay. */
 export async function endWeekly(port: StaffPort, slots: readonly Row[], after: string): Promise<void> {
   for (const s of slots) await port.update("departure_slots", String(s["id"]), after < String(s["from_on"]).slice(0, 10) ? { active: false } : { until_on: after });
+  for (const tour of (await toursOfSlots(port, idsOf(slots), addDays(after, 1))).filter((x) => decided(x) && !held(x)))
+    await port.update("departures", String(tour["id"]), { state: "called_off", off_cause: "other", off_text: null, called_off_at: new Date(port.now()).toISOString() }, undefined, { state: tour["state"], booked: tour["booked"] });
 }
-/** Another time, guide or boat from a day on. From the start it is the same row; later on the old one ends the day before, and a new one begins. */
-export async function changeWeekly(port: StaffPort, slot: Row, from: string, values: Row): Promise<Row> {
+/** What a weekly departure gives its tours, and what stays on one of them when that changes. */
+export type Carried = "starts" | "guide_id" | "vehicle_id" | "places" | "language";
+/**
+ * What of a change a tour does not take: its guests keep the hour and the language they booked, whoever stands in for the
+ * usual guide goes on, and what somebody changed on that one day stays.
+ */
+export function staysOn(tour: Row, values: Row): Carried[] {
+  const stays: Record<Carried, boolean> = {
+    starts: held(tour) || yes(tour["time_by_hand"]), language: held(tour) || yes(tour["language_by_hand"]), guide_id: idOf(tour["guide_id"]) !== idOf(tour["usual_guide_id"]),
+    vehicle_id: yes(tour["vehicle_by_hand"]), places: yes(tour["places_by_hand"]),
+  };
+  return (Object.keys(stays) as Carried[]).filter((c) => c in values && stays[c]);
+}
+/** The days a change of weekly departures meets from a day on: the tours, and those called off, which nothing takes the place of. */
+export const daysOfSlots = (port: StaffPort, slots: readonly string[], from: string): Promise<Row[]> =>
+  slots.length === 0 ? Promise.resolve([]) : port.rows("departures", { where: [among("slot_id", slots), among("state", [...RUNNING, "called_off"]), { column: "starts_at", op: "gte", value: instantIn(from, "00:00", port.zone()) }], order: "starts_at.asc" });
+/** The first day a change can hold from: today, or the day an earlier change begins, for one row says one thing at a time. */
+export const changeableFrom = (port: StaffPort, slots: readonly Row[]): string => slots.reduce((day, s) => { const since = str(s["changed_from"])?.slice(0, 10) ?? day; return since > day ? since : day; }, today(port));
+/**
+ * Another time, guide, boat, language or number of places from a day on. It stays the same weekly departure, so no day gets a
+ * second tour, whether the one that is there stays or was called off. Only a day no tour is made for yet begins a new one.
+ * `left` takes the tours that could not follow: their guide or boat is on another one.
+ */
+export async function changeWeekly(port: StaffPort, slot: Row, day: string, values: Row, left: Row[] = []): Promise<Row> {
   const id = String(slot["id"]);
-  if (from <= today(port) || from <= String(slot["from_on"]).slice(0, 10)) return port.update("departure_slots", id, values);
+  const [now, first] = [today(port), changeableFrom(port, [slot])];
+  const from = day > first ? day : first;
+  const weeks = num((await port.rows("settings", { limit: 1 }))[0]?.["weeks_ahead"]) ?? 12;
+  if (from > addDays(now, weeks * 7) && from > String(slot["from_on"]).slice(0, 10)) return laterWeekly(port, slot, from, values);
+  const tours = await toursOfSlots(port, [id], from);
+  // Adminium would take their guests along to the new hour.
+  const promised = "starts" in values ? tours.filter((x) => held(x) && !yes(x["time_by_hand"])) : [];
+  const mark = (on: boolean) => Promise.all(promised.map((x) => port.update("departures", String(x["id"]), { time_by_hand: on })));
+  await mark(true);
+  const next = await port.update("departure_slots", id, { ...values, ...(from > now ? { changed_from: from } : {}) }).catch(async (error: unknown) => {
+    await mark(false);
+    throw error;
+  });
+  for (const tour of tours.filter(decided)) {
+    const stays = staysOn(tour, values);
+    const patch: Row = Object.fromEntries((["guide_id", "vehicle_id", "places", "language"] as const).filter((c) => c in values && !stays.includes(c)).map((c) => [c, values[c]]));
+    if ("guide_id" in patch) patch["lead_state"] = "planned";
+    if ("starts" in values && !stays.includes("starts")) {
+      const starts = instantIn(dayIn(String(tour["starts_at"]), port.zone()), hhmm(values["starts"]), port.zone());
+      Object.assign(patch, { starts_at: starts, ends_at: new Date(Date.parse(starts) + Date.parse(String(tour["ends_at"])) - Date.parse(String(tour["starts_at"]))).toISOString() });
+    }
+    if (Object.keys(patch).length === 0) continue;
+    await port.update("departures", String(tour["id"]), patch, undefined, { state: tour["state"] }).catch((error: unknown) => {
+      if (refusalOf(error) === null) throw error;
+      left.push(tour);
+    });
+  }
+  return next;
+}
+/** From a day no tour is made for yet: the old one ends the day before, and a new one begins. */
+async function laterWeekly(port: StaffPort, slot: Row, from: string, values: Row): Promise<Row> {
+  const id = String(slot["id"]);
   const until = str(slot["until_on"])?.slice(0, 10) ?? null;
-  // The old one ends first, for Adminium then takes its later tours with no guest away, and guide and boat are free for the new.
   await port.update("departure_slots", id, { until_on: addDays(from, -1) });
   try {
     return await saveWeekly(port, {
@@ -514,18 +594,39 @@ export interface BookingPage {
   messages: Row[];
   /** Who comes, by name, where the tour asks for names. */
   people: Row[];
+  changes: Change[];
 }
 export async function readBooking(port: StaffPort, id: string): Promise<BookingPage | null> {
   const booking = await port.row("bookings", id);
   if (booking === null) return null;
   const under = { where: [eq("booking_id", id)] };
   const tour = idOf(booking["departure_id"]);
-  const [lines, payments, refunds, program, prices, tours, resellers, messages, people] = await Promise.all([
+  const [lines, payments, refunds, program, prices, tours, resellers, messages, people, changes] = await Promise.all([
     readable(port, "booking_lines", under), readable(port, "payments", under), readable(port, "refunds", under), port.row("programs", String(booking["program_id"])), readable(port, "program_prices", { where: [eq("program_id", booking["program_id"])], order: "position.asc" }),
-    tour === null ? [] : port.rows("departures", { where: [eq("id", tour)] }), idOf(booking["reseller_id"]) === null ? [] : readable(port, "resellers", { where: [eq("id", booking["reseller_id"])] }), readable(port, "messages", under), readable(port, "booking_people", under),
+    tour === null ? [] : port.rows("departures", { where: [eq("id", tour)] }), idOf(booking["reseller_id"]) === null ? [] : readable(port, "resellers", { where: [eq("id", booking["reseller_id"])] }), readable(port, "messages", under), readable(port, "booking_people", under), changesOf(port, id),
   ]);
-  return { booking, lines, tour: tours[0] ?? null, program, payments, refunds, prices, reseller: resellers[0] ?? null, messages, people };
+  return { booking, lines, tour: tours[0] ?? null, program, payments, refunds, prices, reseller: resellers[0] ?? null, messages, people, changes };
 }
+/** Another day, or another number of people: what became of a booking after it was made, by whom and when. */
+export interface Change { at: string; who: string; seats?: readonly [number, number]; day?: readonly [string | null, string | null] }
+async function changesOf(port: StaffPort, id: string): Promise<Change[]> {
+  if (port.source === "sample") return [];
+  const { connectionId, table } = await port.place("bookings");
+  type Entry = { createdAt: number; actorLabel: string; changes: { before?: Row; after?: Row } | null };
+  // Adminium keeps it beside every row. Without it the page still says all the rest.
+  const { entries } = await port.call<{ entries: Entry[] }>("GET", `/api/v1/data/${encodeURIComponent(connectionId)}/${encodeURIComponent(table)}/${encodeURIComponent(id)}/history?limit=100`).catch(() => ({ entries: [] as Entry[] }));
+  return entries.flatMap(({ createdAt, actorLabel, changes }) => {
+    const [was, is] = [changes?.before, changes?.after];
+    if (was === undefined || is === undefined || was === null || is === null) return [];
+    const said = { at: new Date(createdAt).toISOString(), who: actorLabel };
+    const [from, to] = [num(was["seats"]), num(is["seats"])];
+    return [
+      ...(from !== null && to !== null && from !== to ? [{ ...said, seats: [from, to] as const }] : []),
+      ...(idOf(was["departure_id"]) !== null && idOf(is["departure_id"]) !== null && idOf(was["departure_id"]) !== idOf(is["departure_id"]) ? [{ ...said, day: [str(was["starts_at"]), str(is["starts_at"])] as const }] : []),
+    ];
+  });
+}
+
 /** What a cancel now would cost, by the steps the guest agreed to: the state it leads to, and the share kept. */
 export type CancelStep = { state: "cancelled" | "cancelled_part" | "cancelled_late"; keep: number };
 export function cancelStep(booking: Row, now: number): CancelStep | null {

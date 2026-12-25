@@ -224,5 +224,7 @@
   "parts.name": "您的姓名",
   "parts.mail": "您的電子郵件",
   "parts.tick": "我已閱讀",
-  "parts.pay": "支付 {sum}"
+  "parts.pay": "支付 {sum}",
+  "party.noFee": "無附加費用。",
+  "departures.not_run": "未出團"
 }

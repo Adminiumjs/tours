@@ -115,7 +115,7 @@ function Steps(props: StepProps) {
   const rows = linesOf(cost.quote?.children["booking_lines"] ?? [], locale);
   const discount = amount(cost.quote?.row["discount"]);
   const note = vatFree(port) ? t("g.sum.noVat") : undefined;
-  const sum = total === null || seats === 0 ? null : <div aria-busy={!cost.fresh || undefined} className="gp-sum"><Money lines={rows} discount={discount} total={total} note={note} /></div>;
+  const sum = total === null || seats === 0 ? null : <div aria-busy={!cost.fresh || undefined} className="gp-sum"><Money lines={rows} discount={discount} total={total} of={tour} note={note} /></div>;
   const others = () => goCustomer("tour", tour.slug);
   const go = (to: "party" | "who") => {
     trip.set({ step: to });

@@ -427,7 +427,7 @@
   "set.f.close_hours": "Buchungsschluss, Stunden vorher",
   "set.h.close_hours": "0: bis die Tour beginnt.",
   "set.f.decide_hours": "Entscheiden bei zu wenigen Gästen, Stunden vorher",
-  "set.h.decide_hours": "Dann entscheidest du, oder sie wird von selbst abgesagt.",
+  "set.h.decide_hours": "Dann entscheidest du. Ohne Entscheidung findet sie statt; ohne Gäste fällt sie aus. Eine Tour kann sich auch selbst absagen, das steht auf ihrer Seite.",
   "set.f.ask_hours": "Dienstleister anfragen, Stunden vorher",
   "set.h.ask_hours": "168 Stunden sind eine Woche.",
   "set.f.remind_hours": "Gäste erinnern, Stunden vorher",
@@ -583,5 +583,15 @@
   "setup.presetName.tasting": "Verkostung",
   "set.drafts": "Vorlagen zum Anfangen",
   "set.draftsSub": "Muster, die niemand geprüft hat. Kopiert eins nach Adminium, passt es an eure Firma an und lasst es lesen, bevor ihr es veröffentlicht.",
-  "set.draftWhich": "Welcher Text"
+  "set.draftWhich": "Welcher Text",
+  "setup.onInvoices": "Das steht auf Rechnungen. Es kann warten.",
+  "setup.countryHint": "Davon hängt ab, was Gäste über ihre Rechte lesen.",
+  "setup.tax": "Steuer in diesem Preis, in Prozent",
+  "setup.taxHint": "0, wenn ihr keine erhebt.",
+  "setup.badTax": "Gib eine Zahl von 0 bis 50 ein.",
+  "fig.kind.empty": "nicht gelaufen",
+  "fig.emptyAhead": {
+    "one": "1 kommende Tour hat noch keine Buchung. Sie steht nicht in der Liste.",
+    "other": "{n} kommende Touren haben noch keine Buchung. Sie stehen nicht in der Liste."
+  }
 }

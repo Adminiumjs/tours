@@ -452,7 +452,7 @@
   "set.f.close_hours": "Konec rezervací, hodin předem",
   "set.h.close_hours": "0: až do začátku výletu.",
   "set.f.decide_hours": "Rozhodnout při malém počtu hostů, hodin předem",
-  "set.h.decide_hours": "Pak rozhodnete, nebo se výlet zruší sám.",
+  "set.h.decide_hours": "Pak se rozhodnete. Bez rozhodnutí se koná; bez hostů se nekoná. Výlet se může zrušit i sám, nastavíte to na jeho stránce.",
   "set.f.ask_hours": "Dotaz dodavatelům, hodin předem",
   "set.h.ask_hours": "168 hodin je týden.",
   "set.f.remind_hours": "Připomínka hostům, hodin předem",
@@ -614,5 +614,16 @@
   "setup.presetName.tasting": "Ochutnávka",
   "set.drafts": "Vzory pro začátek",
   "set.draftsSub": "Vzory, které nikdo nezkontroloval. Zkopírujte si některý do Adminia, upravte ho podle toho, co opravdu děláte, a před zveřejněním ho nechte zkontrolovat.",
-  "set.draftWhich": "Který text"
+  "set.draftWhich": "Který text",
+  "setup.onInvoices": "Bude na fakturách. Může počkat.",
+  "setup.countryHint": "Podle ní se řídí, co si hosté přečtou o svých právech.",
+  "setup.tax": "Daň v této ceně, v procentech",
+  "setup.taxHint": "0, pokud žádnou neúčtujete.",
+  "setup.badTax": "Zadejte číslo od 0 do 50.",
+  "fig.kind.empty": "nekonalo se",
+  "fig.emptyAhead": {
+    "one": "Jeden nadcházející výlet zatím nemá rezervaci. V seznamu není.",
+    "few": "{n} nadcházející výlety zatím nemají rezervaci. V seznamu nejsou.",
+    "other": "{n} nadcházejících výletů zatím nemá rezervaci. V seznamu nejsou."
+  }
 }

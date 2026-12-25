@@ -211,7 +211,7 @@
   "pays.giveTo": "退款給{name}",
   "pays.waiting": "等待轉帳",
   "pays.until": "{when} 前入帳",
-  "pays.isIn": "款項已入帳，接下來由辦公室完成預訂。",
+  "pays.isIn": "款項已入帳，幾分鐘內預訂生效。",
   "pays.hereFrom": "{name}的款項已入帳",
   "pays.onWay": "退款途中",
   "pays.alone": "線上支付的款項會依原方式自動退回。",
@@ -279,7 +279,6 @@
   "pays.invoice": "開立發票",
   "pays.invoiceOpen": "開啟發票",
   "pays.invoiceNot": "無法開立發票。發票外掛設定好了嗎？",
-  "req.moneyIsIn": "款項已入帳。",
   "req.bookIt": "完成預訂",
   "req.nowBooked": "已預訂。客人會收到電子郵件。",
   "res.add": "新增代售商",
@@ -373,5 +372,14 @@
   "stat.invoice": "發票號碼",
   "stat.invoiceHint": "如果有對應的發票就填寫，也可以留白。",
   "stat.fixed": "寄出後就不再變動。之後的變化列入下一份。",
-  "pays.costs": "總價"
+  "pays.costs": "總價",
+  "req.keepsOpen": "已有款項時不會過期。",
+  "req.takeBackAll": "收回並全額退款",
+  "req.lateMoney": "已收到 {m}，需要退還。",
+  "req.noBank": "暫不能轉帳付款：設定中還沒有帳戶。",
+  "req.toBank": "填寫帳戶",
+  "pays.paperLacks": "暫不能開立發票。設定中缺少：{what}。",
+  "pays.paperOld": "公司名稱和地址尚未同步到發票。",
+  "pays.paperOwner": "請由老闆在設定中填寫。",
+  "pays.toCompany": "開啟公司設定"
 }

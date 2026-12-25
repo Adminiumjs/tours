@@ -20,6 +20,16 @@ const PAID = { column: "due", lte: 0 };
 /** Until when a cancel costs nothing: after a big change until later than before. The later of the two counts. */
 const FREE = { column: "free_again_until", or: [{ column: "free_until" }], latest: true };
 
+/** Money on a booking keeps it: only a person lets it go, and gives the money back. */
+const NO_MONEY = where({ column: "money_in", lte: 0 });
+/** Part of the money is there when the tour is called off: the guest chooses, as everybody does. */
+const PART_PAID_OFF = to("to_choose", where(is("departure_state", "called_off"), { column: "money_in", gt: 0 }));
+const BY_US = to("cancelled_by_us", undefined, { roles: [OFFICE, OWNER] });
+/** Money that came and was not enough goes back when the office lets the places go. */
+const NOT_ENOUGH = to("cancelled_by_us", where({ column: "money_in", gt: 0 }), { roles: [OFFICE, OWNER] });
+/** Nobody came together: the tour is over without having run. */
+const NOT_RUN = to("not_run", { ...where(is("empty", 1)), time: { after: { column: "starts_at" } } });
+
 /** Whoever only began to book is nobody again. */
 const NOBODY = { buyer_name: null, email: null, phone: null, mail_shown: null, phone_shown: null };
 
@@ -39,10 +49,11 @@ export const STATES: Record<string, Word> = {
     initial: "planned",
     moves: {
       planned: ["to_decide", "going", MAY_BE_OFF],
-      to_decide: ["going", MAY_BE_OFF],
-      going: ["done", MAY_BE_OFF, to("planned", undefined, { undo: true })],
-      done: ["settled"],
+      to_decide: ["going", NOT_RUN, MAY_BE_OFF],
+      going: ["done", NOT_RUN, MAY_BE_OFF, to("planned", undefined, { undo: true })],
+      done: [to("settled", where(is("empty", 0))), NOT_RUN],
       settled: [],
+      not_run: [],
       // A wrong closure is taken back in one tap, while nobody is on the tour and it still lies ahead.
       called_off: [to("planned", { ...where({ column: "booked", lte: 0 }), time: { before: { column: "starts_at" } } }, { undo: true, clears: ["called_off_at", "off_cause", "off_text"] })],
     },
@@ -74,22 +85,22 @@ export const STATES: Record<string, Word> = {
     initial: "held",
     starts: ["kept", "offered"],
     moves: {
-      held: [to("booked", where(PAID, RIGHT)), to("lapsed", { noPaymentInFlight: true }), to("offered", where(RIGHT)), to("resold", where(is("collects", "them"), RIGHT))],
-      offered: [to("awaiting_transfer", where(is("transfer_ok", true))), to("booked", where(PAID, RIGHT)), "lapsed"],
-      awaiting_transfer: [to("booked", where(PAID, RIGHT)), "lapsed"],
+      held: [to("booked", where(PAID, RIGHT)), to("lapsed", { ...NO_MONEY, noPaymentInFlight: true }), PART_PAID_OFF, NOT_ENOUGH, to("offered", where(RIGHT)), to("resold", where(is("collects", "them"), RIGHT))],
+      offered: [to("awaiting_transfer", { ...where(is("transfer_ok", true)), setting: [{ table: "settings", column: "transfer_ready", eq: 1 }] }), to("booked", where(PAID, RIGHT)), to("lapsed", NO_MONEY), PART_PAID_OFF, NOT_ENOUGH],
+      awaiting_transfer: [to("booked", where(PAID, RIGHT)), to("lapsed", NO_MONEY), PART_PAID_OFF, NOT_ENOUGH],
       // Three ways to cancel, each open for its own stretch of time on Adminium's clock: nobody reaches a better one late.
       booked: [
         to("to_choose", where(is("departure_state", "called_off"))),
         to("cancelled", { ...where(TOUR_ON), time: { before: FREE } }),
         to("cancelled_part", { ...where(TOUR_ON), time: { after: FREE, before: { column: "part_until" } } }),
         to("cancelled_late", { ...where(TOUR_ON), time: { after: { column: "part_until", or: [{ column: "free_again_until" }, { column: "free_until" }], latest: true }, before: { column: "starts_at" } } }),
-        to("cancelled_by_us", undefined, { roles: [OFFICE, OWNER] }),
+        BY_US,
         to("moving", { ...where(TOUR_ON), time: { before: { column: "move_until", or: [{ column: "free_again_until" }, { column: "free_until" }], latest: true } } }),
       ],
       moving: ["booked"],
       to_choose: ["money_back", { to: "voucher_wanted", requires: { setting: [{ ...setting("vouchers_on"), eq: true }] } }, "moving"],
       voucher_wanted: ["voucher", "to_choose", "money_back"],
-      resold: [to("cancelled_by_us", undefined, { roles: [OFFICE, OWNER] })],
+      resold: [BY_US],
       kept: ["let_go"],
       ...Object.fromEntries([...OVER, "let_go"].map((state) => [state, []])),
     },

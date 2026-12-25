@@ -40,7 +40,7 @@ export const BOOKING_STATES = {
 /** Each takes its places on the tour. */
 export const COUNTED = ["held", "awaiting_transfer", "offered", "booked", "moving", "resold", "kept"];
 /** The guest is coming. */
-const CLOSED = among("departure_state", "called_off", "settled");
+const CLOSED = among("departure_state", "called_off", "not_run", "settled");
 const COMING = ["booked", "moving", "resold"];
 export const OVER = ["money_back", "voucher", "lapsed", "cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"];
 export const WAYS = { own_page: "Own page", desk: "Desk", reseller: "Reseller", site: "Booking site", request: "Private tour", kept: "Kept back" };
@@ -118,6 +118,9 @@ export const BOOKINGS: Table = table(
     at("was_starts_at", "Started before", { ...opt, rules: followed("departure_id", "was_starts_at") }),
     fk("was_point_id", "meeting_points", "Met before at", true, { rules: followed("departure_id", "was_point_id") }),
     text("change_text", 500, "What changed", { ...opt, rules: followed("departure_id", "change_text") }),
+    // What a page says before somebody pays: from how many it runs, and by when they are told.
+    int("least", "Smallest number of guests", { ...opt, rules: followed("departure_id", "minimum") }),
+    at("decide_at", "Decided by", { ...opt, rules: followed("departure_id", "decide_at") }),
     at("called_off_at", "Tour called off", { ...opt, rules: followed("departure_id", "called_off_at") }),
     choice("off_cause", "Why it was called off", OFF_CAUSES, { ...opt, rules: followed("departure_id", "off_cause") }),
     text("off_text", 500, "What the guest reads", { ...opt, rules: followed("departure_id", "off_text") }),
@@ -126,6 +129,8 @@ export const BOOKINGS: Table = table(
     fk("departure_request_id", "requests", "Private tour for", true, { rules: followed("departure_id", "request_id") }),
     // ── the program's, as it was ──
     text("tour", 120, "Tour", { ...opt, rules: { personal: false, ...taken("program_id", "name") } }),
+    // The program's words in the guest's language, where they are written.
+    fk("words_id", "program_texts", "Text of the program", true, { rules: { linkBy: { table: "program_texts", on: [{ column: "program_id", equals: "program_id" }, { column: "language", equals: "language" }] } } }),
     int("part_keep", "Kept in the middle step, percent", { ...opt, rules: taken("program_id", "part_keep") }),
     int("late_keep", "Kept late, percent", { ...opt, rules: taken("program_id", "late_keep") }),
     int("party_max", "Largest party online", { ...opt, rules: taken("program_id", "max_party") }),
@@ -159,7 +164,7 @@ export const BOOKINGS: Table = table(
     }),
     int("off_step", "Called off: who is to be told", {
       default: 0,
-      rules: { formula: { if: [eq("state", "to_choose"), 3, { if: [eq("state", "voucher_wanted"), 4, { if: [eq("departure_state", "called_off"), { if: [eq("state", "booked"), 1, { if: [eq("state", "resold"), 2, 0] }] }, 0] }] }] } },
+      rules: { formula: { if: [eq("state", "to_choose"), 3, { if: [eq("state", "voucher_wanted"), 4, { if: [eq("departure_state", "called_off"), { if: [{ or: [eq("state", "booked"), eq("pay_step", 2)] }, 1, { if: [eq("state", "resold"), 2, 0] }] }, 0] }] }] } },
     }),
     // ── offers, moves and the list they came from ──
     fk("request_id", "requests", "Request", true),
@@ -213,6 +218,16 @@ export const BOOKINGS: Table = table(
     worked("net", "Net", { sub: [zero("total"), zero("tax")] }),
     decimal("rate_named", "VAT named on an invoice, percent", 2, { default: 0, rules: { formula: { if: [eq("tax_way", "margin"), 0, zero("tax_rate")] } } }),
     worked("due", "To pay", { if: [among("state", "held", "offered", "awaiting_transfer", "booked", "moving"), { add: [{ sub: [zero("total"), zero("paid")] }, zero("refunded")] }, 0] }),
+    // What came and has not gone back; and what that means while the booking does not stand yet: 1 paid, so a rule books it;
+    // 2 money is there and something is missing, so no clock lets it go and the first page of the office names it.
+    worked("money_in", "Money on it", { sub: [zero("paid"), zero("refunded")] }),
+    int("pay_step", "Money came before it was booked", {
+      default: 0,
+      rules: { announce: true, formula: { if: [{ and: [among("state", "held", "offered", "awaiting_transfer"), { gt: [{ sub: [zero("paid"), zero("refunded")] }, 0] }] }, { if: [{ and: [{ gte: [{ sub: [zero("paid"), zero("refunded")] }, zero("total")] }, eq("not_right", 0)] }, 1, 2] }, 0] } },
+    }),
+    // What a cancel costs in the middle and at the end, as the confirmation says it. Rounded for the guest, as the cancel itself is.
+    worked("part_sum", "Kept in the middle step", { sub: [zero("total"), { div: [{ mul: [zero("total"), { sub: [100, zero("part_keep")] }] }, 100] }] }),
+    worked("late_sum", "Kept late", { sub: [zero("total"), { div: [{ mul: [zero("total"), { sub: [100, zero("late_keep")] }] }, 100] }] }),
     // The share the office keeps when it cancels itself.
     int("keep_typed", "Kept, percent", { ...opt, rules: { validation: { min: 0, max: 100 } } }),
     int("keep_percent", "Share kept", {
@@ -227,6 +242,8 @@ export const BOOKINGS: Table = table(
     worked("give_back", "To give back", {
       if: [among("state", "to_choose", "voucher_wanted", "voucher", "held", "offered", "awaiting_transfer"), 0, { max: [0, { sub: [{ sub: [zero("paid"), zero("refunded")] }, zero("kept_total")] }] }],
     }),
+    // The whole of it, before and after it went: what a mail can say however late it leaves.
+    worked("back_sum", "Goes back in all", { max: [0, { sub: [zero("paid"), zero("kept_total")] }] }),
     worked("voucher_amount", "Worth as a voucher", { if: [among("state", "to_choose", "voucher_wanted", "voucher"), { sub: [zero("paid"), zero("refunded")] }, 0] }),
     // ── the reseller ──
     text("reseller_code", 32, "Reseller's code", { ...opt, rules: { personal: false, normalize: "code" } }),

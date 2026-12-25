@@ -769,7 +769,6 @@
   "weekly.fromThen": "À partir du {day} :",
   "weekly.quietly": "Les jours suivants sans participants disparaissent sans bruit.",
   "weekly.earlierStay": "Les jours précédents restent tels quels.",
-  "weekly.noneBooked": "Personne n’a réservé un des jours concernés.",
   "weekly.stay": {
     "one": "{n} départ avec des participants reste.",
     "other": "{n} départs avec des participants restent."
@@ -779,7 +778,6 @@
     "one": "{n} personne a déjà réservé.",
     "other": "{n} personnes ont déjà réservé."
   },
-  "weekly.keepTheirs": "Leurs sorties restent telles quelles jusqu’à ce que vous les modifiiez une par une.",
   "weekly.show": {
     "one": "Voir {n} sortie",
     "other": "Voir les {n} sorties"
@@ -1115,5 +1113,54 @@
   "found.receiptHint": "Tel que votre caisse l’a imprimé.",
   "found.takePaid": "Marquer {m} comme payés",
   "found.tillDone": "Le paiement est enregistré.",
-  "found.nameBad": "Un nom sans chiffres ni symboles, s’il vous plaît."
+  "found.nameBad": "Un nom sans chiffres ni symboles, s’il vous plaît.",
+  "weekly.offStays": "Annulée. Aucune autre sortie n’est créée ce jour-là.",
+  "weekly.staysWhole": "Reste telle quelle.",
+  "weekly.keeps": "Garde : {what}.",
+  "weekly.placesOf": {
+    "one": "{n} place",
+    "other": "{n} places"
+  },
+  "weekly.allFollow": "Toutes les sorties à partir de ce jour suivent.",
+  "weekly.someStay": {
+    "one": "{n} jour garde quelque chose",
+    "other": "{n} jours gardent quelque chose"
+  },
+  "weekly.oneADay": "Aucun jour ne reçoit une deuxième sortie.",
+  "weekly.notBefore": "Un changement précédent commence le {day}.",
+  "weekly.tooEarly": "Pas avant le {day}, s’il vous plaît.",
+  "weekly.changedBut": "Modifié. Regardez ces jours, le guide ou le bateau est sur une autre sortie : {days}.",
+  "found.came": "{m} reçus.",
+  "found.missing": "Il manque {m}.",
+  "found.notCounted": "Le nombre de personnes ne correspond pas aux places.",
+  "found.shortSub": "Ce n’est pas encore réservé et cela reste en l’état jusqu’à votre décision. Demandez le reste, ou annulez et rendez tout.",
+  "found.shortAsk": "Ce n’est pas encore réservé et cela reste en l’état jusqu’à la décision du bureau.",
+  "found.restHere": "Le reste est arrivé",
+  "found.allBack": "Annuler et rembourser",
+  "found.costOnce": "était le prix",
+  "found.cancelThis": "Annuler cette réservation ?",
+  "found.cancelledCall": "Annulé. Aucune adresse e-mail connue, prévenez-les vous-même.",
+  "found.partyWas": {
+    "one": "{n} personne au lieu de {from}",
+    "other": "{n} personnes au lieu de {from}"
+  },
+  "found.dayWas": "Déplacé vers une autre sortie",
+  "found.dayFrom": "Déplacé du {from} au {to}",
+  "today.shortSub": "Pas encore réservé.",
+  "programs.taxIn": "Taxe comprise",
+  "programs.taxHint": "Taxe comprise dans le prix, en pour cent. 0 si vous n’en facturez pas.",
+  "programs.taxNeeded": "Saisissez le taux ; 0 est aussi une réponse.",
+  "programs.taxOpen": "Pas encore répondu. D’ici là, les clients ne lisent pas « Taxes comprises » et les factures n’en indiquent aucune.",
+  "dep.notRun": "Personne n’était inscrit, elle n’a donc pas eu lieu. Elle ne coûte rien et ne figure nulle part comme une perte.",
+  "costs.alsoWho": {
+    "one": "{part} : {who} s’en charge maintenant. Aussi pour {n} sortie déjà prévue ?",
+    "other": "{part} : {who} s’en charge maintenant. Aussi pour les {n} sorties déjà prévues ?"
+  },
+  "costs.askedInTime": "La demande part à temps pour chacune.",
+  "costs.saidKeep": "Là où quelqu’un a déjà été sollicité, rien ne change.",
+  "today.noTax": "{tour} est en vente, et personne n’a indiqué la taxe comprise dans le prix.",
+  "today.noTaxSub": "D’ici là, les clients ne lisent pas « Taxes comprises ». 0 % est aussi une réponse.",
+  "today.enterTax": "Saisir la taxe",
+  "programs.notAlone": "Sans adulte compris, personne ne peut réserver ce tarif seul.",
+  "guides.toPeople": "Ouvrir les personnes dans Adminium"
 }

@@ -23,13 +23,15 @@ export function NewProgram({ port }: { port: StaffPort }) {
   const saving = useSaving();
   const points = useAsync(() => port.rows("meeting_points", { order: "name.asc" }), [port]);
   const list = points.status === "ready" ? points.value.filter((x) => yes(x["active"])) : [];
-  const [v, set] = useTyped({ name: "", kind: "walk", short: "", h: "2", m: "0", places: "20", language: GUIDED.find((l) => l.split("-")[0] === locale.split("-")[0]) ?? "de-DE", price: "", point: "", newPoint: "" });
+  const [v, set] = useTyped({ name: "", kind: "walk", short: "", h: "2", m: "0", places: "20", language: GUIDED.find((l) => l.split("-")[0] === locale.split("-")[0]) ?? "de-DE", price: "", tax: "", point: "", newPoint: "" });
   const [tried, setTried] = useState(false);
   const [h, m, places, price] = [whole(v.h, 0, 23), whole(v.m, 0, 59), whole(v.places, 1, 2000), amountTyped(v.price, f.digits)];
+  const tax = amountTyped(v.tax, 2);
+  const badTax = v.tax.trim() !== "" && (tax === null || Number(tax) > 50);
   const minutes = h === null || m === null ? 0 : h * 60 + m;
   const fresh = points.status === "ready" && (list.length === 0 || v.point === "+");
   const night = whole(v.h, 24, 9999) !== null;
-  const ok = v.name.trim() !== "" && minutes > 0 && places !== null && (v.price.trim() === "" || price !== null);
+  const ok = v.name.trim() !== "" && minutes > 0 && places !== null && (v.price.trim() === "" || price !== null) && !badTax;
   const make = () => {
     setTried(true);
     if (!ok) return;
@@ -42,7 +44,7 @@ export function NewProgram({ port }: { port: StaffPort }) {
       }
       const name = v.name.trim();
       const made = await saveUnderSlug(port, {
-        program: { name, kind: v.kind, minutes, places, languages: [v.language], ...(point === null ? {} : { meeting_point_id: point }) },
+        program: { name, kind: v.kind, minutes, places, languages: [v.language], ...(tax === null ? {} : { tax_rate: tax }), ...(point === null ? {} : { meeting_point_id: point }) },
         texts: [{ language: v.language, title: name, ...(v.short.trim() === "" ? {} : { short: v.short.trim() }) }],
         prices: price === null ? [] : [{ label: t("programs.adult"), price, seats: 1, is_adult: 1, position: 0 }],
       });
@@ -59,7 +61,8 @@ export function NewProgram({ port }: { port: StaffPort }) {
         <TextArea label={t("programs.short")} hint={t("common.optional")} rows={2} maxLength={300} value={v.short} onChange={(e) => set({ short: e.target.value })} />
         <div><p className="lbl">{t("programs.row.length")}</p><div className="row wrap"><Num label={t("programs.hoursWord")} value={v.h} onChange={(x) => set({ h: x })} after={t("programs.hoursWord")} bad={h === null} /><Num label={t("programs.minutesWord")} value={v.m} onChange={(x) => set({ m: x })} after={t("programs.minutesWord")} bad={m === null || minutes === 0} /></div></div>
         {night ? <p className="bad"><Run>{t("programs.night")}{t("programs.nightSub")}</Run></p> : null}
-        <div className="row wrap o-gap"><div><p className="lbl">{t("programs.placesWord")}</p><Num label={t("programs.placesOn")} value={v.places} onChange={(x) => set({ places: x })} bad={places === null} /></div><div><p className="lbl">{t("programs.adultPrice")}</p><Num wide label={t("programs.adultPrice")} value={v.price} onChange={(x) => set({ price: x })} after={f.money(0).replace(/[\d.,\s]/g, "")} bad={v.price !== "" && price === null} /></div></div>
+        <div className="row wrap o-gap"><div><p className="lbl">{t("programs.placesWord")}</p><Num label={t("programs.placesOn")} value={v.places} onChange={(x) => set({ places: x })} bad={places === null} /></div><div><p className="lbl">{t("programs.adultPrice")}</p><Num wide label={t("programs.adultPrice")} value={v.price} onChange={(x) => set({ price: x })} after={f.money(0).replace(/[\d.,\s]/g, "")} bad={v.price !== "" && price === null} /></div><div><p className="lbl">{t("programs.taxIn")}</p><Num wide label={t("programs.taxIn")} value={v.tax} onChange={(x) => set({ tax: x })} after="%" bad={badTax} /></div></div>
+        <p className="mut">{t("programs.taxHint")}</p>
         <SelectField label={t("programs.guidedIn")} value={v.language} onChange={(e) => set({ language: e.target.value as typeof v.language })} options={GUIDED.map((l) => ({ value: l, label: lang(l) }))} />
         {list.length === 0 ? null : <SelectField label={t("programs.where")} value={v.point} onChange={(e) => set({ point: e.target.value })} options={[{ value: "", label: t("lead.pick") }, ...list.map((x) => ({ value: String(x["id"]), label: str(x["name"]) ?? "" })), { value: "+", label: t("programs.newPoint") }]} />}
         {fresh ? <TextField label={t("programs.pointName")} hint={t("programs.pointHint")} maxLength={120} value={v.newPoint} onChange={(e) => set({ newPoint: e.target.value })} /> : null}

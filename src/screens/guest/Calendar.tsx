@@ -44,7 +44,10 @@ export function TimeRow({ d, picked, onPick, small = false }: { d: Departure; pi
 /** "11–24 Jun", in the page's language. */
 const spanText = (locale: string, from: string, days: number): string => {
   const part = new Intl.DateTimeFormat(locale.startsWith("ar") ? "ar-u-nu-latn-ca-gregory" : locale === "en-US" ? "en-GB" : locale, { day: "numeric", month: "short", timeZone: "UTC" });
-  return part.formatRange(new Date(`${from}T12:00:00Z`), new Date(`${addDays(from, days - 1)}T12:00:00Z`)).replace(/(\d)[\s\u2009]*–[\s\u2009]*(?=\d)/, "$1–");
+  // Over New Year a year would stand beside both days, and there is no room for it.
+  const to = addDays(from, days - 1);
+  if (from.slice(0, 4) !== to.slice(0, 4)) return [from, to].map((d) => part.format(new Date(`${d}T12:00:00Z`))).join(" – ");
+  return part.formatRange(new Date(`${from}T12:00:00Z`), new Date(`${to}T12:00:00Z`)).replace(/(\d)[\s\u2009]*–[\s\u2009]*(?=\d)/, "$1–");
 };
 
 export interface CalendarProps {
@@ -99,11 +102,13 @@ export function Calendar({ port, tours, title, day, onDay, times, party = 1, own
     const turned = getComputedStyle(cells.current).direction === "rtl" && Math.abs(step) === 1;
     all[now + (turned ? -step : step)]?.focus();
   };
+  /** One stop for Tab, whatever the number of days: the day that is picked, else the first that can be. */
+  const at = day ?? days.find((d) => anyDay || !["none", "closed", "small", "own"].includes(words.get(d)!.is)) ?? days[0]!;
   const cell = (d: string) => {
     const w = words.get(d)!;
     const dead = !anyDay && ["none", "closed", "small", "own"].includes(w.is);
     return (
-      <button key={d} type="button" className="cell" aria-pressed={day === d} aria-disabled={dead || undefined} aria-label={f.told(f.day(d), word(w))} onClick={() => (dead ? undefined : onDay(day === d ? null : d, ready?.get(d) ?? []))}>
+      <button key={d} type="button" className="cell" tabIndex={d === at ? 0 : -1} aria-pressed={day === d} aria-disabled={dead || undefined} aria-label={f.told(f.day(d), word(w))} onClick={() => (dead ? undefined : onDay(day === d ? null : d, ready?.get(d) ?? []))}>
         <span className="t">{Number(d.slice(8))}</span>
         <span className={classes("w", ["none", "closed", "small", "own"].includes(w.is) && "none", w.is === "full" && "full", w.is === "left" && "few")}>{word(w)}</span>
       </button>

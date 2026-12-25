@@ -17,16 +17,17 @@ import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { saveSettings } from "../../staff/ports/figures.ts";
 import { putOnSale, today } from "../../staff/ports/office.ts";
-import { changed, goStaff, useStaff } from "../../staff/state.ts";
+import { goStaff, useStaff } from "../../staff/state.ts";
 import type { StaffView } from "../../surface-nav.ts";
+import { refresh } from "../../staff/enter.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useCoins } from "../../i18n/coins.ts";
 import { useTyped, whole } from "../office/fields.tsx";
-import { previewOf, timeTyped, WEEKDAYS } from "../office/plan.ts";
+import { amountTyped, previewOf, timeTyped, WEEKDAYS } from "../office/plan.ts";
 import { GUIDED } from "../office/Program.tsx";
 import { useRhythm } from "../office/Programs.tsx";
 import { closuresAhead, doneIn, FIRST_STEPS, makeFirstDays, makeFirstTour, PRESETS, readFirst, removeSample, switchPaying, type First, type FirstStep } from "./first.ts";
-import { Ask, CURRENCIES, MAIL, Out } from "./parts.tsx";
+import { Ask, CountryField, CURRENCIES, MAIL, Out } from "./parts.tsx";
 
 const ICONS_OF: Record<(typeof PRESETS)[number]["key"], IconName> = { walk: "footprints", boat: "ship", tasting: "wine" };
 
@@ -50,7 +51,7 @@ export default function SetUp({ port }: ScreenProps) {
   const saved = () => {
     setWorked(true);
     setOpen(null);
-    changed();
+    void refresh(port);
     read.reload();
   };
   const facts: Record<FirstStep, ReactNode> = {
@@ -147,24 +148,27 @@ function Company({ port, f, onSaved }: { port: StaffPort; f: First; onSaved: () 
   const { t } = useI18n();
   const saving = useSaving();
   const was = (c: string) => str(f.settings?.[c]) ?? "";
-  const [v, set] = useTyped({ name: was("name"), city: was("city"), email: was("email"), phone: was("phone"), currency: f.money.currency ?? "" });
+  const [v, set] = useTyped({ name: was("name"), street: was("street"), city: was("city"), country: was("country"), tax_id: was("tax_id"), email: was("email"), phone: was("phone"), currency: f.money.currency ?? "" });
   const [tried, setTried] = useState(false);
   const pick = f.money.mayChange && f.money.currency === null;
-  const bad = { name: v.name.trim() === "", city: v.city.trim() === "", email: !MAIL.test(v.email.trim()), currency: pick && v.currency === "" };
+  const bad = { name: v.name.trim() === "", city: v.city.trim() === "", country: v.country === "", email: !MAIL.test(v.email.trim()), currency: pick && v.currency === "" };
   const save = () => {
     setTried(true);
     if (Object.values(bad).some(Boolean)) return;
     void saving.run(async () => {
       // Adminium's own currency first: every price typed after this is in it.
       if (pick) await port.setCurrency(v.currency);
-      await saveSettings(port, { name: v.name.trim(), city: v.city.trim(), email: v.email.trim(), phone: v.phone.trim() === "" ? null : v.phone.trim(), ...(pick ? { currency: v.currency } : {}) });
+      await saveSettings(port, { name: v.name.trim(), street: v.street.trim() === "" ? null : v.street.trim(), city: v.city.trim(), country: v.country, tax_id: v.tax_id.trim() === "" ? null : v.tax_id.trim(), email: v.email.trim(), phone: v.phone.trim() === "" ? null : v.phone.trim(), ...(pick ? { currency: v.currency } : {}) });
     }).then((ok) => ok && onSaved());
   };
   return (
     <form className="col" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
       <div className="set-pair">
         <TextField label={t("setup.name")} autoComplete="organization" maxLength={120} value={v.name} error={tried && bad.name ? t("setup.needed") : undefined} onChange={(e) => set({ name: e.target.value })} />
+        <TextField label={t("set.f.street")} hint={t("setup.onInvoices")} autoComplete="street-address" maxLength={160} value={v.street} onChange={(e) => set({ street: e.target.value })} />
         <TextField label={t("setup.town")} autoComplete="address-level2" maxLength={160} value={v.city} error={tried && bad.city ? t("setup.needed") : undefined} onChange={(e) => set({ city: e.target.value })} />
+        <CountryField value={v.country} hint={t("setup.countryHint")} error={tried && bad.country ? t("setup.needed") : undefined} onChange={(country) => set({ country })} />
+        <TextField label={t("set.f.tax_id")} hint={t("setup.onInvoices")} autoComplete="off" maxLength={40} value={v.tax_id} onChange={(e) => set({ tax_id: e.target.value })} />
         <TextField label={t("setup.mail")} type="email" autoComplete="email" maxLength={254} value={v.email} error={tried && bad.email ? t("setup.badMail") : undefined} onChange={(e) => set({ email: e.target.value })} />
         <TextField label={t("setup.phone")} hint={t("common.optional")} type="tel" autoComplete="tel" maxLength={40} value={v.phone} onChange={(e) => set({ phone: e.target.value })} />
         {pick ? <Currency value={v.currency} error={tried && bad.currency ? t("setup.needed") : undefined} onChange={(currency) => set({ currency })} /> : null}
@@ -187,18 +191,19 @@ function Tour({ port, onSaved }: { port: StaffPort; onSaved: () => void }) {
   const saving = useSaving();
   const points = useAsync(async () => (await port.rows("meeting_points", { order: "name.asc" })).filter((p) => yes(p["active"])), [port]);
   const there = points.status === "ready" ? points.value : [];
-  const [v, set] = useTyped({ preset: "", name: "", price: "", point: "", at: "" });
+  const [v, set] = useTyped({ preset: "", name: "", price: "", tax: "", point: "", at: "" });
   const [tried, setTried] = useState(false);
   const preset = PRESETS.find((p) => p.key === v.preset);
   const price = coins.read(v.price);
+  const tax = amountTyped(v.tax, 2);
   const known = there.length > 0 && v.at !== "+";
-  const bad = { preset: preset === undefined, name: v.name.trim() === "", price: price === null || price <= 0, point: known ? false : v.point.trim() === "" };
+  const bad = { preset: preset === undefined, name: v.name.trim() === "", price: price === null || price <= 0, tax: tax === null || Number(tax) > 50, point: known ? false : v.point.trim() === "" };
   const save = () => {
     setTried(true);
-    if (preset === undefined || price === null || Object.values(bad).some(Boolean)) return;
+    if (preset === undefined || price === null || tax === null || Object.values(bad).some(Boolean)) return;
     void saving.run(async () => {
       const language = GUIDED.find((l) => l.split("-")[0] === locale.split("-")[0]) ?? "en-US";
-      await makeFirstTour(port, { preset, name: v.name, price, language, point: known ? { id: v.at === "" ? String(there[0]!["id"]) : v.at } : { name: v.point }, words: { adult: t("programs.adult"), part: preset.part === null ? "" : t(preset.part.word) } });
+      await makeFirstTour(port, { preset, name: v.name, price, tax: Number(tax), language, point: known ? { id: v.at === "" ? String(there[0]!["id"]) : v.at } : { name: v.point }, words: { adult: t("programs.adult"), part: preset.part === null ? "" : t(preset.part.word) } });
     }).then((ok) => ok && onSaved());
   };
   return (
@@ -217,6 +222,7 @@ function Tour({ port, onSaved }: { port: StaffPort; onSaved: () => void }) {
       <div className="set-pair">
         <TextField label={t("setup.tourName")} maxLength={120} value={v.name} error={tried && bad.name ? t("setup.needed") : undefined} onChange={(e) => set({ name: e.target.value })} />
         <TextField label={t("setup.price", { sign: coins.sign })} mono inputMode="decimal" autoComplete="off" value={v.price} error={tried && bad.price ? t("setup.badPrice") : undefined} onChange={(e) => set({ price: e.target.value })} />
+        <TextField label={t("setup.tax")} hint={t("setup.taxHint")} mono inputMode="decimal" autoComplete="off" value={v.tax} error={tried && bad.tax ? t("setup.badTax") : undefined} onChange={(e) => set({ tax: e.target.value })} />
         {there.length === 0 ? null : <SelectField label={t("programs.where")} value={v.at === "" ? String(there[0]!["id"]) : v.at} options={[...there.map((p) => ({ value: String(p["id"]), label: str(p["name"]) ?? "" })), { value: "+", label: t("programs.newPoint") }]} onChange={(e) => set({ at: e.target.value })} />}
         {known ? null : <TextField label={there.length === 0 ? t("programs.where") : t("programs.pointName")} hint={t("setup.pointHint")} maxLength={120} value={v.point} error={tried && bad.point ? t("setup.needed") : undefined} onChange={(e) => set({ point: e.target.value })} />}
       </div>

@@ -49,7 +49,7 @@ export const weekdayOf = (day: string): string => WEEKDAYS[new Date(`${day}T12:0
 
 export function companyRows(s: Sample): void {
   s.add("settings", {
-    name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", country: "DE", currency: "EUR", email: "hallo@lotsenweg.example.com", phone: "0431 5550 140", tax_id: "DE999999999", weeks_ahead: 3,
+    name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", country: "DE", no_withdrawal: "1", currency: "EUR", email: "hallo@lotsenweg.example.com", phone: "0431 5550 140", tax_id: "DE999999999", weeks_ahead: 3,
     transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00", transfer_bic: "SAMPLEDEXXX", review_ask_on: true, refund_limit: 100,
   }, "settings");
   for (const [key, [name, street, how]] of Object.entries(POINTS)) s.add("meeting_points", { name, street, postcode: "24103", town: "Kiel", how_to_find: { "en-US": how[0], "de-DE": how[1] } }, `point:${key}`);
@@ -68,8 +68,8 @@ export function companyRows(s: Sample): void {
       name: p.name, slug: p.slug, kind: p.kind, minutes: p.minutes, places: p.places, minimum: p.minimum, languages: ["de-DE", "en-US"], meeting_point_id: link(`point:${p.point}`), age_from: p.adultOnly ?? null, part_hours: 6, kept_back: p.keptBack,
       tax_rate: 19, state: "on_sale", ...(key === "cheese" ? { names_wanted: true } : {}),
     }, `program:${key}`);
-    s.add("program_texts", { program_id: link(`program:${key}`), language: "en-US", title: p.name, short: p.short, long: p.long });
-    s.add("program_texts", { program_id: link(`program:${key}`), language: "de-DE", title: p.de[0], short: p.de[1] });
+    s.add("program_texts", { program_id: link(`program:${key}`), language: "en-US", title: p.name, short: p.short, long: p.long }, `text:${key}:en-US`);
+    s.add("program_texts", { program_id: link(`program:${key}`), language: "de-DE", title: p.de[0], short: p.de[1] }, `text:${key}:de-DE`);
     p.prices.forEach((x, i) => s.add("program_prices", { program_id: link(`program:${key}`), label: x.label, label_texts: { "de-DE": x.de }, age_from: x.from ?? null, age_to: x.to ?? null, price: x.price, is_adult: x.adult ? 1 : 0, position: i }, priceLabel(key, x.key)));
     p.cost.forEach((c, i) => s.add("program_parts", { program_id: link(`program:${key}`), position: i, kind: c.kind, title: c.title, source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true }));
     for (const g of p.guides) s.add("program_guides", { program_id: link(`program:${key}`), guide_id: link(`guide:${g}`) });

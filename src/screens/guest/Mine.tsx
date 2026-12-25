@@ -6,7 +6,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { StateChip } from "../../components/tour.tsx";
-import { Btn, Icon, Pieces, TextField } from "../../components/ui.tsx";
+import { Btn, Icon, Pieces, Say, TextField } from "../../components/ui.tsx";
 import { isSignedOut, type PublicPort } from "../../data/public/port.ts";
 import { mailShown } from "../../data/hints.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
@@ -76,12 +76,16 @@ function Signed({ port }: { port: PublicPort }) {
         <Btn wide icon="user-round" onClick={() => setMine(true)}>{t("g.mine.data")}</Btn>
         <Btn wide icon="log-out" onClick={() => void port.signOut().catch(() => undefined).then(() => { pick(null); goCustomer("tours"); })}>{t("staff.signOut")}</Btn>
       </div>
-      {mine ? <MyData port={port} me={me} onClose={() => { setMine(false); read.reload(); }} /> : null}
+      {mine ? <MyData port={port} me={me} ahead={sorted.filter((r) => ends(r) >= now && OPEN.includes(String(r["state"])))} onClose={() => { setMine(false); read.reload(); }} /> : null}
     </Page>
   );
 }
-function MyData({ port, me, onClose }: { port: PublicPort; me: Row; onClose: () => void }) {
+/** Still to come, or still to be decided: whoever is forgotten now loses the way to it. */
+const OPEN = ["booked", "moving", "resold", "to_choose", "voucher_wanted", "held", "offered", "awaiting_transfer"];
+function MyData({ port, me, ahead, onClose }: { port: PublicPort; me: Row; ahead: readonly Row[]; onClose: () => void }) {
   const { t } = useI18n();
+  const f = useFormat();
+  const [gone, setGone] = useState(false);
   const saving = useSaving();
   /** A name and a phone are changed only where the page is told which row is theirs. */
   const id = idOf(me["id"]);
@@ -99,11 +103,15 @@ function MyData({ port, me, onClose }: { port: PublicPort; me: Row; onClose: () 
   const forget = () => void saving.run(async () => {
     await port.forgetMe();
     pick(null);
-    goCustomer("tours");
+    setGone(true);
   });
+  const leave = () => goCustomer("tours");
+  if (gone) return <Sheet title={t("g.data.gone")} onClose={leave} foot={<Btn kind="main" onClick={leave}>{t("common.close")}</Btn>}><p>{t("g.data.goneSub")}</p></Sheet>;
+  const next = ahead[0];
   if (sure)
     return (
-      <Sheet title={t("g.data.sure")} onClose={() => setSure(false)} foot={<><Btn onClick={() => setSure(false)}>{t("g.data.keep")}</Btn><Btn kind="main" busy={saving.busy} onClick={forget}>{t("g.data.forget")}</Btn></>}>
+      <Sheet title={t("g.data.sure")} onClose={() => setSure(false)} foot={next === undefined ? <><Btn onClick={() => setSure(false)}>{t("g.data.keep")}</Btn><Btn kind="main" busy={saving.busy} onClick={forget}>{t("g.data.forget")}</Btn></> : <><Btn kind="main" onClick={onClose}>{t("g.data.after")}</Btn><Btn busy={saving.busy} onClick={forget}>{t("g.data.anyway")}</Btn></>}>
+        {next === undefined ? null : <Say tone="warn" icon="triangle-alert" title={t("g.data.ahead", { tour: str(next["tour"]) ?? "", when: f.when(String(next["starts_at"])) })}>{t("g.data.lose")}</Say>}
         <p>{t("g.data.sureSub")}</p>
         <Failed saving={saving} onRetry={forget}>{t("g.data.notNow")}</Failed>
       </Sheet>
