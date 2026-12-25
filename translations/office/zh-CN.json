@@ -920,5 +920,6 @@
   "today.enterTax": "填写税率",
   "programs.notAlone": "此价格不含成人，因此无法单独预订。",
   "guides.toPeople": "在 Adminium 中打开人员",
-  "costs.laterToo": "更晚的场次会自动采用。"
+  "costs.laterToo": "更晚的场次会自动采用。",
+  "dep.notRunBill": "没有客人，所以没有出团。供应商已确认或已开账单的费用仍然计入。"
 }

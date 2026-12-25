@@ -53,7 +53,7 @@ function Notices({ port, page, office, onOpen }: { port: StaffPort; page: Bookin
   const onWay = refunds.some((r) => r["refund_state"] === "asked" || r["refund_state"] === "pending");
   const mail = [...messages].sort((x, y) => String(y["created_at"]).localeCompare(String(x["created_at"])))[0];
   const toMoney = mayOpen(port.me(), "payments") ? <Btn onClick={() => goStaff("payments", String(b["id"]))}>{t("nav.payments")}</Btn> : undefined;
-  const may = port.me().can("bookings", "update");
+  const may = port.me().can("bookings", "create");
   const until = (column: string) => (str(b[column]) === null ? "" : f.when(String(b[column])));
   return (
     <>
@@ -83,7 +83,7 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
   const me = port.me();
   const id = String(b["id"]);
   const state = String(b["state"]);
-  const may = me.can("bookings", "update");
+  const may = me.can("bookings", "create");
   const office = me.roles.some((r) => r === "office" || r === "owner");
   const [name, phone, mail, starts] = [str(b["buyer_name"]), str(b["phone"]), str(b["email"]), str(b["starts_at"])];
   const live = state === "booked" && cancelStep(b, port.now()) !== null;

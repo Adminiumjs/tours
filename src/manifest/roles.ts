@@ -4,7 +4,7 @@
  *   desk     sells and counts: bookings, till receipts, offers by phone. No void, no money back, no cost.
  *   guide    their own tours, from planned to the day after: who comes, how many are here, what the plan says. No mail address, no price.
  *   office   plans, calls off, answers, asks suppliers. Gives money back up to a limit the owner sets.
- *   money    prices and costs, payments, refunds, statements, profit. No guest's note, no phone.
+ *   money    prices and costs, payments, refunds, statements, profit. No guest's note, no phone. Books what is paid, and changes nothing else on it.
  *   owner    everything, and the only one who changes settings and legal texts, forgets a guest and exports.
  *
  * Whoever reaches many guests' addresses or gives money back signs in with a second factor.
@@ -162,13 +162,13 @@ const MONEY_PERMISSIONS = [
   ...grant(["resellers", "reseller_statements", "statement_lines"], "create", "update"),
   ...grant(["statement_lines"], "delete"),
   ...grant(["payments", "refunds", "departure_parts"], "create"),
-  ...grant(["payments"], "update"),
+  ...grant(["payments", "bookings"], "update"),
   ...grant(["guides", "departure_guides", "departures", "departure_parts"], "update"),
   ...pagesFor(["payments", "refunds", "resellers", "reseller_statements", "bookings", "departures"]),
 ];
 const MONEY_LIMITS: Record<string, Limit> = {
-  // A guest's own words and number are no part of the books.
-  bookings: { readable: allBut("bookings", ["note", "leave_reason", "phone", "link_token", "code"]) },
+  // A guest's own words and number are no part of the books. One move alone: the money is all here, so the booking stands.
+  bookings: { readable: allBut("bookings", ["note", "leave_reason", "phone", "link_token", "code"]), writable: ["state"], writableValues: { state: ["booked"] }, writableFrom: { state: ["held", "offered", "awaiting_transfer"] } },
   customers: { readable: ["id", "name", "email"] },
   guides: { writable: GUIDE_MONEY },
   departure_guides: { writable: ["pay"] },

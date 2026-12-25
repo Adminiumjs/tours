@@ -65,7 +65,7 @@ function Guests({ page }: { page: TourPage }) {
 function Money({ page }: { page: TourPage }) {
   const { t } = useI18n();
   const { tour, parts } = page;
-  if (tour["sales"] === undefined || (tour["state"] === "not_run" && num(tour["sales"]) === 0)) return null;
+  if (tour["sales"] === undefined || (tour["state"] === "not_run" && num(tour["sales"]) === 0 && (num(tour["parts_cost"]) ?? 0) === 0)) return null;
   const off = tour["state"] === "called_off";
   const n = (c: string) => num(tour[c]) ?? 0;
   if (off) {
@@ -83,7 +83,7 @@ function Money({ page }: { page: TourPage }) {
   const left = whole ? n("profit") : n("sales") - n("commissions") - n("parts_cost");
   const rows = [
     { label: t("dep.sales"), amount: n("sales") },
-    ...(tour["state"] === "not_run" ? [] : parts.length > 0 ? costOf(parts).map((p) => ({ label: <bdi>{p.title}</bdi>, amount: -p.amount })) : n("parts_cost") === 0 ? [] : [{ label: t("dep.parts"), amount: -n("parts_cost") }]),
+    ...(parts.length > 0 ? costOf(parts).map((p) => ({ label: <bdi>{p.title}</bdi>, amount: -p.amount })) : n("parts_cost") === 0 ? [] : [{ label: t("dep.parts"), amount: -n("parts_cost") }]),
     ...(whole && n("pay") !== 0 ? [{ label: t("dep.guide"), amount: -n("pay") }] : []),
     ...(whole && n("helpers_pay") !== 0 ? [{ label: t("dep.helpersPay"), amount: -n("helpers_pay") }] : []),
     ...(n("commissions") !== 0 ? [{ label: t("dep.commissions"), amount: -n("commissions") }] : []),
@@ -193,7 +193,7 @@ function Alert({ port, page, onLead }: { port: StaffPort; page: TourPage; onLead
     else if (parties.length > 0 && mails.length > 0) said.push(<Say key="told" tone="info" icon="send" title={t("dep.told", { n: sent, of: parties.length })}>{sent < parties.length ? t("dep.othersFollow") : null}</Say>);
   }
   if (tour["state"] === "done") said.push(<Say key="done" tone="info" icon="smartphone" title={t("dep.counting", { n: num(tour["came"]) ?? 0, of: num(tour["booked"]) ?? 0 })}>{t("dep.countingSub")}</Say>);
-  if (tour["state"] === "not_run") said.push(<Say key="empty" tone="n" icon="moon">{t("dep.notRun")}</Say>);
+  if (tour["state"] === "not_run") said.push(<Say key="empty" tone="n" icon="moon">{t((num(tour["parts_cost"]) ?? 0) > 0 ? "dep.notRunBill" : "dep.notRun")}</Say>);
   if (tour["state"] === "settled") said.push(<Say key="settled" tone="n" icon="lock">{t("dep.settled")}</Say>);
   if (RUNNING.includes(String(tour["state"])) && tour["lead_state"] === "declined") said.push(<Say key="no" tone="danger" icon="circle-x" title={t("dep.guideNo", { who: guide })} act={may ? <Btn kind="main" onClick={onLead}>{t("dep.otherGuide")}</Btn> : undefined}>{t("today.noReason")}</Say>);
   if (yes(tour["private"])) said.push(<Say key="private" tone="n" icon="users-round" title={t("dep.private", { who: str(page.request?.["buyer_name"]) ?? "" })} act={page.request === null ? undefined : <Btn onClick={() => goStaff("requests", String(page.request!["id"]))}>{t("dep.seeRequest")}</Btn>}>{t("dep.privateSub")}</Say>);

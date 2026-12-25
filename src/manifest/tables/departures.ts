@@ -164,7 +164,7 @@ export const DEPARTURES: Table = table(
     worked("pay", "The guide's pay", { if: [among("state", "called_off", "not_run"), 0, { add: [zero("pay_tour"), { mul: [zero("pay_hour"), zero("hours")] }, { mul: [zero("pay_guest"), zero("came")] }] }] }),
     // Written by whoever plans the further guides: what they get, added up.
     money("helpers_pay", "Further guides' pay", { default: 0, rules: { validation: { min: 0, max: 100_000 } } }),
-    worked("profit", "Left over", { sub: [{ sub: [zero("sales"), zero("commissions")] }, { if: [eq("state", "not_run"), 0, { add: [zero("parts_cost"), zero("pay"), zero("helpers_pay")] }] }] }),
+    worked("profit", "Left over", { sub: [{ sub: [zero("sales"), zero("commissions")] }, { add: [zero("parts_cost"), zero("pay"), { if: [eq("state", "not_run"), 0, zero("helpers_pay")] }] }] }),
   ],
   {
     keyField: "title",
@@ -229,13 +229,14 @@ export const DEPARTURE_PARTS: Table = table(
     choice("confirmed_basis", "Confirmed", { all: "For everything", person: "For each person" }, opt),
     text("reference", 80, "Their reference", { ...opt, rules: { personal: false, plainText: { digits: 12, max: 80 } } }),
     text("supplier_note", 300, "Their note", { ...opt, rules: { personal: false, plainText: { digits: 20, max: 200 } } }),
+    // On a tour that did not run only what a supplier said yes to, or sent a bill for.
     money("cost_now", "Costs now", {
       ...opt,
       rules: {
         formula: {
           if: [
             { isNull: "confirmed_cost" },
-            { if: [eq("cost_basis", "person"), { mul: [zero("cost"), "heads"] }, { if: [eq("cost_basis", "group"), { mul: [zero("cost"), { ceil: [{ div: ["heads", { coalesce: ["group_of", 1] }] }, 0] }] }, zero("cost")] }] },
+            { if: [{ and: [eq("departure_state", "not_run"), among("state", "not_needed", "to_ask", "asked", "declined", "cancelled")] }, 0, { if: [eq("cost_basis", "person"), { mul: [zero("cost"), "heads"] }, { if: [eq("cost_basis", "group"), { mul: [zero("cost"), { ceil: [{ div: ["heads", { coalesce: ["group_of", 1] }] }, 0] }] }, zero("cost")] }] }] },
             { if: [eq("confirmed_basis", "person"), { mul: ["confirmed_cost", "heads"] }, "confirmed_cost"] },
           ],
         },

@@ -84,7 +84,7 @@ export function BookingList({ port, list, on }: { port: StaffPort; list: Listing
           <div className="col o-nobody"><h2>{t("found.nobody", { word: word.trim() })}</h2><p>{t("found.nobodySub")}</p>{mayOpen(port.me(), "desk") ? <div><Btn icon="plus" onClick={() => { goStaff("desk"); staff.set({ word: word.trim() }); }}>{t("nav.desk")}</Btn></div> : null}</div>
         )
       ) : days.map((day) => <section key={day}><h2 className="o-when">{day === "" ? t("found.noDay") : f.day(day)}</h2><ul className="rule">{rows.filter((b) => (str(b["starts_at"]) === null ? "" : f.dayOf(String(b["starts_at"]))) === day).map(item)}</ul></section>)}
-      {reachable.length === 0 || !port.me().can("bookings", "update") ? null : <div><Failed saving={saving} /><Btn icon="mail" busy={saving.busy} onClick={() => void saving.run(async () => { for (const b of reachable) await linkAgain(port, String(b["id"])); tell(t("found.reminded", { n: reachable.length })); changed(); })}>{t("found.remind", { n: reachable.length })}</Btn></div>}
+      {reachable.length === 0 || !port.me().can("bookings", "create") ? null : <div><Failed saving={saving} /><Btn icon="mail" busy={saving.busy} onClick={() => void saving.run(async () => { for (const b of reachable) await linkAgain(port, String(b["id"])); tell(t("found.reminded", { n: reachable.length })); changed(); })}>{t("found.remind", { n: reachable.length })}</Btn></div>}
     </section>
   );
 }

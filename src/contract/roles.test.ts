@@ -78,6 +78,8 @@ for (const [engine, there] of ENGINES)
       const [seen] = await co.rows("bookings", as("money"));
       for (const hidden of ["note", "phone", "link_token", "code"]) expect(seen).not.toHaveProperty(hidden);
       expect((await as("money").get(co.url("requests"))).status).toBe(403);
+      // One move on a booking, and only once it is paid; nothing else of it.
+      for (const patch of [{ state: "cancelled" }, { state: "cancelled_by_us" }, { buyer_name: "Somebody Else" }, { keep_typed: 0 }]) expect((await co.change(as("money"), "bookings", party["id"], patch)).status, JSON.stringify(patch)).toBeGreaterThanOrEqual(400);
       expect((await co.change(as("money"), "departures", hers["id"], { places: 9 })).status).toBeGreaterThanOrEqual(400);
     });
     it("the owner sets the company up; a stranger's session of this server opens nothing of it", async () => {

@@ -39,7 +39,7 @@ function PostRow({ port, post, acts }: { port: StaffPort; post: Post; acts: bool
   const [part, further] = [idOf(message["departure_part_id"]), idOf(message["departure_guide_id"])];
   const theirs = part !== null || further !== null || kind.startsWith("guide_") || kind.startsWith("part_");
   // The link opens everything the mail said. A text that failed says nothing about the mail.
-  const again = acts && id !== null && !isText(message) && str(booking?.["email"]) !== null && port.me().can("bookings", "update");
+  const again = acts && id !== null && !isText(message) && str(booking?.["email"]) !== null && port.me().can("bookings", "create");
   return (
     <li>
       <div className="c-sent">

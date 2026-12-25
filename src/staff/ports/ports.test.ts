@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 import { num } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import { COUNTED } from "../../manifest/tables/guests.ts";
-import { newKey } from "../port.ts";
+import { newKey, type StaffPort } from "../port.ts";
 import { ADMINIUM } from "../../data/world.ts";
 import { sampleStaff } from "../sample.ts";
 import { answersOf, callOff, goAhead, toDecide } from "./calloff.ts";
-import { leftOver, stepsDone } from "./figures.ts";
+import { leftOver, saveSettings, stepsDone } from "./figures.ts";
 import { countIn, guestList, myTours, takeBack } from "./guide.ts";
 import { confirm, holdAtDesk, takeAtTill } from "./money.ts";
 import { changeWeekly, fillParts, giveTo, lackingIn, moveBooking, openTo, partsAhead, putOnSale, saveDeparture, saveProgram, supplierAhead, toursBetween } from "./office.ts";
-import { lackingOnPaper, paperReady } from "./paper.ts";
+import { handOver, lackingOnPaper, paperReady } from "./paper.ts";
 
 const open = () => {
   const world = sampleWorld();
@@ -69,6 +69,21 @@ describe("the office", () => {
   it("makes no paper before it can say who sends it", () => {
     expect(lackingOnPaper({ name: "Kai & Co", city: "Kiel" })).toEqual(["street", "tax_id"]);
     expect(paperReady({ name: "Kai & Co", street: "Quay 1", city: "Kiel", tax_id: "DE 1", paper_as: null })).toBe(false);
+  });
+  it("hands no made-up company to an add-on, and gives up its account for a real one", async () => {
+    const [world, asked] = [sampleWorld(), [] as string[]];
+    const row = { ...world.read(ADMINIUM, "settings")[0]! };
+    const live = (loaded: boolean | null): StaffPort => ({
+      ...sampleStaff(world, SAMPLE_PEOPLE.find((p) => p.id === "ina")!), source: "live", addOns: () => ["invoices", "offers"],
+      call: <T,>(method: string, path: string) => (asked.push(`${method} ${path}`), path.endsWith("/sample-data") && loaded === null ? Promise.reject(new Error("403")) : Promise.resolve((path.endsWith("/sample-data") ? { loaded } : {}) as T)),
+    });
+    expect(await handOver(live(false), row)).toBe(row);
+    expect(asked).toEqual([]);
+    const own = { name: "Kai & Co", street: "Quay 1", city: "20457 Hamburg", country: "DE", tax_id: "DE 1" };
+    // Typed over it while the sample is still there: theirs, without the account that was invented, and handed over later.
+    expect(await saveSettings(live(true), own)).toMatchObject({ ...own, transfer_holder: null, transfer_iban: null, transfer_bic: null, phone: null, paper_as: null });
+    expect(asked.some((a) => a.startsWith("PUT"))).toBe(false);
+    expect(paperReady(await handOver(live(false), world.read(ADMINIUM, "settings")[0]!))).toBe(true);
   });
   it("takes the tours along when a weekly departure changes, and leaves those with guests at their hour", async () => {
     const port = open().as("ole");

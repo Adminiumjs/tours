@@ -5,10 +5,17 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { fileWorld } from "../data/sample/index.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
 import { TABLES } from "../manifest/tables.ts";
-import { appBundle, boot, Caller, ENGINES, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
+import { doneIn, readFirst, removeSample } from "../screens/setup/first.ts";
+import { enter } from "../staff/enter.ts";
+import { liveStaff } from "../staff/live.ts";
+import type { StaffPort } from "../staff/port.ts";
+import { monthSpan, readTours, saveSettings } from "../staff/ports/figures.ts";
+import { readToday } from "../staff/ports/office.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { FILES } from "../testing/files.ts";
 import { ADMIN, NOW, PORT_BASE, why, ZONE, type Row } from "../testing/company.ts";
 
@@ -114,6 +121,81 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         const after = await counts();
         for (const ref of ["customers", "programs", "departures", "bookings", "payments"]) expect(after[ref], ref).toBe(0);
       }, 700_000);
+    });
+
+    // Somebody tries the sample with the add-ons beside it, looks at every page for an hour, and takes it away as Adminium offers: keep what I changed.
+    describe.skipIf(!available)(`${engine}, the sample tried by its owner`, () => {
+      let server: Server;
+      let owner: Caller;
+      let connectionId = "";
+      let ids: Record<string, string> = {};
+      let port: StaffPort;
+      let clock = NOW;
+      const rows = async (ref: string): Promise<Row[]> => ok(await owner.get<{ data: Row[] }>(`/api/v1/data/${connectionId}/${encodeURIComponent(ids[ref]!)}?limit=200`)).data;
+      const loaded = async () => ok(await owner.get<{ loaded: boolean }>(`/api/v1/apps/${KEY}/sample-data`)).loaded;
+      const add = async () => {
+        ok(await owner.post(`/api/v1/apps/${KEY}/sample-data`));
+        await until(async () => ((await loaded()) ? true : undefined), "the sample to be added", 600_000, 1_000);
+      };
+      const remove = async () => {
+        ok(await owner.post(`/api/v1/apps/${KEY}/sample-data/remove-plan`));
+        await removeSample(port);
+        await until(async () => ((await loaded()) ? undefined : true), "the sample to be removed", 600_000, 2_000);
+      };
+      beforeAll(async () => {
+        server = await boot(engine as Engine, PORT_BASE + FILES.indexOf("install") * 12 + i * 4, `trs_tried_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}`, { CONTRACT_NOW: String(NOW) });
+        owner = new Caller(server.base, { origin: server.base });
+        await owner.signIn(ADMIN.email, ADMIN.password);
+        await server.setClock(NOW);
+        connectionId = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
+        ok(await owner.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
+        const beside = ["invoices", "offers", "earnings"].map(addOnBundle);
+        const app = appBundle();
+        for (const [kind, b] of [...beside.map((b) => ["add-ons", b] as const), ["apps", app] as const]) expect([200, 201]).toContain((await owner.post(`/api/v1/${kind}/upload?expectedSha512=${encodeURIComponent(b.integrity)}`, b.buffer)).status);
+        const body = { key: app.key, version: app.version, connectionId };
+        const { plan } = ok(await owner.post<{ plan: { checksum: string } }>("/api/v1/apps/plan", body));
+        ok(await owner.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: beside.map(({ key, version }) => ({ key, version })) }));
+        const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
+        ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX)).map((t) => [t.name.slice(PREFIX.length), t.id]));
+        const load = async () => parseStaffConfig(ok(await owner.get(`/apps/${KEY}/staff/surface-config.json`)));
+        port = { ...liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, owner.fetcher()), now: () => clock };
+      }, 400_000);
+      afterAll(async () => {
+        await server?.stop();
+      });
+
+      it("leaves nothing of the made-up company behind after an hour on the staff side", async () => {
+        await add();
+        expect(port.addOns()).toEqual(expect.arrayContaining(["invoices", "offers"]));
+        for (let n = 0; n <= 10; n += 1) {
+          await enter(port);
+          await Promise.all([readFirst(port), readToday(port), readTours(port, monthSpan("2027-06"))]);
+          await server.setClock((clock = NOW + n * 6 * 60_000));
+          await new Promise((r) => setTimeout(r, 6_000));
+        }
+        expect((await rows("settings"))[0]).toMatchObject({ paper_as: null, voucher_as: null });
+        // The first steps still ask who the company is.
+        expect(doneIn(await readFirst(port)).company).toBe(false);
+        await remove();
+        const left = await Promise.all(Object.keys(ids).sort().map(async (ref) => [ref, (await rows(ref)).length] as const));
+        expect(left.filter(([, n]) => n > 0)).toEqual([]);
+      }, 1_500_000);
+
+      it("leaves a company typed over it, without the invented account, and hands that one to the add-ons", async () => {
+        await add();
+        await enter(port);
+        const own = { name: "Kai & Co", street: "Quay 1", city: "20457 Hamburg", country: "DE", tax_id: "DE 123", email: "kai@example.com" };
+        await saveSettings(port, own);
+        expect((await rows("settings"))[0]).toMatchObject({ ...own, transfer_iban: null, phone: null, paper_as: null, voucher_as: null });
+        await remove();
+        const kept = await rows("settings");
+        expect(kept).toHaveLength(1);
+        expect(kept[0]).toMatchObject(own);
+        expect(Number(kept[0]!["transfer_ready"])).toBe(0);
+        expect((await rows("bookings")).length + (await rows("programs")).length).toBe(0);
+        await enter(port);
+        expect((await rows("settings"))[0]).toMatchObject({ paper_as: "Kai & Co\nQuay 1\n20457 Hamburg\nDE 123", voucher_as: "Kai & Co" });
+      }, 1_500_000);
     });
   });
 });

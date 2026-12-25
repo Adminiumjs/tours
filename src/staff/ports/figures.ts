@@ -9,6 +9,7 @@ import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, dayIn, instantIn, tidy, timeIn } from "../../i18n/format.ts";
 import { noWithdrawal } from "../../legal/withdrawal.ts";
 import type { Condition, StaffPort } from "../port.ts";
+import { emptied, isMadeUp } from "../../data/sample/made-up.ts";
 import { handOver } from "./paper.ts";
 
 export interface LeftOver {
@@ -116,7 +117,7 @@ export interface PartCost {
   /** False on a tour that did not run, for what nobody had been asked for: nobody bills that. */
   owed: boolean;
 }
-/** `empty`: nobody was on it, so it did not run and cost nothing. */
+/** `empty`: nobody was on it, so it did not run. It cost what a supplier had said yes to, and nothing else. */
 export type Kind = "real" | "planned" | "off" | "empty";
 export interface TourFigure {
   id: string;
@@ -153,6 +154,8 @@ export function costOfPart(part: Row, booked: number, ran: boolean): PartCost {
   const amount = agreed !== null ? by(agreed, part["confirmed_basis"] === "person" ? "person" : "all") : cost === null ? null : by(cost, part["cost_basis"]);
   return { part, amount: amount === null ? null : add([amount]), heads, owed: true };
 }
+/** A supplier said yes or sent a bill: owed, though nobody came. The part counts the same way (`cost_now`). */
+const billed = (part: Row): boolean => part["state"] === "confirmed" || num(part["confirmed_cost"]) !== null;
 export function figureOf(tour: Row, parts: readonly Row[], bookings: readonly Row[], planned: readonly Row[], now: number): TourFigure {
   const over = ["done", "settled"].includes(String(tour["state"])) || Date.parse(String(tour["ends_at"])) <= now;
   // Adminium ends an empty tour as not run within minutes of its start; until then it is one here already.
@@ -161,7 +164,7 @@ export function figureOf(tour: Row, parts: readonly Row[], bookings: readonly Ro
   const guests = kind === "off" ? 0 : n(tour, "booked");
   const ran = kind === "planned" || (kind === "real" && guests > 0);
   // The parts of a weekly tour are copied onto it days before it runs: until then its program says what it will need.
-  const list = kind === "empty" ? [] : (parts.length === 0 && kind === "planned" ? planned.map((p): Row => ({ ...p, state: "to_ask" })) : parts).map((p) => costOfPart(p, guests, ran));
+  const list = kind === "empty" ? parts.filter(billed).map((p) => costOfPart(p, 0, false)) : (parts.length === 0 && kind === "planned" ? planned.map((p): Row => ({ ...p, state: "to_ask" })) : parts).map((p) => costOfPart(p, guests, ran));
   const [sales, commissions, helpers] = [n(tour, "sales"), n(tour, "commissions"), kind === "empty" ? 0 : n(tour, "helpers_pay")];
   const pay = kind === "planned" ? add([n(tour, "pay_tour"), n(tour, "pay_hour") * n(tour, "hours"), n(tour, "pay_guest") * Math.max(guests, n(tour, "came"))]) : kind === "empty" ? 0 : n(tour, "pay");
   const costs = list.filter((p) => p.amount !== null);
@@ -399,8 +402,10 @@ export async function paidIn(port: StaffPort, span: Span): Promise<{ payments: R
 export const readSettings = async (port: StaffPort): Promise<Row | null> => (await port.rows("settings", { limit: 1 }))[0] ?? null;
 /** Saved, with what hangs on it: the law's sentence goes with the country, and the add-ons that print the company's name are told. */
 export async function saveSettings(port: StaffPort, typed: Row): Promise<Row> {
-  const patch = "country" in typed ? { ...typed, no_withdrawal: noWithdrawal(str(typed["country"])) ? "1" : null } : typed;
   const now = await readSettings(port);
+  // Whoever types their own company over the made-up one does not keep its account or its tax number.
+  const theirs = now !== null && !isMadeUp({ ...now, ...typed }) ? emptied(now) : {};
+  const patch = { ...theirs, ...typed, ...("country" in typed ? { no_withdrawal: noWithdrawal(str(typed["country"])) ? "1" : null } : {}) };
   return handOver(port, now === null ? await port.save("settings", patch) : await port.update("settings", String(now["id"]), patch));
 }
 

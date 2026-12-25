@@ -204,11 +204,15 @@ describe("the pages", () => {
     expect(world.read(ADMINIUM, "departure_parts").find((p) => p["departure_id"] === "27" && p["title"] === "Boat with skipper")).toMatchObject({ confirmed_cost: 0, confirmed_basis: "all" });
     expect(textOf(page.querySelector(".f-sum dd"))).toBe("−€57.20");
   });
+  it("keep what a supplier had said yes to when everybody cancelled late", () => {
+    const parts = [part(), part({ id: "2", title: "Fish rolls", state: "asked", cost: 80 }), part({ id: "3", title: "Coffee", state: "cancelled", confirmed_cost: 20, confirmed_basis: "all" })];
+    expect(figureOf(tour({ state: "not_run", booked: 0, came: 0, sales: 98, pay: 0 }), parts, [], [], NOW)).toMatchObject({ kind: "empty", sales: 98, pay: 0, left: -122, parts: [{ amount: 200 }, { amount: 20 }] });
+  });
   it("leave a tour nobody was on out of every sum", () => {
-    const none = figureOf(tour({ state: "not_run", booked: 0, came: 0, sales: 0, pay: 0 }), [part()], [], [], NOW);
+    const none = figureOf(tour({ state: "not_run", booked: 0, came: 0, sales: 0, pay: 0 }), [part({ state: "to_ask", asked_at: null })], [], [], NOW);
     expect(none).toMatchObject({ kind: "empty", pay: 0, left: 0, unknown: null, parts: [] });
     // Before Adminium has ended it: the same.
-    expect(figureOf(tour({ state: "done", booked: 0, came: 0, sales: 0, pay: 60 }), [part()], [], [], NOW)).toMatchObject({ kind: "empty", left: 0 });
+    expect(figureOf(tour({ state: "done", booked: 0, came: 0, sales: 0, pay: 60 }), [part({ state: "asked" })], [], [], NOW)).toMatchObject({ kind: "empty", left: 0 });
     expect(byGuide([none], [])).toEqual([]);
   });
   it("say early, empty and the first of the month in words", async () => {

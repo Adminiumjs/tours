@@ -8013,28 +8013,28 @@
                     ]
                   },
                   {
-                    "if": [
+                    "add": [
                       {
-                        "eq": [
-                          "state",
-                          "not_run"
+                        "coalesce": [
+                          "parts_cost",
+                          0
                         ]
                       },
-                      0,
                       {
-                        "add": [
+                        "coalesce": [
+                          "pay",
+                          0
+                        ]
+                      },
+                      {
+                        "if": [
                           {
-                            "coalesce": [
-                              "parts_cost",
-                              0
+                            "eq": [
+                              "state",
+                              "not_run"
                             ]
                           },
-                          {
-                            "coalesce": [
-                              "pay",
-                              0
-                            ]
-                          },
+                          0,
                           {
                             "coalesce": [
                               "helpers_pay",
@@ -9505,28 +9505,56 @@
                   {
                     "if": [
                       {
-                        "eq": [
-                          "cost_basis",
-                          "person"
-                        ]
-                      },
-                      {
-                        "mul": [
+                        "and": [
                           {
-                            "coalesce": [
-                              "cost",
-                              0
+                            "eq": [
+                              "departure_state",
+                              "not_run"
                             ]
                           },
-                          "heads"
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "state",
+                                  "not_needed"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "to_ask"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "asked"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "declined"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "cancelled"
+                                ]
+                              }
+                            ]
+                          }
                         ]
                       },
+                      0,
                       {
                         "if": [
                           {
                             "eq": [
                               "cost_basis",
-                              "group"
+                              "person"
                             ]
                           },
                           {
@@ -9537,28 +9565,49 @@
                                   0
                                 ]
                               },
-                              {
-                                "ceil": [
-                                  {
-                                    "div": [
-                                      "heads",
-                                      {
-                                        "coalesce": [
-                                          "group_of",
-                                          1
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  0
-                                ]
-                              }
+                              "heads"
                             ]
                           },
                           {
-                            "coalesce": [
-                              "cost",
-                              0
+                            "if": [
+                              {
+                                "eq": [
+                                  "cost_basis",
+                                  "group"
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "coalesce": [
+                                      "cost",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "ceil": [
+                                      {
+                                        "div": [
+                                          "heads",
+                                          {
+                                            "coalesce": [
+                                              "group_of",
+                                              1
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "cost",
+                                  0
+                                ]
+                              }
                             ]
                           }
                         ]
@@ -23778,6 +23827,7 @@
         "table:@refunds:create",
         "table:@departure_parts:create",
         "table:@payments:update",
+        "table:@bookings:update",
         "table:@guides:update",
         "table:@departure_guides:update",
         "table:@departures:update",
@@ -23913,7 +23963,22 @@
             "settled",
             "to_settle",
             "made_by"
-          ]
+          ],
+          "writable": [
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "booked"
+            ]
+          },
+          "writableFrom": {
+            "state": [
+              "held",
+              "offered",
+              "awaiting_transfer"
+            ]
+          }
         },
         "customers": {
           "readable": [

@@ -1163,5 +1163,6 @@
   "today.enterTax": "Enter the tax",
   "programs.notAlone": "With no adult in it, nobody can book this price alone.",
   "guides.toPeople": "Open the people in Adminium",
-  "costs.laterToo": "Every later tour takes it by itself."
+  "costs.laterToo": "Every later tour takes it by itself.",
+  "dep.notRunBill": "Nobody was on it, so it did not run. What a supplier had confirmed or billed still counts."
 }

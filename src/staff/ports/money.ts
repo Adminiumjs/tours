@@ -317,7 +317,7 @@ export function costOf(parts: readonly Row[], groups: readonly Group[], program:
 // ── what came in, what goes back ──
 /** One transfer, as the account shows it. */
 export const noteTransfer = (port: StaffPort, booking: string, amount: number, clientKey: string): Promise<Row> => port.save("payments", { booking_id: booking, amount: exact(port, amount), method: "bank" }, { clientKey });
-/** The money is here: written down, and the booking stands when nothing is open, at once or, for whoever may not book, within seconds. Paid in part, it goes on waiting for the rest. */
+/** The money is here: written down, and the booking stands at once when nothing is open. Paid in part, it goes on waiting for the rest. */
 export async function moneyIsHere(port: StaffPort, booking: Row, amount: number, clientKey: string): Promise<Row> {
   const id = String(booking["id"]);
   await noteTransfer(port, id, amount, clientKey);

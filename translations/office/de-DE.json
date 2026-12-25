@@ -1163,5 +1163,6 @@
   "today.enterTax": "Steuer eintragen",
   "programs.notAlone": "Ohne Erwachsenen darin kann diesen Preis niemand allein buchen.",
   "guides.toPeople": "Personen in Adminium öffnen",
-  "costs.laterToo": "Alle späteren Touren übernehmen es von selbst."
+  "costs.laterToo": "Alle späteren Touren übernehmen es von selbst.",
+  "dep.notRunBill": "Niemand war dabei, also fand sie nicht statt. Was ein Dienstleister zugesagt oder berechnet hat, zählt trotzdem."
 }

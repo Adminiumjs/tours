@@ -1247,5 +1247,6 @@
   "today.enterTax": "Zadat daň",
   "programs.notAlone": "Bez dospělého v ceně si ji nikdo nemůže rezervovat samostatně.",
   "guides.toPeople": "Otevřít osoby v Adminiu",
-  "costs.laterToo": "Všechny pozdější výlety to převezmou samy."
+  "costs.laterToo": "Všechny pozdější výlety to převezmou samy.",
+  "dep.notRunBill": "Nikdo na něm nebyl, takže se nekonal. Co dodavatel potvrdil nebo vyúčtoval, se přesto počítá."
 }

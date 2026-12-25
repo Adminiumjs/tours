@@ -2,6 +2,8 @@
  * The first evening: who the company is, one tour, its days, and how guests pay. Nothing is ticked off by hand: each step is
  * done when what it makes is there, so somebody can stop anywhere, go on weeks later, or do a step on its own page.
  */
+import { emptied, isMadeUp } from "../../data/sample/made-up.ts";
+import { readSample } from "../../staff/ports/paper.ts";
 import { pageDocument } from "../../staff/ports/online.ts";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
@@ -61,14 +63,15 @@ export async function switchPaying(port: StaffPort): Promise<void> {
   const { connectionId } = await port.place("bookings");
   await port.call("POST", "/api/v1/payments/apps/switch", { connectionId, appKey: APP, enabled: true });
 }
-export const readSample = async (port: StaffPort): Promise<boolean | null> => (port.source === "sample" ? null : (await told(port.call<{ loaded?: boolean }>("GET", `/api/v1/apps/${APP}/sample-data`)))?.loaded ?? null);
 /** Takes the made-up rows out again; what somebody changed in them stays. */
 export const removeSample = (port: StaffPort): Promise<unknown> => port.call("POST", `/api/v1/apps/${APP}/sample-data/remove`, { keepChanged: true });
 
 export async function readFirst(port: StaffPort): Promise<First> {
-  const [settings, all, page, paying, money, mails, texts, sample] = await Promise.all([
+  const [company, all, page, paying, money, mails, texts, sample] = await Promise.all([
     readSettings(port), port.rows("programs", { where: [{ column: "state", op: "neq", value: "ended" }], order: "id.asc" }), port.customerPage(), readPaying(port), port.money(), port.mails(), port.published(), readSample(port),
   ]);
+  // The made-up company is nobody's "Who you are": what is still its own is asked for, the country too.
+  const settings = company === null || port.source === "sample" ? company : { ...company, ...emptied(company), ...(isMadeUp(company) ? { country: null } : {}) };
   const own = sample === true ? all.filter((p) => !SAMPLE_SLUGS.includes(String(p["slug"]))) : all;
   // The one that is furthest: a draft made later on is no step back.
   const program = own.find((p) => p["state"] === "on_sale") ?? own[0] ?? null;

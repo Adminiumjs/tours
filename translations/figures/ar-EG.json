@@ -153,7 +153,7 @@
   "fig.neverAsked": "لم يُسأل أحد، فلا شيء للدفع",
   "fig.noPrice": "بلا سعر بعد",
   "fig.noAmount": "غير معروف",
-  "fig.billedAnyway": "وصلت فاتورة رغم الإلغاء",
+  "fig.billedAnyway": "وصلت فاتورة رغم ذلك",
   "fig.askedCounts": "أُرسل السؤال، لذلك تُحتسب حتى تصل الفاتورة",
   "fig.saidNo": "متوقَّع، رفض من {who}",
   "fig.notConfirmed": "متوقَّع، بلا تأكيد من {who}",

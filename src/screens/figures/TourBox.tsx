@@ -32,7 +32,9 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
   const more = read.status === "ready" ? read.value : null;
   const [asking, setAsking] = useState<Asking | null>(null);
   const me = port.me();
-  const [off, planned] = [x.kind === "off", x.kind === "planned"];
+  const [off, planned, empty] = [x.kind === "off", x.kind === "planned", x.kind === "empty"];
+  // It did not run: what suppliers bill all the same.
+  const anyway = off || empty;
   const at = String(x.tour["starts_at"]);
   const money = (amount: number) => <Amount>{coins.text(amount)}</Amount>;
   const cancelled = x.bookings.filter((b) => KEPT.includes(String(b["state"])) && (num(b["earned"]) ?? 0) > 0);
@@ -48,13 +50,13 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
     const facts = [
       who === null ? null : <bdi key="who">{who}</bdi>,
       !owed ? t(who === null ? "fig.notMade" : "fig.neverAsked") : amount === null ? t("fig.noPrice") : each !== null ? <span key="n">{heads} × {money(each)}</span> : group !== null ? <span key="g">{Math.ceil(heads / (num(part["group_of"]) ?? 1))} × {money(group)}</span> : null,
-      off && owed && agreed !== null && amount !== 0 ? t("fig.billedAnyway") : off && owed && amount !== 0 ? t("fig.askedCounts") : null,
+      anyway && owed && agreed !== null && amount !== 0 ? t("fig.billedAnyway") : anyway && owed && amount !== 0 ? t("fig.askedCounts") : null,
     ].filter((v) => v !== null);
     const waits = planned && idOf(part["supplier_id"]) !== null && ["to_ask", "asked", "declined"].includes(state) ? t(state === "declined" ? "fig.saidNo" : "fig.notConfirmed", { who: who ?? "" }) : null;
     return {
       key: `part-${String(part["id"] ?? i)}`, name: <bdi>{str(part["title"])}</bdi>, amount: amount === null ? null : -amount,
       sub: <>{facts.map((v, j) => <span key={j}>{j === 0 ? null : <Comma />}{v}</span>)}{waits === null ? null : <>{facts.length === 0 ? null : <br />}<span className="wrn">{waits}</span></>}</>,
-      act: off && owed && idOf(part["id"]) !== null && idOf(part["supplier_id"]) !== null && me.can("departure_parts", "update") ? <Btn kind="quiet" className="f-small" onClick={() => setAsking({ kind: "bill", part })}>{t("fig.bill")}</Btn> : undefined,
+      act: anyway && owed && idOf(part["id"]) !== null && idOf(part["supplier_id"]) !== null && me.can("departure_parts", "update") ? <Btn kind="quiet" className="f-small" onClick={() => setAsking({ kind: "bill", part })}>{t("fig.bill")}</Btn> : undefined,
     };
   };
   const [byTour, byHour, byGuest] = [num(x.tour["pay_tour"]) ?? 0, num(x.tour["pay_hour"]) ?? 0, num(x.tour["pay_guest"]) ?? 0];
@@ -68,8 +70,8 @@ export function TourBox({ port, figure: x, coins }: { port: StaffPort; figure: T
       sub: more === null || more.kept.length === 0 || more.kept.length > 3 ? t("fig.keptMany", { n: cancelled.length }) : <>{more.kept.map((b) => <span key={String(b["id"])} className="f-row">{rich("fig.keptFrom", { who: <bdi>{str(b["buyer_name"]) ?? str(b["ref"])}</bdi>, n: num(b["seats"]) ?? 0 })}</span>)}</>,
     }]),
     ...x.parts.map(partLine),
-    ...(x.pay === 0 && more?.guide == null ? [] : [{ key: "guide", name: t("fig.guide"), amount: -x.pay, sub: <>{more?.guide == null ? t("fig.noGuide") : <bdi>{more.guide.split(" ")[0]}</bdi>}{rates.map((r, i) => <span key={i}>{i === 0 ? <Comma /> : " + "}{r}</span>)}{off && x.pay > 0 ? <><Comma />{t("fig.paidAnyway")}</> : null}</> }]),
-    ...(x.helpers === 0 && others.length === 0 ? [] : [{
+    ...(empty || (x.pay === 0 && more?.guide == null) ? [] : [{ key: "guide", name: t("fig.guide"), amount: -x.pay, sub: <>{more?.guide == null ? t("fig.noGuide") : <bdi>{more.guide.split(" ")[0]}</bdi>}{rates.map((r, i) => <span key={i}>{i === 0 ? <Comma /> : " + "}{r}</span>)}{off && x.pay > 0 ? <><Comma />{t("fig.paidAnyway")}</> : null}</> }]),
+    ...(empty || (x.helpers === 0 && others.length === 0) ? [] : [{
       key: "helpers", name: t("fig.helpers"), amount: x.helpers === 0 ? null : -x.helpers, sub: <bdi>{others.length === 0 ? null : list(others)}</bdi>,
       act: me.can("departures", "update") ? <Btn kind="quiet" className="f-small" onClick={() => setAsking({ kind: "helpers" })}>{t(x.helpers === 0 ? "fig.helpersEnter" : "common.change")}</Btn> : undefined,
     }]),

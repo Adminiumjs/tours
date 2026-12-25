@@ -1163,5 +1163,6 @@
   "today.enterTax": "Saisir la taxe",
   "programs.notAlone": "Sans adulte compris, personne ne peut réserver ce tarif seul.",
   "guides.toPeople": "Ouvrir les personnes dans Adminium",
-  "costs.laterToo": "Toutes les sorties suivantes la reprennent d’elles-mêmes."
+  "costs.laterToo": "Toutes les sorties suivantes la reprennent d’elles-mêmes.",
+  "dep.notRunBill": "Personne n’est venu, elle n’a donc pas eu lieu. Ce qu’un prestataire a confirmé ou facturé compte quand même."
 }

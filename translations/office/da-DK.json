@@ -1163,5 +1163,6 @@
   "today.enterTax": "Indtast momsen",
   "programs.notAlone": "Uden en voksen i den kan ingen booke denne pris alene.",
   "guides.toPeople": "Åbn personerne i Adminium",
-  "costs.laterToo": "Alle senere ture får det af sig selv."
+  "costs.laterToo": "Alle senere ture får det af sig selv.",
+  "dep.notRunBill": "Ingen var med, så den blev ikke til noget. Det, en leverandør har bekræftet eller sendt regning på, tæller stadig."
 }
