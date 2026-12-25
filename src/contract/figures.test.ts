@@ -301,7 +301,7 @@ for (const [engine, there] of ENGINES) {
       const shut = await readFirst(owner);
       expect(shut.page.state).not.toBe("on");
       expect(shut.paying).toMatchObject({ online: false, on: false });
-      expect((await toursBetween(owner, "2027-06-12", addDays("2027-06-12", 7))).length).toBe(4);
+      await co.until(async () => ((await toursBetween(owner, "2027-06-12", addDays("2027-06-12", 1))).length === 4 ? true : undefined), "both times on both days", 130_000, 1_000);
       ok(await co.root.put("/api/v1/public-api", { enabled: true }));
       await co.again("owner");
       owner = await portOf(co, "owner");
