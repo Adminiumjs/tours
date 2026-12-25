@@ -1,1 +1,23 @@
-{}
+{
+  "demo.note": "一家虚构的基尔公司，带一日游。这里的内容不会发出，也不会保存。",
+  "demo.persona.guest": "客人",
+  "demo.persona.guide": "导游",
+  "demo.persona.office": "办公室",
+  "demo.persona.money": "财务",
+  "demo.persona.guest.who": "在公司页面上预订行程",
+  "demo.persona.guide.who": "Jule Harms 带团，看不到价格和地址",
+  "demo.persona.office.who": "Ole Brandt 安排场次并做决定",
+  "demo.persona.money.who": "Frauke Lorenzen 管账",
+  "demo.screen.tours": "行程",
+  "demo.screen.mytours": "我的场次",
+  "demo.screen.today": "今天",
+  "demo.screen.decide": "待决定",
+  "demo.screen.week": "周历",
+  "demo.screen.profit": "利润",
+  "demo.book.title": "预订峡湾游船",
+  "demo.tick.title": "用导游手机为一组客人签到",
+  "demo.few.title": "八位只来六位：取消场次",
+  "demo.choose.title": "选择改期",
+  "demo.cheese.title": "上周五奶酪之夜的结余",
+  "demo.again": "重新开始"
+}

@@ -1,1 +1,23 @@
-{}
+{
+  "demo.note": "一家虛構的基爾公司，帶一日遊。這裡的內容不會寄出，也不會儲存。",
+  "demo.persona.guest": "客人",
+  "demo.persona.guide": "導遊",
+  "demo.persona.office": "辦公室",
+  "demo.persona.money": "財務",
+  "demo.persona.guest.who": "在公司頁面上預訂行程",
+  "demo.persona.guide.who": "Jule Harms 帶團，看不到價格和地址",
+  "demo.persona.office.who": "Ole Brandt 安排場次並做決定",
+  "demo.persona.money.who": "Frauke Lorenzen 管帳",
+  "demo.screen.tours": "行程",
+  "demo.screen.mytours": "我的場次",
+  "demo.screen.today": "今天",
+  "demo.screen.decide": "待決定",
+  "demo.screen.week": "週曆",
+  "demo.screen.profit": "利潤",
+  "demo.book.title": "預訂峽灣遊船",
+  "demo.tick.title": "用導遊手機替一組客人報到",
+  "demo.few.title": "八位只有六位：取消場次",
+  "demo.choose.title": "選擇改期",
+  "demo.cheese.title": "上週五起司之夜的結餘",
+  "demo.again": "重新開始"
+}

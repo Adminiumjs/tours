@@ -38,8 +38,8 @@ function faultOf(word: Word, english: Word, tag: string): string | null {
   return null;
 }
 
-/** The other languages are written once the screens are; until then a word that is missing reads English, and one that is there is right. */
-const WHOLE = false;
+/** Every language is whole: a word added to English is added to all of them. */
+const WHOLE = true;
 describe("the words", () => {
   for (const tag of LANGUAGES)
     it(`${tag}: every word and none English lacks, each with its holes, its bold marks and the forms its numbers need`, () => {
