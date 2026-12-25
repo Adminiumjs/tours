@@ -22,12 +22,13 @@ const last = new WeakMap<StaffPort, string>();
 /** A supplier who was asked is waited for this long before the page says so. */
 const SILENT = 3;
 
-export default function Reports({ port }: ScreenProps) {
+export default function Reports({ port, rest }: ScreenProps) {
   const { t, locale } = useI18n();
   const version = useStaff((s) => s.version);
   const now = todayOf(port);
   // On the first of a month there is no full day of it yet: the page opens with the month that has just ended.
-  const [month, setMonth] = useState(() => last.get(port) ?? (now.endsWith("-01") ? monthBefore(monthOf(now)) : monthOf(now)));
+  // An address can name a month.
+  const [month, setMonth] = useState(() => last.get(port) ?? (/^\d{4}-\d\d$/.test(rest ?? "") ? rest! : now.endsWith("-01") ? monthBefore(monthOf(now)) : monthOf(now)));
   const pick = (m: string) => {
     last.set(port, m);
     setMonth(m);

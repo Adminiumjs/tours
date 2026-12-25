@@ -1,14 +1,15 @@
 /**
  * What the parts of the sample are made with. A row is written in the company's own terms: a moment as "2027-06-11 09:40"
- * on its wall, another row by its label, a text as `[English, German]`. `index.ts` turns them into rows in memory, or into
- * the file an operator adds.
+ * on its wall, another row by its label, a text of the company in all its languages (`words.ts`). `index.ts` turns them into
+ * rows in memory, or into the file an operator adds.
  */
+import type { Said } from "./words.ts";
+
 /** Friday 11 June 2027, 09:40 in Kiel. */
 export const CLOCK = "2027-06-11 09:40";
 export const TODAY = CLOCK.slice(0, 10);
 export const SAMPLE_ZONE = "Europe/Berlin";
 
-export type Both = readonly [en: string, de: string];
 export class Link {
   readonly to: string;
   constructor(to: string) {
@@ -22,7 +23,7 @@ export class Person {
     this.key = key;
   }
 }
-export type Value = string | number | boolean | null | undefined | Both | Link | Person | Record<string, unknown> | readonly Record<string, unknown>[] | readonly string[];
+export type Value = string | number | boolean | null | undefined | Said | Link | Person | Record<string, unknown> | readonly Record<string, unknown>[] | readonly string[];
 export type Made = Record<string, Value>;
 
 export const link = (label: string): Link => new Link(label);
@@ -35,6 +36,16 @@ export const later = (moment: string, minutes: number): string => new Date(Date.
 export class Sample {
   readonly tables = new Map<string, { label: string; row: Made }[]>();
   private readonly labels = new Map<string, Made>();
+  /** Rows whose days are counted in months, whatever weekday that is: a reseller's statement is for the month before. */
+  readonly inMonths = new Set<Made>();
+  private months = false;
+
+  /** What `run` adds is counted in months. */
+  countedInMonths(run: () => void): void {
+    this.months = true;
+    run();
+    this.months = false;
+  }
 
   add(table: string, row: Made, label?: string): Link {
     const list = this.tables.get(table) ?? [];
@@ -42,6 +53,7 @@ export class Sample {
     if (this.labels.has(name)) throw new Error(`two rows of the sample are called "${name}"`);
     this.labels.set(name, row);
     list.push({ label: name, row });
+    if (this.months) this.inMonths.add(row);
     this.tables.set(table, list);
     return new Link(name);
   }

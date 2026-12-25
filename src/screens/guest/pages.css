@@ -706,7 +706,7 @@
     /* The line over the body is as high as it is; what the head needs more goes to the row under it. */
     grid-template-rows: minmax(min-content, 0) auto auto 1fr;
     justify-content: space-between;
-    gap: 0;
+    gap: 0 40px;
   }
   .ln .g-main.gp-slim {
     display: flex;

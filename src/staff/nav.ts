@@ -38,7 +38,7 @@ const MENU: Record<StaffRole, Partial<Record<Group, readonly StaffView[]>>> = {
   owner: { bar: ["today", "week", "bookings", "requests", "programs", "suppliers", "guides", "messages"], within: ["weekly", "waitlist"], money: ["profit", "statements", "reports", "payments", "resellers"], more: ["settings", "points", "vehicles", "closures", "setup"] },
   office: { bar: ["today", "week", "bookings", "requests", "programs", "suppliers", "guides", "messages"], within: ["weekly", "waitlist"], more: ["points", "vehicles", "closures"] },
   money: { bar: ["bookings", "payments", "profit", "statements", "resellers", "reports", "guides"] },
-  desk: { bar: ["today", "week", "bookings", "requests", "waitlist", "messages"] },
+  desk: { bar: ["today", "desk", "week", "bookings", "requests", "waitlist", "messages"] },
   guide: { bar: ["mytours", "mypay"] },
 };
 /** The rows of somebody's menu; whoever holds two roles has the words of both, each once. */

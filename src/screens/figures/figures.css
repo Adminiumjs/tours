@@ -23,7 +23,7 @@
 .ln .f-sums { display: flex; flex-wrap: wrap; gap: 12px 44px; }
 .ln .f-big { font-size: 26px; }
 .ln .f-open { flex: 1 1 340px; max-width: 720px; }
-.ln .f-open summary { min-height: 40px; padding: 8px 0; font-weight: 600; cursor: pointer; }
+.ln .f-open summary { min-height: 44px; padding: 8px 0; font-weight: 600; cursor: pointer; }
 .ln .f-open ul { padding-bottom: 6px; }
 .ln .f-open li { padding: 5px 0; }
 .ln .f-two {

@@ -1,0 +1,344 @@
+/* The demo's own parts: the bar on top and the story under it. No other build carries them. */
+.demo {
+  --demo-bar: 52px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.demo > .ln.dm {
+  min-height: 0;
+}
+.demo > .ln.dm:not(:has(> *)) {
+  display: none;
+}
+.demo > .ln:is(.staff, .customer, .dm-page) {
+  flex: 1;
+  min-height: 0;
+}
+/* The bar stays, and what the app keeps on top stays under it. */
+.demo > .ln.dm-top {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+}
+.demo > .ln.dm-over {
+  position: static;
+}
+.demo .ln.staff > .top {
+  top: var(--demo-bar);
+}
+.demo .ln .m-right {
+  top: calc(84px + var(--demo-bar));
+}
+.demo .ln .g-main.gp-foot {
+  min-height: calc(100dvh - 52px - var(--demo-bar));
+}
+.dm-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--demo-bar);
+  padding: 0 14px;
+  background: #1c2110;
+  color: #fff;
+}
+.ln[data-theme="dark"] .dm-bar {
+  background: #3a4326;
+}
+.dm-mark {
+  padding: 4px 8px;
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  font: 700 14px/1 var(--font-text);
+}
+.dm-bar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: 700 15px/1.2 var(--font-text);
+  cursor: pointer;
+}
+.dm-bar .dm-act {
+  flex-shrink: 0;
+}
+.dm-bar button:hover {
+  background: rgba(255, 255, 255, .16);
+}
+.dm-bar button:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: -3px;
+}
+.dm-face {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--fg);
+}
+.dm-bar :is(.dm-face, .ini) {
+  background: #fff;
+  color: #1c2110;
+}
+.dm-who {
+  min-width: 0;
+}
+.dm-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: start;
+}
+.dm-bar .dm-name > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-bar .dm-name > span {
+  font-weight: 400;
+  font-size: 13px;
+}
+
+/* ── the story ── */
+.dm-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 2px solid var(--fg);
+}
+.dm-say {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.dm-strip p {
+  margin: 0;
+}
+.dm-strip p.dm-text {
+  margin-top: 8px;
+}
+.dm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+.dm-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.dm-text > svg,
+.dm-all svg {
+  color: var(--accent);
+}
+.dm-text > svg {
+  margin-top: 2px;
+}
+.dm-no {
+  color: var(--accent);
+}
+.dm-text .dm-no::after {
+  content: ".";
+}
+.dm-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.dm-dots i {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fg) 24%, transparent);
+}
+.dm-dots i.on {
+  background: var(--accent);
+}
+.dm-dots i.now {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.dm-do {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.dm-all {
+  flex-basis: 100%;
+  padding-bottom: 6px;
+}
+.dm-all ol {
+  max-width: 720px;
+  margin: 0 0 10px;
+  padding: 0;
+  border-top: 2px solid var(--fg);
+  list-style: none;
+}
+.dm-all button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  color: inherit;
+  font: 700 16px/1.35 var(--font-text);
+  text-align: start;
+  cursor: pointer;
+}
+.dm-all button > :first-child {
+  width: 22px;
+  flex-shrink: 0;
+  font-size: 22px;
+}
+.dm-all button[data-done="true"] {
+  font-weight: 400;
+}
+.dm-all button:hover,
+.dm-all button[aria-current] {
+  background: var(--surface-3);
+}
+
+/* A step that was done says so where the visitor is, however far down the page. */
+.demo > .ln.dm-under:has(.dm-strip[data-done="true"]) {
+  position: sticky;
+  top: var(--demo-bar);
+  z-index: 7;
+}
+.dm-out {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 88px;
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.dm-out > span {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #1c2110;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .3);
+}
+
+/* ── the sheets ── */
+.dm-over .sheet h3 {
+  margin: 8px 0 0;
+  font: 700 18px/1.2 var(--font-heading);
+}
+.dm-over .sheet p {
+  margin: 0;
+}
+.dm-people {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-people button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.dm-people button:hover,
+.dm-people button[aria-current] {
+  background: var(--surface-3);
+}
+.dm-people button[aria-current] .dm-face {
+  background: var(--surface);
+}
+.dm-people .dm-name {
+  flex: 1;
+}
+.dm-people .dm-name > span {
+  color: var(--fg-muted);
+}
+.dm-stories li + li {
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 899px) {
+  .dm-small > span {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .dm-bar {
+    gap: 0;
+    padding: 0 4px;
+  }
+  .dm-bar button {
+    padding: 0 8px;
+  }
+  .dm-mark {
+    display: none;
+  }
+  .dm-strip {
+    gap: 8px;
+    padding: 8px 14px 10px;
+  }
+  .dm-say {
+    flex-basis: 100%;
+  }
+  .dm-text {
+    font-size: 16px;
+  }
+  .dm-do {
+    width: 100%;
+  }
+  .dm-do > .btn.p {
+    flex: 1;
+  }
+  .dm-do > .btn.p ~ .btn.q:not(.sq) {
+    flex-shrink: 0;
+  }
+}
+/* The narrowest phones: the person's name needs the room more than a picture beside a word. */
+@media (max-width: 389px) {
+  .dm-pic {
+    display: none;
+  }
+  .dm-bar button {
+    padding: 0 6px;
+  }
+}
+@media print {
+  .demo > .ln:is(.dm-top, .dm-under, .dm-over) {
+    display: none;
+  }
+}

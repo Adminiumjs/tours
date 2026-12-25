@@ -8,7 +8,7 @@
  * Dates in the file count from that Friday, so a sample added on any day keeps each date's weekday. Every address is on
  * example.com, which Adminium never sends to.
  */
-import { instantIn } from "../../i18n/format.ts";
+import { addDays, instantIn } from "../../i18n/format.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import type { SamplePerson } from "../../staff/sample.ts";
 import type { Row } from "../rows.ts";
@@ -16,13 +16,14 @@ import { fillsGap, type Rows } from "../worked.ts";
 import { World } from "../world.ts";
 import { calloffRows } from "./calloff.ts";
 import { companyRows, tour } from "./company.ts";
-import { figuresRows } from "./figures.ts";
+import { earlierRows } from "./figures.ts";
 import { guestRows } from "./guest.ts";
 import { guideRows } from "./guide.ts";
-import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, type Value } from "./maker.ts";
+import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, TODAY } from "./maker.ts";
 import { moneyRows } from "./money.ts";
 import { officeRows } from "./office.ts";
 import { TEAM } from "./team.ts";
+import { Said } from "./words.ts";
 
 export { SAMPLE_ZONE };
 export { SAMPLE_FILE } from "./file.ts";
@@ -36,9 +37,10 @@ const ORDER = [
   "settings", "meeting_points", "vehicles", "suppliers", "programs", "program_texts", "program_prices", "program_parts", "guides", "program_guides", "guide_absences", "departure_slots", "closures", "slot_refusals", "customers", "requests", "departures", "departure_parts", "departure_guides",
   "departure_notes", "resellers", "waitlist", "bookings", "booking_lines", "booking_people", "booking_codes", "arrivals", "payments", "refunds", "reseller_statements", "statement_lines", "broadcasts", "messages",
 ];
-export function sampleRows(): Sample {
+/** `earlier`: with the month before the sample's two weeks. */
+export function sampleRows(earlier = false): Sample {
   const s = new Sample();
-  for (const part of [companyRows, moneyRows, guestRows, officeRows, guideRows, calloffRows, figuresRows]) part(s);
+  for (const part of [companyRows, moneyRows, guestRows, officeRows, guideRows, calloffRows, ...(earlier ? [earlierRows] : [])]) part(s);
   countHeads(s);
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
   return s;
@@ -59,7 +61,6 @@ function countHeads(s: Sample): void {
  */
 export const SUPPLIER_LINK = "ASKEDFRSAMPLE234";
 const IN_MEMORY: Record<string, Row> = { [`part:${tour("fjord", "2027-06-13", "11:00").to}:rolls`]: { link_token: SUPPLIER_LINK }, ...Object.fromEntries(["jule", "tarek", "birte", "sven"].map((who) => [`guide:${who}`, { payee_code: who.toUpperCase() }])) };
-const isBoth = (v: Value, json: boolean): v is readonly [string, string] => !json && Array.isArray(v) && v.length === 2 && typeof v[0] === "string";
 const columnOf = (ref: string, column: string) => {
   const found = TABLES.find((t) => t.ref === ref)?.columns.find((c) => c.ref === column);
   if (found === undefined) throw new Error(`${ref} has no column "${column}"`);
@@ -68,11 +69,22 @@ const columnOf = (ref: string, column: string) => {
 
 /** Where a day of the sample falls: on itself, or moved to when somebody looks (the website's demo). */
 export type DayMove = (day: string) => string;
+const monthsFrom = (day: string): number => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - (Number(TODAY.slice(0, 4)) * 12 + Number(TODAY.slice(5, 7)));
+/** A moment counted in months, seen from another day: the same day of that month, or its last, and never one to come. */
+function inMonth(moment: string, today: string): string {
+  const at = Number(today.slice(0, 4)) * 12 + Number(today.slice(5, 7)) - 1 + monthsFrom(moment);
+  const first = `${String(Math.floor(at / 12))}-${String((at % 12) + 1).padStart(2, "0")}-01`;
+  const last = addDays(`${addDays(first, 31).slice(0, 7)}-01`, -1);
+  const day = [`${first.slice(0, 8)}${moment.slice(8, 10)}`, last].sort()[0]!;
+  const now = `${today}${CLOCK.slice(10)}`;
+  return [`${day}${moment.slice(10)}`, moment.length > 10 ? now : today].sort()[0]!;
+}
 /** The rows as a screen reads them: keys as text, moments as instants, a typed text in one language, each day where `on` puts it. */
-export function memoryRows(locale = "en-US", on: DayMove = (day) => day, asFile = false): Rows {
-  const s = sampleRows();
+export function memoryRows(locale = "en-US", on: DayMove = (day) => day, { asFile = false, earlier = false } = {}): Rows {
+  const s = sampleRows(earlier);
   const ids = new Map([...s.tables].flatMap(([, list]) => list.map((r, i) => [r.label, String(i + 1)] as const)));
-  const instant = (moment: string) => instantIn(on(moment.slice(0, 10)), moment.slice(11, 16), SAMPLE_ZONE);
+  const wall = (moment: string, months: boolean) => (months ? inMonth(moment, on(TODAY)) : `${on(moment.slice(0, 10))}${moment.slice(10)}`);
+  const instant = (moment: string, months = false) => ((w) => instantIn(w.slice(0, 10), w.slice(11, 16), SAMPLE_ZONE))(wall(moment, months));
   const out: Rows = new Map();
   for (const ref of ORDER) {
     const list = s.tables.get(ref) ?? [];
@@ -87,8 +99,8 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day, asFile 
           if (id === undefined) throw new Error(`${ref}.${key} points at "${v.to}", which is not in the sample`);
           made[key] = id;
         } else if (v instanceof Person) made[key] = v.key;
-        else if (isBoth(v, c.type === "json")) made[key] = v[locale.startsWith("de") ? 1 : 0];
-        else made[key] = c.type === "timestamptz" ? instant(String(v)) : c.type === "date" ? on(String(v)) : v;
+        else if (v instanceof Said) made[key] = c.type === "json" ? { ...v.texts } : v.in(locale);
+        else made[key] = c.type === "timestamptz" ? instant(String(v), s.inMonths.has(row)) : c.type === "date" ? wall(String(v), s.inMonths.has(row)) : v;
       }
       return asFile ? made : Object.assign(made, IN_MEMORY[label]);
     }));
@@ -96,7 +108,7 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day, asFile 
   return out;
 }
 /** What the file alone brings: without the link and the codes that only the company in memory has. */
-export const fileWorld = (): World => new World(memoryRows(undefined, undefined, true), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
+export const fileWorld = (): World => new World(memoryRows(undefined, undefined, { asFile: true }), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
 export const sampleWorld = (now = SAMPLE_MOMENT, locale = "en-US"): World => new World(memoryRows(locale), { now, zone: SAMPLE_ZONE });
 
 export interface SampleBundle {
@@ -121,7 +133,8 @@ export function buildSample(): SampleBundle {
         if (v === undefined || v === null || (v === c.default && c.type !== "bool")) continue;
         if (v instanceof Link) out[key] = { "@ref": labelled(v.to) };
         else if (v instanceof Person) out[key] = { "@person": v.key };
-        else if (isBoth(v, c.type === "json")) out[key] = { "@t": { "en-US": v[0], "de-DE": v[1] } };
+        else if (v instanceof Said) out[key] = c.type === "json" ? { ...v.texts } : { "@t": { ...v.texts } };
+        else if ((c.type === "timestamptz" || c.type === "date") && s.inMonths.has(row)) out[key] = { "@month": monthsFrom(String(v)), "@dom": Number(String(v).slice(8, 10)), ...(c.type === "date" ? {} : { "@time": String(v).slice(11, 16) }) };
         else if (c.type === "timestamptz") out[key] = { "@day": daysTo(String(v).slice(0, 10)), "@week": true, "@time": String(v).slice(11, 16) };
         else if (c.type === "date") out[key] = { "@day": daysTo(String(v)), "@week": true };
         else out[key] = v;

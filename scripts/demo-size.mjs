@@ -21,7 +21,7 @@ const take = (name) => {
 };
 const page = readFileSync(join(folder, "index.html"), "utf8");
 for (const [, to] of page.matchAll(/(?:src|href)="[^"]*\/assets\/([^"]+)"/g)) take(basename(to));
-for (const name of files) if (/^(boot|bridge|StaffApp|open-staff|enter|Today)-.*\.(js|css)$/.test(name)) take(name);
+for (const name of files) if (/^(boot|bridge|CustomerApp|Tours|sample|trip)-.*\.(js|css)$/.test(name)) take(name);
 const kib = (names) => names.reduce((n, name) => n + gzipSync(readFileSync(join(assets, name))).length, 0) / 1024;
 const first = kib([...seen]);
 const whole = kib(files.filter((f) => /\.(js|css)$/.test(f)));

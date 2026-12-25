@@ -91,8 +91,9 @@ export const SURFACE_PARAMS = [
   guest("tour", "tour"),
   guest("book", "book"),
   guest("request", "request"),
-  // One of several bookings, for whoever signed in; a private link opens its own without a word more.
-  guest("booking", "b"),
+  // One of several bookings, for whoever signed in; a private link opens its own without a word more. The pages under it are no
+  // booking: `b/offer` read again after a reload would else look for one called "offer".
+  { ...guest("booking", "b"), rest: /^(?!(?:move|cancel|choose|offer)$)[A-Za-z0-9_-]{1,120}$/ },
   guest("move", "b/move"),
   guest("cancel", "b/cancel"),
   guest("choose", "b/choose"),

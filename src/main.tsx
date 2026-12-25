@@ -15,7 +15,7 @@ import type { PublicPort } from "./data/public/port.ts";
 import { LanguageRoot } from "./i18n/index.tsx";
 import { browserLanguages, keptLanguage, pickLanguage, setLanguage } from "./i18n/locale.ts";
 import { showStartupFailure } from "./startupFailure.ts";
-import { CONNECTED, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
+import { CONNECTED, DEMO, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
 import { APP_KEY, type CustomerView, type StaffView } from "./surface-nav.ts";
 
 const container = document.getElementById("root");
@@ -127,12 +127,20 @@ async function bootParts(): Promise<void> {
   render(<Parts theme={new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light"} />);
 }
 
+/** The website's demo: both sides over one company, with a bar of its own. */
+async function bootDemo(): Promise<void> {
+  const [{ DemoRoot, startDemo }] = await Promise.all([import("./demo/boot.tsx"), setLanguage(pickLanguage(keptLanguage(), ...browserLanguages()))]);
+  await startDemo(themeNow());
+  render(<DemoRoot />);
+}
+
 const failed = (error: unknown) => {
   console.error(error);
   showStartupFailure(mount, "startup.title", typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : null);
 };
 // The sample build holds both sides: `?side=staff` opens the staff side.
-if (SURFACE_SIDE === "staff") void bootStaff().catch(failed);
+if (DEMO) void bootDemo().catch(failed);
+else if (SURFACE_SIDE === "staff") void bootStaff().catch(failed);
 else if (SAMPLE && new URLSearchParams(location.search).has("parts")) void bootParts().catch(failed);
 else if (SAMPLE && new URLSearchParams(location.search).get("side") === "staff") void bootStaff().catch(failed);
 else if (HOSTED || CONNECTED || SAMPLE) void bootCustomer().catch(failed);

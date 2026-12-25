@@ -1,6 +1,7 @@
 /**
  * The made-up company in a real browser: the shared parts on one page and the frame around the screens, swept by axe
- * (`parts.visual.ts`).
+ * (`parts.visual.ts`), the pages for guests in the company's three looks, the pages of those who work there, and the demo with
+ * its stories. Pictures are compared on Linux alone (`--grep-invert demo` elsewhere): each system draws letters its own way.
  *
  *   npm run build && npm run visual
  */
@@ -26,5 +27,9 @@ export default defineConfig({
   projects: [{ name: "chromium" }],
   webServer: [
     { command: `npx vite preview --host 127.0.0.1 --strictPort --port ${String(PORT)}`, cwd: "../..", url: `http://127.0.0.1:${String(PORT)}/`, reuseExistingServer: !process.env["CI"], timeout: 30_000 },
+    {
+      command: `npx vite build --base=/demo/tours/app/ --outDir dist-demo --logLevel error && npx vite preview --base=/demo/tours/app/ --outDir dist-demo --host 127.0.0.1 --strictPort --port ${String(PORT + 1)}`,
+      cwd: "../..", url: `http://127.0.0.1:${String(PORT + 1)}/demo/tours/app/`, reuseExistingServer: !process.env["CI"], timeout: 120_000,
+    },
   ],
 });

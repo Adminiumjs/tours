@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "e2e": "vitest run -c vitest.e2e.ts --no-file-parallelism",
     "visual": "tsc -p tsconfig.e2e.json && playwright test -c e2e/visual/playwright.config.ts",
     "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots",
     "contract": "ADMINIUM_REQUIRE_CONTRACT=1 vitest run -c vitest.contract.ts",

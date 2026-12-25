@@ -12,7 +12,7 @@ import type { Column, Table } from "../manifest/columns.ts";
 import { ISSUES } from "../manifest/issues.ts";
 import { ROLES } from "../manifest/roles.ts";
 import { TABLES } from "../manifest/tables.ts";
-import { yes, type Row } from "./rows.ts";
+import { byId, yes, type Row } from "./rows.ts";
 import { fillsGap, workOut, type Rows } from "./worked.ts";
 
 export type Action = "read" | "create" | "update" | "delete";
@@ -66,6 +66,13 @@ const table = (ref: string): Table => {
   return found;
 };
 const statesOf = (t: Table): States | undefined => t.states as unknown as States | undefined;
+/** The same rows with the same values, a list or an object held as it is. */
+const unmoved = (a: readonly Row[], b: readonly Row[]): boolean =>
+  a.length === b.length && a.every((row, i) => {
+    const now = b[i]!;
+    const [was, is] = [Object.keys(row), Object.keys(now)];
+    return was.length === is.length && was.every((k) => row[k] === now[k] || (typeof row[k] === "object" && JSON.stringify(row[k]) === JSON.stringify(now[k])));
+  });
 const refuse = (status: number, code: string, message: string, details: Row = {}): never => {
   throw new SessionPortError(message, status, code, details);
 };
@@ -530,14 +537,15 @@ export class World {
       for (const { trigger, graph } of RULES) {
         const steps = this.saves(graph);
         if (steps.length === 0 || trigger.kind !== "record") continue;
+        const before = byId(kept.get(trigger.table!)!);
         for (const row of [...this.rows.get(trigger.table!)!]) {
-          const was = kept.get(trigger.table!)!.find((r) => r["id"] === row["id"]);
+          const was = before.get(String(row["id"]));
           const heard = trigger.event === "created" ? was === undefined : was !== undefined && !alike(was[trigger.changedColumn!], row[trigger.changedColumn!]);
           if (heard && (trigger.when ?? []).every((test) => this.passes(test, row))) this.tryTo(() => this.act(steps, trigger.table!, row));
         }
       }
       this.settle();
-      if (TABLES.every((t) => JSON.stringify(seen.get(t.ref)) === JSON.stringify(this.rows.get(t.ref)))) return;
+      if (TABLES.every((t) => unmoved(seen.get(t.ref)!, this.rows.get(t.ref)!))) return;
       kept = seen;
     }
   }
