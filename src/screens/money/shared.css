@@ -1,0 +1,25 @@
+/* What the pages of the desk and the money share. */
+.ln .m-h {
+  margin-bottom: 8px;
+  font-size: 19px;
+}
+.ln .m-none { padding: 18px 12px; color: var(--fg-muted); }
+.ln .m-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.ln .m-receipt { width: min(260px, 100%); }
+.ln .m-links > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-strong);
+}
+.ln .m-links button.bare { min-height: 44px; }
+@media (max-width: 599px) {
+  .ln .m-two { grid-template-columns: minmax(0, 1fr); }
+}

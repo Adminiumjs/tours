@@ -1,0 +1,78 @@
+/* The money: rows with a thick line over each part, the amount at the end of its row. */
+.ln .m-rows > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(148px, auto);
+  align-items: center;
+  gap: 6px 20px;
+  padding: 12px 0;
+  line-height: 1.4;
+}
+.ln .m-rows.two > li { grid-template-columns: minmax(0, 1fr) auto; }
+.ln .m-rows > li + li { border-top: 1px solid var(--border-strong); }
+.ln .m-rows > li > :nth-child(3) { justify-self: end; }
+.ln .m-what { color: inherit; font-weight: 400; overflow-wrap: anywhere; text-decoration: none; }
+.ln a.m-what:hover b { text-decoration: underline; }
+.ln .m-what > b:first-child { font-size: 17px; }
+.ln .m-much { font-size: 17px; white-space: nowrap; }
+.ln .off .m,
+.ln .off.m-much { color: var(--fg-muted); text-decoration: line-through; }
+.ln .m-filter {
+  display: grid;
+  grid-template-columns: 220px 220px minmax(0, 320px);
+  gap: 12px;
+  padding: 14px 0;
+}
+.ln .m-came { border-top: 1px solid var(--border-strong); }
+.ln .m-came a {
+  display: grid;
+  grid-template-columns: 170px 130px minmax(0, 1fr) auto 110px;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 44px;
+  padding: 8px 0;
+  color: inherit;
+  font-weight: 400;
+  text-decoration: none;
+}
+.ln .m-came > li + li { border-top: 1px solid var(--border-strong); }
+.ln .m-came .m { justify-self: end; }
+.ln .m-came .t { font: 500 15px/1.3 var(--font-mono); }
+.ln .m-moreof { padding: 14px 0; }
+.ln .m-one-pay {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: 56px;
+}
+.ln .m-one-pay > .col { gap: 22px; min-width: 0; }
+.ln .m-sums > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+}
+.ln .m-sums > div + div { border-top: 1px solid var(--border-strong); }
+.ln .m-sums > div:last-child { font-weight: 700; }
+.ln .m-steps { padding-inline-start: 4px; color: var(--fg-muted); }
+@media (max-width: 1199px) {
+  .ln .m-one-pay { grid-template-columns: 260px minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 899px) {
+  .ln .m-one-pay { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 599px) {
+  .ln .m-rows > li,
+  .ln .m-rows.two > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ln .m-rows > li > :nth-child(3) { grid-column: 1 / -1; justify-self: stretch; }
+  .ln .m-rows > li > .chip:nth-child(3),
+  .ln .m-rows > li > .btn.q:nth-child(3) { justify-self: start; }
+  .ln .m-rows > li > .btn.q:nth-child(3) { padding-inline-start: 0; }
+  .ln .m-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ln .m-filter > :last-child { grid-column: 1 / -1; }
+  .ln .m-came a { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ln .m-came a > :nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+  .ln .m-came a > :nth-child(2) { grid-area: 2 / 1; }
+  .ln .m-came a > :nth-child(3) { grid-area: 2 / 2; }
+  .ln .m-came a > :nth-child(4) { grid-area: 2 / 3; justify-self: end; }
+  .ln .m-came a > :nth-child(5) { grid-area: 1 / 3; }
+}

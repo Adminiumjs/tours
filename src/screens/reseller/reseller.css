@@ -1,0 +1,85 @@
+/* Resellers and what is settled with them each month. */
+.ln .m-sellers > li + li { border-top: 1px solid var(--border-strong); }
+.ln .m-sellers b { font-size: 17px; }
+.ln .m-state {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  align-items: start;
+  gap: 56px;
+}
+.ln .m-owes > li + li { border-top: 1px solid var(--border-strong); }
+.ln .m-owes > li.on { background: var(--surface-3); }
+.ln .m-owes button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 12px;
+  overflow-wrap: anywhere;
+}
+.ln .m-owes button:focus-visible { outline-offset: -4px; }
+.ln .m-owes b { font-size: 17px; }
+.ln .m-paper { gap: 16px; min-width: 0; }
+.ln .m-paper header h2 { font-size: 26px; }
+.ln .m-paper header p { margin-top: 6px; font-size: 19px; }
+.ln .m-paper header p .m { font-weight: 700; }
+.ln .m-fix { display: block; }
+.ln .m-lines .t,
+.ln .m-mail bdi { overflow-wrap: anywhere; }
+.ln .m-lines .t { font: 500 15px/1.3 var(--font-mono); }
+.ln .m-lines tbody tr:last-child td { border-bottom: 2px solid var(--fg); }
+.ln .m-lines tfoot :is(th, td) { padding: 11px 12px; border: 0; font-size: var(--size); }
+.ln .m-lines tfoot th { padding-inline-start: 0; font-weight: 700; }
+.ln .m-lines tfoot td:last-child { padding-inline-end: 0; }
+.ln .m-month select {
+  width: auto;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+.ln .m-mail > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+.ln .m-mail dt { color: var(--fg-muted); }
+.ln .m-letter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--surface-3);
+}
+@media (max-width: 1199px) {
+  .ln .m-state { grid-template-columns: 300px minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 899px) {
+  .ln .m-state { grid-template-columns: minmax(0, 1fr); }
+}
+/* In a sheet or on a phone each line of the table takes two rows. */
+@media (max-width: 599px) {
+  .ln .m-paper header h2 { font-size: 22px; }
+  .ln .m-lines, .ln .m-lines tbody, .ln .m-lines tfoot { display: block; }
+  .ln .m-lines thead { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+  .ln .m-lines tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .ln .m-lines tbody tr:last-child { border-bottom: 2px solid var(--fg); }
+  .ln .m-lines tfoot tr { border: 0; }
+  .ln .m-lines :is(tbody, tfoot) :is(td, th) { padding: 0; border: 0; }
+  .ln .m-lines tbody tr:last-child td { border: 0; }
+  .ln .m-lines tbody td:nth-child(1) { grid-area: 1 / 1; }
+  .ln .m-lines tbody td:nth-child(2) { grid-area: 3 / 1; }
+  .ln .m-lines tbody td:nth-child(3) { grid-area: 2 / 1; }
+  .ln .m-lines tbody td:nth-child(4) { display: none; }
+  .ln .m-lines tbody td:nth-child(5) { grid-area: 2 / 2; color: var(--fg-muted); }
+  .ln .m-lines tbody td:nth-child(6) { grid-area: 1 / 2; font-weight: 600; }
+  .ln .m-lines tfoot td:nth-child(2) { display: none; }
+}
