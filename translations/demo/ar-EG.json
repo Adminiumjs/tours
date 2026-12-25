@@ -1,1 +1,23 @@
-{}
+{
+  "demo.note": "شركة وهمية في كيل تقود جولات يومية. لا يُرسل شيء من هنا ولا يُحفظ.",
+  "demo.persona.guest": "ضيف",
+  "demo.persona.guide": "مرشد",
+  "demo.persona.office": "المكتب",
+  "demo.persona.money": "الحسابات",
+  "demo.persona.guest.who": "حجز جولة على صفحة الشركة",
+  "demo.persona.guide.who": "Jule Harms: قيادة الجولات، دون رؤية الأسعار أو العناوين",
+  "demo.persona.office.who": "Ole Brandt: تخطيط الجولات واتخاذ القرار",
+  "demo.persona.money.who": "Frauke Lorenzen: متابعة الأرقام",
+  "demo.screen.tours": "الجولات",
+  "demo.screen.mytours": "جولاتي",
+  "demo.screen.today": "اليوم",
+  "demo.screen.decide": "بانتظار القرار",
+  "demo.screen.week": "الأسبوع",
+  "demo.screen.profit": "الربح",
+  "demo.book.title": "حجز جولة الفيورد",
+  "demo.tick.title": "تسجيل حضور مجموعة على هاتف المرشد",
+  "demo.few.title": "ستة من ثمانية: إلغاء الجولة",
+  "demo.choose.title": "اختيار يوم آخر",
+  "demo.cheese.title": "ما تبقى من أمسية الجبن يوم الجمعة الماضي",
+  "demo.again": "البدء من جديد"
+}

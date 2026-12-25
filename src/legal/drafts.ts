@@ -7,6 +7,9 @@ import { CZECH } from "./drafts/cs.ts";
 import { DANISH } from "./drafts/da.ts";
 import { GERMAN } from "./drafts/de.ts";
 import { FRENCH } from "./drafts/fr.ts";
+import { ARABIC } from "./drafts/ar.ts";
+import { SIMPLIFIED_CHINESE } from "./drafts/zh-cn.ts";
+import { TRADITIONAL_CHINESE } from "./drafts/zh-tw.ts";
 
 export type DraftKind = "legal_notice" | "privacy" | "terms" | "accessibility";
 export interface Draft {
@@ -21,4 +24,7 @@ export const DRAFTS: readonly Draft[] = [
   ...DANISH,
   ...FRENCH,
   ...CZECH,
+  ...ARABIC,
+  ...SIMPLIFIED_CHINESE,
+  ...TRADITIONAL_CHINESE,
 ];
