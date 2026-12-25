@@ -8,13 +8,15 @@ import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { refOf } from "../data/public/doors.ts";
+import { exact, stepsOf } from "../data/public/booking.ts";
 import { idOf, num } from "../data/rows.ts";
+import { digitsOf, rounded, tidy } from "../i18n/format.ts";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import { callOff, owedOf as owedOfTour } from "../staff/ports/calloff.ts";
 import {
   agreeStatement, awaited, codeFor, confirm, declineRequest, drawInvoice, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
-  saveReseller, sellAtTill, sellForReseller, sendOffer, sendPayLink, sendStatement, settleStatement, takeBackOffer, voidPayment, writeRequest, type DeskParty, type OfferDraft, type Statement,
+  saleOfLine, saveReseller, sellAtTill, sellForReseller, sendOffer, sendPayLink, sendStatement, settleStatement, takeBackOffer, voidPayment, writeRequest, type DeskParty, type OfferDraft, type Statement,
 } from "../staff/ports/money.ts";
 import { companyOn, DAY, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
@@ -438,37 +440,76 @@ for (const [engine, there] of ENGINES)
         expect(page, language).not.toMatch(/19\s?%|>\s*(VAT|Tax|Steuer|MwSt|USt|TVA|Taxe|稅)/);
       }
     });
-    it("a currency without cents is typed, taken and given back in whole ones", async () => {
+    // A yen has no cents and a dinar has a thousand fils: what a share comes to is rounded to what can be paid.
+    it.each([
+      { currency: "JPY", price: "4901", back: 2451, kept: 2450, tax: 783, lines: [4166, 4166], share: 735, two: 9802 },
+      { currency: "KWD", price: "16.335", back: 8.168, kept: 8.167, tax: 2.608, lines: [13.885, 13.885], share: 2.45, two: 32.67 },
+    ])("a whole booking in $currency: sold, paid, half kept, given back, and settled with a reseller", async ({ currency, price: each, back, kept, tax, lines, share, two }) => {
       const connection = `/api/v1/connections/${co.connection()}`;
       const settings = String(co.at.settings["id"]);
-      ok(await co.root.patch(connection, { currency: "JPY" }));
-      await co.set("settings", settings, { currency: "JPY" });
+      const digits = digitsOf(currency);
+      ok(await co.root.patch(connection, { currency }));
+      await co.set("settings", settings, { currency });
       try {
-        for (const who of ["desk", "money"] as const) await opens(who);
-        expect(ports.money.currency()).toBe("JPY");
-        const yen = await co.make("program_prices", { program_id: fjord["id"], label: "Yen", price: "4901.00", seats: 1, is_adult: 1 });
-        const booking = await sellAtTill(ports.desk, family(await departure(12.4), { prices: [{ price: yen, qty: 1 }] }), receipt(), newSale());
-        expect(sums(await of(booking["id"]), "total", "paid", "due")).toEqual([4901, 4901, 0]);
+        for (const who of ["desk", "money", "trial"] as const) await opens(who);
+        expect(ports.money.currency()).toBe(currency);
+        const price = await co.make("program_prices", { program_id: fjord["id"], label: `In ${currency}`, price: each, seats: 1, is_adult: 1 });
+        const one = { prices: [{ price, qty: 1 }] };
+        const near = currency === "JPY" ? 12.4 : 13.4;
+        const booking = await sellAtTill(ports.desk, family(await departure(near), one), receipt(), newSale());
+        expect(sums(await of(booking["id"]), "total", "paid", "due", "tax")).toEqual([Number(each), Number(each), 0, tax]);
+        // What the guest reads before they press is what is kept.
+        expect(stepsOf({ row: await of(booking["id"]) }, digits).find((s) => s.move === "cancelled_part")).toMatchObject({ back, kept });
         await cancels(booking["id"], "cancelled_part");
+        expect(sums(await of(booking["id"]), "kept_total", "give_back", "earned")).toEqual([kept, back, kept]);
         const entry = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]))!;
-        // Half of an odd sum: the guest gets the half yen, and nothing stays open that nobody could pay.
-        expect(entry.owed).toBe(2451);
+        expect(entry.owed).toBe(back);
         await giveBack(ports.money, String(booking["id"]), entry.owed, false, "Cancelled late", entry.refunds, new Set());
+        expect(sums(await of(booking["id"]), "refunded", "give_back")).toEqual([back, 0]);
         expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
-        const seller = await saveReseller(ports.money, null, { name: "Yen House", kind: "hotel", email: `yen.${engine}@day-guests.dev`, language: "en-US", collects: "them", percent: 15, code: codeFor(`Yen ${engine}`, []), active: true });
-        const sold = [await departure(102), await departure(103)].map((tour) => sellForReseller(ports.desk, family(tour, { email: null, prices: [{ price: yen, qty: 1 }], reseller: { code: String(seller["code"]) } }), newSale()));
-        await Promise.all(sold);
-        // 85 percent of ¥4,901 is ¥4,165.85: a whole sum on each line, and their sum below it.
-        const june = (await readStatements(ports.money, "2027-06-01", String(seller["id"])))[0]!;
-        expect([june.lines.map((l) => l.amount), june.total]).toEqual([[4166, 4166], 8332]);
-        await sendStatement(ports.money, june);
-        expect((await readStatements(ports.money, "2027-07-01", String(seller["id"])))[0]?.lines ?? []).toEqual([]);
+        // Paid on the service, and all of it back the way it came.
+        const later = await departure(near + 90);
+        const online = await sendPayLink(ports.trial, family(later, one), linkUntil(ports.trial, later, 2)!.until, newSale());
+        await (await co.checkout("link", OWN, online["id"], await linkOf(online["id"]))).finish();
+        await reaches(online["id"], "booked");
+        await cancels(online["id"], "cancelled");
+        await co.until(async () => (sums(await of(online["id"]), "refunded")[0] === Number(each) ? true : undefined), "the whole sum back", 130_000, 1_000);
+        // Two on the guests' own page: the price they were shown is the one Adminium holds.
+        const day = await departure(near + 100);
+        await co.inBrowser(async (page) => {
+          expect(page.currency()).toBe(currency);
+          const ask = { program_id: day["program_id"], departure_id: day["id"], language: "en-US", seats: 2 };
+          const quote = await page.quote("book", ask, { booking_lines: [{ price_id: price["id"], qty: 2 }] });
+          expect(num(quote.row["total"])).toBe(two);
+          const held = await page.make("book", { ...ask, buyer_name: "Noor Aziz", email: `noor.${currency.toLowerCase()}.${engine}@day-guests.dev`, acknowledged: true }, { children: { booking_lines: [{ price_id: price["id"], qty: 2 }] }, expect: exact(quote.row["total"], page.currency()) });
+          expect(num(held.row["total"])).toBe(two);
+        });
+        for (const collects of ["them", "us"]) {
+          const code = codeFor(`${currency} ${collects} ${engine}`, []);
+          const seller = await saveReseller(ports.money, null, { name: `${currency} House ${collects}`, kind: "hotel", email: `house.${collects}.${engine}@day-guests.dev`, language: "en-US", collects, percent: 15, code, active: true });
+          for (const hours of [102, 103]) {
+            const party = family(await departure(hours), { ...one, reseller: { code: String(seller["code"]) }, ...(collects === "them" ? { email: null } : {}) });
+            await (collects === "them" ? sellForReseller(ports.desk, party, newSale()) : sellAtTill(ports.desk, party, receipt(), newSale()));
+          }
+          const june = (await readStatements(ports.money, "2027-06-01", String(seller["id"])))[0]!;
+          // The share is rounded on each line, and the sum is that of the lines.
+          expect([june.lines.map((l) => l.amount), june.lines.map((l) => saleOfLine(l, digits))]).toEqual([collects === "them" ? lines : [share, share], [Number(each), Number(each)]]);
+          expect(Math.abs(june.total)).toBe(tidy((collects === "them" ? lines[0]! : share) * 2));
+          await sendStatement(ports.money, june);
+          expect((await readStatements(ports.money, "2027-07-01", String(seller["id"])))[0]?.lines ?? []).toEqual([]);
+        }
+        // Nowhere in what was written now is there a part of the smallest coin.
+        const mine = (await co.rows("bookings")).filter((b) => num(b["total"]) !== null && [Number(each), two].includes(num(b["total"])!));
+        expect(mine.length).toBeGreaterThanOrEqual(7);
+        const ids = mine.map((b) => String(b["id"]));
+        for (const [table, columns] of Object.entries({ bookings: ["subtotal", "total", "tax", "net", "paid", "refunded", "due", "kept_total", "not_kept", "earned", "give_back", "commission", "to_settle", "settled"], booking_lines: ["price", "amount", "tax", "net"], payments: ["amount"], refunds: ["amount"], statement_lines: ["amount"] }))
+          for (const row of (await co.rows(table)).filter((r) => ids.includes(String(table === "bookings" ? r["id"] : r["booking_id"])))) for (const c of columns) expect(rounded(num(row[c]) ?? 0, digits), `${table}.${c}`).toBe(num(row[c]) ?? 0);
       } finally {
         ok(await co.root.patch(connection, { currency: "EUR" }));
         await co.set("settings", settings, { currency: "EUR" });
-        for (const who of ["desk", "money"] as const) await opens(who);
+        for (const who of ["desk", "money", "trial"] as const) await opens(who);
       }
-    });
+    }, 900_000);
 
     // ── who may see money ──
     it("whoever may not see money sees none, and whoever may not move it is refused", async () => {
