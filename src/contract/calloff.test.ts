@@ -6,9 +6,9 @@
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { hold, moveTo, readBooking, startMove, stateOf, takeDay, type Booking } from "../data/public/booking.ts";
+import { givesVouchers, hold, moveTo, readBooking, startMove, stateOf, takeDay, type Booking } from "../data/public/booking.ts";
 import { refOf } from "../data/public/doors.ts";
-import type { PublicPort } from "../data/public/port.ts";
+import { isShut, type PublicPort } from "../data/public/port.ts";
 import { readShelf } from "../data/public/tours.ts";
 import { num, str } from "../data/rows.ts";
 import { liveStaff } from "../staff/live.ts";
@@ -49,7 +49,7 @@ for (const [engine, there] of ENGINES)
         await run(page);
       });
     const mine = async (page: PublicPort): Promise<Booking> => (await readBooking(page, null))!;
-    const choose = (b: unknown, how: "voucher_wanted" | "money_back") => byLink(b, async (page) => void (await page.change("own_booking", String(b), { state: how })));
+    const choose = (b: unknown, how: "voucher_wanted" | "money_back") => byLink(b, async (page) => void (await page.change(how === "voucher_wanted" ? "own_voucher" : "own_booking", String(b), { state: how })));
     /** A message to everybody goes to the guests on file. */
     const heard = async (kind: string, b: unknown) => { const to = (await booking(b))["customer_id"]; return (await co.told(kind)).filter((m) => to !== null && String(m["customer_id"]) === String(to)).length; };
     const mailsOf = async (kind: string, b: unknown) => (await co.told(kind, { booking_id: b })).length;
@@ -194,14 +194,15 @@ for (const [engine, there] of ENGINES)
       expect([told.reached, told.missed.map(id)]).toEqual([2, [id(loose)]]);
       for (const p of [stay, stay2]) await co.until(async () => ((await heard("message", p["id"])) === 1 ? true : undefined), "the mail that it goes ahead", 200_000, 1_000);
 
-      // And off again, truly this time: whoever had the mail before gets the way to their page once more.
+      // And off again, truly this time: whoever had the mail before is told again.
       const [step] = await callOffAll(ports.office, [id(tour)], "weather", "A storm after all.", () => undefined);
       expect(step!.state).toBe("off");
       for (const p of [stay, stay2]) await reach(p["id"], "to_choose");
       await co.later(co.now() + 2 * MINUTE);
       const second = await newsOf(ports.office, [id(tour)]);
-// A second mail of a kind never goes out for a booking: the way to their page is what tells them.
-      for (const p of [stay, stay2]) expect([await mailsOf("called_off", p.id), await mailsOf("link_again", p.id), second[0]!.parties.find((x) => id(x.booking) === id(p))?.how]).toEqual([1, 1, "told"]);
+      // Each call-off has a mail of its own.
+      for (const p of [stay, stay2]) expect([await mailsOf("called_off", p.id), await mailsOf("link_again", p.id), second[0]!.parties.find((x) => id(x.booking) === id(p))?.how]).toEqual([2, 0, "told"]);
+      expect((await tourNow(tour))["off_by"]).toBe("office person");
     }, 1_500_000);
 
     it("a guest who moved to a day that is called off as well is written to again", async () => {
@@ -213,8 +214,8 @@ for (const [engine, there] of ENGINES)
       await byLink(guest.id, async (page) => expect(await moveTo(page, await mine(page), id(second))).toBe("taken"));
       await callOffAll(ports.office, [id(second)], "weather", "Another storm.", () => undefined);
       await reach(guest.id, "to_choose");
-      await co.until(async () => ((await mailsOf("called_off", guest.id)) + (await mailsOf("link_again", guest.id)) >= 2 ? true : undefined), "word of the second call-off", 300_000, 1_000);
-      expect([await mailsOf("called_off", guest.id), await mailsOf("link_again", guest.id)]).toEqual([1, 1]);
+      await co.until(async () => ((await mailsOf("called_off", guest.id)) >= 2 ? true : undefined), "word of the second call-off", 300_000, 1_000);
+      expect([await mailsOf("called_off", guest.id), await mailsOf("link_again", guest.id)]).toEqual([2, 0]);
       expect((await newsOf(ports.office, [id(second)]))[0]!.parties.map((p) => p.how)).not.toContain("missed");
     }, 900_000);
 
@@ -314,4 +315,55 @@ for (const [engine, there] of ENGINES)
       await waitAgain(ports.desk, missed);
       expect((await read(ports.office)).entries.find((e) => id(e) === id(ida))!["state"]).toBe("waiting");
     }, 1_200_000);
+
+    it("writes to a whole tour, with the guests of a hotel, and names whom nothing can reach", async () => {
+      const tour = await co.departure(180);
+      const hotel = await co.make("resellers", { name: "Quay hotel", kind: "hotel", email: `quay.${engine}@day-guests.dev`, code: `QUAY${engine.slice(0, 2)}`, collects: "them", language: "en-US" });
+      const web = await co.guestBooked(tour, { adults: 1 });
+      const sold = await co.booking(tour, { adults: 1, more: { way: "reseller", reseller_code: hotel["code"], email: `sold.${engine}@day-guests.dev`, buyer_name: "Sold There" } });
+      await co.set("bookings", sold["id"], { state: "resold" }, co.staff.desk.caller);
+      const phone = await co.booked(tour, { adults: 1, more: { email: null, phone: "0170 0000 15" } });
+      const told = await tellAll(ports.office, id(tour), { kind: "message", subject: "Bring a jacket", body: "It is windy on the water.", byText: false });
+      expect(told.missed.map(id)).toEqual([id(phone)]);
+      for (const p of [web.id, sold["id"]]) await co.until(async () => ((await heard("message", p)) === 1 ? true : undefined), "the mail to the party", 200_000, 1_000);
+    }, 600_000);
+
+    it("whatever makes vouchers is switched off between the mail and the press: refused, and nobody's money is lost", async () => {
+      const off = await co.departure(190);
+      const [late, asked, taken] = [await co.guestBooked(off, { adults: 1 }), await co.guestBooked(off, { adults: 1 }), await co.guestBooked(off, { adults: 1 })];
+      await callOffAll(ports.office, [id(off)], "weather", "A storm.", () => undefined);
+      for (const g of [late, asked, taken]) await reach(g.id, "to_choose");
+      await choose(taken.id, "voucher_wanted");
+      await reach(taken.id, "voucher");
+      const offers = (enabled: boolean) => co.root.patch("/api/v1/add-ons/offers", { attachedTo: "tours", enabled }).then(ok);
+      await byLink(late.id, async (page) => {
+        expect(givesVouchers(page)).toBe(true);
+        const email = String((await booking(asked.id))["email"]);
+        const before = (await co.mails(email)).length;
+        await page.sendLink(email, "en-US");
+        const code = await co.until(async () => (await co.mails(email)).slice(before).map((m) => /(?<!\d)(\d{6})(?!\d)/.exec(m.text)?.[1]).find((c) => c !== undefined), "the mail with the figures", 60_000, 250);
+        expect([await page.enterCode(email, code!), page.opens("my_voucher")]).toEqual([true, true]);
+        await offers(false);
+        // The page is open since before; Adminium takes some seconds to shut the door.
+        await co.until(async () => ((await co.visitor("link", String((await booking(late.id))["link_token"])).then((v) => v.ask("GET", `records/${refOf("own_voucher")}?limit=1`))).status >= 400 ? true : undefined), "the door to shut", 60_000, 1_000);
+        const no = await page.change("own_voucher", String(late.id), { state: "voucher_wanted" }).then(() => null, (error: unknown) => error);
+        expect(isShut(no), JSON.stringify(no)).toBe(true);
+        const not = await page.change("my_voucher", String(asked.id), { state: "voucher_wanted" }).then(() => null, (error: unknown) => error);
+        expect([isShut(not), page.holds("customer")], JSON.stringify(not)).toEqual([true, true]);
+        expect(stateOf(await mine(page))).toBe("to_choose");
+        await page.change("own_booking", String(late.id), { state: "money_back" });
+      });
+      // Loaded now, the page has no such choice.
+      await byLink(asked.id, async (page) => expect(givesVouchers(page)).toBe(false));
+      // A wish that came in a moment before stays a wish, and becomes money.
+      await co.set("bookings", asked.id, { state: "voucher_wanted" }, co.staff.office.caller);
+      await co.later(co.now() + 7 * HOUR);
+      await again("office", "owner", "desk", "money");
+      await reach(asked.id, "money_back");
+      const owed = (await owedOf(ports.office, id(off))).map((o) => [id(o.booking), o.amount]);
+      expect(owed.sort()).toEqual([[id(late), 38], [id(asked), 38]].sort());
+      // Whoever has theirs keeps it.
+      expect(await state(taken.id)).toBe("voucher");
+      await offers(true);
+    }, 900_000);
   });

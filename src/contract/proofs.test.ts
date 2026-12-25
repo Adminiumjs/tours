@@ -86,7 +86,7 @@ for (const [engine, there] of ENGINES)
       const guest = await co.guestBooked(tour, { adults: 2 });
       ok(await co.change(co.staff.office.caller, "departures", tour["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
       await co.until(async () => ((await state(guest.id)) === "to_choose" ? true : undefined), "the guest to be asked", 130_000, 1_000);
-      ok(await guest.page.change(OWN, guest.id, { state: "voucher_wanted" }));
+      ok(await guest.page.change(refOf("own_voucher"), guest.id, { state: "voucher_wanted" }));
       const [card] = await co.rows("offers/gift_cards");
       expect(card?.["status"]).toBe("inactive");
       await co.until(async () => ((await state(guest.id)) === "voucher" ? true : undefined), "the voucher", 130_000, 1_000);

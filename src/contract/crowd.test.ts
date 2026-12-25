@@ -1,7 +1,10 @@
 /** Many at once: four hundred booked parties called off on a real clock among five thousand rows that are due before them, and a boat of five hundred. */
+import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { describe, expect, it } from "vitest";
 
 import { refOf } from "../data/public/doors.ts";
+import { liveStaff } from "../staff/live.ts";
+import { answersOf, callOffAll, foresee, newsOf, readOff } from "../staff/ports/calloff.ts";
 import { companyOn, DAY, HOUR, MINUTE, ok, why, type Row } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -60,17 +63,32 @@ for (const [engine, there] of ENGINES)
       for (const half of [Math.ceil(OTHERS / 2), Math.floor(OTHERS / 2)]) await many(old, half, { state: "held" });
       await co.later(co.now() + 16 * MINUTE);
       const from = Date.now();
-      ok(await co.change(co.staff.office.caller, "departures", boat["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
+      // One press, as the page of a call-off makes it: it says first who will choose.
+      const { caller } = co.staff.office;
+      const load = async () => parseStaffConfig(ok(await caller.get("/apps/tours/staff/surface-config.json")));
+      const port = liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, caller.fetcher());
+      const id = String(boat["id"]);
+      expect(foresee(await readOff(port, { tours: [id] }), { now: port.now(), hours: 72, texts: false })).toMatchObject({ choose: PARTIES, sum: 38 * PARTIES });
+      const pressed = Date.now();
+      expect((await callOffAll(port, [id], "weather", "A storm.", () => undefined)).map((s) => s.state)).toEqual(["off"]);
+      const press = (Date.now() - pressed) / 1_000;
       await co.until(async () => ((await inState(boat, "to_choose")) === PARTIES ? true : undefined), "every guest to be asked", 15 * MINUTE, 5_000);
       const asked = (Date.now() - from) / MINUTE;
       await co.until(async () => ((await co.told("called_off")).filter((m) => m["state"] === "sent").length >= PARTIES ? true : undefined), "a mail for each", 15 * MINUTE, 5_000);
       const minutes = (Date.now() - from) / MINUTE;
       process.stderr.write(`[crowd] ${engine}: ${String(PARTIES)} guests asked after ${asked.toFixed(1)} minutes, each with the mail after ${minutes.toFixed(1)}; ${String(OTHERS)} other rows due\n`);
       expect(minutes).toBeLessThan(10);
+      // The page of the call-off counts every one of them, not the first page of them.
+      const read = Date.now();
+      const [news] = await newsOf(port, [id]);
+      const page = (Date.now() - read) / 1_000;
+      expect([news!.parties.length, news!.parties.filter((p) => p.how === "told").length]).toEqual([PARTIES, PARTIES]);
+      expect(await answersOf(port, id)).toMatchObject({ toChoose: PARTIES });
+      process.stderr.write(`[crowd] ${engine}: the press took ${press.toFixed(1)} s, the page of the call-off ${page.toFixed(1)} s\n`);
       // Another guest moves meanwhile, and takes the new day's times.
       const next = await co.departure(200);
-      const page = await co.visitor("link", String((await co.row("bookings", moving.id))["link_token"]));
-      for (const step of [{ state: "moving" }, { departure_id: next["id"] }, { state: "booked" }]) ok(await page.change(refOf("own_booking"), moving.id, step));
+      const mover = await co.visitor("link", String((await co.row("bookings", moving.id))["link_token"]));
+      for (const step of [{ state: "moving" }, { departure_id: next["id"] }, { state: "booked" }]) ok(await mover.change(refOf("own_booking"), moving.id, step));
       const moved = await co.row("bookings", moving.id);
       expect([moved["starts_at"], moved["free_until"]].map((t) => Date.parse(String(t)))).toEqual([next["starts_at"], next["free_until"]].map((t) => Date.parse(String(t))));
     }, 90 * MINUTE);

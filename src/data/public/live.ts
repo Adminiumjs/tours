@@ -29,7 +29,7 @@ function heldIn(text: string | null): HeldSession | null {
 }
 
 /** Null when the page has no key to ask with. */
-export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys">, { framed = false, fetchImpl }: { framed?: boolean; fetchImpl?: typeof fetch } = {}): Promise<PublicPort | null> {
+export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys" | "rehearsal">, { framed = false, fetchImpl }: { framed?: boolean; fetchImpl?: typeof fetch } = {}): Promise<PublicPort | null> {
   const clients = new Map<KeyName, PublicClient>();
   const configs = new Map<KeyName, PublicConfig>();
   // A tab that is loaded again, or comes back from the pay page, keeps the row it was opened on and who signed in: in this tab only.
@@ -40,11 +40,12 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
   const lapsed = session === null && store.get(SIGNED_IN) !== null;
   if (lapsed) store.remove(SIGNED_IN);
   const keep = (held: HeldSession | null) => (held === null ? store.remove(SIGNED_IN) : store.set(SIGNED_IN, JSON.stringify(held)));
+  // Whoever of the company rehearses paying has a token of their own from Adminium: what they pay is a trial.
   const client = (key: KeyName): PublicClient => {
     const made = clients.get(key);
     if (made !== undefined) return made;
     const publishableKey = key === "customer" ? config.publishableKey : config.publicKeys?.[key];
-    const next = publishableKey === undefined ? null : createPublicClient({ baseUrl: config.baseUrl, publishableKey, humanCheck: { claim: true }, framed, ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }), ...(key === "customer" ? { onSessionChange: keep, ...(session === null ? {} : { session }) } : {}) });
+    const next = publishableKey === undefined ? null : createPublicClient({ baseUrl: config.baseUrl, publishableKey, humanCheck: { claim: true }, framed, csrfToken: () => config.rehearsal?.csrfToken, ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }), ...(key === "customer" ? { onSessionChange: keep, ...(session === null ? {} : { session }) } : {}) });
     if (next === null) throw new Refused(404, "PUBLIC_KEY_MISSING", `this page has no key "${key}"`);
     clients.set(key, next);
     return next;
@@ -79,6 +80,8 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
       if (!over(error)) return said(error);
       if (key === "customer") {
         if (!client(key).isClaimed()) return said(error);
+        // A door may be shut to everybody (what makes vouchers was switched off): whoever is signed in stays signed in.
+        if (door === "my_voucher" && (await client(key).list(refOf("me"), { limit: 1 }).then(() => true, () => false))) return said(error);
         await client(key).signOut().catch(() => undefined);
         if (door === "me" || door.startsWith("my_")) throw new Refused(401, SIGNED_OUT, "Signed out after half an hour.");
       } else {

@@ -4,14 +4,15 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { acknowledge, BY_LINK, calledOff, cancel, changedFrom, changeSelf, giveBack, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, wantsNames, type Booking, type Order } from "../data/public/booking.ts";
+import { acknowledge, BY_LINK, calledOff, cancel, changedFrom, changeSelf, giveBack, givesVouchers, hold, moveTo, priceOf, readBooking, SIGNED_IN, standingOf, startMove, stateOf, stepNow, takeDay, wantsNames, type Booking, type Order } from "../data/public/booking.ts";
 import { refOf } from "../data/public/doors.ts";
-import { isSignedOut, isSoldOut, type PublicPort } from "../data/public/port.ts";
+import { isShut, isSignedOut, isSoldOut, type PublicPort } from "../data/public/port.ts";
 import { labelIn, readDeparture, readDepartures, readNext, readShelf, type Tour } from "../data/public/tours.ts";
 import { num, yes } from "../data/rows.ts";
 import { newKey } from "../staff/port.ts";
 import { dayIn } from "../i18n/format.ts";
-import { companyOn, ok, why, type Row } from "../testing/company.ts";
+import { livePublic } from "../data/public/live.ts";
+import { companyOn, HOUR, ok, why, type Row } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 const MINUTE = 60_000;
@@ -178,6 +179,50 @@ for (const [engine, there] of ENGINES)
         await page.change(asked.doors.booking, asked.id, { state: "money_back" });
         const after = await mine(page);
         expect([stateOf(after), num(after.row["give_back"])]).toEqual(["money_back", 38]);
+      });
+    });
+
+    it("offers no voucher where nothing makes one, takes none, and gives the money back where one was wanted all the same", async () => {
+      const day = await co.departure(312);
+      const [guest, wished] = [await co.guestBooked(day, { adults: 1 }), await co.guestBooked(day, { adults: 1 })];
+      ok(await co.change(co.staff.office.caller, "departures", day["id"], { state: "called_off", off_cause: "weather", off_text: "A storm.", called_off_at: co.iso(co.now()) }));
+      const reach = (id: unknown, to: string) => co.until(async () => ((await co.row("bookings", id))["state"] === to ? true : undefined), `the booking to be ${to}`, 200_000, 1_000);
+      for (const g of [guest, wished]) await reach(g.id, "to_choose");
+      expect(yes((await co.rows("settings"))[0]!["vouchers_on"])).toBe(true);
+      await byLink(guest.id, async (page) => {
+        expect([givesVouchers(page), page.opens("own_booking")]).toEqual([false, true]);
+        const no = await refused(page.change("own_voucher", String(guest.id), { state: "voucher_wanted" }));
+        expect(isShut(no), JSON.stringify(no)).toBe(true);
+        // Nor by the other door.
+        expect(await refused(page.change("own_booking", String(guest.id), { state: "voucher_wanted" }))).not.toBeNull();
+        expect(stateOf(await mine(page))).toBe("to_choose");
+      });
+      // Written down by hand in Adminium itself: no voucher ever comes, so it is money after some hours.
+      await co.set("bookings", wished.id, { state: "voucher_wanted" });
+      await co.later(co.now() + 7 * HOUR);
+      await reach(wished.id, "money_back");
+      expect(num((await co.row("bookings", wished.id))["give_back"])).toBe(38);
+      // Where the company wants none, nobody can write one down either.
+      await co.again("office");
+      await co.set("settings", co.at.settings["id"], { vouchers_on: false });
+      expect((await co.change(co.staff.office.caller, "bookings", guest.id, { state: "voucher_wanted" })).status).toBeGreaterThanOrEqual(400);
+      await co.set("settings", co.at.settings["id"], { vouchers_on: true });
+    });
+
+    it("keeps whoever signed in when the tab is loaded again, and forgets them when they sign out", async () => {
+      const lee = who("Reload Lee", "reload");
+      const party = await co.guestBooked(await co.departure(314), { adults: 1, more: { email: lee.email, buyer_name: lee.name } });
+      await co.inBrowser(async (page) => {
+        const { publishableKey, publicKeys = {} } = (await (await fetch(`${co.base}/apps/tours/customer/surface-config.json`)).json()) as { publishableKey: string; publicKeys?: Record<string, string> };
+        const load = async () => (await livePublic({ baseUrl: co.base, publishableKey, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: co.base } }) }))!;
+        const before = (await co.mails(lee.email)).length;
+        await page.sendLink(lee.email, "en-US");
+        const code = await co.until(async () => (await co.mails(lee.email)).slice(before).map((m) => /(?<!\d)(\d{6})(?!\d)/.exec(m.text)?.[1]).find((c) => c !== undefined), "the mail with the figures", 60_000, 250);
+        expect(await page.enterCode(lee.email, code!)).toBe(true);
+        const again = await load();
+        expect([again.holds("customer"), again.lapsed(), (await again.rows("my_bookings")).map((r) => String(r["id"]))]).toEqual([true, false, [String(party.id)]]);
+        await again.signOut();
+        expect((await load()).holds("customer")).toBe(false);
       });
     });
 
