@@ -9,6 +9,7 @@ import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts
 import { refusalOf, type Condition, type RowsQuery, type StaffPort } from "../port.ts";
 import { guestOnFile, noteRefund } from "./money.ts";
 import { askAgain, linkAgain, moveBooking, RUNNING, toursBetween } from "./office.ts";
+import type { Pending } from "../../manifest/pending.ts";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -275,8 +276,10 @@ export async function newsOf(port: StaffPort, tours: readonly string[]): Promise
 
 // ── what they are owed ──
 export interface Owed { booking: Row; amount: number; /** Adminium asked the payment service, and it said no. */ stuck: boolean; /** On its way back the way it came: nobody sends anything. */ byItself: boolean }
+/** Part of a payment goes back by itself too. The type turns to `true`, and asks for it here, once `part-refund` is no longer pending. */
+const PARTS_GO_BACK: "part-refund" extends Pending["id"] ? false : true = false;
 /** Paid online by somebody who had a choice, and nothing of it gone back yet: Adminium sends that back whole by itself. The rest is sent by hand. */
-const goesByItself = (booking: Row, payment: Row, refunds: readonly Row[]): boolean => stateOf(booking) === "money_back" && payment["method"] === "online" && !yes(payment["voided"]) && !refunds.some((r) => idOf(r["payment_id"]) === idOf(payment["id"]));
+const goesByItself = (booking: Row, payment: Row, refunds: readonly Row[]): boolean => stateOf(booking) === "money_back" && payment["method"] === "online" && !yes(payment["voided"]) && (PARTS_GO_BACK || !refunds.some((r) => idOf(r["payment_id"]) === idOf(payment["id"])));
 const partsOwed = (booking: Row, payments: readonly Row[], refunds: readonly Row[]): { alone: number; hand: number } => {
   const owed = num(booking["give_back"]) ?? 0;
   const alone = Math.min(owed, sum(payments.filter((p) => idOf(p["booking_id"]) === idOf(booking["id"]) && goesByItself(booking, p, refunds)), (p) => num(p["amount"]) ?? 0));

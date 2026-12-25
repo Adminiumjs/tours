@@ -10,6 +10,7 @@ import { samplePublic } from "../../data/public/sample.ts";
 import { sampleWorld } from "../../data/sample/index.ts";
 import { ADMINIUM, type World } from "../../data/world.ts";
 import type { StaffPort } from "../../staff/port.ts";
+import { owedOf, sentBack } from "../../staff/ports/calloff.ts";
 import { staff } from "../../staff/state.ts";
 import { customer } from "../../state/customer.ts";
 import { clean, control, dialog, draw, field, has, openStaff, press, settle, textOf, type } from "../../testing/render.tsx";
@@ -286,5 +287,20 @@ describe("the guest's own page after a call-off", () => {
     expect(now()["state"]).toBe("money_back");
     expect(said()).toContain("Your money is on its way");
     expect(has(document, /^A voucher/)).toBe(false);
+  });
+});
+
+describe("money on its way back", () => {
+  it("leaves to the office only what came by transfer, and never what goes back by itself", async () => {
+    await openStaff("today", { as: "ole" });
+    const booking: Row = { id: "b1", departure_id: OFF, state: "money_back", give_back: "48.00", buyer_name: "Mo" };
+    const kept: Record<string, Row[]> = { bookings: [booking], refunds: [], payments: [{ id: "p1", booking_id: "b1", amount: "38.00", method: "online" }, { id: "p2", booking_id: "b1", amount: "10.00", method: "bank" }] };
+    const written: Row[] = [];
+    const { port } = staff.get();
+    const lone: StaffPort = { ...port!, rows: async (table) => kept[table] ?? [], row: async () => booking, save: async (_table, values) => { written.push(values); return values; } };
+    expect((await owedOf(lone, OFF)).map((o) => [o.amount, o.byItself])).toEqual([[10, false], [38, true]]);
+    expect(await sentBack(lone, "b1", 48, "Called off")).toBeNull();
+    expect(await sentBack(lone, "b1", 10, "Called off")).toBe(10);
+    expect(written.map((r) => [r["payment_id"], Number(r["amount"])])).toEqual([["p2", 10]]);
   });
 });
