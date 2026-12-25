@@ -45,7 +45,7 @@ export default function Reports({ port }: ScreenProps) {
     <Page
       title={t("nav.reports")}
       className="f-page f-report"
-      actions={<span className="f-acts"><MonthPick port={port} value={month} onPick={pick} /><Btn className="pill" icon="file-text" onClick={() => setFile(true)}>{t("fig.export")}</Btn><Btn className="pill" icon="receipt-text" disabled={!enough} onClick={() => window.print()}>{t("fig.print")}</Btn></span>}
+      actions={<span className="f-acts"><MonthPick port={port} value={month} onPick={pick} /><Btn className="pill" icon="download" onClick={() => setFile(true)}>{t("fig.export")}</Btn><Btn className="pill" icon="receipt-text" disabled={!enough} onClick={() => window.print()}>{t("fig.print")}</Btn></span>}
     >
       {file ? <Export port={port} month={month} onClose={() => setFile(false)} /> : null}
       {at === null ? <Early title={t("fig.firstDay")} sub={t("fig.firstDaySub")} act={<Btn onClick={() => pick(monthBefore(month))}>{monthText(locale, `${monthBefore(month)}-01`)}</Btn>} />

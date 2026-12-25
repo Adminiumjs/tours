@@ -136,7 +136,7 @@ function Form({ port, part, row, money }: FormProps) {
             <SelectField label={t("set.f.country")} value={text("country").toUpperCase()} options={codes.map((c) => ({ value: c, label: country(c) }))} onChange={(e) => set({ country: e.target.value })} />
             {field("phone", { type: "tel", max: 40 })}{field("email", { type: "email", max: 254 })}</div>
           <PictureField port={port} label={t("set.f.logo")} value={logo} onChange={setLogo} />
-          {tick("eu_on")}{tick("small_trader")}{tick("margin_reason_needed")}
+          {tick("eu_on")}{tick("small_trader")}
         </>
       );
     },
@@ -149,7 +149,7 @@ function Form({ port, part, row, money }: FormProps) {
           <div><h3>{t("set.transfer")}</h3><p className="mut">{t("set.transferSub")}</p></div>
           <div className="set-pair">{field("transfer_holder", { max: 120 })}{field("transfer_iban", { max: 40, mono: true })}{field("transfer_bic", { max: 16, mono: true })}{field("transfer_days", { numeric: true })}</div>
           <TextField label={t("set.f.refund_limit", { sign: coins.sign })} hint={t("set.h.refund_limit")} error={err("refund_limit")} mono inputMode="decimal" autoComplete="off" value={"refund_limit" in draft ? String(draft["refund_limit"]) : num(row["refund_limit"]) === null ? "" : coins.typed(num(row["refund_limit"])!)} onChange={(e) => set({ refund_limit: e.target.value })} />
-          {tick("vouchers_on")}{tick("reseller_on")}
+          {tick("vouchers_on")}
           <p><Out href="/studio/payments">{t("set.toPayments")}</Out></p>
         </>
       );

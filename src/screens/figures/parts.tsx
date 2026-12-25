@@ -64,7 +64,7 @@ export function Export({ port, month, onClose }: { port: StaffPort; month: strin
     setMade({ name, rows: file.rows });
   });
   return (
-    <Sheet title={t("fig.export")} onClose={onClose} foot={<Btn kind="main" icon="file-text" busy={saving.busy} onClick={make}>{t("fig.exportDo")}</Btn>}>
+    <Sheet title={t("fig.export")} onClose={onClose} foot={<Btn kind="main" icon="download" busy={saving.busy} onClick={make}>{t("fig.exportDo")}</Btn>}>
       <div className="col">
         <Pills label={t("fig.exportWhat")} list={EXPORTS.map((x) => ({ value: x, label: t(`fig.exports.${x}`) }))} value={what} onPick={(x) => { setWhat(x); setMade(null); }} />
         <p className="mut">{t(`fig.exportsSub.${what}`)}</p>

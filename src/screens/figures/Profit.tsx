@@ -62,7 +62,7 @@ function Month({ port }: ScreenProps) {
     <Page
       title={t("nav.profit")}
       className="f-page"
-      actions={<span className="f-acts"><MonthPick port={port} value={month} ahead={3} onPick={(m) => set({ month: m, picked: null, all: false })} /><Btn className="pill" icon="file-text" onClick={() => setFile(true)}>{t("fig.export")}</Btn></span>}
+      actions={<span className="f-acts"><MonthPick port={port} value={month} ahead={3} onPick={(m) => set({ month: m, picked: null, all: false })} /><Btn className="pill" icon="download" onClick={() => setFile(true)}>{t("fig.export")}</Btn></span>}
     >
       {file ? <Export port={port} month={month} onClose={() => setFile(false)} /> : null}
       {read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : ready === null ? <Loading /> : list.length === 0 ? <Nothing month={month} now={now} tours={ready} onMonth={(m) => set({ month: m })} /> : (
