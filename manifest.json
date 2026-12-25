@@ -10603,6 +10603,39 @@
             }
           },
           {
+            "ref": "departure_id",
+            "type": "fk",
+            "references": "departures",
+            "label": {
+              "en-US": "Departure"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "departure_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "starts_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Starts"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "departure_id",
+                "from": "starts_at",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "tour",
             "type": "text",
             "maxLength": 120,
@@ -18983,15 +19016,13 @@
         "customerEmail": {
           "column": "email"
         },
-        "serviceDate": {
-          "column": "starts_at"
-        },
         "items": {
           "collection": {
             "table": "booking_lines",
             "via": "booking_id",
             "orderBy": "id",
             "columns": {
+              "date": "starts_at",
               "desc": "label",
               "options": "on_paper",
               "qty": "qty",
@@ -19020,7 +19051,6 @@
             "orderBy": "id",
             "columns": {
               "paidOn": "paid_at",
-              "method": "method",
               "amount": "amount"
             },
             "unless": "voided"

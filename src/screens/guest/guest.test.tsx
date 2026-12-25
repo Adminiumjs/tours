@@ -187,6 +187,17 @@ describe("a booking that stands", () => {
     await press(control(dialog(), "Save"));
     expect(booking("Maja Lind-Berg")).toHaveLength(1);
   });
+  it("calls places the desk sold a booking, and only a tour asked for a private one", async () => {
+    await open("Rike Sommer");
+    customer.set({ view: "offer" });
+    await settle();
+    expect(said()).toMatch(/Your booking: Fjord trip.*€254\.00.*for 6 people/);
+    expect(said()).not.toMatch(/private|up to/i);
+    await open("Nora Lichter");
+    customer.set({ view: "offer" });
+    await settle();
+    expect(said()).toMatch(/Your private tour: Cheese.*for up to 12 people/);
+  });
   it("says a link has ended, and offers another way in", async () => {
     expect(await port.open("link", "nothing-of-anybody")).toBe(false);
     await show("booking");

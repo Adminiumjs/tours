@@ -15,13 +15,13 @@ export const DOCUMENTS = [
       customerLines: { column: "address" },
       customerTaxNumber: { column: "tax_id" },
       customerEmail: { column: "email" },
-      serviceDate: { column: "starts_at" },
-      items: { collection: { table: "booking_lines", via: "booking_id", orderBy: "id", columns: { desc: "label", options: "on_paper", qty: "qty", rate: "price", discount: "discount", amount: "amount" } } },
+      items: { collection: { table: "booking_lines", via: "booking_id", orderBy: "id", columns: { date: "starts_at", desc: "label", options: "on_paper", qty: "qty", rate: "price", discount: "discount", amount: "amount" } } },
       subtotal: { column: "net" },
       taxRate: { column: "rate_named" },
       tax: { column: "tax" },
       total: { column: "total" },
-      payments: { collection: { table: "payments", via: "booking_id", orderBy: "id", columns: { paidOn: "paid_at", method: "method", amount: "amount" }, unless: "voided" } },
+      // Without how it was paid: "till" and "online" are words of ours, and the invoice may speak Danish.
+      payments: { collection: { table: "payments", via: "booking_id", orderBy: "id", columns: { paidOn: "paid_at", amount: "amount" }, unless: "voided" } },
     },
   },
 ];

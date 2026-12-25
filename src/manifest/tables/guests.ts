@@ -288,6 +288,9 @@ export const BOOKING_LINES: Table = table(
     choice("tax_way", "Tax", TAX_WAYS, { ...opt, rules: taken("booking_id", "tax_way") }),
     // Under the margin scheme no VAT is shown at all.
     worked("tax", "VAT", { if: [eq("tax_way", "margin"), 0, { round: [{ div: [{ mul: [{ sub: ["amount", zero("discount")] }, zero("tax_rate")] }, { add: [100, zero("tax_rate")] }] }, 2] }] }),
+    // The day it was done on, as an invoice has to say.
+    fk("departure_id", "departures", "Departure", true, { rules: followed("booking_id", "departure_id") }),
+    at("starts_at", "Starts", { ...opt, rules: followed("departure_id", "starts_at") }),
     text("tour", 120, "Tour", { ...opt, rules: { personal: false, ...followed("booking_id", "tour") } }),
     text("language", 16, "Language", { ...opt, rules: { personal: false, ...followed("booking_id", "language") } }),
     // Under the line of an invoice: the tour, and the words the law asks for where VAT may not be shown.

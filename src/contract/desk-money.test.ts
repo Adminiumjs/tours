@@ -415,8 +415,27 @@ for (const [engine, there] of ENGINES)
       await ports.office.update("bookings", String(booking["id"]), { company: "Moor Ltd", address: "Quay Street 1", tax_id: "DE129273398" });
       for (const who of ["office", "money", "owner"] as const) {
         const paper = await drawInvoice(ports[who], String(booking["id"]), "en-US");
-        const page = await (await co.staff[who].caller.fetcher()(new URL(paper.contentUrl, co.base).href)).text();
-        for (const words of ["127.00", "Quay Street 1", "20.28"]) expect(page, who).toContain(words);
+        const page = await (await co.staff[who].caller.fetcher()(new URL(paper.printUrl!, co.base).href)).text();
+        for (const words of ["127.00", "Quay Street 1", "20.28", "106.72", "19%", "Fjord trip", new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: ports.desk.zone() }).format(new Date(String((await of(booking["id"]))["starts_at"])))]) expect(page, who).toContain(words);
+        expect(page, who).not.toContain("Margin scheme");
+      }
+    });
+    it.skipIf(!DRAWN)("under the margin scheme an invoice names the scheme in its own language, and no VAT", async () => {
+      const made = await co.make("programs", { name: "Weekend on the isle", slug: "isle-weekend", kind: "boat", minutes: 180, places: 45, minimum: 4, meeting_point_id: co.at.quay["id"], free_hours: 24, part_hours: 6, tax_way: "margin", tax_rate: "19.00" });
+      await co.make("program_texts", { program_id: made["id"], language: "en-US", title: "Weekend on the isle", short: "Two days, one night." });
+      const price = await co.make("program_prices", { program_id: made["id"], label: "Adult", price: "119.00", seats: 1, is_adult: 1 });
+      await co.set("programs", made["id"], { state: "on_sale" });
+      const tour = await departure(89, { program_id: made["id"] });
+      const words = { "en-US": "Margin scheme for travel agents", "de-DE": "Sonderregelung für Reisebüros", "fr-FR": "Régime particulier des agences de voyages", "zh-TW": "旅行社差額課稅制度" };
+      for (const [language, scheme] of Object.entries(words)) {
+        const booking = await sellAtTill(ports.desk, family(tour, { language, prices: [{ price, qty: 2 }] }), receipt(), newSale());
+        expect(sums(await of(booking["id"]), "total", "tax", "net")).toEqual([238, 0, 238]);
+        const paper = await drawInvoice(ports.desk, String(booking["id"]), language);
+        const page = await (await co.staff.desk.caller.fetcher()(new URL(paper.printUrl!, co.base).href)).text();
+        expect(page, language).toContain(`Weekend on the isle · ${scheme}`);
+        expect(page, language).not.toContain("till");
+        // Neither the rate, nor a row for VAT with nothing in it.
+        expect(page, language).not.toMatch(/19\s?%|>\s*(VAT|Tax|Steuer|MwSt|USt|TVA|Taxe|稅)/);
       }
     });
     it("a currency without cents is typed, taken and given back in whole ones", async () => {
