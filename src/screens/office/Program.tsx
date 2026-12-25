@@ -388,7 +388,7 @@ function useShort(port: StaffPort, page: ProgramPage, company: Row, place: strin
   const kept = n("kept_back");
   return {
     texts: <><b><bdi>{str(p["name"])}</bdi></b><br /><Run>{ready.length === 0 ? null : t("programs.textsReady", { n: ready.length, languages: list(ready.map(lang)) })}{short.map((l) => <span key={l} className="wrn">{lack(l)}</span>)}</Run></>,
-    pictures: photos.length === 0 ? <span className="wrn">{t("programs.noPicture")}</span> : <span className="row"><img className="o-thumb" src={photos[0]!} alt="" />{t("programs.pictures", { n: photos.length })}</span>,
+    pictures: photos.length === 0 ? <span className="wrn">{t("programs.noPicture")}</span> : <span className="row wrap"><img className="o-thumb" src={photos[0]!} alt="" />{t("programs.pictures", { n: photos.length })}</span>,
     length: length(n("minutes")),
     where: place ?? <span className="bad">{t("programs.noPoint")}</span>,
     languages: guided.length === 0 ? <span className="wrn">{t("programs.noLanguage")}</span> : list(guided.map(lang)),
