@@ -170,7 +170,7 @@ function Form({ port, part, row, money }: FormProps) {
       <>
         <Pills label={t("set.f.page_look")} list={(["line", "soft", "poster"] as const).map((v) => ({ value: v, label: t(`set.look.${v}`) }))} value={(text("page_look") || "line") as "line"} onPick={(v) => set({ page_look: v })} />
         <p className="mut">{t("set.lookSub")}</p>
-        <Go href={hrefOf("settings", "website")} onGo={() => goStaff("settings", "website")} className="set-later alone"><Icon name="globe" size={22} /><span><b>{t("setup.website")}</b><br /><span className="mut">{t("setup.websiteSub")}</span></span><Icon name="chevron-right" size={18} /></Go>
+        <Go href={hrefOf("settings", "website")} onGo={() => goStaff("settings", "website")} className="set-later alone"><Icon name="app-window" size={22} /><span><b>{t("setup.website")}</b><br /><span className="mut">{t("setup.websiteSub")}</span></span><Icon name="chevron-right" size={18} /></Go>
         <p><Out href="/studio/legal">{t("set.toLegal")}</Out></p>
       </>
     ),

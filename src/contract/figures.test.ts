@@ -108,7 +108,7 @@ for (const [engine, there] of ENGINES) {
       // Holm bills only half of it.
       await saveBill(ports.money, String(asked["id"]), 60);
       // Whoever keeps the books writes what it cost, and nothing of what was agreed.
-      for (const patch of [{ people: 9 }, { state: "confirmed" }, { title: "Ship" }, { cost_basis: "tour" }]) expect((await co.change(co.staff.money.caller, "departure_parts", asked["id"], patch)).status, JSON.stringify(patch)).toBe(403);
+      for (const patch of [{ people: 9 }, { state: "confirmed" }, { title: "Ship" }, { cost_basis: "person" }]) expect((await co.change(co.staff.money.caller, "departure_parts", asked["id"], patch)).status, JSON.stringify(patch)).toBe(403);
       expect((await figure("off", "money")).left).toBe(add([-60, -pay]));
       const { shown, moved } = await readTours(ports.owner, monthSpan("2027-06"));
       expect(moved.map((m) => [String(m["moving_from_id"]), Number(m["seats"])])).toEqual([[String(off["id"]), 3]]);

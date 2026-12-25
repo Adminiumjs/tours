@@ -27,7 +27,7 @@ import { useRhythm } from "../office/Programs.tsx";
 import { closuresAhead, doneIn, FIRST_STEPS, makeFirstDays, makeFirstTour, PRESETS, readFirst, removeSample, switchPaying, type First, type FirstStep } from "./first.ts";
 import { Ask, CURRENCIES, MAIL, Out } from "./parts.tsx";
 
-const ICONS_OF: Record<(typeof PRESETS)[number]["key"], IconName> = { walk: "footprints", boat: "ship", tasting: "utensils" };
+const ICONS_OF: Record<(typeof PRESETS)[number]["key"], IconName> = { walk: "footprints", boat: "ship", tasting: "wine" };
 
 export default function SetUp({ port }: ScreenProps) {
   const { t, list } = useI18n();
@@ -125,7 +125,7 @@ function Later({ f }: { f: First }) {
         {row("handshake", t("nav.suppliers"), t("setup.suppliersSub"), { view: "suppliers" })}
         {row("calendar-range", t("setup.sites"), t("setup.sitesSub"), { view: "resellers" })}
         {row("scale", t("setup.legal"), t(texts ? "setup.legalDone" : "setup.legalSub"), "/studio/legal", !texts)}
-        {row("globe", t("setup.website"), t("setup.websiteSub"), { view: "settings", rest: "website" })}
+        {row("app-window", t("setup.website"), t("setup.websiteSub"), { view: "settings", rest: "website" })}
       </ul>
     </aside>
   );
