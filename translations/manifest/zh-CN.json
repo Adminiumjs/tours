@@ -679,5 +679,9 @@
   "Decided by": "最晚决定时间",
   "Smallest number of guests": "最少客人数",
   "Street and city in one line": "街道和城市（一行）",
-  "Phone and tax number in one line": "电话和税号（一行）"
+  "Phone and tax number in one line": "电话和税号（一行）",
+  "A tour with enough guests that still waits": "人数已够但仍在等待的行程",
+  "The parts of a tour still count with an old number": "行程项目仍按旧人数计算",
+  "Enough, and still waiting": "人数已够，仍在等待",
+  "The parts count with an old number": "项目按旧人数计算"
 }

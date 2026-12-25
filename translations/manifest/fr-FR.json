@@ -679,5 +679,9 @@
   "Decided by": "Décidé au plus tard",
   "Smallest number of guests": "Nombre minimum de clients",
   "Street and city in one line": "Rue et ville sur une ligne",
-  "Phone and tax number in one line": "Téléphone et numéro fiscal sur une ligne"
+  "Phone and tax number in one line": "Téléphone et numéro fiscal sur une ligne",
+  "A tour with enough guests that still waits": "Une sortie a assez de monde et attend encore",
+  "The parts of a tour still count with an old number": "Les prestations d’une sortie comptent encore avec un ancien nombre",
+  "Enough, and still waiting": "Assez, et attend encore",
+  "The parts count with an old number": "Les prestations comptent avec un ancien nombre"
 }

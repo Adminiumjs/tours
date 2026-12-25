@@ -719,7 +719,7 @@
     "few": "I tyto {n}",
     "other": "I těchto {n}"
   },
-  "costs.onlyNew": "Jen nové termíny",
+  "costs.onlyNew": "Ne, tyto nechat",
   "costs.alsoDone": "Nadcházející termíny to mají také.",
   "costs.noMail": "{who} nemá e-mailovou adresu.",
   "costs.noMailSub": "Nemůžeme se zeptat za vás. Zavolejte jim a souhlas u každého výletu zapište sami.",
@@ -873,7 +873,7 @@
     "other": "{who} tu není a {n} výletů ještě nikdo nepřevzal."
   },
   "guides.stillSub": "Předejte je někomu, kdo tu je.",
-  "guides.noSignIn": "{who} ještě nemá přihlášení, takže tu své výlety nevidí.",
+  "guides.noSignIn": "{who} ještě nemá přihlášení, takže nedostává e-maily a své výlety tu nevidí.",
   "guides.noSignInOwner": "Nejdřív osobu přidejte v Adminiu, pak v části Změnit vyberte přihlášení.",
   "guides.noSignInSub": "Propojí ho vedení. Do té doby chodí jen e-maily.",
   "guides.phone": "Telefon",
@@ -943,7 +943,7 @@
   "guides.bothTold": "{who} i noví průvodci dostanou zprávu. Hosté ne.",
   "guides.toToday": "Zpět na Dnes",
   "guides.name": "Jméno",
-  "guides.mailHint": "Sem chodí dotazy a změny.",
+  "guides.mailHint": "Pro kancelář. Naše e-maily chodí na adresu, kterou se průvodce přihlašuje.",
   "guides.mailBad": "Tohle není e-mailová adresa.",
   "guides.speaks": "Mluví",
   "guides.mayLead": "Může vést",
@@ -1246,5 +1246,6 @@
   "today.noTaxSub": "Do té doby hosté nečtou „Včetně daně“. I 0 % je odpověď.",
   "today.enterTax": "Zadat daň",
   "programs.notAlone": "Bez dospělého v ceně si ji nikdo nemůže rezervovat samostatně.",
-  "guides.toPeople": "Otevřít osoby v Adminiu"
+  "guides.toPeople": "Otevřít osoby v Adminiu",
+  "costs.laterToo": "Všechny pozdější výlety to převezmou samy."
 }

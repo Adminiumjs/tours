@@ -471,7 +471,7 @@
   "g.wait.ended": "It is not in use any more. Nothing was booked with it.",
   "g.after.over": "This tour is over.",
   "g.part.title": "{a} of yours are here, {b} are missing.",
-  "g.part.sub": "Your places stay with you. We get in touch about the rest, or call us.",
+  "g.part.sub": "Your places stay with you. We get in touch about the rest, or get in touch with us.",
   "g.offer.byTransfer": "Pay by transfer",
   "g.data.ahead": "You still have a tour: {tour}, {when}.",
   "g.data.lose": "If we forget you now, the link to your ticket stops working, we cannot write to you when something changes, and what you told us for the guide is gone. After the tour none of that is lost.",

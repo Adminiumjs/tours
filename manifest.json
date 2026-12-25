@@ -7157,6 +7157,136 @@
             }
           },
           {
+            "ref": "go_due",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Enough, and still waiting",
+              "de-DE": "Genug, und wartet noch",
+              "fr-FR": "Assez, et attend encore",
+              "da-DK": "Nok, og venter stadig",
+              "cs-CZ": "Dost hostů a ještě čeká",
+              "ar-EG": "العدد كافٍ وما زالت تنتظر",
+              "zh-CN": "人数已够，仍在等待",
+              "zh-TW": "人數已夠，仍在等待"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "to_decide"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "enough",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "heads_due",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "The parts count with an old number",
+              "de-DE": "Die Teile rechnen mit einer alten Zahl",
+              "fr-FR": "Les prestations comptent avec un ancien nombre",
+              "da-DK": "Delene regner med et gammelt antal",
+              "cs-CZ": "Části počítají se starým počtem",
+              "ar-EG": "الخدمات تُحسب بعدد قديم",
+              "zh-CN": "项目按旧人数计算",
+              "zh-TW": "項目按舊人數計算"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "planned"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "to_decide"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "going"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "done"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "booked",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "heads",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "heads",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "booked",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "empty",
             "type": "int",
             "default": 0,
@@ -21984,6 +22114,8 @@
             "private",
             "enough",
             "undecided",
+            "go_due",
+            "heads_due",
             "empty",
             "unused",
             "may_be_off",
@@ -22905,6 +23037,8 @@
             "private",
             "enough",
             "undecided",
+            "go_due",
+            "heads_due",
             "empty",
             "unused",
             "may_be_off",
@@ -31504,7 +31638,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Your transfer for {{booking.tour}} is still missing",
+          "subject": "Still to transfer for {{booking.tour}}",
           "preheader": "Your places are held until {{booking.pay_by.date}}.",
           "blocks": [
             {
@@ -31519,7 +31653,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, we have not seen your transfer yet. Your places are held until {{booking.pay_by.date}}. If it is on its way, there is nothing to do."
+                  "Hello {{recipient.name}}, the amount below has not arrived yet. Your places are held until {{booking.pay_by.date}}. If it is on its way, there is nothing to do."
                 ]
               }
             },
@@ -31559,7 +31693,7 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
-          "subject": "Ihre Überweisung fehlt noch: {{booking.tour}}",
+          "subject": "Noch zu überweisen: {{booking.tour}}",
           "preheader": "Ihre Plätze sind bis {{booking.pay_by.date}} reserviert.",
           "blocks": [
             {
@@ -31574,7 +31708,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, Ihre Überweisung ist bei uns noch nicht angekommen. Ihre Plätze sind bis {{booking.pay_by.date}} reserviert. Ist das Geld schon unterwegs, müssen Sie nichts tun."
+                  "Guten Tag {{recipient.name}}, der Betrag unten ist bei uns noch nicht angekommen. Ihre Plätze sind bis {{booking.pay_by.date}} reserviert. Ist das Geld schon unterwegs, müssen Sie nichts tun."
                 ]
               }
             },
@@ -31614,7 +31748,7 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "fr-FR": {
-          "subject": "Votre virement n’est pas encore arrivé : {{booking.tour}}",
+          "subject": "Reste à virer : {{booking.tour}}",
           "preheader": "Vos places sont gardées jusqu’au {{booking.pay_by.date}}.",
           "blocks": [
             {
@@ -31629,7 +31763,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bonjour {{recipient.name}}, nous n’avons pas encore reçu votre virement. Vos places sont gardées jusqu’au {{booking.pay_by.date}}. S’il est déjà en route, vous n’avez rien à faire."
+                  "Bonjour {{recipient.name}}, le montant ci-dessous ne nous est pas encore parvenu. Vos places sont gardées jusqu’au {{booking.pay_by.date}}. S’il est déjà en route, vous n’avez rien à faire."
                 ]
               }
             },
@@ -31669,7 +31803,7 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "da-DK": {
-          "subject": "Vi mangler din overførsel: {{booking.tour}}",
+          "subject": "Mangler at blive overført: {{booking.tour}}",
           "preheader": "Vi holder dine pladser indtil {{booking.pay_by.date}}.",
           "blocks": [
             {
@@ -31684,7 +31818,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hej {{recipient.name}}, vi har ikke set din overførsel endnu. Vi holder dine pladser indtil {{booking.pay_by.date}}. Er den på vej, skal du ikke gøre noget."
+                  "Hej {{recipient.name}}, beløbet nedenfor er ikke kommet endnu. Vi holder dine pladser indtil {{booking.pay_by.date}}. Er den på vej, skal du ikke gøre noget."
                 ]
               }
             },
@@ -31724,7 +31858,7 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "cs-CZ": {
-          "subject": "Váš převod zatím nedorazil: {{booking.tour}}",
+          "subject": "Zbývá převést: {{booking.tour}}",
           "preheader": "Místa vám držíme do {{booking.pay_by.date}}.",
           "blocks": [
             {
@@ -31739,7 +31873,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Dobrý den, {{recipient.name}}, váš převod k nám zatím nedorazil. Místa vám držíme do {{booking.pay_by.date}}. Pokud jsou peníze už na cestě, nemusíte dělat nic."
+                  "Dobrý den, {{recipient.name}}, níže uvedená částka k nám zatím nedorazila. Místa vám držíme do {{booking.pay_by.date}}. Pokud jsou peníze už na cestě, nemusíte dělat nic."
                 ]
               }
             },
@@ -31779,7 +31913,7 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "ar-EG": {
-          "subject": "لم يصل بعد تحويلك من أجل {{booking.tour}}",
+          "subject": "بقي تحويل مبلغ من أجل {{booking.tour}}",
           "preheader": "نحتفظ لك بأماكنك حتى {{booking.pay_by.date}}.",
           "blocks": [
             {
@@ -31794,7 +31928,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، لم يصلنا تحويلك بعد. نحتفظ لك بأماكنك حتى {{booking.pay_by.date}}. إذا كان التحويل في الطريق فلا يلزمك فعل شيء."
+                  "مرحبًا {{recipient.name}}، لم يصلنا بعد المبلغ المذكور أدناه. نحتفظ لك بأماكنك حتى {{booking.pay_by.date}}. إذا كان التحويل في الطريق فلا يلزمك فعل شيء."
                 ]
               }
             },
@@ -31834,7 +31968,7 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
-          "subject": "尚未收到您为“{{booking.tour}}”的转账",
+          "subject": "“{{booking.tour}}”还有款项待转账",
           "preheader": "您的名额保留至 {{booking.pay_by.date}}。",
           "blocks": [
             {
@@ -31849,7 +31983,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！我们还没有看到您的转账。您的名额保留至 {{booking.pay_by.date}}。如果款项已在途中，就不用再做什么。"
+                  "{{recipient.name}}，您好！下面的金额尚未到账。您的名额保留至 {{booking.pay_by.date}}。如果款项已在途中，就不用再做什么。"
                 ]
               }
             },
@@ -31889,7 +32023,7 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
-          "subject": "尚未收到您為「{{booking.tour}}」的轉帳",
+          "subject": "「{{booking.tour}}」還有款項待轉帳",
           "preheader": "您的名額保留至 {{booking.pay_by.date}}。",
           "blocks": [
             {
@@ -31904,7 +32038,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，我們還沒有看到您的轉帳。您的名額保留至 {{booking.pay_by.date}}。如果款項已在途中，就不用再做什麼。"
+                  "{{recipient.name}} 您好，下面的金額尚未入帳。您的名額保留至 {{booking.pay_by.date}}。如果款項已在途中，就不用再做什麼。"
                 ]
               }
             },
@@ -43684,6 +43818,79 @@
       }
     },
     {
+      "key": "enough-guests-later",
+      "name": {
+        "en-US": "A tour with enough guests that still waits",
+        "de-DE": "Eine Tour hat genug Gäste und wartet noch",
+        "fr-FR": "Une sortie a assez de monde et attend encore",
+        "da-DK": "En tur har nok gæster og venter stadig",
+        "cs-CZ": "Výlet má dost hostů a ještě čeká",
+        "ar-EG": "جولة اكتمل عددها وما زالت تنتظر",
+        "zh-CN": "人数已够但仍在等待的行程",
+        "zh-TW": "人數已夠但仍在等待的行程"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "departures",
+          "where": [
+            {
+              "left": {
+                "field": "go_due"
+              },
+              "op": "is",
+              "right": 1
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A tour with enough guests that still waits",
+              "de-DE": "Eine Tour hat genug Gäste und wartet noch",
+              "fr-FR": "Une sortie a assez de monde et attend encore",
+              "da-DK": "En tur har nok gæster og venter stadig",
+              "cs-CZ": "Výlet má dost hostů a ještě čeká",
+              "ar-EG": "جولة اكتمل عددها وما زالت تنتظر",
+              "zh-CN": "人数已够但仍在等待的行程",
+              "zh-TW": "人數已夠但仍在等待的行程"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Let it go ahead",
+              "de-DE": "Stattfinden lassen",
+              "fr-FR": "Maintenir la sortie",
+              "da-DK": "Gennemfør turen",
+              "cs-CZ": "Nechat ho konat",
+              "ar-EG": "إقامة الجولة",
+              "zh-CN": "确定成团",
+              "zh-TW": "確定成團"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "going"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "key": "enough-at-deciding",
       "name": {
         "en-US": "Enough guests on the day of the decision",
@@ -44635,6 +44842,79 @@
               "ar-EG": "تُحسب خدمات الجولة حسب عدد الضيوف المحجوز",
               "zh-CN": "服务项目按预订人数计算",
               "zh-TW": "服務項目依預訂人數計算"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Pass the number on",
+              "de-DE": "Zahl weitergeben",
+              "fr-FR": "Transmettre le nombre",
+              "da-DK": "Giv antallet videre",
+              "cs-CZ": "Předat počet",
+              "ar-EG": "إبلاغ العدد",
+              "zh-CN": "转告人数",
+              "zh-TW": "轉知人數"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "heads": "{{record.booked}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "count-heads-later",
+      "name": {
+        "en-US": "The parts of a tour still count with an old number",
+        "de-DE": "Die Teile einer Tour rechnen noch mit einer alten Zahl",
+        "fr-FR": "Les prestations d’une sortie comptent encore avec un ancien nombre",
+        "da-DK": "En turs dele regner stadig med et gammelt antal",
+        "cs-CZ": "Části výletu ještě počítají se starým počtem",
+        "ar-EG": "خدمات جولة ما زالت تُحسب بعدد قديم",
+        "zh-CN": "行程项目仍按旧人数计算",
+        "zh-TW": "行程項目仍按舊人數計算"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "departures",
+          "where": [
+            {
+              "left": {
+                "field": "heads_due"
+              },
+              "op": "is",
+              "right": 1
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "The parts of a tour still count with an old number",
+              "de-DE": "Die Teile einer Tour rechnen noch mit einer alten Zahl",
+              "fr-FR": "Les prestations d’une sortie comptent encore avec un ancien nombre",
+              "da-DK": "En turs dele regner stadig med et gammelt antal",
+              "cs-CZ": "Části výletu ještě počítají se starým počtem",
+              "ar-EG": "خدمات جولة ما زالت تُحسب بعدد قديم",
+              "zh-CN": "行程项目仍按旧人数计算",
+              "zh-TW": "行程項目仍按舊人數計算"
             }
           },
           {

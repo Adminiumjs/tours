@@ -14,13 +14,17 @@ describe.skipIf(why !== null)("the first day", () => {
     await owner.press("Begin with the first steps");
     await owner.reads("0 of 4 done");
     await owner.fill("Name of the company", "Lotsenweg Touren");
-    await owner.fill("Town", "Kiel");
+    await owner.fill("Street", "Quay 1");
+    await owner.fill("Town", "24103 Kiel");
+    await owner.pick("Country", "Germany");
+    await owner.fill("Tax number", "DE999999999");
     await owner.fill("Mail for guests", "hallo@day-guests.dev");
     await owner.press("Save and go on");
     await owner.reads("1 of 4 done");
     await owner.press(/^A walk/);
     await owner.fill("Name", "Harbour walk");
     await owner.fill(/^Price for an adult/, "19");
+    await owner.fill(/^Tax in this price/, "19");
     await owner.fill("Where do you meet?", "At the clock");
     await owner.press("Save and go on");
     await owner.reads("Harbour walk, €19.00");

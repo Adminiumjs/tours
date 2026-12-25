@@ -241,5 +241,6 @@
   "parts.tick": "Ich habe das gelesen",
   "parts.pay": "{sum} bezahlen",
   "party.noFee": "Ohne Gebühren.",
-  "departures.not_run": "Nicht gelaufen"
+  "departures.not_run": "Nicht gelaufen",
+  "desk.noOnline": "Online kann noch niemand bezahlen, also gibt es keinen Link zum Bezahlen."
 }

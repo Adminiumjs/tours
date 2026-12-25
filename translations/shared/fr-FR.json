@@ -241,5 +241,6 @@
   "parts.tick": "J’ai lu ce texte",
   "parts.pay": "Payer {sum}",
   "party.noFee": "Sans frais ajoutés.",
-  "departures.not_run": "Non effectuée"
+  "departures.not_run": "Non effectuée",
+  "desk.noOnline": "Personne ne peut encore payer en ligne, il n’y a donc pas de lien de paiement."
 }

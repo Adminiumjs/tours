@@ -12,6 +12,7 @@ import { Comma, useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
+import { paysOnline } from "../../staff/ports/online.ts";
 import { costOf, lengthOf, sendOffer, type Group, type RequestPage } from "../../staff/ports/money.ts";
 import { readPlan, today } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
@@ -50,7 +51,11 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
   const [allowed, setTransfer] = useState(false);
   // Without an account nobody could transfer anything.
   const bank = num(company["transfer_ready"]) === 1;
-  const transfer = allowed && bank;
+  const pays = useAsync(() => paysOnline(port), [port]);
+  // Where nobody can pay online the transfer is the only way, and without an account there is none.
+  const offline = pays.status === "ready" && pays.value === false;
+  const transfer = (allowed || offline) && bank;
+  const noWay = offline && !bank;
   const [hours, setHours] = useState(num(company["offer_hours"]) ?? 48);
   const [pressed, setPressed] = useState(false);
 
@@ -90,7 +95,7 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
   const twice = guides.length === 2 && guides[0] !== null && guides[0]!.guide["id"] === guides[1]?.guide["id"];
   const shut = p.closures.find((c) => String(c["from_on"]).slice(0, 10) <= day && day <= String(c["to_on"]).slice(0, 10));
   const over = Date.parse(until) <= port.now() + 60_000;
-  const wrong = at.some((x) => x === null) || done.some((g) => g.people === 0) || many > 200 || guides.some((g) => g !== null && !can(g)) || twice || blocked !== null || sum === null || over;
+  const wrong = at.some((x) => x === null) || done.some((g) => g.people === 0) || many > 200 || guides.some((g) => g !== null && !can(g)) || twice || blocked !== null || sum === null || over || noWay;
 
   const set = (i: number, patch: Partial<TypedGroup>) => setGroups(groups.map((g, x) => (x === i ? { ...g, ...patch } : g)));
   const out = (o: Option) => t(o.fit === "away" ? "req.isAway" : o.fit === "licence" ? "req.licence" : "req.isOut", { name: firstName(str(o.guide["name"])), when: o.other === null ? "" : f.time(String(o.other["ends_at"])) });
@@ -184,11 +189,11 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
           {sum === null || (cost.total === 0 && !seesPay) ? null : <p className="o-17"><b>{t(stays >= 0 ? "req.stay" : "req.less", { m: coins.text(Math.abs(stays)) })}</b></p>}
         </div>
       </section>
-      {bank ? <Tick on={transfer} onChange={setTransfer} label={t("req.byTransfer")} sub={transfer ? t("req.moneyBy", { day: f.day(payBy) }) : undefined} /> : <p className="mut">{t("req.noBank")}{port.me().can("settings", "update") ? <> <Go className="o-link" href={hrefOf("settings", "money")} onGo={() => goStaff("settings", "money")}>{t("req.toBank")}</Go></> : null}</p>}
+      {bank && offline ? <p>{t("req.onlyTransfer")} {t("req.moneyBy", { day: f.day(payBy) })}</p> : bank ? <Tick on={transfer} onChange={setTransfer} label={t("req.byTransfer")} sub={transfer ? t("req.moneyBy", { day: f.day(payBy) }) : undefined} /> : <p className={noWay ? "wrn" : "mut"}>{noWay ? <>{t("desk.noOnline")} </> : null}{t("req.noBank")}{port.me().can("settings", "update") ? <> <Go className="o-link" href={hrefOf("settings", "money")} onGo={() => goStaff("settings", "money")}>{t("req.toBank")}</Go></> : null}</p>}
       <Failed saving={saving}>{refused?.code === "ROW_CHANGED" ? t("req.quicker") : refused?.code === "BOOKING_TAKEN" ? t("week.takenNow") : undefined}</Failed>
       {over ? <p className="bad" role="alert">{t("req.tooSoon")}</p> : pressed && wrong ? <p className="bad" role="alert">{t("programs.lookAbove")}</p> : null}
       <div className="row wrap m-send">
-        <Btn type="submit" kind="main" size="big" icon="send" busy={saving.busy} disabled={over}>{t("req.send")}</Btn>
+        <Btn type="submit" kind="main" size="big" icon="send" busy={saving.busy} disabled={over || noWay}>{t("req.send")}</Btn>
         {onNo === undefined ? null : <Btn size="big" onClick={onNo}>{t("req.sayNo")}</Btn>}
         <span className="mut">{over ? null : rich("req.openForThem", { when: <Day>{f.when(until)}</Day> })}</span>
         {spans.length < 2 ? null : <div className="m-span"><SelectField label={t("req.howLong")} value={String(spans.includes(hours) ? hours : spans[0])} options={spans.map((h) => ({ value: String(h), label: f.when(untilOf(h)) }))} onChange={(e) => setHours(Number(e.target.value))} /></div>}

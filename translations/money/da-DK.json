@@ -435,5 +435,6 @@
   "pays.paperLacks": "Der kan ikke laves en faktura endnu. I indstillingerne mangler: {what}.",
   "pays.paperOld": "Firmaets navn og adresse er ikke nået frem til fakturaerne endnu.",
   "pays.paperOwner": "Det skriver ejeren der.",
-  "pays.toCompany": "Åbn firmaets indstillinger"
+  "pays.toCompany": "Åbn firmaets indstillinger",
+  "req.onlyTransfer": "De betaler med overførsel: Ingen kan betale online endnu."
 }

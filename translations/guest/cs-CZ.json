@@ -495,7 +495,7 @@
   "g.wait.ended": "Už se nepoužívá. Nic se jím nerezervovalo.",
   "g.after.over": "Tento výlet už skončil.",
   "g.part.title": "Od vás dorazilo {a}, chybí {b}.",
-  "g.part.sub": "Vaše místa vám zůstávají. Ohledně zbytku se ozveme, nebo nám zavolejte.",
+  "g.part.sub": "Vaše místa vám zůstávají. Ohledně zbytku se ozveme, nebo se ozvěte nám.",
   "g.offer.byTransfer": "Zaplatit převodem",
   "g.data.ahead": "Čeká vás ještě výlet: {tour}, {when}.",
   "g.data.lose": "Když vás smažeme teď, odkaz na vaši vstupenku přestane fungovat, nebudeme vám moct napsat, když se něco změní, a co jste nám sdělili pro průvodce, zmizí. Po výletě o nic z toho nepřijdete.",

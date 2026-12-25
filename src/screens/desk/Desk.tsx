@@ -28,6 +28,7 @@ import { useStore } from "../../state/store.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
 import { useCoins } from "../../i18n/coins.ts";
+import { paysOnline } from "../../staff/ports/online.ts";
 import { useOnline } from "../money/useOnline.ts";
 import { Pills, useLang } from "../office/parts.tsx";
 import { DayStrip, Keys, KnownGuest, LinksSent, ReadThis, TourList, YourSum } from "./deskParts.tsx";
@@ -85,7 +86,9 @@ export default function Desk({ port, rest }: ScreenProps) {
   const party = partyOf(prices, typed.counts);
   const room = tour === null ? { free: 0, kept: 0 } : roomOf(tour, data?.kept ?? []);
   const time = tour === null ? "open" : saleTime(tour, now);
-  const how = typed.how === "link" && time !== "open" ? "till" : typed.how;
+  const reach = useAsync(() => paysOnline(port), [port]);
+  const noLink = reach.status === "ready" && reach.value === false;
+  const how = typed.how === "link" && (time !== "open" || noLink) ? "till" : typed.how;
   const collecting = (data?.resellers ?? []).filter((r) => r["collects"] === "them");
   const sending = (data?.resellers ?? []).filter((r) => r["collects"] !== "them");
   const seller = collecting.find((r) => r["id"] === typed.reseller) ?? (collecting.length === 1 ? collecting[0] : undefined);
@@ -204,12 +207,12 @@ export default function Desk({ port, rest }: ScreenProps) {
   const pays = (
     <section className="col">
       <h2 className="m-h">{t("desk.howPaid")}</h2>
-      <Pills hidden label={t("desk.howPaid")} value={how} onPick={(x) => write({ how: x })} list={[...(time === "open" ? [{ value: "link" as const, label: t("desk.payLink") }] : []), { value: "till" as const, label: t("desk.atTill") }, ...(collecting.length > 0 ? [{ value: "reseller" as const, label: t(collecting.every((r) => r["kind"] === "site") ? "desk.siteHas" : "desk.resellerHas") }] : [])]} />
+      <Pills hidden label={t("desk.howPaid")} value={how} onPick={(x) => write({ how: x })} list={[...(time === "open" && !noLink ? [{ value: "link" as const, label: t("desk.payLink") }] : []), { value: "till" as const, label: t("desk.atTill") }, ...(collecting.length > 0 ? [{ value: "reseller" as const, label: t(collecting.every((r) => r["kind"] === "site") ? "desk.siteHas" : "desk.resellerHas") }] : [])]} />
       {how !== "till" || party.total === 0 ? null : <div className="m-receipt"><TextField label={t("desk.receipt")} mono value={typed.receipt} maxLength={40} autoComplete="off" error={used !== null && used.receipt === typed.receipt.trim() ? t("desk.receiptUsed", { n: used.receipt, d: used.day, name: used.name }) : bad("receipt") ? t("desk.receiptNeeded") : undefined} onChange={(e) => { setUsed(null); write({ receipt: e.target.value }); }} onBlur={(e) => void look(e.target.value.trim())} /></div>}
       {how === "till" && prices.length > 0 && party.seats > 0 && party.total === 0 ? <p className="mut">{t("desk.costsNothing")}</p> : null}
       {how !== "reseller" ? null : <div className="m-receipt"><SelectField label={t("desk.who")} value={seller === undefined ? "" : String(seller["id"])} error={bad("reseller") ? t("desk.whoNeeded") : undefined} options={[...(seller === undefined ? [{ value: "", label: "" }] : []), ...collecting.map((r) => ({ value: String(r["id"]), label: str(r["name"]) ?? "" }))]} onChange={(e) => write({ reseller: e.target.value })} /></div>}
       {how === "reseller" || sending.length === 0 ? null : <div className="m-receipt"><SelectField label={t("desk.sentBy")} value={typed.sentBy} options={[{ value: "", label: t("desk.nobody") }, ...sending.map((r) => ({ value: String(r["id"]), label: str(r["name"]) ?? "" }))]} onChange={(e) => write({ sentBy: e.target.value })} /></div>}
-      {how === "reseller" ? null : <p className="mut">{t("desk.noTransfer")}</p>}
+      {how === "reseller" ? null : <p className="mut">{noLink && time === "open" ? <>{t("desk.noOnline")} </> : null}{t("desk.noTransfer")}</p>}
     </section>
   );
   const refill = (booking: Row) => void saving.run(async () => {

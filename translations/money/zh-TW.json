@@ -381,5 +381,6 @@
   "pays.paperLacks": "暫不能開立發票。設定中缺少：{what}。",
   "pays.paperOld": "公司名稱和地址尚未同步到發票。",
   "pays.paperOwner": "請由老闆在設定中填寫。",
-  "pays.toCompany": "開啟公司設定"
+  "pays.toCompany": "開啟公司設定",
+  "req.onlyTransfer": "對方以轉帳付款：目前還不能線上付款。"
 }

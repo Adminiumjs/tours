@@ -679,5 +679,9 @@
   "Decided by": "موعد القرار",
   "Smallest number of guests": "أقل عدد من الضيوف",
   "Street and city in one line": "الشارع والمدينة في سطر واحد",
-  "Phone and tax number in one line": "الهاتف والرقم الضريبي في سطر واحد"
+  "Phone and tax number in one line": "الهاتف والرقم الضريبي في سطر واحد",
+  "A tour with enough guests that still waits": "جولة اكتمل عددها وما زالت تنتظر",
+  "The parts of a tour still count with an old number": "خدمات جولة ما زالت تُحسب بعدد قديم",
+  "Enough, and still waiting": "العدد كافٍ وما زالت تنتظر",
+  "The parts count with an old number": "الخدمات تُحسب بعدد قديم"
 }

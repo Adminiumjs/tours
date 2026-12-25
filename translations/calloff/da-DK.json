@@ -95,7 +95,7 @@
     "one": "{who} får en mail.",
     "other": "{who} får en mail."
   },
-  "off.callThem": "Ingen mailadresse, ring til {who}.",
+  "off.callThem": "Ingen mail når frem, ring til {who}.",
   "off.waiting": {
     "one": "Ét selskab står på ventelisten. De får ikke besked af sig selv.",
     "other": "{n} selskaber står på ventelisten. De får ikke besked af sig selv."

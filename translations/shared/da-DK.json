@@ -241,5 +241,6 @@
   "parts.tick": "Jeg har læst det",
   "parts.pay": "Betal {sum}",
   "party.noFee": "Ingen gebyrer.",
-  "departures.not_run": "Ikke kørt"
+  "departures.not_run": "Ikke kørt",
+  "desk.noOnline": "Ingen kan betale online endnu, så der er intet betalingslink."
 }

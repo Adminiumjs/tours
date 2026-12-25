@@ -527,7 +527,7 @@
   "costs.alsoCost": "{part}現在的成本是 {m}。之後的 {n} 個場次也改嗎？",
   "costs.confirmedKeep": "供應商已報過價的，價格不變。",
   "costs.alsoThese": "這 {n} 場也要",
-  "costs.onlyNew": "只用於新場次",
+  "costs.onlyNew": "不，這些不改",
   "costs.alsoDone": "之後的場次也已更新。",
   "costs.noMail": "{who}沒有電子郵件。",
   "costs.noMailSub": "我們無法替你詢問。請打電話，然後在每個場次裡替對方確認。",
@@ -633,7 +633,7 @@
   "guides.allGiven": "{who}休假。所有場次都有導遊。",
   "guides.stillTheirs": "休假期間還有 {n} 場排給{who}。",
   "guides.stillSub": "請交給有上班的人。",
-  "guides.noSignIn": "{who}還沒有登入帳號，所以在這裡看不到自己的場次。",
+  "guides.noSignIn": "{who}還沒有登入帳號，所以收不到郵件，在這裡也看不到自己的場次。",
   "guides.noSignInOwner": "請先在 Adminium 裡新增此人，再在「更改」中選擇登入帳號。",
   "guides.noSignInSub": "由老闆連結。在那之前只能收到電子郵件。",
   "guides.phone": "電話",
@@ -683,7 +683,7 @@
   "guides.bothTold": "{who}和新導遊會收到訊息，客人不會。",
   "guides.toToday": "返回「今天」",
   "guides.name": "姓名",
-  "guides.mailHint": "詢問和變動會寄到這裡。",
+  "guides.mailHint": "供辦公室使用。我們的郵件會寄到對方登入用的信箱。",
   "guides.mailBad": "這不是電子郵件地址。",
   "guides.speaks": "會講",
   "guides.mayLead": "可帶行程",
@@ -919,5 +919,6 @@
   "today.noTaxSub": "在此之前，客人看不到「已含稅」。0% 也算填寫。",
   "today.enterTax": "填寫稅率",
   "programs.notAlone": "此價格不含成人，因此無法單獨預訂。",
-  "guides.toPeople": "在 Adminium 中開啟人員"
+  "guides.toPeople": "在 Adminium 中開啟人員",
+  "costs.laterToo": "更晚的場次會自動採用。"
 }

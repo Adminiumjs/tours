@@ -471,7 +471,7 @@
   "g.wait.ended": "Il ne sert plus. Rien n’a été réservé avec ce lien.",
   "g.after.over": "Cette sortie est terminée.",
   "g.part.title": "Nous avons reçu {a}, il manque {b}.",
-  "g.part.sub": "Vos places vous restent. Nous vous contactons pour le reste, ou appelez-nous.",
+  "g.part.sub": "Vos places vous restent. Nous vous contactons pour le reste, ou contactez-nous.",
   "g.offer.byTransfer": "Payer par virement",
   "g.data.ahead": "Vous avez encore une sortie : {tour}, {when}.",
   "g.data.lose": "Si nous vous oublions maintenant, le lien vers votre billet ne fonctionne plus, nous ne pouvons plus vous écrire en cas de changement, et ce que vous avez indiqué pour le guide disparaît. Après la sortie, rien de tout cela n’est perdu.",

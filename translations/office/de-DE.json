@@ -671,7 +671,7 @@
     "one": "Auch für diesen einen",
     "other": "Auch für diese {n}"
   },
-  "costs.onlyNew": "Nur neue Termine",
+  "costs.onlyNew": "Nein, diese lassen",
   "costs.alsoDone": "Die kommenden Termine haben es auch.",
   "costs.noMail": "{who} hat keine E-Mail-Adresse.",
   "costs.noMailSub": "Wir können dort nicht für dich anfragen. Ruf an und trag die Zusage bei jeder Tour selbst ein.",
@@ -813,7 +813,7 @@
     "other": "{n} Touren an den Tagen ohne {who} sind noch nicht übergeben."
   },
   "guides.stillSub": "Gib sie jemandem, der da ist.",
-  "guides.noSignIn": "{who} hat noch keinen Zugang und sieht die eigenen Touren hier deshalb nicht.",
+  "guides.noSignIn": "{who} hat noch keinen Zugang, bekommt deshalb keine Mails und sieht die eigenen Touren hier nicht.",
   "guides.noSignInOwner": "Leg die Person zuerst in Adminium an und wähl dann unter „Ändern“ den Zugang.",
   "guides.noSignInSub": "Der Inhaber verbindet ihn. Bis dahin kommen nur E-Mails an.",
   "guides.phone": "Telefon",
@@ -878,7 +878,7 @@
   "guides.bothTold": "{who} und die neuen Guides bekommen eine Nachricht. Die Gäste nicht.",
   "guides.toToday": "Zurück zu „Heute“",
   "guides.name": "Name",
-  "guides.mailHint": "Dorthin gehen Fragen und Änderungen.",
+  "guides.mailHint": "Fürs Büro. Unsere Mails gehen an die Adresse, mit der sich der Guide anmeldet.",
   "guides.mailBad": "Das ist keine E-Mail-Adresse.",
   "guides.speaks": "Spricht",
   "guides.mayLead": "Darf führen",
@@ -1162,5 +1162,6 @@
   "today.noTaxSub": "Bis dahin lesen Gäste nicht „Inklusive Steuer“. 0 % ist auch eine Antwort.",
   "today.enterTax": "Steuer eintragen",
   "programs.notAlone": "Ohne Erwachsenen darin kann diesen Preis niemand allein buchen.",
-  "guides.toPeople": "Personen in Adminium öffnen"
+  "guides.toPeople": "Personen in Adminium öffnen",
+  "costs.laterToo": "Alle späteren Touren übernehmen es von selbst."
 }

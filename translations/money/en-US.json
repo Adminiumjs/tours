@@ -435,5 +435,6 @@
   "pays.paperLacks": "No invoice can be made yet. The settings lack: {what}.",
   "pays.paperOld": "The company's name and address have not reached the invoices yet.",
   "pays.paperOwner": "The owner enters it there.",
-  "pays.toCompany": "Open the company's settings"
+  "pays.toCompany": "Open the company's settings",
+  "req.onlyTransfer": "They pay by transfer: nobody can pay online yet."
 }

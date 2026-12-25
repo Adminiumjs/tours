@@ -261,5 +261,6 @@
   "parts.tick": "قرأتُ هذا",
   "parts.pay": "دفع {sum}",
   "party.noFee": "بلا رسوم إضافية.",
-  "departures.not_run": "لم تُنفَّذ"
+  "departures.not_run": "لم تُنفَّذ",
+  "desk.noOnline": "لا يمكن لأحد الدفع عبر الإنترنت بعد، لذلك لا يوجد رابط للدفع."
 }

@@ -671,7 +671,7 @@
     "one": "Også denne ene",
     "other": "Også disse {n}"
   },
-  "costs.onlyNew": "Kun nye afgange",
+  "costs.onlyNew": "Nej, lad dem være",
   "costs.alsoDone": "De kommende afgange har det også.",
   "costs.noMail": "{who} har ingen mailadresse.",
   "costs.noMailSub": "Vi kan ikke spørge dem for dig. Ring til dem, og sig ja for dem på hver tur.",
@@ -813,7 +813,7 @@
     "other": "{who} er væk, men står stadig på {n} ture."
   },
   "guides.stillSub": "Giv dem til en, der er her.",
-  "guides.noSignIn": "{who} har intet login endnu og kan derfor ikke se sine ture her.",
+  "guides.noSignIn": "{who} har intet login endnu og får derfor ingen mails og kan ikke se sine ture her.",
   "guides.noSignInOwner": "Tilføj personen i Adminium først, og vælg så login under Ret.",
   "guides.noSignInSub": "Ejeren knytter det til. Indtil da når kun mails frem.",
   "guides.phone": "Telefon",
@@ -878,7 +878,7 @@
   "guides.bothTold": "{who} og de nye guider får besked. Gæsterne gør ikke.",
   "guides.toToday": "Tilbage til I dag",
   "guides.name": "Navn",
-  "guides.mailHint": "Spørgsmål og ændringer bliver sendt dertil.",
+  "guides.mailHint": "Til kontoret. Vores mails går til den adresse, guiden logger ind med.",
   "guides.mailBad": "Det er ikke en mailadresse.",
   "guides.speaks": "Taler",
   "guides.mayLead": "Må føre",
@@ -1162,5 +1162,6 @@
   "today.noTaxSub": "Indtil da læser gæster ikke, at moms er med. 0 % er også et svar.",
   "today.enterTax": "Indtast momsen",
   "programs.notAlone": "Uden en voksen i den kan ingen booke denne pris alene.",
-  "guides.toPeople": "Åbn personerne i Adminium"
+  "guides.toPeople": "Åbn personerne i Adminium",
+  "costs.laterToo": "Alle senere ture får det af sig selv."
 }

@@ -2,6 +2,7 @@
  * The first evening: who the company is, one tour, its days, and how guests pay. Nothing is ticked off by hand: each step is
  * done when what it makes is there, so somebody can stop anywhere, go on weeks later, or do a step on its own page.
  */
+import { pageDocument } from "../../staff/ports/online.ts";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
 import type { CustomerPage, Money, OwnText, StaffPort } from "../../staff/port.ts";
@@ -41,15 +42,13 @@ export type FirstStep = (typeof FIRST_STEPS)[number];
 /** The three tours of the made-up company: nobody's first tour. */
 export const SAMPLE_SLUGS: readonly string[] = ["harbour-walk", "fjord-trip", "cheese-and-cider"];
 const APP = "tours";
-/** Where the staff page's own document is, on this address. */
-const documentAt = (pathname: string): string => /^(\/apps\/.*?\/staff)(\/|$)/.exec(pathname)?.[1] ?? "";
 const told = <V,>(work: Promise<V>): Promise<V | null> => work.catch(() => null);
 
 interface Service { name: string; status: string; stopped?: boolean; readersOnly?: boolean; checklist?: unknown; test?: { check?: { ok?: boolean } | null }; live?: { check?: { ok?: boolean } | null } }
 export async function readPaying(port: StaffPort, pathname = window.location.pathname): Promise<Paying> {
   if (port.source === "sample") return { online: true, on: true, services: ["Stripe"], maySwitch: false };
   const [doc, setup] = await Promise.all([
-    told(port.call<{ payments?: { on?: boolean; online?: boolean } | null }>("GET", `${documentAt(pathname)}/surface-config.json`)),
+    pageDocument(port, pathname),
     told(port.call<{ data: { canManage: boolean; services: Service[] } }>("GET", "/api/v1/payments/setup")),
   ]);
   return {

@@ -679,5 +679,9 @@
   "Decided by": "Rozhodne se do",
   "Smallest number of guests": "Nejmenší počet hostů",
   "Street and city in one line": "Ulice a město na jednom řádku",
-  "Phone and tax number in one line": "Telefon a daňové číslo na jednom řádku"
+  "Phone and tax number in one line": "Telefon a daňové číslo na jednom řádku",
+  "A tour with enough guests that still waits": "Výlet má dost hostů a ještě čeká",
+  "The parts of a tour still count with an old number": "Části výletu ještě počítají se starým počtem",
+  "Enough, and still waiting": "Dost hostů a ještě čeká",
+  "The parts count with an old number": "Části počítají se starým počtem"
 }

@@ -296,7 +296,7 @@
   "setup.noOnline": "目前还不能在线付款。在那之前，请在前台替客人预订。",
   "setup.toAdminium": "在 Adminium 中打开",
   "setup.canWait": "这些可以以后再做",
-  "setup.guidesSub": "会用邮件给他们发链接。",
+  "setup.guidesSub": "有了登录账号，他们就能在手机上看到自己的场次，并收到我们的邮件。",
   "setup.suppliersSub": "我们来问，对方点一下就能答复。",
   "setup.sites": "预订平台",
   "setup.sitesSub": "把他们卖出的填进来，否则我们看不到。",

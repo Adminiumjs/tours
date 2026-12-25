@@ -246,5 +246,6 @@
   "parts.tick": "Toto mám přečtené",
   "parts.pay": "Zaplatit {sum}",
   "party.noFee": "Bez poplatků.",
-  "departures.not_run": "Nekonalo se"
+  "departures.not_run": "Nekonalo se",
+  "desk.noOnline": "Online zatím nikdo platit nemůže, takže není ani odkaz k platbě."
 }

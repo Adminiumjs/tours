@@ -141,7 +141,7 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
     <>
       {ahead === null ? null : (
         <Say tone="warn" icon="euro" title={ahead.kind === "who" ? t("costs.alsoWho", { part: str(ahead.part["title"]) ?? "", who: nameOf(ahead.part), n: ahead.parts.length }) : ahead.kind === "new" ? t("costs.alsoNew", { part: str(ahead.part["title"]) ?? "", n: ahead.tours.length }) : t("costs.alsoCost", { part: str(ahead.part["title"]) ?? "", m: f.money(num(ahead.part["cost"]) ?? 0), n: ahead.parts.length })} act={<span className="row wrap"><Btn kind="main" busy={saving.busy} onClick={() => void saving.run(async () => { await (ahead.kind === "who" ? supplierAhead(port, ahead.parts, ahead.part) : ahead.kind === "new" ? addAhead(port, ahead.tours, ahead.part) : costAhead(port, ahead.parts, { cost: ahead.part["cost"], cost_basis: ahead.part["cost_basis"], group_of: ahead.part["group_of"] ?? null })); tell(t("costs.alsoDone")); setAhead(null); changed(); })}>{t("costs.alsoThese", { n: ahead.kind === "new" ? ahead.tours.length : ahead.parts.length })}</Btn><Btn onClick={() => setAhead(null)}>{t("costs.onlyNew")}</Btn></span>}>
-          {ahead.kind === "cost" ? t("costs.confirmedKeep") : ahead.kind === "who" ? run(yes(ahead.part["needs_confirming"]) && t("costs.askedInTime"), t("costs.saidKeep")) : null}
+          {run(t("costs.laterToo"), ahead.kind === "cost" && t("costs.confirmedKeep"), ahead.kind === "who" && yes(ahead.part["needs_confirming"]) && t("costs.askedInTime"), ahead.kind === "who" && t("costs.saidKeep"))}
         </Say>
       )}
       <Failed saving={saving} />

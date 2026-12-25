@@ -95,7 +95,7 @@
     "one": "{who} is told by mail.",
     "other": "{who} are told by mail."
   },
-  "off.callThem": "No mail address: please call {who}.",
+  "off.callThem": "No mail reaches them, please call: {who}.",
   "off.waiting": {
     "one": "One party is on the waiting list. They are not told by themselves.",
     "other": "{n} parties are on the waiting list. They are not told by themselves."

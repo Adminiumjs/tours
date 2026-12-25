@@ -226,5 +226,6 @@
   "parts.tick": "我已閱讀",
   "parts.pay": "支付 {sum}",
   "party.noFee": "無附加費用。",
-  "departures.not_run": "未出團"
+  "departures.not_run": "未出團",
+  "desk.noOnline": "目前還不能線上付款，所以沒有付款連結。"
 }

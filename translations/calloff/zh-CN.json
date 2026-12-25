@@ -50,7 +50,7 @@
   "off.holds": "{who}有 {n} 组，持有 {sum}。",
   "off.suppliers": "现在通知{who}。",
   "off.guides": "用邮件通知{who}。",
-  "off.callThem": "没有邮箱，请打电话给{who}。",
+  "off.callThem": "邮件无法送达，请打电话给{who}。",
   "off.waiting": "候补名单上有 {n} 组，不会自动通知。",
   "off.backUntil": "只要还没有人预订，就可以恢复。",
   "res.one": "已取消",

@@ -296,7 +296,7 @@
   "setup.noOnline": "目前還不能線上付款。在那之前，請在櫃檯替客人預訂。",
   "setup.toAdminium": "在 Adminium 中開啟",
   "setup.canWait": "這些可以以後再做",
-  "setup.guidesSub": "會以電子郵件寄連結給他們。",
+  "setup.guidesSub": "有了登入帳號，他們就能在手機上看到自己的場次，並收到我們的郵件。",
   "setup.suppliersSub": "我們來問，對方按一下就能回覆。",
   "setup.sites": "訂位平台",
   "setup.sitesSub": "把他們賣出的填進來，否則我們看不到。",

@@ -679,5 +679,9 @@
   "Decided by": "Afgøres senest",
   "Smallest number of guests": "Mindste antal gæster",
   "Street and city in one line": "Gade og by på én linje",
-  "Phone and tax number in one line": "Telefon og momsnummer på én linje"
+  "Phone and tax number in one line": "Telefon og momsnummer på én linje",
+  "A tour with enough guests that still waits": "En tur har nok gæster og venter stadig",
+  "The parts of a tour still count with an old number": "En turs dele regner stadig med et gammelt antal",
+  "Enough, and still waiting": "Nok, og venter stadig",
+  "The parts count with an old number": "Delene regner med et gammelt antal"
 }

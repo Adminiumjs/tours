@@ -471,7 +471,7 @@
   "g.wait.ended": "Er wird nicht mehr gebraucht. Gebucht wurde damit nichts.",
   "g.after.over": "Diese Tour ist vorbei.",
   "g.part.title": "{a} von Ihnen sind da, {b} fehlen noch.",
-  "g.part.sub": "Ihre Plätze bleiben Ihnen. Wir melden uns wegen des Rests, oder rufen Sie uns an.",
+  "g.part.sub": "Ihre Plätze bleiben Ihnen. Wir melden uns wegen des Rests, oder melden Sie sich bei uns.",
   "g.offer.byTransfer": "Per Überweisung bezahlen",
   "g.data.ahead": "Sie haben noch eine Tour: {tour}, {when}.",
   "g.data.lose": "Wenn wir Sie jetzt vergessen, funktioniert der Link zu Ihrem Ticket nicht mehr, wir können Ihnen bei Änderungen nicht schreiben, und was Sie uns für den Guide gesagt haben, ist weg. Nach der Tour geht nichts davon verloren.",

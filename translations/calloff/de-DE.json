@@ -95,7 +95,7 @@
     "one": "{who} bekommt eine E-Mail.",
     "other": "{who} bekommen eine E-Mail."
   },
-  "off.callThem": "Keine E-Mail-Adresse, bitte anrufen: {who}.",
+  "off.callThem": "Hier kommt keine Mail an, bitte anrufen: {who}.",
   "off.waiting": {
     "one": "Eine Gruppe steht auf der Warteliste. Sie bekommt nicht von selbst Bescheid.",
     "other": "{n} Gruppen stehen auf der Warteliste. Sie bekommen nicht von selbst Bescheid."

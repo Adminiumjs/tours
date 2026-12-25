@@ -453,5 +453,6 @@
   "pays.paperLacks": "Fakturu zatím nejde vystavit. V nastavení chybí: {what}.",
   "pays.paperOld": "Název a adresa firmy se zatím nedostaly na faktury.",
   "pays.paperOwner": "Vyplní to tam majitel.",
-  "pays.toCompany": "Otevřít nastavení firmy"
+  "pays.toCompany": "Otevřít nastavení firmy",
+  "req.onlyTransfer": "Zaplatí převodem: online zatím nikdo platit nemůže."
 }

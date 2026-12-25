@@ -110,7 +110,7 @@
     "few": "{who} dostanou e-mail.",
     "other": "{who} dostanou e-mail."
   },
-  "off.callThem": "Chybí e-mail, zavolejte prosím: {who}.",
+  "off.callThem": "E-mail sem nedojde, zavolejte prosím: {who}.",
   "off.waiting": {
     "one": "Jedna skupina je na čekací listině. Zprávu sama nedostane.",
     "few": "{n} skupiny jsou na čekací listině. Zprávu samy nedostanou.",

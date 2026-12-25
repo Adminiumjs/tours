@@ -471,7 +471,7 @@
   "g.wait.ended": "Det bruges ikke længere. Intet er booket med det.",
   "g.after.over": "Turen er forbi.",
   "g.part.title": "{a} fra dig er kommet, {b} mangler.",
-  "g.part.sub": "Dine pladser bliver hos dig. Vi kontakter dig om resten, eller ring til os.",
+  "g.part.sub": "Dine pladser bliver hos dig. Vi kontakter dig om resten, eller kontakt os.",
   "g.offer.byTransfer": "Betal med overførsel",
   "g.data.ahead": "Du har stadig en tur: {tour}, {when}.",
   "g.data.lose": "Glemmer vi dig nu, virker linket til din billet ikke længere, vi kan ikke skrive til dig, hvis noget ændres, og det, du har fortalt os til guiden, er væk. Efter turen går intet af det tabt.",

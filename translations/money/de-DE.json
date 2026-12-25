@@ -435,5 +435,6 @@
   "pays.paperLacks": "Es kann noch keine Rechnung geben. In den Einstellungen fehlt: {what}.",
   "pays.paperOld": "Name und Adresse der Firma sind noch nicht bei den Rechnungen angekommen.",
   "pays.paperOwner": "Das trägt der Inhaber dort ein.",
-  "pays.toCompany": "Einstellungen der Firma öffnen"
+  "pays.toCompany": "Einstellungen der Firma öffnen",
+  "req.onlyTransfer": "Sie bezahlen per Überweisung: Online kann noch niemand bezahlen."
 }

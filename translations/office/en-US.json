@@ -671,7 +671,7 @@
     "one": "Also this one",
     "other": "Also these {n}"
   },
-  "costs.onlyNew": "Only new departures",
+  "costs.onlyNew": "No, leave these",
   "costs.alsoDone": "The departures to come have it too.",
   "costs.noMail": "{who} has no mail address.",
   "costs.noMailSub": "We cannot ask them for you. Call them, and say yes for them on each tour.",
@@ -813,7 +813,7 @@
     "other": "{n} tours are still {who}'s in the days away."
   },
   "guides.stillSub": "Give them to somebody who is there.",
-  "guides.noSignIn": "{who} has no sign-in yet, so they do not see their tours here.",
+  "guides.noSignIn": "{who} has no sign-in yet, so they get no mails and do not see their tours here.",
   "guides.noSignInOwner": "Add them as a person in Adminium first, then choose the sign-in under Change.",
   "guides.noSignInSub": "The owner connects it. Until then only mails reach them.",
   "guides.phone": "Phone",
@@ -878,7 +878,7 @@
   "guides.bothTold": "{who} and the new guides get a message. The guests do not.",
   "guides.toToday": "Back to Today",
   "guides.name": "Name",
-  "guides.mailHint": "Questions and changes go there.",
+  "guides.mailHint": "For the office. Our mails go to the address they sign in with.",
   "guides.mailBad": "This is no mail address.",
   "guides.speaks": "Speaks",
   "guides.mayLead": "May lead",
@@ -1162,5 +1162,6 @@
   "today.noTaxSub": "Until then guests do not read “Tax included”. 0 % is an answer too.",
   "today.enterTax": "Enter the tax",
   "programs.notAlone": "With no adult in it, nobody can book this price alone.",
-  "guides.toPeople": "Open the people in Adminium"
+  "guides.toPeople": "Open the people in Adminium",
+  "costs.laterToo": "Every later tour takes it by itself."
 }

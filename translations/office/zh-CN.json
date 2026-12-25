@@ -527,7 +527,7 @@
   "costs.alsoCost": "{part}现在的成本是 {m}。之后的 {n} 个场次也改吗？",
   "costs.confirmedKeep": "供应商已报过价的，价格不变。",
   "costs.alsoThese": "这 {n} 场也要",
-  "costs.onlyNew": "只用于新场次",
+  "costs.onlyNew": "不，这些不改",
   "costs.alsoDone": "之后的场次也已更新。",
   "costs.noMail": "{who}没有邮箱。",
   "costs.noMailSub": "我们无法替你询问。请打电话，然后在每个场次里替对方确认。",
@@ -633,7 +633,7 @@
   "guides.allGiven": "{who}休假。所有场次都有导游。",
   "guides.stillTheirs": "休假期间还有 {n} 场排给{who}。",
   "guides.stillSub": "请交给在岗的人。",
-  "guides.noSignIn": "{who}还没有登录账号，所以在这里看不到自己的场次。",
+  "guides.noSignIn": "{who}还没有登录账号，所以收不到邮件，在这里也看不到自己的场次。",
   "guides.noSignInOwner": "请先在 Adminium 里添加此人，再在“更改”中选择登录账号。",
   "guides.noSignInSub": "由老板关联。在那之前只能收到邮件。",
   "guides.phone": "电话",
@@ -683,7 +683,7 @@
   "guides.bothTold": "{who}和新导游会收到消息，客人不会。",
   "guides.toToday": "返回“今天”",
   "guides.name": "姓名",
-  "guides.mailHint": "询问和变动会发到这里。",
+  "guides.mailHint": "供办公室使用。我们的邮件会发到对方登录用的邮箱。",
   "guides.mailBad": "这不是邮箱地址。",
   "guides.speaks": "会讲",
   "guides.mayLead": "可带行程",
@@ -919,5 +919,6 @@
   "today.noTaxSub": "在此之前，客人看不到“已含税”。0% 也算填写。",
   "today.enterTax": "填写税率",
   "programs.notAlone": "此价格不含成人，因此无法单独预订。",
-  "guides.toPeople": "在 Adminium 中打开人员"
+  "guides.toPeople": "在 Adminium 中打开人员",
+  "costs.laterToo": "更晚的场次会自动采用。"
 }

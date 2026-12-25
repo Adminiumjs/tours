@@ -435,5 +435,6 @@
   "pays.paperLacks": "Aucune facture possible pour l’instant. Il manque dans les réglages : {what}.",
   "pays.paperOld": "Le nom et l’adresse de l’entreprise ne sont pas encore arrivés sur les factures.",
   "pays.paperOwner": "La direction le saisit à cet endroit.",
-  "pays.toCompany": "Ouvrir les réglages de l’entreprise"
+  "pays.toCompany": "Ouvrir les réglages de l’entreprise",
+  "req.onlyTransfer": "Paiement par virement : personne ne peut encore payer en ligne."
 }

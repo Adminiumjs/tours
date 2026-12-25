@@ -671,7 +671,7 @@
     "one": "Celui-là aussi ({n})",
     "other": "Ces {n}-là aussi"
   },
-  "costs.onlyNew": "Seulement les nouveaux départs",
+  "costs.onlyNew": "Non, ne pas y toucher",
   "costs.alsoDone": "Les départs à venir l’ont aussi.",
   "costs.noMail": "{who} n’a pas d’adresse e-mail.",
   "costs.noMailSub": "Nous ne pouvons pas leur demander pour vous. Appelez-les, et dites oui à leur place sur chaque sortie.",
@@ -813,7 +813,7 @@
     "other": "Il reste {n} sorties à confier pendant l’absence de {who}."
   },
   "guides.stillSub": "Confiez-les à quelqu’un qui est là.",
-  "guides.noSignIn": "{who} n’a pas encore d’accès et ne voit donc pas ses sorties ici.",
+  "guides.noSignIn": "{who} n’a pas encore d’accès : aucun e-mail ne lui parvient et ses sorties ne s’affichent pas ici.",
   "guides.noSignInOwner": "Ajoutez d’abord la personne dans Adminium, puis choisissez l’accès sous Modifier.",
   "guides.noSignInSub": "C’est la direction qui le relie. D’ici là, seuls les e-mails arrivent.",
   "guides.phone": "Téléphone",
@@ -878,7 +878,7 @@
   "guides.bothTold": "{who} et les nouveaux guides reçoivent un message. Pas les participants.",
   "guides.toToday": "Retour à Aujourd’hui",
   "guides.name": "Nom",
-  "guides.mailHint": "Les questions et les changements y sont envoyés.",
+  "guides.mailHint": "Pour le bureau. Nos e-mails partent à l’adresse de connexion du guide.",
   "guides.mailBad": "Ce n’est pas une adresse e-mail.",
   "guides.speaks": "Parle",
   "guides.mayLead": "Peut guider",
@@ -1162,5 +1162,6 @@
   "today.noTaxSub": "D’ici là, les clients ne lisent pas « Taxes comprises ». 0 % est aussi une réponse.",
   "today.enterTax": "Saisir la taxe",
   "programs.notAlone": "Sans adulte compris, personne ne peut réserver ce tarif seul.",
-  "guides.toPeople": "Ouvrir les personnes dans Adminium"
+  "guides.toPeople": "Ouvrir les personnes dans Adminium",
+  "costs.laterToo": "Toutes les sorties suivantes la reprennent d’elles-mêmes."
 }

@@ -50,7 +50,7 @@
   "off.holds": "{who}有 {n} 組，持有 {sum}。",
   "off.suppliers": "現在通知{who}。",
   "off.guides": "以電子郵件通知{who}。",
-  "off.callThem": "沒有電子郵件，請打電話給{who}。",
+  "off.callThem": "郵件無法送達，請打電話給{who}。",
   "off.waiting": "候補名單上有 {n} 組，不會自動通知。",
   "off.backUntil": "只要還沒有人預訂，就可以恢復。",
   "res.one": "已取消",

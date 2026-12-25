@@ -135,6 +135,8 @@ export const DEPARTURES: Table = table(
     // Heard by the rule that lets a tour go ahead: a total alone tells nobody that it moved.
     int("enough", "Enough guests", { default: 0, rules: { announce: true, formula: { if: [{ isNull: "request_id" }, { if: [{ gte: [zero("booked"), zero("minimum")] }, 1, 0] }, 1] } } }),
     flag("undecided", "Too few, and not decided", { and: [eq("state", "to_decide"), eq("enough", 0)] }),
+    flag("go_due", "Enough, and still waiting", { and: [eq("state", "to_decide"), eq("enough", 1)] }),
+    flag("heads_due", "The parts count with an old number", { and: [among("state", "planned", "to_decide", "going", "done"), { or: [{ gt: [zero("booked"), zero("heads")] }, { gt: [zero("heads"), zero("booked")] }] }] }),
     // Nobody is on it and nobody came: once it is over a rule ends it as "not run", and it is never closed and paid.
     // Whatever its state: a move is judged on the row as it will be.
     flag("empty", "Nobody is on it", { and: [{ lte: [zero("booked"), 0] }, { lte: [zero("came"), 0] }] }),

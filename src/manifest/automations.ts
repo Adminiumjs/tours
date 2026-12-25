@@ -35,10 +35,13 @@ const TOUR = "{{record.title}}";
 const GO = "Let it go ahead";
 const MAKE_IT = "Make the voucher";
 const BOOK_IT = "Book it";
+const PASS_ON = "Pass the number on";
 
 export const AUTOMATIONS = [
   // ── moves ──
   rule("enough-guests", "Enough guests came together", updated("departures", "enough", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
+  // A booking made in one go with its lines tells nobody what it moved on its tour: the clock looks again.
+  rule("enough-guests-later", "A tour with enough guests that still waits", every("5", "departures", false, is("go_due", 1)), GO, set({ state: "going" })),
   rule("enough-at-deciding", "Enough guests on the day of the decision", updated("departures", "state", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
   rule("call-off-by-itself", "Too few guests, where the program calls off by itself", every("5", "departures", false, is("undecided", 1), span("auto_off_at", "within_last", 2, "days")), "Call it off", set({ state: "called_off", off_cause: "too_few", called_off_at: NOW })),
   // Nobody was on it when it was over: it did not run and costs nothing.
@@ -56,7 +59,8 @@ export const AUTOMATIONS = [
   rule("ask-guide", "Another guide is asked first", updated("departures", "guide_id", is("ask_lead", "true"), is("state", "planned")), "Ask the guide", set({ lead_state: "asked" })),
   rule("ask-guide-new", "The guide of a new tour is asked first", created("departures", is("ask_lead", "true")), "Ask the guide", set({ lead_state: "asked" })),
   // ── the parts of a tour count with who is booked, until a supplier is asked ──
-  rule("count-heads", "The parts of a tour count with the guests booked", updated("departures", "booked_now"), "Pass the number on", set({ heads: "{{record.booked}}" })),
+  rule("count-heads", "The parts of a tour count with the guests booked", updated("departures", "booked_now"), PASS_ON, set({ heads: "{{record.booked}}" })),
+  rule("count-heads-later", "The parts of a tour still count with an old number", every("5", "departures", false, is("heads_due", 1)), PASS_ON, set({ heads: "{{record.booked}}" })),
   // ── a guide's code in Earnings came after their tour was closed: the pay goes out now ──
   rule("pay-late", "A guide's code came after the tour was closed", every("5", "departures", false, is("code_due", 1)), "Pay the guide", set({ late_code: "{{record.code_now}}" })),
   // ── a guest is on file, whoever wrote the booking (`issues.ts` puts them there) ──

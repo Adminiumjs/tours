@@ -679,5 +679,9 @@
   "Decided by": "Entschieden bis",
   "Smallest number of guests": "Mindestzahl an Gästen",
   "Street and city in one line": "Straße und Ort in einer Zeile",
-  "Phone and tax number in one line": "Telefon und Steuernummer in einer Zeile"
+  "Phone and tax number in one line": "Telefon und Steuernummer in einer Zeile",
+  "A tour with enough guests that still waits": "Eine Tour hat genug Gäste und wartet noch",
+  "The parts of a tour still count with an old number": "Die Teile einer Tour rechnen noch mit einer alten Zahl",
+  "Enough, and still waiting": "Genug, und wartet noch",
+  "The parts count with an old number": "Die Teile rechnen mit einer alten Zahl"
 }

@@ -144,4 +144,19 @@ for (const [engine, there] of ENGINES)
       console.log(engine, "transfer", JSON.stringify([after["state"], after["paid"], after["give_back"]]));
       expect(after["state"]).not.toBe("lapsed");
     });
+    it("R8 the first sale at the desk has the supplier asked, and enough guests let a tour go that was waiting", async () => {
+      for (const who of ["desk", "office"] as const) { await co.again(who); await opens(who); }
+      const boats = await co.make("suppliers", { name: "Kiel Boats", kind: "transport", email: `boats.${engine}@day-guests.dev`, language: "en-US" });
+      // Few hours to go: the question is due, and whether it goes ahead is open.
+      const tour = await departure(30);
+      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Boat with skipper", kind: "transport", source: "supplier", supplier_id: boats["id"], cost_basis: "person", cost: "4.00", needs_confirming: true, state: "to_ask" });
+      await co.until(async () => ((await co.row("departures", tour["id"]))["state"] === "to_decide" ? true : undefined), "the tour to wait for a decision", 120_000, 1_000);
+      await sellAtTill(ports.desk, family(tour, { prices: [{ price: adult, qty: 5 }] }), `R8-${engine}`, newSale());
+      const now = async () => { const [d, p] = [await co.row("departures", tour["id"]), await co.row("departure_parts", part["id"])]; return [d["state"], Number(d["heads"]), Number(p["heads"])]; };
+      await co.later(co.now() + 6 * 60_000);
+      await co.until(async () => { const [state, tours, parts] = await now(); return state === "going" && tours === 5 && parts === 5 ? true : undefined; }, "the tour to go ahead, with parts for five", 200_000, 1_000);
+      await co.later(co.now() + 16 * 60_000);
+      const asked = await co.until(async () => { const p = await co.row("departure_parts", part["id"]); return p["state"] === "asked" ? p : undefined; }, "the supplier to be asked", 300_000, 1_000);
+      expect(Number(asked["people"])).toBe(5);
+    });
   });

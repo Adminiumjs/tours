@@ -24,6 +24,8 @@ export interface Somebody {
   main: Locator;
   press: (name: string | RegExp) => Promise<void>;
   fill: (label: string | RegExp, value: string) => Promise<void>;
+  /** One of a list, by its words. */
+  pick: (label: string | RegExp, option: string) => Promise<void>;
   /** Waits until the page says this. */
   reads: (words: string | RegExp, timeout?: number) => Promise<void>;
   text: () => Promise<string>;
@@ -50,6 +52,7 @@ export function peopleOf(file: FileName, options: CompanyOptions = {}) {
       page, main,
       press: (label) => button(label).click(),
       fill: (label, value) => main.getByRole("textbox", { name: label }).filter({ visible: true }).first().fill(value),
+      pick: async (label, option) => void (await main.getByRole("combobox", { name: label }).filter({ visible: true }).first().selectOption({ label: option })),
       text: async () => (await page.locator("main").innerText()).replace(/\s+/g, " "),
       reads: async (words, timeout = 90_000) => {
         const fits = async () => { const now = await somebody.text().catch(() => ""); return typeof words === "string" ? now.includes(words) : words.test(now); };
