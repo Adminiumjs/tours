@@ -40,7 +40,7 @@ interface Limit {
 interface Where { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gt?: number; gte?: number; lt?: number; lte?: number }
 /** A moment on the row: a column, others that stand in for it, and hours after it. */
 interface Moment { column: string; or?: { column: string }[]; latest?: boolean; plus?: { hours: unknown } }
-interface Move { to: string; roles?: string[]; undo?: true; clears?: string[]; requires?: { where?: Where[]; time?: { before?: Moment; after?: Moment } } }
+interface Move { to: string; roles?: string[]; undo?: true; clears?: string[]; requires?: { where?: Where[]; time?: { before?: Moment; after?: Moment }; setting?: { table: string; column: string; eq: unknown }[] } }
 interface States {
   column: string;
   initial: string;
@@ -362,6 +362,7 @@ export class World {
     const { before: until, after } = move.requires?.time ?? {};
     const [end, start] = [until === undefined ? null : this.moment(until, before), after === undefined ? null : this.moment(after, before)];
     if ((until !== undefined && (end === null || this.now() >= end)) || (start !== null && this.now() < start)) refuse(409, "STATE_MOVE_REFUSED", `The time for ${move.to} is over, or not yet come.`, { ...details, reason: "time" });
+    for (const wanted of move.requires?.setting ?? []) if (!alike(this.setting(wanted), wanted.eq)) refuse(409, "STATE_MOVE_REFUSED", `${move.to} is switched off in the settings.`, { ...details, reason: "setting" });
     return move;
   }
   private setting(v: unknown): unknown {

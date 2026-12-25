@@ -11,7 +11,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { addDays } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
-import { goAhead } from "../../staff/ports/calloff.ts";
+import { goAhead, readSent } from "../../staff/ports/calloff.ts";
 import { askAgain, fillAhead, nameOfTour, readToday, type Waiting } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import type { StaffPort } from "../../staff/port.ts";
@@ -28,14 +28,15 @@ interface Said { key: string; at: number; title: ReactNode; text: ReactNode; red
 
 /** Whether anything was ever offered or planned: the first day says so, and what comes first. */
 type Begun = "nothing" | "no-days" | "running";
-async function read(port: StaffPort): Promise<{ w: Waiting; suppliers: Row[]; begun: Begun }> {
+async function read(port: StaffPort): Promise<{ w: Waiting; suppliers: Row[]; begun: Begun; unsent: number }> {
   const w = await readToday(port);
-  const [suppliers, program, tour] = await Promise.all([
+  const [suppliers, program, tour, sent] = await Promise.all([
     port.me().can("suppliers", "read") ? port.rows("suppliers") : [],
     port.rows("programs", { limit: 1 }),
     w.plan.tours.length > 0 ? w.plan.tours : port.rows("departures", { limit: 1 }),
+    port.me().can("messages", "read") ? readSent(port, { only: "missed" }) : null,
   ]);
-  return { w, suppliers, begun: program.length === 0 ? "nothing" : tour.length === 0 ? "no-days" : "running" };
+  return { w, suppliers, unsent: sent?.posts.length ?? 0, begun: program.length === 0 ? "nothing" : tour.length === 0 ? "no-days" : "running" };
 }
 
 function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) => void, lead: (tour: Row) => void): (n: Need) => Said {
@@ -241,7 +242,7 @@ export default function Today({ port }: ScreenProps) {
   );
   return (
     <Page title={f.day(today)} actions={actions} className="o-today">
-      {ready === null || ready.w.unsent.length === 0 ? null : <Say tone="danger" icon="circle-x" title={t("today.untold", { n: ready.w.unsent.length })} act={<Btn kind="main" icon="send" onClick={() => goStaff("messages")}>{t("today.tellNow")}</Btn>}>{t("today.untoldSub")}</Say>}
+      {ready === null || ready.unsent === 0 ? null : <Say tone="danger" icon="circle-x" title={t("today.untold", { n: ready.unsent })} act={<Btn kind="main" icon="send" onClick={() => goStaff("messages")}>{t("today.tellNow")}</Btn>}>{t("today.untoldSub")}</Say>}
       <div className="o-side">
         <section className="o-sect">
           {ready === null ? <div className="o-h"><h2 className="grow">{t("today.needs")}</h2></div> : null}

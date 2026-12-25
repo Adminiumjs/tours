@@ -13,8 +13,8 @@ import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { confirm, takeAtTill } from "../../staff/ports/money.ts";
-import { cancelBooking, cancelByUs, cancelStep, changeParty, changeWho, chooseFor, daysFor, letMoveUntil, linkAgain, mayMove, moveBooking, today, type BookingPage } from "../../staff/ports/office.ts";
-import { changed, tell } from "../../staff/state.ts";
+import { cancelBooking, cancelByUs, cancelStep, changeParty, changeWho, chooseFor, daysFor, givesVouchers, letMoveUntil, linkAgain, mayMove, moveBooking, today, type BookingPage } from "../../staff/ports/office.ts";
+import { changed, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Num, useTyped, whole } from "./fields.tsx";
 import { Amount, Pills, useLang } from "./parts.tsx";
@@ -171,6 +171,7 @@ function ChooseSheet({ port, page, onOpen, onClose }: Props) {
   const saving = useSaving();
   const { booking: b } = page;
   const m = f.money(num(b["voucher_amount"]) ?? paidOf(b));
+  const vouchers = givesVouchers(port, useStaff((s) => s.company));
   const pick = (what: "money_back" | "voucher_wanted") => void saving.run(async () => { await chooseFor(port, String(b["id"]), what); tell(t("found.chosen")); changed(); onClose(); });
   return (
     <Sheet title={t("found.chooseFor")} onClose={onClose}>
@@ -178,7 +179,7 @@ function ChooseSheet({ port, page, onOpen, onClose }: Props) {
       <Failed saving={saving} />
       <div className="col">
         <Btn wide icon="calendar-days" onClick={() => onOpen("move")}>{t("found.otherDay")}</Btn>
-        <Btn wide icon="ticket" busy={saving.busy} onClick={() => pick("voucher_wanted")}>{t("found.voucherOf", { m })}</Btn>
+        {vouchers ? <Btn wide icon="gift" busy={saving.busy} onClick={() => pick("voucher_wanted")}>{t("found.voucherOf", { m })}</Btn> : null}
         <Btn wide icon="wallet" busy={saving.busy} onClick={() => pick("money_back")}>{t("found.backOf", { m })}</Btn>
       </div>
     </Sheet>

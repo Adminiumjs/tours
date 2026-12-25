@@ -19,6 +19,10 @@ export const PAY = "pay";
 export const INVOICES = "invoices";
 export const REVIEWS = "reviews";
 
+/** Closed by itself while Offers is not connected: whatever only works with it names this part of the app. The owner's own switch is in Settings. */
+export const MAKES_VOUCHERS = "vouchers-instead";
+export const MODULES = [{ id: MAKES_VOUCHERS, label: l("A voucher instead of the money"), default: "always", feature: VOUCHERS }];
+
 export const ADD_ONS = {
   suggests: [
     { key: "payments-stripe", range: RANGE, checked: true, reason: l("Bookings paid online by card") },

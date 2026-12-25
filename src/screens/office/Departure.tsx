@@ -22,7 +22,7 @@ import { clashOf, firstName, nameOf, troublesOf, type Clash } from "./plan.ts";
 import { Amount, Day, Dot, Sect, Time, useLang, useTrouble } from "./parts.tsx";
 import { callTo, costOf, TourParts } from "./TourParts.tsx";
 import { WhoLeads } from "./WhoLeads.tsx";
-import { WriteToAll } from "./WriteToAll.tsx";
+import { WriteToAll } from "../calloff/WriteToAll.tsx";
 
 const LIVE = ["booked", "resold", "awaiting_transfer", "moving", "held", "offered"];
 /** The parties of a tour: those who hold a place, or once it is called off, those who held one. */
@@ -126,7 +126,7 @@ function Notes({ port, page }: { port: StaffPort; page: TourPage }) {
 }
 
 function useHistory(page: TourPage, now: number): Event[] {
-  const { t, list } = useI18n();
+  const { t, list, comma } = useI18n();
   const f = useFormat();
   const { tour, parts, bookings, broadcasts, told, from, request } = page;
   const out: Event[] = [];
@@ -146,7 +146,7 @@ function useHistory(page: TourPage, now: number): Event[] {
     if (b !== undefined) add(m["created_at"], t("past.moved", { who: str(b["buyer_name"]) ?? "", n: num(b["seats"]) ?? 0 }), was === undefined ? "" : t("past.from", { day: f.day(String(was["starts_at"])) }));
   }
   for (const b of broadcasts) add(b["created_at"], t(b["kind"] === "change" ? "past.change" : "past.wrote", { who: firstName(str(b["made_by"])) }), str(b["body"]));
-  add(tour["called_off_at"], t("past.off"), str(tour["off_cause"]) === null ? "" : t(`offCause.${String(tour["off_cause"])}` as "offCause.other"));
+  add(tour["called_off_at"], t("past.off"), [str(tour["off_cause"]) === null ? null : t(`offCause.${String(tour["off_cause"])}` as "offCause.other"), str(tour["off_by"])].filter((x) => x !== null).join(comma));
   if (tour["state"] !== "called_off") {
     add(tour["going_at"], t("past.going"), str(tour["going_by"]) ?? "");
     add(tour["starts_at"], t("past.started"));
@@ -245,8 +245,9 @@ export default function Departure({ port, rest }: ScreenProps) {
       </section>
       <div className="row wrap o-doing">
         {me.can("bookings", "create") && running && !started && !me.can("broadcasts", "create") ? <Btn kind="main" icon="plus" onClick={() => goStaff("desk", id)}>{t("dep.newBooking")}</Btn> : null}
-        {me.can("broadcasts", "create") && parties.length > 0 && (running || off) ? <Btn icon="mail" onClick={() => setSheet("write")}>{t("dep.writeToAll")}</Btn> : null}
+        {me.can("broadcasts", "create") && parties.length > 0 && running ? <Btn icon="mail" onClick={() => setSheet("write")}>{t("dep.writeToAll")}</Btn> : null}
         {may && running && !started ? <><Btn icon="clock" onClick={() => goStaff("change", id)}>{t("dep.change")}</Btn><Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></> : null}
+        {off ? <Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("dep.seeCallOff")}</Btn> : null}
         {!running && !off && parties.length > 0 ? <Btn icon="printer" onClick={() => window.print()}>{t("dep.print")}</Btn> : null}
       </div>
       <Alert port={port} page={page} onLead={() => setSheet("lead")} />
@@ -259,7 +260,7 @@ export default function Departure({ port, rest }: ScreenProps) {
         </div>
       </div>
       {sheet === "lead" ? <WhoLeads port={port} tour={tour} onClose={() => setSheet(null)} /> : null}
-      {sheet === "write" ? <WriteToAll port={port} tour={tour} bookings={parties} onClose={() => setSheet(null)} /> : null}
+      {sheet === "write" ? <WriteToAll port={port} tour={tour} onClose={() => setSheet(null)} /> : null}
     </Page>
   );
 }

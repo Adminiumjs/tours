@@ -40,8 +40,8 @@ const find = (table: string, key: KeyName, post = false, name?: string) =>
 const DOORS: Record<Exclude<Door, "room">, Entry> = {
   settings: find("settings", "customer"), programs: find("programs", "customer"), texts: find("program_texts", "customer"), prices: find("program_prices", "customer"), places: find("meeting_points", "customer"), departures: find("departures", "customer"),
   book: find("bookings", "customer", true), join_list: find("waitlist", "customer", true), ask_private: find("requests", "customer", true),
-  me: find("customers", "customer"), my_bookings: find("bookings", "customer", false, "my_bookings"), my_lines: find("booking_lines", "customer"), my_names: find("booking_people", "customer"), my_payments: find("payments", "customer"), my_refunds: find("refunds", "customer"),
-  own_booking: find("bookings", "link"), own_lines: find("booking_lines", "link"), own_names: find("booking_people", "link"), own_payments: find("payments", "link"), own_refunds: find("refunds", "link"), other_days: find("departures", "link"), bank: find("settings", "link"),
+  me: find("customers", "customer"), my_bookings: find("bookings", "customer", false, "my_bookings"), my_voucher: find("bookings", "customer", false, "my_voucher"), my_lines: find("booking_lines", "customer"), my_names: find("booking_people", "customer"), my_payments: find("payments", "customer"), my_refunds: find("refunds", "customer"),
+  own_booking: find("bookings", "link", false, "own"), own_voucher: find("bookings", "link", false, "own_voucher"), own_lines: find("booking_lines", "link"), own_names: find("booking_people", "link"), own_payments: find("payments", "link"), own_refunds: find("refunds", "link"), other_days: find("departures", "link"), bank: find("settings", "link"),
   part: find("departure_parts", "supplier"), supplier_place: find("meeting_points", "supplier"), supplier_settings: find("settings", "supplier"), place_on_list: find("waitlist", "waiting"), waiting_settings: find("settings", "waiting"),
 };
 /** What each private link opens: the one row that carries it. */
@@ -75,7 +75,7 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
     if (!OPEN_TO_ALL.includes(door) && mine === undefined) return [];
     let list = table(entry.table).filter((r) => (entry.filters ?? []).every((f) => holds(r, f)));
     if (door === "me") list = list.filter((r) => String(r["id"]) === mine);
-    else if (door === "my_bookings") list = list.filter((r) => String(r["customer_id"]) === mine);
+    else if (door === "my_bookings" || door === "my_voucher") list = list.filter((r) => String(r["customer_id"]) === mine);
     else if (entry.key !== undefined && LINKED[entry.key as "link"] === entry.table) list = list.filter((r) => String(r["id"]) === mine);
     if (entry.visibleWith !== undefined) {
       const { table: above, via } = entry.visibleWith;
@@ -142,6 +142,7 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
     currency: () => "EUR",
     company: () => shown(DOORS.settings, table("settings")[0] ?? {}),
     rows,
+    opens: () => true,
     row: async (door, id) => (await rows(door)).find((r) => String(r["id"]) === id) ?? null,
     picture: (_door, row, column) => (str(row[column]) !== null ? `${import.meta.env.BASE_URL}${String(row[column])}` : column === "photo" ? (DRAWN[String(row["slug"] ?? row["name"])] ?? null) : null),
     quote: async (door, values, children = {}) => {
@@ -201,6 +202,7 @@ export function samplePublic(world: World, { signedIn = null as string | null } 
       return row !== undefined;
     },
     holds: (key) => claimed.has(key),
+    lapsed: () => false,
     sendLink: async () => undefined,
     openSignIn: async (token) => {
       const guest = table("customers").find((c) => idOf(c["id"]) === token);

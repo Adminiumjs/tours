@@ -137,7 +137,7 @@ function Answered({ port, o, onHold }: { port: StaffPort; o: OffTour; onHold: (o
             {read.value.a.asked > 0 ? <Does icon="hourglass">{t("ans.asked", { n: read.value.a.asked })}</Does> : null}
             {read.value.a.toChoose > 0 ? <Does icon="circle-help">{rich("ans.open", { n: read.value.a.toChoose, until: <Day>{f.when(until)}</Day> })}</Does> : null}
             {read.value.a.moved > 0 ? <Does icon="calendar-check">{t("ans.moved", { n: read.value.a.moved })}</Does> : null}
-            {read.value.a.voucher > 0 ? <Does icon="ticket">{t("ans.voucher", { n: read.value.a.voucher })}</Does> : null}
+            {read.value.a.voucher > 0 ? <Does icon="gift">{t("ans.voucher", { n: read.value.a.voucher })}</Does> : null}
             {read.value.a.moneyBack > 0 ? <Does icon="euro">{t("ans.money", { n: read.value.a.moneyBack })}</Does> : null}
           </ul>
           <Failed saving={saving} />
@@ -206,12 +206,12 @@ export function Result({ port, around, ids, steps, busy, mine, onHold = () => un
     const since = s?.since ?? str(o.tour["called_off_at"]);
     const time = since === null ? "" : f.time(since);
     switch (s?.state) {
-      case "theirs": return t("res.notYou", { time });
+      case "theirs": return str(o.tour["off_by"]) === null ? t("res.notYou", { time }) : t("res.notYouBy", { who: str(o.tour["off_by"])!, time });
       case "working": return t("res.now");
       case "waiting": return busy ? t("res.next") : t("res.notYet");
       case "on": return s.error === null ? t("res.notYet") : t("res.broke");
       case "refused": return t((s.error as { code?: string } | null)?.code === "NOT_FOUND" ? "dep.gone" : "res.refused");
-      default: return partiesOn(o, "booked", "moving", "to_choose", "voucher_wanted", "voucher", "money_back", "resold").length === 0 ? t("res.offNobody", { time }) : mine ? t("res.byYou", { time }) : t("off.isOff", { time });
+      default: return partiesOn(o, "booked", "moving", "to_choose", "voucher_wanted", "voucher", "money_back", "resold").length === 0 ? t("res.offNobody", { time }) : mine ? t("res.byYou", { time }) : str(o.tour["off_by"]) === null ? t("off.isOff", { time }) : t("off.isOffBy", { who: str(o.tour["off_by"])!, time });
     }
   };
   const backTo = () => (single === null ? goStaff("today") : goStaff("departure", String(single.tour["id"])));

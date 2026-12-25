@@ -47,7 +47,7 @@ function Few({ x, now, acts }: { x: FewGuests; now: number; acts: ReactNode }) {
       <b><TourLink tour={tour} />: <Time>{t("office.nOf", { n: booked, of: minimum })}</Time></b>
       <span>{late ? t("dec.passed", { time: f.when(String(tour["decide_at"])) }) : t("today.short", { n: minimum - booked })}</span>
       <span>{t(x.before ? "today.ifAheadBefore" : "today.ifAhead")} <b className={x.left < 0 ? "bad" : undefined}><Day>{f.money(x.left)}</Day></b><br />{parties.length === 0 ? t("dec.nobody") : rich("dec.ifNot", { sum: <b className="d">{f.money(x.back)}</b> })}</span>
-      {auto !== null && Date.parse(auto) > now ? <Say tone="warn" icon="clock-alert" title={t("dec.auto", { when: f.when(auto) })}>{t("dec.autoSub")}</Say> : null}
+      {auto !== null && Date.parse(auto) > now ? <Say tone="warn" icon="alarm-clock" title={t("dec.auto", { when: f.when(auto) })}>{t("dec.autoSub")}</Say> : null}
       {parties.length === 0 ? null : (
         <ul className="c-two">{parties.map((b) => <li key={String(b["id"])}><b><bdi>{str(b["buyer_name"]) ?? t("off.noName")}</bdi></b><span>{t("found.people", { n: num(b["seats"]) ?? 0 })}</span><Amount>{f.money(num(b["total"]) ?? 0)}</Amount></li>)}</ul>
       )}

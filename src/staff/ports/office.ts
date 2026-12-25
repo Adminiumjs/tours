@@ -173,23 +173,19 @@ export interface Waiting {
   requests: Row[];
   /** Parts nobody has answered, or answered with no. */
   parts: Row[];
-  /** Messages about a call-off or a change that did not go out. */
-  unsent: Row[];
   /** Closed tours whose guide has no code in Earnings: their pay waits. */
   unpaid: Row[];
 }
-const WEEK_MS = 7 * 86_400_000;
 export async function readToday(port: StaffPort): Promise<Waiting> {
   const day = today(port);
   const plan = await readPlan(port, day, addDays(day, 14));
   const now = port.now();
-  const [open, choosing, waitlist, requests, parts, unsent, unpaid] = await Promise.all([
+  const [open, choosing, waitlist, requests, parts, unpaid] = await Promise.all([
     port.rows("departures", { where: [among("state", ["planned", "to_decide"]), eq("enough", 0), { column: "decide_at", op: "lte", value: new Date(now + 86_400_000).toISOString() }, { column: "starts_at", op: "gt", value: new Date(now).toISOString() }], order: "starts_at.asc" }),
     readable(port, "bookings", { where: [eq("state", "to_choose")] }),
     readable(port, "waitlist", { where: [eq("state", "waiting")], order: "id.asc" }),
     readable(port, "requests", { where: [eq("state", "new")], order: "id.asc" }),
     readable(port, "departure_parts", { where: [among("state", ["asked", "declined"]), among("departure_state", RUNNING)], order: "starts_at.asc" }),
-    readable(port, "messages", { where: [eq("state", "failed"), { column: "created_at", op: "gte", value: new Date(now - WEEK_MS).toISOString() }] }),
     port.addOns().includes("earnings") && port.me().can("guides", "read") ? port.rows("departures", { where: [eq("pay_waits", 1)], order: "settled_at.asc" }) : [],
   ]);
   const off = idsOf(choosing, "departure_id");
@@ -197,7 +193,7 @@ export async function readToday(port: StaffPort): Promise<Waiting> {
   // Whoever has a place on a tour that lies further ahead is on the list too.
   const waitedFor = idsOf(waitlist, "departure_id").filter((id) => !plan.tours.some((t) => t["id"] === id));
   const later = waitedFor.length === 0 ? [] : await port.rows("departures", { where: [among("id", waitedFor)] });
-  return { plan, few: open, choosing, asked: new Map([...groupBy(parties, "departure_id")].map(([id, list]) => [id, list.length])), offTours: [...offTours, ...later], waitlist, requests, parts, unpaid, unsent: unsent.filter((m) => /^(called_off|changed)/.test(String(m["kind"]))) };
+  return { plan, few: open, choosing, asked: new Map([...groupBy(parties, "departure_id")].map(([id, list]) => [id, list.length])), offTours: [...offTours, ...later], waitlist, requests, parts, unpaid };
 }
 /**
  * The parts of the tours a supplier must be asked about soon, for those made from a weekly departure that nobody has opened
@@ -296,15 +292,6 @@ export async function addHelper(port: StaffPort, departure: string, guide: Row):
 export const removeHelper = (port: StaffPort, helper: string): Promise<void> => port.remove("departure_guides", helper);
 export const writeNote = (port: StaffPort, departure: string, text: string): Promise<Row> => port.save("departure_notes", { departure_id: departure, text });
 /**
- * A message to a whole tour goes to the guests on file. Every booking puts its guest there when it is made; one from before
- * that, or whose guest was not put on file, is seen to here.
- */
-export async function putOnFile(port: StaffPort, departure: string): Promise<void> {
-  if (!port.me().can("customers", "create")) return;
-  const parties = await port.rows("bookings", { where: [eq("departure_id", departure), among("state", ["offered", "awaiting_transfer", "booked", "moving"])] });
-  for (const b of parties) if (idOf(b["customer_id"]) === null && (str(b["email"]) !== null || str(b["phone"]) !== null)) await port.update("bookings", String(b["id"]), { customer_id: (await guestOnFile(port, b))["id"] });
-}
-/**
  * Another name, phone, address or language of a party. Adminium writes to the guest on file, so a booking with a new address
  * belongs to the guest of that address from then on, and whoever read the old one sees it no longer.
  */
@@ -318,11 +305,6 @@ export async function changeWho(port: StaffPort, booking: Row, said: Row): Promi
   const theirs = Object.fromEntries(Object.entries(patch).filter(([k]) => k === "phone" || k === "language"));
   if (guest !== null && Object.keys(theirs).length > 0) await port.update("customers", guest, theirs);
   return now;
-}
-/** One message to everybody booked. It goes out once, each party's copy by Adminium. */
-export async function writeToAll(port: StaffPort, tour: Row, subject: string, body: string, byText: boolean): Promise<Row> {
-  await putOnFile(port, String(tour["id"]));
-  return port.save("broadcasts", { departure_id: tour["id"], kind: "message", subject, body, by_text: byText });
 }
 
 // ── what a supplier is asked ──
@@ -574,6 +556,8 @@ export async function daysFor(port: StaffPort, booking: Row): Promise<Row[]> {
   return tours.filter((t) => t["id"] !== idOf(booking["departure_id"]) && num(t["private"]) !== 1 && (num(t["booked"]) ?? 0) + (num(booking["seats"]) ?? 0) <= (num(t["places"]) ?? 0));
 }
 /** For somebody who called instead of choosing on their page. */
+/** Whether a guest may be given a voucher instead of the money: the company wants to, and what makes them is there. */
+export const givesVouchers = (port: StaffPort, company: Row): boolean => yes(company["vouchers_on"]) && port.addOns().includes("offers");
 export const chooseFor = (port: StaffPort, booking: string, what: "money_back" | "voucher_wanted"): Promise<Row> => port.update("bookings", booking, { state: what });
 export async function moveToChosen(port: StaffPort, booking: Row, departure: string): Promise<Row> {
   return moveBooking(port, String(booking["id"]), departure);

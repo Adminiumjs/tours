@@ -15,7 +15,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { CAUSES, callOffAll, enoughOn, foresee, guestsOn, leftBehind, partiesOn, readOff, type Cause, type Foreseen, type OffStep, type OffTour } from "../../staff/ports/calloff.ts";
-import { nameOfTour, RUNNING, today } from "../../staff/ports/office.ts";
+import { givesVouchers, nameOfTour, RUNNING, today } from "../../staff/ports/office.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useMedia } from "../../state/useMedia.ts";
@@ -23,11 +23,11 @@ import { Amount, Sect } from "../office/parts.tsx";
 import { Day, Does, joined, lacking, languagesOf, OnlyLook, Texts, Time, useDraft, useSentences } from "./parts.tsx";
 import { Result } from "./Result.tsx";
 
-export const CAUSE_ICONS: Record<Cause, IconName> = { weather: "navigation", too_few: "users", guide: "user-x", supplier: "truck", other: "ellipsis" };
+export const CAUSE_ICONS: Record<Cause, IconName> = { weather: "wind", too_few: "users", guide: "user-x", supplier: "truck", other: "ellipsis" };
 const names = (list: (rows: readonly string[]) => string, rows: readonly { name: string }[]): string => list(rows.map((r) => r.name).filter((n) => n !== ""));
 
 /** What happens when it is pressed. Nothing here is a promise: Adminium's own rules do it, and this counts what they will find. */
-function Happens({ says, tours, short }: { says: Foreseen; tours: readonly OffTour[]; short: boolean }) {
+function Happens({ says, tours, short, vouchers }: { says: Foreseen; tours: readonly OffTour[]; short: boolean; /** Whether one is offered instead of the money. */ vouchers: boolean }) {
   const { t, rich, list } = useI18n();
   const f = useFormat();
   const mailed = says.suppliers.filter((s) => s.mail);
@@ -39,7 +39,7 @@ function Happens({ says, tours, short }: { says: Foreseen; tours: readonly OffTo
     <ul>
       {says.paying > 0 ? <Does icon="credit-card">{t("off.paying", { n: says.paying })}</Does> : null}
       {nobody ? <Does icon="users">{t(tours.length > 1 ? "off.nobodySeveral" : "off.nobody")}</Does> : null}
-      {says.choose > 0 ? <Does icon="users">{rich("off.choose", { n: says.choose, until })}</Does> : null}
+      {says.choose > 0 ? <Does icon="users">{rich(vouchers ? "off.choose" : "off.choosePlain", { n: says.choose, until })}</Does> : null}
       {says.choose > 0 ? <Does icon="euro">{rich("off.sum", { sum: <Amount><b>{f.money(says.sum)}</b></Amount> })}</Does> : null}
       {says.unreachable.length > 0 ? <Does icon="phone" bad>{t("off.unreachable", { n: says.unreachable.length })}</Does> : null}
       {says.unpaid > 0 ? <Does icon="hourglass">{t("off.unpaid", { n: says.unpaid })}</Does> : null}
@@ -227,8 +227,8 @@ export default function CallOff({ port, rest }: ScreenProps) {
   );
   const what = (
     <Sect title={num_(from + 2, t("off.what"))} className="c-what">
-      {picked.length === 0 ? <p className="o-none">{t("off.tickFirst")}</p> : one !== null && enough.length > 0 && draft.cause === "too_few" ? <p className="o-none">{t("off.nothingYet")}</p> : <Happens says={says} tours={picked} short={phone} />}
-      {!yes(company["vouchers_on"]) || port.addOns().includes("offers") || port.source === "sample" || !picked.some((o) => partiesOn(o).length > 0) ? null : <Say tone="danger" icon="triangle-alert" title={t("off.noVouchers")}>{t("off.noVouchersSub")}</Say>}
+      {picked.length === 0 ? <p className="o-none">{t("off.tickFirst")}</p> : one !== null && enough.length > 0 && draft.cause === "too_few" ? <p className="o-none">{t("off.nothingYet")}</p> : <Happens says={says} tours={picked} short={phone} vouchers={givesVouchers(port, company)} />}
+      {!yes(company["vouchers_on"]) || givesVouchers(port, company) || !picked.some((o) => partiesOn(o).length > 0) ? null : <Say tone="warn" icon="gift" title={t("off.noVouchers")}>{t("off.noVouchersSub")}</Say>}
       {wide || !phone ? <div className="c-in">{button}{tried && picked.length > 0 && !ready ? <p className="bad" role="alert">{t("off.pickFirst")}</p> : null}</div> : null}
     </Sect>
   );

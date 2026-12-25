@@ -2,6 +2,7 @@
  * What happens by itself, each rule one the owner can switch off. The ones that write are few and said in full; the rest tell
  * staff. Nothing here calls a tour off in silence: that needs the program's own switch, and everybody booked is told.
  */
+import { MAKES_VOUCHERS } from "./add-ons.ts";
 import { l } from "./labels.ts";
 import { MONEY, OFFICE, OWNER } from "./role-keys.ts";
 
@@ -32,6 +33,7 @@ const WHOEVER_PLANS = [OFFICE, OWNER];
 const NOW = { now: true };
 const TOUR = "{{record.title}}";
 const GO = "Let it go ahead";
+const MAKE_IT = "Make the voucher";
 
 export const AUTOMATIONS = [
   // ── moves ──
@@ -40,6 +42,9 @@ export const AUTOMATIONS = [
   rule("call-off-by-itself", "Too few guests, where the program calls off by itself", every("5", "departures", false, is("undecided", 1), span("auto_off_at", "within_last", 2, "days")), "Call it off", set({ state: "called_off", off_cause: "too_few", called_off_at: NOW })),
   // A second way to every guest, beside the clock's: neither waits for the other.
   rule("call-off-guests", "Guests of a tour called off may choose", every("5", "bookings", false, is("off_step", 1)), "Let them choose", set({ state: "to_choose" })),
+  // The voucher instead of the money: at once, and once more by the clock where that did not go through.
+  { ...rule("make-voucher", "A guest took a voucher instead of the money", updated("bookings", "state", is("state", "voucher_wanted")), MAKE_IT, set({ state: "voucher" })), module: MAKES_VOUCHERS },
+  { ...rule("make-voucher-later", "A voucher that was not made yet", every("5", "bookings", false, is("off_step", 4)), MAKE_IT, set({ state: "voucher" })), module: MAKES_VOUCHERS },
   rule("call-off-resellers", "Resellers of a tour called off are told", every("5", "bookings", true, is("off_step", 2)), "Tell the reseller", set({ reseller_told_at: NOW })),
   rule("ask-suppliers", "Suppliers are asked in time", every("15", "departure_parts", false, is("unasked", 1), is("departure_on", 1), span("ask_at", "within_last", 60, "days")), "Ask, with today's number", set({ state: "asked", people: "{{record.departure_id.booked}}" })),
   rule("ask-guide", "Another guide is asked first", updated("departures", "guide_id", is("ask_lead", "true"), is("state", "planned")), "Ask the guide", set({ lead_state: "asked" })),

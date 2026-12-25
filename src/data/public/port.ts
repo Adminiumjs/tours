@@ -59,6 +59,8 @@ export interface PublicPort {
   company(): Row;
   rows(door: Door, query?: DoorQuery): Promise<Row[]>;
   row(door: Door, id: string): Promise<Row | null>;
+  /** Whether Adminium keeps this door open: one that needs an add-on is shut while that is not there. */
+  opens(door: Door): boolean;
   /** A row's picture as the page shows it, or null when there is none. */
   picture(door: Door, row: Row, column: string): string | null;
   /** What it would cost and whether there is room, nothing kept. */
@@ -71,6 +73,8 @@ export interface PublicPort {
   open(key: Exclude<KeyName, "customer">, token: string): Promise<boolean>;
   /** Whether this tab holds a way in at a key: a link opened, or somebody signed in. */
   holds(key: KeyName): boolean;
+  /** Signed in in this tab before, and the half hour ran out while the page was away. */
+  lapsed(): boolean;
   /** Signing in without a password: a mail with a link and six digits. */
   sendLink(email: string, language: string): Promise<void>;
   openSignIn(token: string): Promise<boolean>;
@@ -106,6 +110,8 @@ export const SIGNED_OUT = "PUBLIC_SIGNED_OUT";
 export const isSignedOut = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === SIGNED_OUT;
 /** Adminium answered, and said no: anything else is a line that broke. */
 export const isRefusal = (error: unknown): error is Refused => typeof (error as { status?: unknown } | null)?.status === "number";
+/** A door Adminium shut since the page was opened, because what it needs was switched off. */
+export const isShut = (error: unknown): boolean => ["PUBLIC_REF_NOT_FOUND", "PUBLIC_SWITCHED_OFF"].includes(String((error as { code?: unknown } | null)?.code));
 /** The places went while somebody was typing. */
 export const isSoldOut = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === "PUBLIC_SOLD_OUT";
 /** The price on the button is not the price any more. */

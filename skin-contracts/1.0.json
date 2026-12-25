@@ -44,6 +44,7 @@
     "accessibility"
   ],
   "icons": [
+    "alarm-clock",
     "archive",
     "arrow-down",
     "arrow-left",
@@ -97,6 +98,7 @@
     "flashlight",
     "flashlight-off",
     "footprints",
+    "gift",
     "globe",
     "grip-vertical",
     "hand",
@@ -187,6 +189,7 @@
     "utensils",
     "wallet",
     "wifi-off",
+    "wind",
     "x"
   ],
   "hosts": {

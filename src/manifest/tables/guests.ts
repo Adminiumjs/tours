@@ -159,7 +159,7 @@ export const BOOKINGS: Table = table(
     }),
     int("off_step", "Called off: who is to be told", {
       default: 0,
-      rules: { formula: { if: [eq("state", "to_choose"), 3, { if: [eq("departure_state", "called_off"), { if: [eq("state", "booked"), 1, { if: [eq("state", "resold"), 2, 0] }] }, 0] }] } },
+      rules: { formula: { if: [eq("state", "to_choose"), 3, { if: [eq("state", "voucher_wanted"), 4, { if: [eq("departure_state", "called_off"), { if: [eq("state", "booked"), 1, { if: [eq("state", "resold"), 2, 0] }] }, 0] }] }] } },
     }),
     // ── offers, moves and the list they came from ──
     fk("request_id", "requests", "Request", true),
@@ -248,8 +248,8 @@ export const BOOKINGS: Table = table(
     },
     postings: [
       { id: "uses", into: { addOn: OFFERS, ledger: "value", action: "redeem" }, needs: VOUCHERS, post: { on: { create: true } }, reverse: { on: { to: ["lapsed", "cancelled", "money_back", "voucher"] } }, map: {} },
-      // Reserved in the guest's own save, and issued by the clock a minute later.
-      { id: "voucher-instead", into: { addOn: OFFERS, ledger: "value", action: "issue" }, needs: VOUCHERS, reserve: { on: { to: ["voucher_wanted"] } }, post: { on: { to: ["voucher"] } }, reverse: { on: { to: ["to_choose"] } }, map: { amount: "voucher_amount", to_email: "email", to_name: "buyer_name", language: "language" } },
+      // Reserved in the guest's own save, and issued by a rule within minutes.
+      { id: "voucher-instead", into: { addOn: OFFERS, ledger: "value", action: "issue" }, needs: VOUCHERS, reserve: { on: { to: ["voucher_wanted"] } }, post: { on: { to: ["voucher"] } }, reverse: { on: { to: ["to_choose", "money_back"] } }, map: { amount: "voucher_amount", to_email: "email", to_name: "buyer_name", language: "language" } },
     ],
   },
 );

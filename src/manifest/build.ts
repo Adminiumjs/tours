@@ -6,7 +6,7 @@ import { SAMPLE_FILE } from "../data/sample/file.ts";
 import { TEAM } from "../data/sample/team.ts";
 import { emailTemplates } from "../manifest-words/emails.ts";
 import { textTemplates } from "../manifest-words/texts.ts";
-import { ADD_ONS } from "./add-ons.ts";
+import { ADD_ONS, MODULES } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
 import { ISSUES } from "./issues.ts";
 import { l, unwritten } from "./labels.ts";
@@ -58,6 +58,7 @@ export function buildManifest(): Record<string, unknown> {
     ],
     navGroups: NAV_GROUPS,
     addOns: ADD_ONS,
+    modules: MODULES,
     requiredSchema: { prefixed: true, tables: TABLES },
     pages: pages(),
     roles: ROLES,

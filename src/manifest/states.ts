@@ -87,8 +87,8 @@ export const STATES: Record<string, Word> = {
         to("moving", { ...where(TOUR_ON), time: { before: { column: "move_until", or: [{ column: "free_again_until" }, { column: "free_until" }], latest: true } } }),
       ],
       moving: ["booked"],
-      to_choose: ["money_back", "voucher_wanted", "moving"],
-      voucher_wanted: ["voucher", "to_choose"],
+      to_choose: ["money_back", { to: "voucher_wanted", requires: { setting: [{ ...setting("vouchers_on"), eq: true }] } }, "moving"],
+      voucher_wanted: ["voucher", "to_choose", "money_back"],
       resold: [to("cancelled_by_us", undefined, { roles: [OFFICE, OWNER] })],
       kept: ["let_go"],
       ...Object.fromEntries([...OVER, "let_go"].map((state) => [state, []])),
@@ -102,7 +102,8 @@ export const STATES: Record<string, Word> = {
       { from: "booked", to: "to_choose", at: { column: "called_off_at" } },
       // Counted from the call-off, so looking at other days never buys more time.
       { from: "to_choose", to: "money_back", at: { column: "called_off_at", plus: { hours: setting("choose_hours") } } },
-      { from: "voucher_wanted", to: "voucher", at: { column: "voucher_at" } },
+      // A rule makes the voucher within minutes, and only while Offers is there. Where nothing makes one the money goes back.
+      { from: "voucher_wanted", to: "money_back", at: { column: "voucher_at", plus: { hours: 6 } } },
       { from: "kept", to: "let_go", at: { column: "kept_until" } },
     ],
     effects: [

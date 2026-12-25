@@ -218,6 +218,16 @@
       }
     ]
   },
+  "modules": [
+    {
+      "id": "vouchers-instead",
+      "label": {
+        "en-US": "A voucher instead of the money"
+      },
+      "default": "always",
+      "feature": "vouchers"
+    }
+  ],
   "requiredSchema": {
     "prefixed": true,
     "tables": [
@@ -3739,6 +3749,26 @@
                   "other": {
                     "en-US": "Something else"
                   }
+                }
+              }
+            }
+          },
+          {
+            "ref": "off_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Called off by"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "called_off"
+                  ]
                 }
               }
             }
@@ -8038,34 +8068,45 @@
                     "if": [
                       {
                         "eq": [
-                          "departure_state",
-                          "called_off"
+                          "state",
+                          "voucher_wanted"
                         ]
                       },
+                      4,
                       {
                         "if": [
                           {
                             "eq": [
-                              "state",
-                              "booked"
+                              "departure_state",
+                              "called_off"
                             ]
                           },
-                          1,
                           {
                             "if": [
                               {
                                 "eq": [
                                   "state",
-                                  "resold"
+                                  "booked"
                                 ]
                               },
-                              2,
-                              0
+                              1,
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "state",
+                                      "resold"
+                                    ]
+                                  },
+                                  2,
+                                  0
+                                ]
+                              }
                             ]
-                          }
+                          },
+                          0
                         ]
-                      },
-                      0
+                      }
                     ]
                   }
                 ]
@@ -9636,7 +9677,8 @@
             "reverse": {
               "on": {
                 "to": [
-                  "to_choose"
+                  "to_choose",
+                  "money_back"
                 ]
               }
             },
@@ -9893,12 +9935,24 @@
             ],
             "to_choose": [
               "money_back",
-              "voucher_wanted",
+              {
+                "to": "voucher_wanted",
+                "requires": {
+                  "setting": [
+                    {
+                      "table": "settings",
+                      "column": "vouchers_on",
+                      "eq": true
+                    }
+                  ]
+                }
+              },
               "moving"
             ],
             "voucher_wanted": [
               "voucher",
-              "to_choose"
+              "to_choose",
+              "money_back"
             ],
             "resold": [
               {
@@ -9998,9 +10052,12 @@
             },
             {
               "from": "voucher_wanted",
-              "to": "voucher",
+              "to": "money_back",
               "at": {
-                "column": "voucher_at"
+                "column": "voucher_at",
+                "plus": {
+                  "hours": 6
+                }
               }
             },
             {
@@ -13658,6 +13715,7 @@
             "vehicle_by_hand",
             "called_off_at",
             "off_cause",
+            "off_by",
             "off_text",
             "free_again_until",
             "change_text",
@@ -14561,6 +14619,7 @@
             "vehicle_by_hand",
             "called_off_at",
             "off_cause",
+            "off_by",
             "off_text",
             "free_again_until",
             "change_text",
@@ -17621,7 +17680,6 @@
           "cancelled_part",
           "cancelled_late",
           "money_back",
-          "voucher_wanted",
           "awaiting_transfer"
         ],
         "acknowledged": [
@@ -17695,6 +17753,38 @@
         "column": "link_token",
         "kind": "link_again"
       }
+    },
+    {
+      "table": "bookings",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "module": "vouchers-instead",
+      "select": [
+        "id",
+        "state",
+        "voucher_amount"
+      ],
+      "writable": [
+        "state"
+      ],
+      "writableValues": {
+        "state": [
+          "voucher_wanted"
+        ]
+      },
+      "writableWhen": {
+        "state": [
+          "to_choose"
+        ]
+      },
+      "name": "my_voucher",
+      "claimedBy": {
+        "table": "customers",
+        "column": "customer_id"
+      },
+      "level": "verified"
     },
     {
       "table": "booking_lines",
@@ -17964,7 +18054,6 @@
           "cancelled_part",
           "cancelled_late",
           "money_back",
-          "voucher_wanted",
           "awaiting_transfer"
         ],
         "acknowledged": [
@@ -18034,6 +18123,39 @@
           ]
         }
       }
+    },
+    {
+      "table": "bookings",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "module": "vouchers-instead",
+      "select": [
+        "id",
+        "state",
+        "voucher_amount"
+      ],
+      "writable": [
+        "state"
+      ],
+      "writableValues": {
+        "state": [
+          "voucher_wanted"
+        ]
+      },
+      "writableWhen": {
+        "state": [
+          "to_choose"
+        ]
+      },
+      "key": "link",
+      "name": "own_voucher",
+      "claimedBy": {
+        "table": "bookings",
+        "column": "id"
+      },
+      "level": "verified"
     },
     {
       "table": "booking_lines",
@@ -19108,6 +19230,7 @@
       {
         "kind": "called_off",
         "link": "booking_id",
+        "repeatBy": "called_off_at",
         "onChange": {
           "table": "bookings",
           "column": "state",
@@ -19117,6 +19240,7 @@
       {
         "kind": "called_off_text",
         "link": "booking_id",
+        "repeatBy": "called_off_at",
         "gate": {
           "setting": {
             "table": "settings",
@@ -19132,6 +19256,7 @@
       {
         "kind": "choose_reminder",
         "link": "booking_id",
+        "repeatBy": "called_off_at",
         "gate": {
           "setting": {
             "table": "settings",
@@ -19169,6 +19294,7 @@
       {
         "kind": "choose_reminder_text",
         "link": "booking_id",
+        "repeatBy": "called_off_at",
         "gate": {
           "setting": {
             "table": "settings",
@@ -19342,7 +19468,8 @@
                     "offered",
                     "awaiting_transfer",
                     "booked",
-                    "moving"
+                    "moving",
+                    "resold"
                   ]
                 }
               ]
@@ -19380,7 +19507,8 @@
                     "offered",
                     "awaiting_transfer",
                     "booked",
-                    "moving"
+                    "moving",
+                    "resold"
                   ]
                 }
               ]
@@ -19418,7 +19546,8 @@
                     "offered",
                     "awaiting_transfer",
                     "booked",
-                    "moving"
+                    "moving",
+                    "resold"
                   ]
                 }
               ]
@@ -19456,7 +19585,8 @@
                     "offered",
                     "awaiting_transfer",
                     "booked",
-                    "moving"
+                    "moving",
+                    "resold"
                   ]
                 }
               ]
@@ -21949,6 +22079,107 @@
           }
         ]
       }
+    },
+    {
+      "key": "make-voucher",
+      "name": {
+        "en-US": "A guest took a voucher instead of the money"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "bookings",
+        "changedColumn": "state",
+        "when": [
+          {
+            "left": {
+              "field": "state"
+            },
+            "op": "is",
+            "right": "voucher_wanted"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A guest took a voucher instead of the money"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Make the voucher"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "voucher"
+              }
+            }
+          }
+        ]
+      },
+      "module": "vouchers-instead"
+    },
+    {
+      "key": "make-voucher-later",
+      "name": {
+        "en-US": "A voucher that was not made yet"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "bookings",
+          "where": [
+            {
+              "left": {
+                "field": "off_step"
+              },
+              "op": "is",
+              "right": 4
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A voucher that was not made yet"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Make the voucher"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "voucher"
+              }
+            }
+          }
+        ]
+      },
+      "module": "vouchers-instead"
     },
     {
       "key": "call-off-resellers",

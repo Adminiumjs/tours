@@ -5,6 +5,7 @@
  * A stranger sees what is on sale and whether there is room. Never who leads a tour, how it sells, a private tour, a cost, a
  * supplier or a place kept back. Prices, totals and shares are Adminium's: a page sends which row and how many, no sum.
  */
+import { MAKES_VOUCHERS } from "./add-ons.ts";
 import { l } from "./labels.ts";
 import { ON } from "./tables/departures.ts";
 
@@ -73,7 +74,7 @@ const MAY_MOVE = ["held", "offered", "booked", "moving", "to_choose"];
 const CHANGES = {
   writable: ["state", "departure_id", "cancelled_by", "leave_reason", "acknowledged", "given_back", "buyer_name", "phone", "phone_shown", "company", "address", "tax_id", "language"],
   writableValues: {
-    state: ["moving", "booked", "cancelled", "cancelled_part", "cancelled_late", "money_back", "voucher_wanted", "awaiting_transfer"],
+    state: ["moving", "booked", "cancelled", "cancelled_part", "cancelled_late", "money_back", "awaiting_transfer"],
     acknowledged: [true],
     given_back: [true],
     cancelled_by: ["guest"],
@@ -81,6 +82,11 @@ const CHANGES = {
   },
   writableWhen: { state: MAY_MOVE },
   limits: { plainText: ["buyer_name"] },
+};
+/** A voucher instead of the money: a door of its own, which Adminium shuts while nothing makes one. */
+const A_VOUCHER = {
+  table: "bookings", methods: ["GET", "PATCH"], module: MAKES_VOUCHERS, select: ["id", "state", "voucher_amount"],
+  writable: ["state"], writableValues: { state: ["voucher_wanted"] }, writableWhen: { state: ["to_choose"] },
 };
 /** The day picked is one of the booking's own program, and never somebody else's private tour. */
 const RIGHT_TOUR = {
@@ -174,6 +180,7 @@ export const PUBLIC_ACCESS: Word[] = [
     forget: { columns: ["email", "name", "phone", "language", "news_ok"], stamp: "forgotten_at", links: true, copies: true },
   },
   { table: "bookings", name: "my_bookings", methods: ["GET", "PATCH"], ...CUSTOMER, select: BOOKING_SELECT, ...CHANGES, ...RIGHT_TOUR, ...NO_CODE_YET, newLink: { column: "link_token", kind: "link_again" } },
+  { ...A_VOUCHER, name: "my_voucher", ...CUSTOMER },
   ...inside({}).map((entry) => ({ ...entry, visibleWith: { table: "bookings", via: "booking_id", entry: "my_bookings" } })),
 
   // ── one booking, by its own link ──
@@ -181,6 +188,7 @@ export const PUBLIC_ACCESS: Word[] = [
   // The days a guest may move to; what else is on sale the page reads as everybody does.
   { table: "departures", key: LINK, level: "verified", methods: ["GET"], select: DEPARTURE_SELECT, filters: ON_SALE, pagination: { defaultLimit: 50, maxLimit: 100, order: "starts_at.asc" } },
   { table: "bookings", key: LINK, name: "own", methods: ["GET", "PATCH"], claim: { by: "token", column: "link_token", own: true, address: "email" }, select: BOOKING_SELECT, ...CHANGES, ...RIGHT_TOUR, ...NO_CODE_YET },
+  { ...A_VOUCHER, key: LINK, name: "own_voucher", claimedBy: { table: "bookings", column: "id" }, level: "verified" },
   ...inside({ key: LINK }).map((entry) => ({ ...entry, visibleWith: { table: "bookings", via: "booking_id", entry: "own" } })),
 
   // ── one part, by the supplier's link: what, when, how many; never a guest, a price of ours or another supplier ──

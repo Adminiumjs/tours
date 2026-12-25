@@ -85,7 +85,7 @@ describe("the words", () => {
     const files = (folder: string) => (readdirSync(join(root, folder), { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.")).map((f) => join(folder, f));
     const keys = (parts: readonly (typeof PARTS)[number][]) => new Set(parts.flatMap((part) => Object.keys(WORDS["en-US"]![part])));
     const wrong = (folders: string[], theirs: ReadonlySet<string>) => folders.flatMap(files).flatMap((f) => [...readFileSync(join(root, f), "utf8").matchAll(/"([a-z]\w*(?:\.\w+)+)"/gi)].filter((m) => theirs.has(m[1]!)).map((m) => `${f}: ${m[1]!}`));
-    expect(wrong(["screens/guest", "screens/supplier", "skin", "components", "data/public"], keys(STAFF_PARTS))).toEqual([]);
+    expect(wrong(["screens/guest", "screens/supplier", "screens/choose", "skin", "components", "data/public"], keys(STAFF_PARTS))).toEqual([]);
     expect(wrong(["staff", "screens/office", "screens/guide", "screens/desk", "screens/calloff", "screens/money", "screens/reseller", "screens/figures", "screens/setup", "components"], keys(GUEST_PARTS))).toEqual([]);
   });
   it("never offers what the company's own till does, and has no dash for a comma in English", () => {

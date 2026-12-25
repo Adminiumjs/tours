@@ -36,7 +36,7 @@ function heldNow(person: SamplePerson): SamplePerson {
 }
 /** What the sample says where Adminium is asked beyond rows: by method and the start of the path (`POST /api/v1/payments/`). */
 export type SampleCall = (at: { path: string; body: unknown; world: World; person: SamplePerson }) => unknown;
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["earnings"] as readonly string[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["earnings", "offers"] as readonly string[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
   const files = new Map<string, string>();
   let currency = "EUR";
   const person = heldNow(someone);

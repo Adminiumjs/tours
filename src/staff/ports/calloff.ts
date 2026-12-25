@@ -175,11 +175,9 @@ async function offOne(port: StaffPort, id: string, cause: Cause, text: string | 
     const since = str(now["called_off_at"]);
     // A save whose answer was lost is this one all the same.
     if (stateOf(now) === "called_off") return { id, state: mine !== null && since !== null && Math.abs(at(since) - at(mine)) < 5 * MINUTE && str(now["off_text"]) === text ? "off" : "theirs", error: null, since };
-    const again = await toldBefore(port, id);
     mine = iso(port.now());
     try {
       const done = await callOff(port, id, cause, text, { state: now["state"] });
-      for (const booking of again) await linkAgain(port, booking).catch(() => undefined);
       return { id, state: "off", error: null, since: str(done["called_off_at"]) ?? mine };
     } catch (error) {
       const why = refusalOf(error);
@@ -192,16 +190,6 @@ async function offOne(port: StaffPort, id: string, cause: Cause, text: string | 
       return { id, state: "refused", error, since: null };
     }
   }
-}
-/**
- * Parties somebody has written to about a call-off before, of this tour or of the one they moved from. Adminium writes that
- * mail once for a booking, so they get the way to their booking once more, where the page asks them.
- */
-async function toldBefore(port: StaffPort, departure: string): Promise<string[]> {
-  const parties = await port.rows("bookings", { where: [eq("departure_id", departure), among("state", ["booked", "moving"])] });
-  // Only whoever came here from another tour, or was put back on this one, can have had it.
-  const moved = idsOf(parties.filter((b) => idOf(b["moving_from_id"]) !== null));
-  return moved.length === 0 ? [] : idsOf(await under(port, "messages", "booking_id", moved, [eq("kind", "called_off")]), "booking_id");
 }
 /** One after the other, each told as it is done. When the line breaks the rest stay on, and the same call goes on with them. */
 export async function callOffAll(port: StaffPort, ids: readonly string[], cause: Cause, text: string | null, onStep: (steps: readonly OffStep[]) => void, before: readonly OffStep[] = []): Promise<OffStep[]> {
@@ -392,27 +380,27 @@ export async function putBackOn(port: StaffPort, departure: string): Promise<Put
 
 // ── one message to everybody on a tour ──
 /** Whom Adminium writes to with it: the guests on file of a booking that stands. */
-export const HEARD = ["offered", "awaiting_transfer", "booked", "moving"];
+export const HEARD = ["offered", "awaiting_transfer", "booked", "moving", "resold"];
 const SAME_PRESS = 10 * MINUTE;
 export interface Broadcast { kind: "message" | "change"; subject: string; body: string; byText: boolean }
 /**
  * Whoever a message to the whole tour would miss: it goes to the guests on file, so each party is put there first. One that
- * Adminium will not tie to its guest any more, one without an address, and one a reseller sold are named, to be called.
+ * Adminium will not tie to its guest any more, and one without an address, are named, to be called.
  */
 async function reachAll(port: StaffPort, departure: string, byText: boolean): Promise<{ missed: Row[]; reached: number }> {
-  const parties = (await port.rows("bookings", { where: [eq("departure_id", departure), among("state", [...HEARD, "resold"])] }));
+  const parties = await port.rows("bookings", { where: [eq("departure_id", departure), among("state", HEARD)] });
   const missed: Row[] = [];
   for (const b of parties) {
     const there = str(b["email"]) !== null || (byText && str(b["phone"]) !== null);
     let known = idOf(b["customer_id"]) !== null;
-    if (there && !known && stateOf(b) !== "resold" && port.me().can("customers", "create"))
+    if (there && !known && port.me().can("customers", "create"))
       try {
         await port.update("bookings", String(b["id"]), { customer_id: (await guestOnFile(port, b))["id"] });
         known = true;
       } catch (error) {
         if (refusalOf(error) === null) throw error;
       }
-    if (!there || !known || stateOf(b) === "resold") missed.push(b);
+    if (!there || !known) missed.push(b);
   }
   return { missed, reached: parties.length - missed.length };
 }

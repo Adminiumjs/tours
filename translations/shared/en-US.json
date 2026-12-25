@@ -185,6 +185,7 @@
   "know.freeUntil": "Free until {when}.",
   "know.few": "If too few come",
   "know.needs": "Needs at least {n} guests. If there are fewer, we tell you by {when}, and you choose: another day, a voucher or your money.",
+  "know.needsPlain": "Needs at least {n} guests. If there are fewer, we tell you by {when}, and you choose: another day or your money.",
   "know.onTheDay": "On the day",
   "know.nothingToPay": "Nothing to pay on the spot.",
   "ways.day": "Another day",

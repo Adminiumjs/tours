@@ -1,20 +1,8 @@
-/** What a guest may still do about a tour that is called off, worked out from their own booking; and the page's own words. */
-import words from "../../../translations/calloff/choose/en-US.json" with { type: "json" };
+/** What a guest may still do about a tour that is called off, worked out from their own booking. */
 import { at, calledOff, stateOf, type Booking } from "../../data/public/booking.ts";
 import { readDepartures, readNext, type Departure, type Tour } from "../../data/public/tours.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { num, str, yes, type Row } from "../../data/rows.ts";
-import type { MessageKey } from "../../i18n/en.ts";
-import { addEnglish, useI18n, type Params, type Rich, type T } from "../../i18n/index.tsx";
-
-addEnglish(words);
-export type ChooseKey = keyof typeof words;
-type Own<F extends T | Rich> = (key: ChooseKey, params?: Parameters<F>[1]) => ReturnType<F>;
-/** The shared words, and beside them this page's own. */
-export function useWords(): { c: Own<T>; cr: Own<Rich> } {
-  const { t, rich } = useI18n();
-  return { c: (key, params?: Params) => t(key as string as MessageKey, params), cr: (key, params) => rich(key as string as MessageKey, params) };
-}
 
 export type Stand =
   /** They choose now. */

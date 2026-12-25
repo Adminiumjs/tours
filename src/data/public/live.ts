@@ -1,5 +1,5 @@
 /** The guests' port on a live Adminium: a public client for each browser key, made when its first door is asked. */
-import { createPublicClient, pictureUrl, PublicApiError, type PublicClient, type PublicConfig, type TreeRows } from "@adminiumjs/public-client";
+import { createPublicClient, pictureUrl, PublicApiError, type PublicClient, type HeldSession, type PublicConfig, type TreeRows } from "@adminiumjs/public-client";
 import type { CustomerConfig } from "@adminiumjs/public-client/config";
 import { frameStore } from "@adminiumjs/public-client/frame";
 
@@ -18,18 +18,33 @@ const below = (children: Record<string, readonly Row[]> | undefined): TreeRows |
 /** A key is text everywhere in this app, as it stands in an address. */
 const keyed = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "number" && (k === "id" || k.endsWith("_id")) ? String(v) : v]));
 
+/** What the tab kept of a sign-in; nothing when it is over, or was none. */
+function heldIn(text: string | null): HeldSession | null {
+  try {
+    const held = JSON.parse(text ?? "null") as HeldSession | null;
+    return typeof held?.token === "string" && held.expiresAt > Date.now() ? held : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Null when the page has no key to ask with. */
 export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys">, { framed = false, fetchImpl }: { framed?: boolean; fetchImpl?: typeof fetch } = {}): Promise<PublicPort | null> {
   const clients = new Map<KeyName, PublicClient>();
   const configs = new Map<KeyName, PublicConfig>();
-  // A tab that is loaded again keeps the row it was opened on: the link's own key, in this tab only.
+  // A tab that is loaded again, or comes back from the pay page, keeps the row it was opened on and who signed in: in this tab only.
   const store = frameStore();
   const kept = (key: KeyName) => `${APP_KEY}-link-${key}`;
+  const SIGNED_IN = `${APP_KEY}-signed-in`;
+  const session = heldIn(store.get(SIGNED_IN));
+  const lapsed = session === null && store.get(SIGNED_IN) !== null;
+  if (lapsed) store.remove(SIGNED_IN);
+  const keep = (held: HeldSession | null) => (held === null ? store.remove(SIGNED_IN) : store.set(SIGNED_IN, JSON.stringify(held)));
   const client = (key: KeyName): PublicClient => {
     const made = clients.get(key);
     if (made !== undefined) return made;
     const publishableKey = key === "customer" ? config.publishableKey : config.publicKeys?.[key];
-    const next = publishableKey === undefined ? null : createPublicClient({ baseUrl: config.baseUrl, publishableKey, humanCheck: { claim: true }, framed, ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }) });
+    const next = publishableKey === undefined ? null : createPublicClient({ baseUrl: config.baseUrl, publishableKey, humanCheck: { claim: true }, framed, ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }), ...(key === "customer" ? { onSessionChange: keep, ...(session === null ? {} : { session }) } : {}) });
     if (next === null) throw new Refused(404, "PUBLIC_KEY_MISSING", `this page has no key "${key}"`);
     clients.set(key, next);
     return next;
@@ -101,6 +116,7 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     currency: () => site.currency ?? str(company["currency"]) ?? "EUR",
     company: () => company,
     rows,
+    opens: (door) => configs.get(keyOf(door))?.refs[refOf(door)] !== undefined,
     row: async (door, id) => (await rows(door)).find((r) => String(r["id"]) === id) ?? null,
     picture: (door, row, column) => {
       const said = configs.get(keyOf(door));
@@ -124,6 +140,7 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     },
     open,
     holds: (key) => (clients.get(key)?.isClaimed() ?? false),
+    lapsed: () => lapsed,
     sendLink: async (email, lang) => void (await client("customer").requestLink({ email, lang }).catch(said)),
     openSignIn: (token) => open("customer", token),
     enterCode: async (email, code) => (await client("customer").verifyLinkCode({ email, code }).catch(said)).ok,

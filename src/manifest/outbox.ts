@@ -23,7 +23,7 @@ const bookingTo = (to: string | string[], ...where: Word[]) => ({ onChange: { ta
 const cond = (where: Word[]) => (where.length === 0 ? {} : { where: where.length === 1 ? where[0] : where });
 const TOUR_STANDS = { column: "departure_state", in: [...ON, "done"] };
 /** Everybody whose booking still takes its places on that departure. */
-const EVERYBODY = { each: { from: "departure_id", through: [{ table: "bookings", from: "departure_id", to: "customer_id", where: [{ column: "state", in: ["offered", "awaiting_transfer", "booked", "moving"] }] }] } };
+const EVERYBODY = { each: { from: "departure_id", through: [{ table: "bookings", from: "departure_id", to: "customer_id", where: [{ column: "state", in: ["offered", "awaiting_transfer", "booked", "moving", "resold"] }] }] } };
 const LEADER = { staff: { from: "guide_id", user: { table: "guides", column: "user_id" } } };
 const HELPERS = { staff: { from: "id", through: [{ table: "departure_guides", from: "departure_id", to: "guide_id", where: [{ column: "state", in: ["planned", "asked", "accepted"] }] }], user: { table: "guides", column: "user_id" } } };
 const TO_SUPPLIER = { recipient: { column: "supplier_email", name: "supplier_name", language: "supplier_language" } };
@@ -57,10 +57,11 @@ export const PRODUCERS: Producer[] = [
   { kind: "payment_received", link: "payment_id", ...gate("payment_received"), onCreate: { table: "payments", where: { column: "method", eq: "bank" } } },
   { kind: "day_before", link: "booking_id", ...gate("day_before"), ...DAY_BEFORE },
   { kind: "day_before_text", link: "booking_id", ...TEXTED, ...DAY_BEFORE },
-  { kind: "called_off", link: "booking_id", ...bookingTo("to_choose") },
-  { kind: "called_off_text", link: "booking_id", ...TEXTED, ...bookingTo("to_choose") },
-  { kind: "choose_reminder", link: "booking_id", ...gate("choose_reminder"), ...bookingTo("to_choose"), ...TO_CHOOSE },
-  { kind: "choose_reminder_text", link: "booking_id", ...TEXTED, ...bookingTo("to_choose"), ...TO_CHOOSE },
+  // Once for each call-off: a tour put back on and called off again is told again.
+  { kind: "called_off", link: "booking_id", repeatBy: "called_off_at", ...bookingTo("to_choose") },
+  { kind: "called_off_text", link: "booking_id", repeatBy: "called_off_at", ...TEXTED, ...bookingTo("to_choose") },
+  { kind: "choose_reminder", link: "booking_id", repeatBy: "called_off_at", ...gate("choose_reminder"), ...bookingTo("to_choose"), ...TO_CHOOSE },
+  { kind: "choose_reminder_text", link: "booking_id", repeatBy: "called_off_at", ...TEXTED, ...bookingTo("to_choose"), ...TO_CHOOSE },
   { kind: "cancelled", link: "booking_id", ...bookingTo(["cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"]) },
   { kind: "money_back", link: "refund_id", ...gate("money_back"), onCreate: { table: "refunds" } },
   { kind: "link_again", link: "booking_id", repeat: true, onChange: { table: "bookings", columns: ["link_again_at"], changed: true, where: { column: "link_again_at", isNull: false } } },

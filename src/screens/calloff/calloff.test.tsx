@@ -102,13 +102,14 @@ describe("calling off", () => {
     expect(rows(world, "bookings").filter((b) => String(b["departure_id"]) === CHEESE && b["state"] === "to_choose")).toHaveLength(0);
     expect(staff.get().view).toBe("departure");
   });
-  it("warns where a voucher is offered and nothing makes one", async () => {
+  it("says where a voucher is wanted and nothing makes one", async () => {
     await openStaff("calloff", { as: "ole", rest: CHEESE });
-    expect(said()).not.toContain("a voucher that never comes");
+    expect(said()).not.toContain("not offered a voucher");
     const { port } = staff.get();
-    staff.set({ port: { ...port!, source: "live", addOns: () => [] } });
+    staff.set({ port: { ...port!, addOns: () => [] } });
     await settle();
-    expect(said()).toContain("a voucher that never comes");
+    expect(said()).toContain("not offered a voucher");
+    expect(said()).toContain("choose: another day or their money, by");
   });
   it("shows the desk what will happen and gives it nothing to press", async () => {
     await openStaff("calloff", { as: "mats", rest: OFF });
@@ -213,7 +214,7 @@ describe("messages", () => {
   const post = (w: World, more: Row): void => void w.rows.get("messages")!.push({ id: 9000 + w.rows.get("messages")!.length, created_at: "2027-06-10T05:41:00.000Z", state: "failed", kind: "called_off", ...more });
   const party = (w: World, name: string) => w.rows.get("bookings")!.find((b) => b["buyer_name"] === name)!["id"];
   const prepare = (w: World) => {
-    if (!w.rows.has("messages")) w.rows.set("messages", []);
+    w.rows.set("messages", []);
     post(w, { booking_id: party(w, "Ines Falk"), error: "The address does not exist" });
     // The text failed, and the mail came through.
     post(w, { booking_id: party(w, "Sara Nowak"), kind: "called_off_text" });

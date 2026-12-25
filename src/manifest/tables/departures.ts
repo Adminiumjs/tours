@@ -96,6 +96,7 @@ export const DEPARTURES: Table = table(
     // ── called off: written in the save that says so, and by nothing else ──
     at("called_off_at", "Called off", opt),
     choice("off_cause", "Why", OFF_CAUSES, opt),
+    text("off_by", 120, "Called off by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "state", values: ["called_off"] } } } }),
     text("off_text", 500, "What guests read", opt),
     // ── a big change opens a free way out until then ──
     at("free_again_until", "Free to leave until", opt),

@@ -3,7 +3,7 @@ import { type ReactNode } from "react";
 
 import { Know, Sum, Time, type SumRow } from "../../components/tour.tsx";
 import { Btn, Icon, Say, Tick } from "../../components/ui.tsx";
-import type { Cuts } from "../../data/public/booking.ts";
+import { givesVouchers, type Cuts } from "../../data/public/booking.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { num, wordsIn, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -40,7 +40,7 @@ export function GoodToKnow({ port, cuts, now, minimum, decideAt, onSite, served 
   const f = useFormat();
   const more = wordsIn(port.company()["minimum_text"], locale);
   const rows: { title: string; children: ReactNode }[] = [{ title: t("know.cancel"), children: <CutText cuts={cuts} now={now} /> }];
-  if (minimum !== null && decideAt !== null && Date.parse(decideAt) > now) rows.push({ title: t("know.few"), children: <>{rich("know.needs", { n: minimum, when: <b className="d">{f.when(decideAt)}</b> })}{more === "" ? null : ` ${more}`}</> });
+  if (minimum !== null && decideAt !== null && Date.parse(decideAt) > now) rows.push({ title: t("know.few"), children: <>{rich(givesVouchers(port) ? "know.needs" : "know.needsPlain", { n: minimum, when: <b className="d">{f.when(decideAt)}</b> })}{more === "" ? null : ` ${more}`}</> });
   if (yes(port.company()["eu_on"])) rows.push({ title: t("g.know.withdrawal"), children: t("g.know.noWithdrawal") });
   rows.push({ title: t("know.onTheDay"), children: onSite === "" ? t("know.nothingToPay") : onSite });
   if (served !== "") rows.push({ title: t("g.know.served"), children: <b>{served}</b> });

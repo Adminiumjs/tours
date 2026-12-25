@@ -15,8 +15,9 @@ import type { StaffPort } from "../staff/port.ts";
 import {
   addHelper, anotherSupplier, answerFor, askAgain, askSupplier, cancelBooking, cancelByUs, cancelStep, changeParty, changeWeekly, changeWho, copyProgram, daysFor, endWeekly, fillAhead, fillParts, findBookings, giveTo, handOver, lastToLead,
   letMoveUntil, linkAgain, makeWeekly, mayMove, moveBooking, moveTour, ordersOf, partsAhead, putOnSale, readBooking, readPlan, readProgram, readToday, readTour, saveDeparture, savePrices, saveText, saveUnderSlug, setAway, setLeads,
-  swapGuides, today, toursOfSlots, writeNote, writeToAll,
+  swapGuides, today, toursOfSlots, writeNote,
 } from "../staff/ports/office.ts";
+import { tellAll } from "../staff/ports/calloff.ts";
 import { companyOn, DAY, HOUR, ok, why, ZONE, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -316,7 +317,7 @@ for (const [engine, there] of ENGINES)
       const online = await co.guestBooked(tour, { adults: 1 });
       const parties = [await co.booked(tour, { adults: 1 }), { email: online.email }];
       await co.booked(tour, { adults: 1, more: { email: null, phone: "0170 0000 12" } });
-      await writeToAll(ports.office, tour, "Bring a jacket", "It is windy on the water.", false);
+      await tellAll(ports.office, String(tour["id"]), { kind: "message", subject: "Bring a jacket", body: "It is windy on the water.", byText: false });
       for (const p of parties) await co.until(async () => ((await co.mails(String(p["email"]))).some((m) => m.subject.includes("Bring a jacket")) ? true : undefined), "the mail to the party", 130_000, 1_000);
       expect(await co.told("message")).toHaveLength(3);
     });

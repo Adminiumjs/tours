@@ -72,17 +72,22 @@ export async function hold(port: PublicPort, o: Order, who: Who, { expect, key, 
   return (await port.make("book", values, { children: childrenOf(o), expect, clientKey: key })).row;
 }
 
+/** Whether a call-off is answered with a voucher here: the company wants to, and what makes them is there. */
+export const givesVouchers = (port: PublicPort): boolean => yes(port.company()["vouchers_on"]) && port.opens("my_voucher");
+
 // ── one booking, by its link or signed in ──
 export interface Doors {
   booking: Door;
+  /** A voucher instead of the money: shut while nothing makes one. */
+  voucher: Door;
   lines: Door;
   names: Door;
   payments: Door;
   refunds: Door;
   days: Door;
 }
-export const BY_LINK: Doors = { booking: "own_booking", lines: "own_lines", names: "own_names", payments: "own_payments", refunds: "own_refunds", days: "other_days" };
-export const SIGNED_IN: Doors = { booking: "my_bookings", lines: "my_lines", names: "my_names", payments: "my_payments", refunds: "my_refunds", days: "departures" };
+export const BY_LINK: Doors = { booking: "own_booking", voucher: "own_voucher", lines: "own_lines", names: "own_names", payments: "own_payments", refunds: "own_refunds", days: "other_days" };
+export const SIGNED_IN: Doors = { booking: "my_bookings", voucher: "my_voucher", lines: "my_lines", names: "my_names", payments: "my_payments", refunds: "my_refunds", days: "departures" };
 export interface Booking {
   row: Row;
   id: string;

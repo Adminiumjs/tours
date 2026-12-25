@@ -21,7 +21,7 @@ import { goOwn, pick } from "./trip.ts";
 
 export default function Mine({ port }: GuestProps) {
   const [, again] = useState(0);
-  if (!port.holds("customer")) return <SignIn port={port} onDone={() => again((n) => n + 1)} />;
+  if (!port.holds("customer")) return <SignIn port={port} over={port.lapsed()} onDone={() => again((n) => n + 1)} />;
   return <Signed port={port} />;
 }
 /** How a booking stands for whoever made it: one that is over is done, whatever its row still says. */

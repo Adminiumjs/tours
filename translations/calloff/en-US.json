@@ -10,6 +10,7 @@
   "off.parties": { "one": "one party", "other": "{n} parties" },
   "off.notTicked": { "one": "Not ticked: one tour", "other": "Not ticked: {n} tours" },
   "off.isOff": "Called off, {time}",
+  "off.isOffBy": "Called off by {who}, {time}",
   "off.noTours": "No tour today or tomorrow that could be called off.",
   "off.bothDays": "Today and tomorrow",
   "off.lookOnly": "You can look, not call off. Only the office does that.",
@@ -39,6 +40,7 @@
   "off.nobody": "Nobody has booked. Nobody to tell.",
   "off.nobodySeveral": "Nobody has booked on any of them. Nobody to tell.",
   "off.choose": { "one": "One party chooses: another day, a voucher or their money, by {until}. We write to them within ten minutes.", "other": "{n} parties choose: another day, a voucher or their money, by {until}. We write to them within ten minutes." },
+  "off.choosePlain": {"one": "One party chooses: another day or their money, by {until}. We write to them within ten minutes.", "other": "{n} parties choose: another day or their money, by {until}. We write to them within ten minutes."},
   "off.sum": "{sum} could go back.",
   "off.unreachable": { "one": "One party has no mail address: please call them.", "other": "{n} parties have no mail address: please call them." },
   "off.unpaid": { "one": "One party has not paid yet. Their offer ends, and they are told.", "other": "{n} parties have not paid yet. Their offers end, and they are told." },
@@ -59,6 +61,7 @@
   "res.working": "Calling off, {n} of {of}",
   "res.tours": "The tours",
   "res.notYou": "Not by you: somebody else called it off at {time}.",
+  "res.notYouBy": "Not by you: {who} called it off at {time}.",
   "res.byYou": "Called off by you, {time}.",
   "res.offNobody": "Called off, {time}. Nobody had booked.",
   "res.now": "This one now.",
@@ -289,6 +292,6 @@
   "sent.kind.part_off": "Supplier: called off",
   "sent.kind.statement": "Reseller: a statement",
   "sent.kind.reseller_off": "Reseller: called off",
-  "off.noVouchers": "Your guests are offered a voucher that never comes.",
-  "off.noVouchersSub": "Vouchers are switched on, but the add-on that makes them is not installed. Install Offers, or switch vouchers off in Settings, before you call anything off."
+  "off.noVouchers": "Your guests are not offered a voucher.",
+  "off.noVouchersSub": "Vouchers are switched on, but the add-on that makes them is not there. Your guests choose another day or their money. Install Offers to give vouchers too."
 }

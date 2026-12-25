@@ -10,7 +10,7 @@ import { idOf } from "../data/rows.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
 import { confirm, holdAtDesk, takeAtTill } from "../staff/ports/money.ts";
-import { writeToAll } from "../staff/ports/office.ts";
+import { tellAll } from "../staff/ports/calloff.ts";
 import { companyOn, DAY, ok, why, type Row } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -77,7 +77,7 @@ for (const [engine, there] of ENGINES)
     });
 
     it("a message to the whole tour reaches every one of them", async () => {
-      await writeToAll(ports.office, tour, "Bring a jacket", "It is windy on the water.", false);
+      await tellAll(ports.office, String(tour["id"]), { kind: "message", subject: "Bring a jacket", body: "It is windy on the water.", byText: false });
       for (const who of ["lena", "hanna"]) await co.until(async () => ((await co.mails(at(who))).some((m) => m.subject.includes("Bring a jacket")) ? true : undefined), `the mail to ${who}`, 130_000, 1_000);
       const told = await co.told("message");
       const all = await Promise.all(Object.values(made).map(fresh));

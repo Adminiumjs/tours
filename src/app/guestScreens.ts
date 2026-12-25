@@ -19,7 +19,7 @@ export const GUEST_SCREENS: Record<CustomerView, ComponentType<GuestProps>> = {
   move: piece(() => import("../screens/guest/Move.tsx")),
   cancel: piece(() => import("../screens/guest/Cancel.tsx")),
   // calloff
-  choose: piece(() => import("../screens/calloff/Choose.tsx")),
+  choose: piece(() => import("../screens/choose/Choose.tsx")),
   // guest
   offer: piece(() => import("../screens/guest/Offer.tsx")),
   request: piece(() => import("../screens/guest/Request.tsx")),
