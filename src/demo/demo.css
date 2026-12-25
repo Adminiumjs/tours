@@ -328,6 +328,15 @@
     flex-shrink: 0;
   }
 }
+/* The narrowest phones: the person's name needs the room more than a picture beside a word. */
+@media (max-width: 389px) {
+  .dm-pic {
+    display: none;
+  }
+  .dm-bar button {
+    padding: 0 6px;
+  }
+}
 @media print {
   .demo > .ln:is(.dm-top, .dm-under, .dm-over) {
     display: none;

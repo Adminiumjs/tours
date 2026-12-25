@@ -62,7 +62,7 @@ export function Bar() {
       </button>
       <span className="grow" />
       <button type="button" className="dm-act" aria-haspopup="dialog" onClick={() => stage.set({ open: "stories" })}>
-        <Icon name="map" size={20} />
+        <span className="dm-pic"><Icon name="map" size={20} /></span>
         <span>{w("demo.stories")}</span>
       </button>
       <button type="button" className="dm-act dm-small" aria-haspopup="dialog" aria-label={w("demo.look")} onClick={() => stage.set({ open: "look" })}>
