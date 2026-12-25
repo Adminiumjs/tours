@@ -20584,13 +20584,22 @@
                   {
                     "label": "We meet",
                     "amount": "{{booking.meeting_point.name}}"
-                  },
+                  }
+                ],
+                "onlyWith": "booking.meeting_point_id"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "street",
+              "data": {
+                "lines": [
                   {
                     "label": "Address",
                     "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
                   }
                 ],
-                "onlyWith": "booking.meeting_point_id"
+                "onlyWith": "booking.meeting_point.street"
               }
             },
             {
@@ -21018,7 +21027,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Tomorrow: {{booking.tour}}",
+          "subject": "Soon: {{booking.tour}}, {{booking.starts_at.date}}, {{booking.starts_at.time}}",
           "preheader": "We start at {{booking.starts_at.date}}, {{booking.starts_at.time}}.",
           "blocks": [
             {
@@ -21069,13 +21078,22 @@
                   {
                     "label": "We meet",
                     "amount": "{{booking.meeting_point.name}}"
-                  },
+                  }
+                ],
+                "onlyWith": "booking.meeting_point_id"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "street",
+              "data": {
+                "lines": [
                   {
                     "label": "Address",
                     "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
                   }
                 ],
-                "onlyWith": "booking.meeting_point_id"
+                "onlyWith": "booking.meeting_point.street"
               }
             },
             {
@@ -21358,13 +21376,22 @@
                   {
                     "label": "We meet",
                     "amount": "{{booking.meeting_point.name}}"
-                  },
+                  }
+                ],
+                "onlyWith": "booking.meeting_point_id"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "street",
+              "data": {
+                "lines": [
                   {
                     "label": "Address",
                     "amount": "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"
                   }
                 ],
-                "onlyWith": "booking.meeting_point_id"
+                "onlyWith": "booking.meeting_point.street"
               }
             },
             {
@@ -21863,7 +21890,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, there is a tour for you. Open My tours in {{appName}} to see it, and say yes or no."
+                  "Hello, there is a tour for you. Open My tours in {{appName}} to see it, and say yes or no."
                 ]
               }
             }
@@ -21886,7 +21913,7 @@
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "One of your tours changed"
+                "text": "Your plan changed"
               }
             },
             {
@@ -21894,7 +21921,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, this is how the tour stands now."
+                  "Hello, this is how the tour stands now."
                 ]
               }
             },
@@ -21945,7 +21972,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, this tour does not take place. The guests are told."
+                  "Hello, this tour does not take place. The guests are told."
                 ]
               }
             },
@@ -21994,14 +22021,14 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Tomorrow: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
+          "subject": "Coming up: {{departure.title}}, {{departure.starts_at.date}}, {{departure.starts_at.time}}",
           "preheader": "{{departure.booked}} guests are booked.",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Your tour tomorrow"
+                "text": "Your next tour"
               }
             },
             {
@@ -22009,7 +22036,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, this is what is planned. The guest list is in My tours; open it once while you have a signal."
+                  "Hello, this is what is planned. The guest list is in My tours; open it once while you have a signal."
                 ]
               }
             },

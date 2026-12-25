@@ -43,7 +43,11 @@ const BOOKED: Fact[] = [["booking", "{N}"], ["tour", "{TOUR}"], ["when", "{WHEN}
 const ON_TOUR: Layout = { marks: OF_BOOKING, facts: BOOKED, link: own() };
 
 /** Where they meet, when the tour has a place. */
-const meeting = ({ label }: Words): Block[] => [facts("place", [[label("meet"), "{{booking.meeting_point.name}}"], [label("street"), "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"]], "booking.meeting_point_id")];
+const meeting = ({ label }: Words): Block[] => [
+  facts("place", [[label("meet"), "{{booking.meeting_point.name}}"]], "booking.meeting_point_id"),
+  // A place can be on file by its name alone.
+  facts("street", [[label("street"), "{{booking.meeting_point.street|}}, {{booking.meeting_point.town|}}"]], "booking.meeting_point.street"),
+];
 const lines = ({ label }: Words): Block[] => [
   { block: "email.rows", id: "lines", data: { from: { link: "booking", table: "booking_lines", via: "booking_id", orderBy: "id", limit: 20 }, row: { title: "{{row.qty}} × {{row.label}}", amount: "{{row.amount.money}}" } } },
   facts("discount", [[label("discount"), "{{booking.discount.money}}"]], "booking.discount"),
@@ -53,6 +57,7 @@ const terms = ({ say }: Words): Block[] => [{ ...text("terms", `${say("terms")}\
 const why = ({ label }: Words): Block[] => [facts("why", [[label("why"), "{{booking.off_cause.label}}"]], "booking.off_cause"), text("words", "{{booking.off_text}}", "booking.off_text")];
 
 const OF_DEPARTURE: Marks = { "{TOUR}": "{{departure.title}}", "{WHEN}": day("departure.starts_at"), "{SEATS}": "{{departure.booked}}" };
+// Whoever leads or helps is greeted without a name: Adminium has none for a mail to its own people.
 const LEADS: Layout = { marks: OF_DEPARTURE, facts: [["tour", "{TOUR}"], ["when", "{WHEN}"], ["guests", "{SEATS}"]] };
 const OF_PART: Marks = { "{PART}": "{{part.title}}", "{TOUR}": "{{part.tour}}", "{WHEN}": day("part.starts_at"), "{PEOPLE}": "{{part.people|0}}" };
 const PART: Layout = { marks: OF_PART, facts: [["part", "{PART}"], ["tour", "{TOUR}"], ["when", "{WHEN}"], ["people", "{PEOPLE}"]], link: { url: "{{booking_url}}part#{{part.link_token}}", label: "answer" } };
