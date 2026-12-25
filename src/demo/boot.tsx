@@ -20,7 +20,7 @@ import { piece } from "../lib/pieces.tsx";
 import { staff, useStaff } from "../staff/state.ts";
 import { Bar, Own, Sheets, Strip } from "./Bar.tsx";
 import { attachBridge } from "./bridge.ts";
-import { setTheme, speak, startOver, tellStory, useStage } from "./stage.ts";
+import { setTheme, speak, stage, startOver, tellStory, useStage } from "./stage.ts";
 
 /** The company's own side comes when somebody first looks through the eyes of one who works there. */
 const StaffSide = piece<object>(async () => ({ default: (await import("../app/StaffApp.tsx")).StaffApp }));
@@ -45,12 +45,13 @@ export function DemoRoot() {
   );
 }
 
-/** Nothing leaves the page: a link no screen took care of (a phone number, another site's) is not followed. */
+/** Nothing leaves the page: a link no screen took care of (a phone number, another site's) is not followed, and the page says so. */
 function keepLinksHere(): void {
   window.addEventListener("click", (event) => {
     const link = (event.target as Element | null)?.closest?.("a[href]");
     if (link === null || link === undefined || event.defaultPrevented || link.hasAttribute("download") || link.getAttribute("href")!.startsWith("#")) return;
     event.preventDefault();
+    stage.set((s) => ({ out: s.out + 1 }));
   });
 }
 

@@ -4,7 +4,7 @@
  *
  * Demo build only.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import type { IconName } from "../components/icons.ts";
 import { Sheet } from "../components/Sheet.tsx";
@@ -106,7 +106,7 @@ function StoryStrip({ story, label }: { story: Story; label: string }) {
   const [round, last] = [story.id === "round", n === of - 1];
   const open = (i: number) => void takeStep(i);
   return (
-    <section className="dm-strip" aria-label={label}>
+    <section className="dm-strip" aria-label={label} data-done={done && !last && story.steps[n]!.done !== undefined}>
       <div className="dm-say">
         <p className="dm-head">
           <b>{round && !opened && n === 0 ? w("demo.hello") : label}</b>
@@ -223,12 +223,23 @@ function LookSheet() {
   const outside = eyes.side === "guest";
   return (
     <Sheet title={w("demo.look")} onClose={() => stage.set({ open: null })}>
-      <Choose label={t("staff.look")} value={theme} onPick={setTheme} list={[{ value: "light", label: t("staff.light"), icon: "sun" }, { value: "dark", label: t("staff.dark"), icon: "moon" }]} />
+      <Choose label={w("demo.look.light")} value={theme} onPick={setTheme} list={[{ value: "light", label: t("staff.light"), icon: "sun" }, { value: "dark", label: t("staff.dark"), icon: "moon" }]} />
       <Choose label={w("demo.look.page")} value={look} stack onPick={(next) => void setLook(next).then(() => (outside ? undefined : lookAs({ side: "guest", as: "site" })))} list={LOOKS.map((value) => ({ value, label: w(`demo.look.${value}`), sub: w(`demo.look.${value}Sub`) }))} />
     </Sheet>
   );
 }
+/** Said for a few seconds when a link would have led out of the page: to a map, the phone, a mail. */
+function Out() {
+  const w = useDemoWords();
+  const out = useStage((s) => s.out);
+  useEffect(() => {
+    if (out === 0) return;
+    const timer = setTimeout(() => stage.set({ out: 0 }), 6_000);
+    return () => clearTimeout(timer);
+  }, [out]);
+  return <p className="dm-out" role="status">{out === 0 ? null : <span>{w("demo.out")}</span>}</p>;
+}
 export function Sheets() {
   const open = useStage((s) => s.open);
-  return open === "who" ? <WhoSheet /> : open === "stories" ? <StoriesSheet /> : open === "look" ? <LookSheet /> : null;
+  return <><Out />{open === "who" ? <WhoSheet /> : open === "stories" ? <StoriesSheet /> : open === "look" ? <LookSheet /> : null}</>;
 }

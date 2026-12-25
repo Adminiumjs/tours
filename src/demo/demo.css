@@ -65,6 +65,9 @@
   font: 700 15px/1.2 var(--font-text);
   cursor: pointer;
 }
+.dm-bar .dm-act {
+  flex-shrink: 0;
+}
 .dm-bar button:hover {
   background: rgba(255, 255, 255, .16);
 }
@@ -121,7 +124,7 @@
   flex: 1 1 360px;
   min-width: 0;
 }
-.dm-strip p {
+.dm-strip p:not(.dm-text) {
   margin: 0;
 }
 .dm-head {
@@ -134,6 +137,7 @@
 }
 .dm-text {
   display: flex;
+  margin: 5px 0 0;
   align-items: flex-start;
   gap: 8px;
   font-size: 17px;
@@ -160,7 +164,7 @@
   width: 18px;
   height: 6px;
   border-radius: 3px;
-  background: var(--border-strong);
+  background: color-mix(in srgb, var(--fg) 24%, transparent);
 }
 .dm-dots i.on {
   background: var(--accent);
@@ -212,6 +216,31 @@
 .dm-all button:hover,
 .dm-all button[aria-current] {
   background: var(--surface-3);
+}
+
+/* A step that was done says so where the visitor is, however far down the page. */
+.demo > .ln.dm-under:has(.dm-strip[data-done="true"]) {
+  position: sticky;
+  top: var(--demo-bar);
+  z-index: 7;
+}
+.dm-out {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 88px;
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.dm-out > span {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #1c2110;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .3);
 }
 
 /* ── the sheets ── */

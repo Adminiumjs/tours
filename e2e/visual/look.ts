@@ -7,6 +7,9 @@ export type Size = keyof typeof SIZES;
 export type Scheme = "light" | "dark";
 export const viewport = (size: Size) => ({ width: SIZES[size][0], height: SIZES[size][1] });
 
+/** The website's demo, which is a build of its own on the next port. */
+export const demo = (path = ""): string => `http://127.0.0.1:${String(Number(process.env["VISUAL_PORT"] ?? 5379) + 1)}/demo/tours/app/${path}`;
+
 /** Whatever the page complains about, and whoever it calls besides its own address. */
 export function listen(page: Page): string[] {
   const said: string[] = [];

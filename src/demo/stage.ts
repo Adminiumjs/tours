@@ -33,9 +33,12 @@ export interface Stage {
   /** Moves on when a page is to be drawn afresh, and when a row was written. */
   turn: number;
   saved: number;
+  /** How often a link led out of the page and was not followed; 0 when that has been said long enough. */
+  out: number;
 }
+const VISITOR = { name: "Robin Becker", email: "robin.becker@example.com" };
 const SITE: Eyes = { side: "guest", as: "site" };
-const FIRST: Stage = { eyes: SITE, story: "round", at: 0, seen: [], open: null, look: "line", turn: 0, saved: 0 };
+const FIRST: Stage = { eyes: SITE, story: "round", at: 0, seen: [], open: null, look: "line", turn: 0, saved: 0, out: 0 };
 export const stage = createStore<Stage>(FIRST);
 export const useStage = <T,>(pick: (s: Stage) => T): T => useStore(stage, pick);
 
@@ -101,6 +104,10 @@ export async function go({ eyes, view, rest = null }: Place): Promise<void> {
     // Which of several bookings, and a party half put together, belong to whoever looked before.
     trip.pick(null);
     trip.forget();
+    // "You are booked" was said when it was; the link in the mail opens the page itself.
+    trip.made(null);
+    // Whoever books on the website has a name already: there is less to type on a phone, and nobody types their own.
+    trip.trip.set((s) => ({ who: { ...s.who, name: VISITOR.name, email: VISITOR.email } }));
     customer.set({ port, view: view as CustomerView, rest });
   }
   if (mine !== opening) return;
@@ -124,14 +131,13 @@ export const ownEyes = (): Eyes | null => {
 };
 
 // ── stories ──
-export function stepNow(): { step: Step; n: number; of: number; done: boolean; opened: boolean; there: boolean } | null {
+export function stepNow(): { step: Step; n: number; of: number; done: boolean; opened: boolean; /** Through the eyes the step is seen with, on whichever page. */ there: boolean } | null {
   const { story, at, seen, eyes } = stage.get();
   const steps = storyOf(story)?.steps;
   const step = steps?.[at];
   if (steps === undefined || step === undefined) return null;
   const place = step.at(scene());
-  const { view } = place.eyes.side === "staff" ? staff.get() : customer.get();
-  return { step, n: at, of: steps.length, done: isDone(at), opened: seen.includes(at), there: JSON.stringify(place.eyes) === JSON.stringify(eyes) && view === place.view };
+  return { step, n: at, of: steps.length, done: isDone(at), opened: seen.includes(at), there: JSON.stringify(place.eyes) === JSON.stringify(eyes) };
 }
 export function isDone(n: number): boolean {
   const { story, seen } = stage.get();
