@@ -157,5 +157,5 @@ export function useLanguageName(): (tag: string) => string {
 }
 const KINDS: Record<string, IconName> = { walk: "footprints", boat: "ship", bus: "bus", tasting: "utensils", workshop: "hand", other: "ticket" };
 /** The tour's own picture. A company that has none yet shows the kind of tour, on the sky. */
-export const Picture = ({ src, kind = "other", className }: { src: string | null; kind?: string; className?: string }) =>
-  src === null ? <span className={classes("gp-pic none sky", className)} aria-hidden="true"><Icon name={KINDS[kind] ?? "ticket"} size={44} /></span> : <img className={classes("gp-pic", className)} src={src} alt="" loading="lazy" decoding="async" />;
+export const Picture = ({ src, kind = "other", className, first = false }: { src: string | null; kind?: string; className?: string; /** It is what the page opens with. */ first?: boolean }) =>
+  src === null ? <span className={classes("gp-pic none sky", className)} aria-hidden="true"><Icon name={KINDS[kind] ?? "ticket"} size={44} /></span> : <img className={classes("gp-pic", className)} src={src} alt="" loading={first ? "eager" : "lazy"} decoding="async" />;

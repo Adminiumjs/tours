@@ -249,7 +249,7 @@
 @media (max-width: 599px) {
   .ln .w-lists { grid-template-columns: minmax(0, 1fr); }
   .ln .w-keys { display: none; }
-  .ln .w-picks { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; }
+  .ln .w-picks { gap: 8px; }
   .ln .o-week .p-head > .btn:not(.sq) { flex-basis: 100%; }
 }
 

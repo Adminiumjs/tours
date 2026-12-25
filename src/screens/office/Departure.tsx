@@ -14,6 +14,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { goAhead } from "../../staff/ports/calloff.ts";
 import { nameOfTour, readTour, RUNNING, writeNote, type TourPage } from "../../staff/ports/office.ts";
+import { mayOpen } from "../../staff/nav.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -250,6 +251,7 @@ export default function Departure({ port, rest }: ScreenProps) {
         {me.can("broadcasts", "create") && parties.length > 0 && running ? <Btn icon="mail" onClick={() => setSheet("write")}>{t("dep.writeToAll")}</Btn> : null}
         {may && running && !started ? <><Btn icon="clock" onClick={() => goStaff("change", id)}>{t("dep.change")}</Btn><Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("office.callOff")}</Btn></> : null}
         {off ? <Btn icon="ban" onClick={() => goStaff("calloff", id)}>{t("dep.seeCallOff")}</Btn> : null}
+        {!off && parties.length > 0 && f.dayOf(starts) <= f.dayOf(new Date(port.now()).toISOString()) && mayOpen(me, "guestlist") ? <Btn icon="clipboard-list" onClick={() => goStaff("guestlist", id)}>{t("nav.guestlist")}</Btn> : null}
         {!running && !off && parties.length > 0 ? <Btn icon="printer" onClick={() => window.print()}>{t("dep.print")}</Btn> : null}
       </div>
       <Alert port={port} page={page} onLead={() => setSheet("lead")} />

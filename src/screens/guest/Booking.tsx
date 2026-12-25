@@ -340,7 +340,7 @@ function History({ own }: { own: Own }) {
   const f = useFormat();
   const { b } = own;
   const events: Event[] = [
-    ...b.payments.filter((p) => !yes(p["voided"]) && str(p["paid_at"]) !== null).map((p) => ({ what: t("g.past.paid", { m: f.money(num(p["amount"]) ?? 0) }), at: String(p["paid_at"]), who: t("g.past.you") })),
+    ...b.payments.filter((p) => !yes(p["voided"]) && str(p["paid_at"]) !== null).map((p) => ({ what: t("g.past.paid", { m: f.money(num(p["amount"]) ?? 0) }), at: String(p["paid_at"]), who: p["method"] === "online" ? t("g.past.you") : null })),
     ...b.refunds.filter((r) => str(r["created_at"]) !== null).map((r) => ({ what: t(r["refund_state"] === "not-sent" ? "g.past.refundLater" : "g.past.refund", { m: f.money(num(r["amount"]) ?? 0) }), at: String(r["created_at"]), who: t("g.past.us") })),
     ...(str(b.row["cancelled_at"]) === null ? [] : [{ what: t("bookings.cancelled"), at: String(b.row["cancelled_at"]), who: t(stateOf(b) === "cancelled_by_us" ? "g.past.us" : "g.past.you") }]),
   ].sort((x, y) => y.at.localeCompare(x.at));

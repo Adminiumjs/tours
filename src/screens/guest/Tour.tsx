@@ -159,7 +159,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
     </div>
   );
   const begins = dep === null ? null : <b>{f.when(dep.starts)}</b>;
-  const cover = <div className="gp-cover"><Picture src={tour.photo} kind={tour.kind} /></div>;
+  const cover = <div className="gp-cover"><Picture first src={tour.photo} kind={tour.kind} /></div>;
   const intro = (
     <div className="gp-intro">
       <h1><bdi>{tour.name}</bdi></h1>

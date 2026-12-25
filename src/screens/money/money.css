@@ -61,6 +61,7 @@
   .ln .m-one-pay { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 @media (max-width: 599px) {
+  .ln .m-money .p-head h1 { order: 5; flex: 1 0 100%; }
   .ln .m-rows > li,
   .ln .m-rows.two > li { grid-template-columns: minmax(0, 1fr) auto; }
   .ln .m-rows > li > :nth-child(3) { grid-column: 1 / -1; justify-self: stretch; }

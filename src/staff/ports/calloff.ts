@@ -228,8 +228,10 @@ export async function newsOf(port: StaffPort, tours: readonly string[]): Promise
   const around = await readOff(port, { tours });
   const ids = idsOf(around.tours.map((o) => o.tour));
   const bookings = around.tours.flatMap((o) => o.parties);
+  // Whoever has already taken another day was told as well.
+  const gone = (await under(port, "bookings", "moving_from_id", ids)).filter((b) => idOf(b["departure_id"]) !== idOf(b["moving_from_id"]));
   const [byBooking, byPart, byTour] = await Promise.all([
-    under(port, "messages", "booking_id", idsOf(bookings), [among("kind", ["called_off", "called_off_text", "link_again", "reseller_off", "lapsed"])]),
+    under(port, "messages", "booking_id", idsOf([...bookings, ...gone]), [among("kind", ["called_off", "called_off_text", "link_again", "reseller_off", "lapsed"])]),
     under(port, "messages", "departure_part_id", idsOf(around.tours.flatMap((o) => o.parts)), [eq("kind", "part_off")]),
     under(port, "messages", "departure_id", ids, [eq("kind", "guide_off")]),
   ]);
@@ -241,13 +243,14 @@ export async function newsOf(port: StaffPort, tours: readonly string[]): Promise
     const of = (rows: readonly Row[], column: string, id: unknown) => since(rows.filter((m) => idOf(m[column]) === idOf(id)));
     const ours = o.parties.filter((b) => ["booked", "moving", "to_choose", "voucher_wanted", "voucher", "money_back"].includes(stateOf(b)));
     const ended = o.parties.filter((b) => stateOf(b) === "lapsed" && str(b["offer_until"]) !== null && of(byBooking, "booking_id", b["id"]).some((m) => m["kind"] === "lapsed"));
+    const elsewhere = gone.filter((b) => idOf(b["moving_from_id"]) === idOf(o.tour["id"]) && of(byBooking, "booking_id", b["id"]).length > 0);
     const sold = o.parties.filter((b) => stateOf(b) === "resold");
     const guides = since(byTour.filter((m) => idOf(m["departure_id"]) === idOf(o.tour["id"])));
     return {
       tour: o.tour,
       waiting: o.waiting,
       parties: [
-        ...[...ours, ...ended].map((booking): ToldParty => ({ booking, by: "us", how: howOf(of(byBooking, "booking_id", booking["id"]).filter((m) => m["kind"] !== "reseller_off"), young) })),
+        ...[...ours, ...ended, ...elsewhere].map((booking): ToldParty => ({ booking, by: "us", how: howOf(of(byBooking, "booking_id", booking["id"]).filter((m) => m["kind"] !== "reseller_off"), young) })),
         ...sold.map((booking): ToldParty => ({ booking, by: "reseller", how: str(booking["reseller_email"]) === null ? "missed" : howOf(of(byBooking, "booking_id", booking["id"]).filter((m) => m["kind"] === "reseller_off"), young) })),
       ],
       others: [

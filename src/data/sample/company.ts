@@ -87,4 +87,6 @@ export function toursOf(s: Sample, day: string): void {
       p.cost.forEach((c, i) => s.add("departure_parts", { departure_id: link(label), position: i, kind: c.kind, title: PARTS[c.key], source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true, state: past(later(at, -6 * 1440)) !== null ? "confirmed" : past(later(at, -7 * 1440)) !== null ? "asked" : "to_ask", asked_at: past(later(at, -7 * 1440)), answered_at: past(later(at, -6 * 1440)) }, `part:${label}:${c.key}`));
     }
 }
+/** Who leads the tour of a day and hour, by name. */
+export const ledBy = (key: ProgramKey, day: string, starts: string): string => TEAM.find((p) => p.key === guideOf(PROGRAMS[key], weekdayOf(day), starts))!.name;
 const guideOf = (p: Program, weekday: string, starts: string): string => p.guides[(WEEKDAYS.indexOf(weekday) + (starts >= "12:00" ? 1 : 0)) % p.guides.length]!;
