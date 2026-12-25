@@ -173,7 +173,7 @@
   "days.places": "ledige pladser",
   "days.full": "fuld",
   "days.closed": "lukket",
-  "days.left": "{n} tilbage",
+  "days.left": "kun {n}",
   "days.justFull": "{day} er lige blevet fuldt optaget.",
   "days.othersOpen": "De andre dage er stadig åbne.",
   "party.fewer": "En færre: {what}",

@@ -194,7 +194,7 @@
   "dep.seeCallOff": "Voir l’annulation",
   "dep.change": "Modifier l’heure ou le lieu",
   "dep.print": "Imprimer la liste",
-  "dep.guests": "Participants",
+  "dep.guests": "Clients",
   "dep.parties": {
     "one": "{n} groupe",
     "other": "{n} groupes"

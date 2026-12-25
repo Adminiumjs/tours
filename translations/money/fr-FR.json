@@ -73,7 +73,7 @@
   },
   "desk.writeIn": "L’inscrire après coup",
   "desk.sent": "Envoyé à {to}.",
-  "desk.heldUntil": "Gardées, fin : {when}.",
+  "desk.heldUntil": "Places gardées, fin : {when}.",
   "desk.seeBooking": "Voir la réservation",
   "desk.booked": {
     "one": "Réservé, {n} place.",

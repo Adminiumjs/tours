@@ -50,7 +50,7 @@
   "plan.because.other": "Noget stod i vejen.",
   "today.needs": "Kræver dig",
   "today.callOff": "Aflys …",
-  "today.by": "senest kl. {time}",
+  "today.by": "senest {time}",
   "today.since": "siden kl. {time}",
   "today.few": "{tour}, {day}: {n} af {of}",
   "today.short": {
