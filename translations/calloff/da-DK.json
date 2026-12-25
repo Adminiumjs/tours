@@ -313,7 +313,7 @@
   "chg.guideOut": "{who} er på {tour} kl. {time}.",
   "chg.boatOut": "Båden eller bussen er på {tour} kl. {time}.",
   "chg.clashSub": "Skift guide eller båd først, eller vælg et andet tidspunkt.",
-  "wait.sub": "Dem, der gerne vil med, hvis en plads bliver ledig. Den, der kom først, står øverst.",
+  "wait.sub": "De, der gerne vil med, hvis en plads bliver ledig. Den, der kom først, står øverst.",
   "wait.none": "Ingen venter.",
   "wait.noneSub": "Når en tur er fuld, kan gæster skrive sig på dens liste. Du ser dem her.",
   "wait.nobody": "Ingen står på turens liste.",

@@ -199,7 +199,7 @@
   "g.know.served": "Občerstvení cestou",
   "g.ack": "Toto jsem si přečetl(a): {text}",
   "g.ack.missing": "Než si zarezervujete, zaškrtněte prosím toto.",
-  "g.news": "Posílejte mi e-mailem novinky o výletech, {venue}",
+  "g.news": "Posílejte mi e-mailem novinky o výletech, které pořádá {venue}",
   "g.newsSub": "V každém e-mailu je odkaz, kterým odběr zrušíte.",
   "g.pay.go": "Rezervovat a zaplatit {m}",
   "g.pay.free": "Rezervovat",

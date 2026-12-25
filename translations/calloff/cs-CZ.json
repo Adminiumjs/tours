@@ -241,7 +241,7 @@
   "back.suppliers": "Dotaz jde znovu: {who}.",
   "back.guides": "Zpráva sama neodejde, zavolejte prosím: {who}.",
   "back.text": "Co si přečtou",
-  "back.say": "Dobrá zpráva: váš výlet se nakonec koná, ve stejný čas a na stejném místě. Vaše rezervace platí jako předtím. Pokud už přijet nemůžete, napište nám prosím.",
+  "back.say": "Dobrá zpráva: váš výlet se nakonec koná, ve stejný čas a na stejném místě. Vaše rezervace platí jako předtím. Pokud už přijít nemůžete, napište nám prosím.",
   "back.subject": "Nakonec se koná: {tour}, {day}",
   "back.done": "{tour}: výlet se zase koná.",
   "back.left": {

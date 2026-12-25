@@ -282,7 +282,7 @@
   "g.past.refundLater": "{m} sender vi selv tilbage",
   "g.past.you": "Du",
   "g.past.us": "Vi",
-  "g.changed": "Din tur er flyttet.",
+  "g.changed": "Din tur er ændret.",
   "g.changed.before": "Før",
   "g.changed.now": "Nu",
   "g.changed.at": "kl. {t}, {p}",
