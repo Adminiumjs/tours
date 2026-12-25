@@ -12,6 +12,7 @@ import { addDays, dayIn, timeIn } from "../i18n/format.ts";
 import { LANGUAGES } from "../i18n/languages.ts";
 import { languageStore } from "../i18n/locale.ts";
 import { staff } from "../staff/state.ts";
+import { customer } from "../state/customer.ts";
 import { clean, control, dialog, draw, press, settle, textOf } from "../testing/render.tsx";
 import { DemoRoot } from "./boot.tsx";
 import { answer, shownPersona, shownScreen } from "./bridge.ts";
@@ -96,6 +97,13 @@ describe("its days", () => {
     for (const [place, who] of say()) expect([place === undefined, String(who ?? "somebody").length > 3]).toEqual([false, true]);
     expect(STORIES.find((x) => x.id === "storm")!.steps[0]!.done!(s) && STORIES.find((x) => x.id === "few")!.steps[0]!.done!(s)).toBe(true);
   }, 60_000);
+  it("has legal texts that were published before today, whichever day that is", async () => {
+    for (const today of ["2026-12-19", "2027-06-11", "2028-02-29"]) {
+      await startOver(today);
+      const { port } = customer.get();
+      expect(Date.parse((await port!.legal()).publishedAt!), today).toBeLessThan(port!.now());
+    }
+  });
   it("stands still before the first tour of the day leaves, however long the page stays open", () => {
     vi.useFakeTimers({ now: Date.parse("2027-06-08T08:00:00Z"), toFake: ["Date"] });
     try {

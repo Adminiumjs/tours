@@ -66,7 +66,8 @@ export const isOwnBooking = (eyes: Eyes): boolean => eyes.side === "guest" && ey
 async function guestPort(eyes: Extract<Eyes, { side: "guest" }>): Promise<PublicPort> {
   const port = samplePublic(theCompany(), { signedIn: eyes.as === "mine" ? eyes.id : null });
   if (eyes.as !== "site" && eyes.as !== "mine") await port.open(eyes.as, String(rowOf(OPENED[eyes.as], eyes.id)["link_token"]));
-  return port;
+  // The legal texts stand in no row, so they do not move with the days: published in the spring before, whatever today is.
+  return { ...port, legal: async () => ({ ...(await port.legal()), publishedAt: new Date(port.now() - 102 * 86_400_000).toISOString() }) };
 }
 const files = new Map<string, string>();
 /** The sample's port, with what several people at one company need: a picture one of them put in is seen by the others. */
