@@ -52,6 +52,10 @@ const GUEST: Record<string, (page: Page, look: string) => Promise<void>> = {
   offer: async (page, look) => void (await page.goto(`/b/offer?look=${look}#${await linkOf(page, look, "Rike Sommer", "offered")}`)),
   choose: async (page, look) => void (await page.goto(`/b/choose?look=${look}#${await linkOf(page, look, "Ines Falk")}`)),
 };
+/** What each of them says: a page that only tells that a link has ended is a picture too. */
+const SAYS: Record<string, string> = {
+  tour: "Choose who comes", "book-party": "Who comes?", "book-who": "Who is booking?", booking: "Show the code", move: "Pick a new day", cancel: "€127.00 comes back", offer: "Book and pay €254.00", choose: "What would you like?",
+};
 /** Each page on a phone and on a desk, in light and in dark, and in each look: three pictures that hold every one of them. */
 const LOOKS = [["line", "light", "phone"], ["soft", "dark", "phone"], ["poster", "light", "desk"]] as const satisfies readonly (readonly [string, Scheme, Size])[];
 for (const [name, open] of Object.entries(GUEST))
@@ -62,7 +66,7 @@ for (const [name, open] of Object.entries(GUEST))
         const said = listen(page);
         await holdClock(page);
         await open(page, look);
-        await expect(page.locator("main h1").first()).toBeVisible();
+        await expect(page.locator("main")).toContainText(SAYS[name]!);
         await picture(page, `guest-${name}-${look}`, said);
       });
     });

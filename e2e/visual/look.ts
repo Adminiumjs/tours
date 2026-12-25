@@ -32,10 +32,15 @@ export async function sound(page: Page, said: readonly string[]): Promise<void> 
   expect.soft((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), "axe").toEqual([]);
   const small = await page.evaluate(() => {
     const seen = (el: HTMLElement) => el.offsetParent !== null || getComputedStyle(el).position === "fixed";
-    // A field is as large as the label around it; a link in a sentence is a word.
-    const box = (el: HTMLElement) => (el.closest("label") ?? el).getBoundingClientRect();
+    // A field is as large as the label around it, a button in a row that lays itself over it as the row; a link in a sentence is a word.
+    const over = (el: HTMLElement) => {
+      let at: Element | null = getComputedStyle(el, "::after").position === "absolute" ? el : null;
+      while (at !== null && getComputedStyle(at).position === "static") at = at.parentElement;
+      return at;
+    };
+    const box = (el: HTMLElement) => (el.closest("label") ?? over(el) ?? el).getBoundingClientRect();
     return [...document.querySelectorAll<HTMLElement>("button, a[href], summary, select, textarea, input:not([type=hidden], [type=file])")]
-      .filter((el) => seen(el) && !(el instanceof HTMLAnchorElement && getComputedStyle(el).display === "inline"))
+      .filter((el) => seen(el) && !el.classList.contains("vh") && !(el instanceof HTMLAnchorElement && getComputedStyle(el).display === "inline"))
       .map((el) => ({ el, height: Math.max(box(el).height, el.getBoundingClientRect().height) }))
       .filter(({ height }) => height > 4 && height < 43.5)
       .map(({ el, height }) => `${String(Math.round(height))}px ${el.tagName.toLowerCase()}.${el.className} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}"`);
