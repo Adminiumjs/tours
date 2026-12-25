@@ -34,7 +34,12 @@ describe("the first steps", () => {
 
     expect(textOf(main(page))).toContain("1 of 4 done");
     await press(control(page, /^A boat trip/));
+    // A name to begin with, that follows the choice until somebody types their own.
+    expect(field(page, "Name").value).toBe("Boat trip");
+    await press(control(page, /^A tasting/));
+    expect(field(page, "Name").value).toBe("Tasting");
     await type(field(page, "Name"), "Round the lighthouse");
+    await press(control(page, /^A boat trip/));
     await type(field(page, /^Price for an adult/), "38,50");
     await type(field(page, /^Meeting point|^Where/), "Pier 2");
     await press(control(page, "Save and go on"));

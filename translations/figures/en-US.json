@@ -575,5 +575,8 @@
   "set.noAddressHere": "We do not know the address of the page for guests from here.",
   "set.onlyHere": "This address only works on this computer. Copy again once Adminium runs under your own address.",
   "fig.noneRan": "No tour has run yet.",
-  "fig.firstAhead": "The first one is on {d}. The day after, its figures stand here."
+  "fig.firstAhead": "The first one is on {d}. The day after, its figures stand here.",
+  "setup.presetName.walk": "Walk",
+  "setup.presetName.boat": "Boat trip",
+  "setup.presetName.tasting": "Tasting"
 }

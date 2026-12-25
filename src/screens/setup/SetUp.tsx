@@ -206,7 +206,7 @@ function Tour({ port, onSaved }: { port: StaffPort; onSaved: () => void }) {
         <legend>{t("setup.startFrom")}</legend>
         <div className="set-cards">
           {PRESETS.map((p) => (
-            <Btn key={p.key} className={classes("set-card", v.preset === p.key && "on")} aria-pressed={v.preset === p.key} onClick={() => set({ preset: p.key })}>
+            <Btn key={p.key} className={classes("set-card", v.preset === p.key && "on")} aria-pressed={v.preset === p.key} onClick={() => set({ preset: p.key, ...(v.name.trim() === "" || PRESETS.some((x) => t(`setup.presetName.${x.key}`) === v.name) ? { name: t(`setup.presetName.${p.key}`) } : {}) })}>
               <Icon name={ICONS_OF[p.key]} size={26} /><b>{t(`setup.preset.${p.key}`)}</b><span>{t(`setup.presetSub.${p.key}`)}</span>
             </Btn>
           ))}
@@ -242,7 +242,7 @@ function Days({ port, program, weeks, onSaved }: { port: StaffPort; program: Row
   const closures = useAsync(() => closuresAhead(port, weeks), [port, weeks]);
   const [days, setDays] = useState<readonly string[]>([]);
   const [times, setTimes] = useState<readonly string[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText] = useState("11:00");
   const [adding, setAdding] = useState(true);
   const [tried, setTried] = useState(false);
   const typed = timeTyped(text);
