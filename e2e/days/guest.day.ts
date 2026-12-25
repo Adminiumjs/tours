@@ -119,8 +119,9 @@ describe.skipIf(why !== null)("the first day", () => {
     await money.reads("€35.00 real, 1 tour");
     await money.press(/Harbour walk/);
     await money.reads(/Sales.{0,20}€95\.00.*Guide.{0,30}−€60\.00.*What is left.{0,10}€35\.00/);
-    const [file] = await Promise.all([money.page.waitForEvent("download", { timeout: 90_000 }), money.press("Spreadsheet")]);
-    expect(file.suggestedFilename()).toMatch(/\.(csv|xlsx)$/);
+    await money.press("Spreadsheet");
+    const [file] = await Promise.all([money.page.waitForEvent("download", { timeout: 90_000 }), money.press("Save the file")]);
+    expect(file.suggestedFilename()).toMatch(/\.xlsx$/);
     await money.goes("payments");
     await money.reads("What came in €95.00");
     await money.reads("At the till, K-1001");
