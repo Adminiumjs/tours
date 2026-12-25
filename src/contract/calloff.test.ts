@@ -171,7 +171,7 @@ for (const [engine, there] of ENGINES)
       const tour = await co.departure(60);
       const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", needs_confirming: true, state: "to_ask" });
       await askSupplier(ports.office, part, 4);
-      // Two on their own page, and two written down in Adminium itself: Adminium leaves those without a guest on file.
+      // Two on their own page, and two written down in Adminium itself: a rule puts those on file.
       const [stay, stay2, gone, loose] = [await co.guestBooked(tour), await co.guestBooked(tour), await co.booked(tour, { adults: 1 }), await co.booked(tour, { adults: 1 })];
       await callOffAll(ports.office, [id(tour)], "weather", "A storm.", () => undefined);
       // As long as Adminium has not asked everybody it cannot be put back; the page waits for that.
@@ -190,9 +190,8 @@ for (const [engine, there] of ENGINES)
       const words = { kind: "message" as const, subject: "It goes ahead after all", body: "The storm passes south of us.", byText: false };
       const [told, once] = [await tellAll(ports.office, id(tour), words), await tellAll(ports.owner, id(tour), words)];
       expect([told.again, once.again]).toEqual([false, true]);
-      // Whoever it cannot reach is named, so that somebody calls.
-      expect([told.reached, told.missed.map(id)]).toEqual([2, [id(loose)]]);
-      for (const p of [stay, stay2]) await co.until(async () => ((await heard("message", p["id"])) === 1 ? true : undefined), "the mail that it goes ahead", 200_000, 1_000);
+      expect([told.reached, told.missed.map(id)]).toEqual([3, []]);
+      for (const p of [stay, stay2, loose]) await co.until(async () => ((await heard("message", id(p))) === 1 ? true : undefined), "the mail that it goes ahead", 200_000, 1_000);
 
       // And off again, truly this time: whoever had the mail before is told again.
       const [step] = await callOffAll(ports.office, [id(tour)], "weather", "A storm after all.", () => undefined);
