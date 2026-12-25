@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { num } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
+import { COUNTED } from "../../manifest/tables/guests.ts";
 import { newKey } from "../port.ts";
+import { ADMINIUM } from "../../data/world.ts";
 import { sampleStaff } from "../sample.ts";
 import { answersOf, callOff, goAhead, toDecide } from "./calloff.ts";
 import { leftOver, stepsDone } from "./figures.ts";
@@ -18,6 +20,18 @@ const open = () => {
 };
 const why = (work: Promise<unknown>) => work.then(() => "taken", (e: { code?: string }) => e.code ?? String(e));
 
+describe("places kept back", () => {
+  it("are there for the desk to sell, never past the last place, and not there for the page", async () => {
+    const { world, as } = open();
+    const taken = (id: unknown) => world.read(ADMINIUM, "bookings").filter((b) => b["departure_id"] === id && COUNTED.includes(String(b["state"]))).reduce((n, b) => n + Number(b["seats"]), 0);
+    const [tour, free] = world.read(ADMINIUM, "departures").filter((d) => d["state"] === "planned" && (d["request_id"] ?? null) === null).map((d) => [d, Number(d["places"]) - taken(d["id"])] as const).at(-1)!;
+    const party = (seats: number) => ({ seats, departure_id: tour["id"], program_id: tour["program_id"], way: "desk", buyer_name: "Rosa Lind", language: "en-US", state: "offered" });
+    await as("ole").save("bookings", { ...party(free), way: "kept", state: "kept" });
+    expect(() => world.save(ADMINIUM, "bookings", { ...party(1), way: "own_page", state: "held" })).toThrow("no more room");
+    expect(await why(as("ina").save("bookings", party(free)))).toBe("taken");
+    expect(await why(as("ina").save("bookings", party(1)))).toBe("CAPACITY_FULL");
+  });
+});
 describe("the office", () => {
   it("keeps a program off sale until it has a price, a text and a place to meet", async () => {
     const port = open().as("ole");
