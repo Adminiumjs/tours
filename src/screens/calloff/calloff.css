@@ -53,7 +53,6 @@
 .ln .c-mail .btnish { display: inline-block; padding: 10px 16px; border-radius: var(--radius-control); background: var(--accent); color: var(--accent-fg); font-weight: 700; }
 .ln .c-mail p { white-space: pre-line; overflow-wrap: anywhere; }
 .ln .c-fields > :first-child { grid-column: 1 / -1; }
-@media (max-width: 379px) { .ln .c-fields > :last-child { grid-column: 1 / -1; } }
 @media (min-width: 1200px) { .ln .c-pair.c-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ln .c-fields > :first-child { grid-column: auto; } }
 .ln .c-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .ln .c-entry { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; min-height: 64px; padding: 10px 0; }
@@ -91,3 +90,8 @@
 .ln .c-cols > .o-sect > .o-h, .ln .c-cols .c-stack > .o-sect:first-child > .o-h { min-height: 49px; }
 @media (max-width: 700px) { .ln .c-was { grid-template-columns: minmax(0, 1fr); } }
 .ln .c-words { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 379px) {
+  .ln .c-entry { grid-template-columns: 26px minmax(0, 1fr); }
+  .ln .c-entry > :is(.good, .mut, .chip) { grid-column: 2; justify-self: start; }
+  .ln .c-fields > :last-child { grid-column: 1 / -1; }
+}

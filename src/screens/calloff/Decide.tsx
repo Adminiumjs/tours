@@ -6,7 +6,7 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Icon, Say } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { Colon, Run, Stop, useI18n } from "../../i18n/index.tsx";
+import { Colon, Each, Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { goAhead, nextDecision, readFew, withoutPart, type FewGuests } from "../../staff/ports/calloff.ts";
@@ -35,7 +35,7 @@ const Entry = ({ when, children, acts }: { when: ReactNode; children: ReactNode;
 const Group = ({ title, n, children }: { title: string; n: number; children: ReactNode }) => (n === 0 ? null : <Sect title={title} right={<b className="t">{n}</b>} className="c-groups"><ul>{children}</ul></Sect>);
 
 function Few({ x, now, acts }: { x: FewGuests; now: number; acts: ReactNode }) {
-  const { t, rich, list } = useI18n();
+  const { t, rich } = useI18n();
   const f = useFormat();
   const { tour, parties } = x;
   const [booked, minimum] = [num(tour["booked"]) ?? 0, num(tour["minimum"]) ?? 0];
@@ -50,7 +50,7 @@ function Few({ x, now, acts }: { x: FewGuests; now: number; acts: ReactNode }) {
       {parties.length === 0 ? null : (
         <ul className="c-two">{parties.map((b) => <li key={String(b["id"])}><b><bdi>{str(b["buyer_name"]) ?? t("off.noName")}</bdi></b><span>{t("found.people", { n: num(b["seats"]) ?? 0 })}</span><Amount>{f.money(num(b["total"]) ?? 0)}</Amount></li>)}</ul>
       )}
-      {parties.length === 0 ? null : x.days.length === 0 ? <span className="mut">{t("dec.noDays")}</span> : <span><Run>{t("dec.days", { n: parties.length })}<b>{list(x.days.map((d) => f.day(String(d["starts_at"]))))}</b></Run></span>}
+      {parties.length === 0 ? null : x.days.length === 0 ? <span className="mut">{t("dec.noDays")}</span> : <span><Run>{t("dec.days", { n: parties.length })}<b><Each>{x.days.map((d) => <Day key={String(d["id"])}>{f.day(String(d["starts_at"]))}</Day>)}</Each></b></Run></span>}
     </Entry>
   );
 }

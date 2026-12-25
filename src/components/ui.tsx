@@ -1,5 +1,5 @@
 /** The small parts every screen is drawn from. Their classes are in `styles/line.css`. A press is 44 px at least. */
-import { Fragment, useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { Fragment, useCallback, useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 import { Mono, useI18n } from "../i18n/index.tsx";
 import { FLIPPED, ICONS, type IconName } from "./icons.ts";
@@ -63,6 +63,22 @@ export const Chip = ({ tone = "n", icon, children }: { tone?: Tone; icon?: IconN
   </span>
 );
 /** A line set apart: what is the matter, why, and what now. A refusal is read out at once. */
+/** A row of tabs wider than the screen begins at the one that is open. */
+export function useInSight(open: string): (row: HTMLElement | null) => void {
+  return useCallback((row) => {
+    const show = () => {
+      const here = row?.querySelector(`[aria-current="page"]`);
+      if (row === null || here === null || here === undefined) return;
+      const [all, one] = [row.getBoundingClientRect(), here.getBoundingClientRect()];
+      if (one.left < all.left) row.scrollLeft -= all.left - one.left;
+      else if (one.right > all.right) row.scrollLeft += one.right - all.right;
+    };
+    show();
+    // The words are as wide as they stay only once their letters are there.
+    if (row !== null) void document.fonts?.ready.then(show);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- another tab that opens is what calls it again
+  }, [open]);
+}
 export function Say({ tone, icon, title, children, act }: { tone: Exclude<Tone, "accent">; icon: IconName; title?: ReactNode; children?: ReactNode; act?: ReactNode }) {
   return (
     <div className={`say ${tone}`} role={tone === "danger" ? "alert" : "status"}>

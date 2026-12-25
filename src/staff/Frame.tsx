@@ -8,7 +8,7 @@ import "./staff.css";
 
 import { Brand } from "../components/Brand.tsx";
 import { Sheet } from "../components/Sheet.tsx";
-import { Choose, classes, Go, Btn, Icon, IconBtn, Initials, Say, SelectField } from "../components/ui.tsx";
+import { Choose, classes, Go, Btn, Icon, IconBtn, Initials, Say, SelectField, useInSight } from "../components/ui.tsx";
 import { str } from "../data/rows.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { LANGUAGES, NATIVE, setLanguage, type Language } from "../i18n/locale.ts";
@@ -37,12 +37,13 @@ function Several({ label, items, at }: { label: string; items: readonly StaffIte
 function Beside() {
   const { t } = useI18n();
   const { port, view, rest, embedded } = useStaff((s) => s);
+  const row = useInSight(view);
   if (port === null || embedded) return null;
   const menu = menuOf(port.me().roles);
   const [label, items] = menu.money.some((i) => i.view === view) ? (["nav.money", menu.money] as const) : (["nav.more", menu.more] as const);
   if (items.length < 2 || !items.some((i) => i.view === view) || (rest !== null && view !== "settings")) return null;
   return (
-    <nav className="beside" aria-label={t(label)}>
+    <nav className="beside" aria-label={t(label)} ref={row}>
       {items.map((i) => <Go key={i.view} href={hrefOf(i.view)} onGo={() => goStaff(i.view)} aria-current={i.view === view ? "page" : undefined}>{t(i.label)}</Go>)}
     </nav>
   );

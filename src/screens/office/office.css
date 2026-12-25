@@ -7,10 +7,6 @@
   min-height: 40px;
   padding-bottom: 5px;
 }
-@media (max-width: 379px) {
-  .ln .o-h { flex-wrap: wrap; }
-  .ln .o-h > .grow { flex: 1 1 auto; }
-}
 .ln .o-today .o-h h2 { font-size: 24px; }
 .ln .o-17 { font-size: 17px; }
 .ln .o-none { padding: 18px 0; }
@@ -522,3 +518,12 @@
 }
 @media (max-width: 599px) { .ln .o-found { padding-inline: 0; } .ln .o-found > .chip { grid-column: 2; justify-self: start; } }
 .ln .o-booking .o-link { margin-inline: -2px; }
+@media (max-width: 379px) {
+  .ln .o-h:has(> .btn) { flex-wrap: wrap; }
+  .ln .o-h:has(> .btn) > .grow { flex: 1 1 auto; }
+  .ln .o-part { grid-template-columns: minmax(0, 1fr) auto; }
+  .ln .o-part > :nth-child(2):not(.btn) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .ln .o-tour .p-head { column-gap: 6px; }
+  .ln .o-tour .p-head > .grow { display: none; }
+  .ln .o-tour .p-head > .chip { margin-inline-start: auto; }
+}

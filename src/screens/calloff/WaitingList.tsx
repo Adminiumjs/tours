@@ -102,7 +102,7 @@ function Add({ port, tours, first, onClose }: { port: StaffPort; tours: readonly
 const TONES = { waiting: ["n", "hourglass"], offered: ["info", "mail"], claimed: ["pos", "circle-check"], missed: ["warn", "clock-alert"], left: ["n", "x"], removed: ["n", "x"] } as const;
 
 export default function WaitingList({ port, rest }: ScreenProps) {
-  const { t } = useI18n();
+  const { t, rich } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const saving = useSaving();
@@ -139,7 +139,7 @@ export default function WaitingList({ port, rest }: ScreenProps) {
       <li key={id}>
         <div className="c-entry">
           <b className="t">{place ?? ""}</b>
-          <span><b><bdi>{nameOf(e)}</bdi></b><Comma />{t("found.people", { n: seatsOf(e) })}<br /><span className="mut">{half ? t("wait.half") : state === "offered" && made !== undefined && str(made["offer_until"]) !== null ? t("wait.until", { when: f.when(String(made["offer_until"])) }) : t("wait.since", { when: f.when(String(e["created_at"])) })}</span></span>
+          <span><b><bdi>{nameOf(e)}</bdi></b><Comma />{t("found.people", { n: seatsOf(e) })}<br /><span className="mut">{half ? t("wait.half") : state === "offered" && made !== undefined && str(made["offer_until"]) !== null ? rich("wait.until", { when: <Day>{f.when(String(made["offer_until"]))}</Day> }) : rich("wait.since", { when: <Day>{f.when(String(e["created_at"]))}</Day> })}</span></span>
           {state === "waiting" ? <span className={fits ? "good" : "mut"}>{done ? "" : t(fits ? "wait.fits" : "wait.fitsNot")}</span> : <Chip tone={tone} icon={icon}>{t(`wait.is.${state}`)}</Chip>}
           {!may ? null : (
             <span className="o-acts">

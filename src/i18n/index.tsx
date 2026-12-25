@@ -99,12 +99,13 @@ export interface I18n extends Marks {
 }
 const lists = new Map<string, Intl.ListFormat>();
 /** A list of short things as the language writes one. */
-export function listText(locale: string, rows: readonly string[]): string {
+function listFormat(locale: string): Intl.ListFormat {
   let f = lists.get(locale);
   // Chinese has no mark at all in the short list, so it takes the one with 、 and 和.
   if (f === undefined) lists.set(locale, (f = new Intl.ListFormat(locale, locale.startsWith("zh") ? { type: "conjunction", style: "long" } : { type: "unit", style: "short" })));
-  return f.format(rows);
+  return f;
 }
+export const listText = (locale: string, rows: readonly string[]): string => listFormat(locale).format(rows);
 /** What is written in somebody's own language says which, and runs its way. */
 export const inTheirs = (locale: string): { lang: string; dir: "ltr" | "rtl" } => ({ lang: locale, dir: dirFor(locale) });
 /** Everything said in one language, for a paper or a page that is not in this page's own. */
@@ -127,6 +128,11 @@ export function Run({ children }: { children: ReactNode }) {
   const { gap } = useI18n();
   const said = Children.toArray(children).filter((x) => x !== "");
   return <>{said.map((x, i) => <Fragment key={i}>{i === 0 ? null : gap(lastOf(said[i - 1]))}{x}</Fragment>)}</>;
+}
+/** The same list out of what is drawn: days that must not break in the middle, names that lead somewhere. */
+export function Each({ children }: { children: readonly ReactNode[] }) {
+  const { locale } = useI18n();
+  return <>{listFormat(locale).formatToParts(children.map((_, i) => String(i))).map((x, i) => <Fragment key={i}>{x.type === "element" ? children[Number(x.value)] : x.value}</Fragment>)}</>;
 }
 export function Stop({ children }: { children: ReactNode }) {
   const { stop } = useI18n();
