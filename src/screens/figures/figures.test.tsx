@@ -209,7 +209,7 @@ describe("the pages", () => {
     expect(textOf(main(page))).toContain("June so far, beside the same days of May.");
     noOne(main(page));
     await type(main(page).querySelector("select"), "2027-05");
-    expect(textOf(main(page))).toContain("Too early: 2 departures.");
+    expect(textOf(main(page))).toContain("Too early: 3 departures.");
     await type(main(page).querySelector("select"), "2027-03");
     expect(textOf(main(page))).toContain("No tours in March.");
     await clean();

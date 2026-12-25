@@ -2,11 +2,12 @@
 import { tour } from "./company.ts";
 import { link, type Link, type Made, type Sample } from "./maker.ts";
 import { party } from "./parties.ts";
+import { LINES } from "./words.ts";
 
 export function calloffRows(s: Sample): void {
-  s.change(tour("fjord", "2027-06-10", "11:00").to, { state: "called_off", off_cause: "weather", off_text: "Too much wind for the boat.", called_off_at: "2027-06-10 07:40", off_by: "Ole Brandt" });
+  s.change(tour("fjord", "2027-06-10", "11:00").to, { state: "called_off", off_cause: "weather", off_text: LINES.wind, called_off_at: "2027-06-10 07:40", off_by: "Ole Brandt" });
   const on = { program: "fjord", day: "2027-06-10", starts: "11:00" } as const;
-  const more = { choose_until: "2027-06-13 07:40", called_off_at: "2027-06-10 07:40", off_cause: "weather", off_text: "Too much wind for the boat." };
+  const more = { choose_until: "2027-06-13 07:40", called_off_at: "2027-06-10 07:40", off_cause: "weather", off_text: LINES.wind };
   party(s, { ...on, name: "Ines Falk", prices: { adult: 2 }, at: "2027-06-01 10:10", state: "to_choose", more }, "booking:falk");
   party(s, { ...on, name: "Tom Becker", prices: { adult: 2, child: 1 }, at: "2027-06-03 18:22", state: "to_choose", more }, "booking:becker");
   party(s, { ...on, name: "Sara Nowak", prices: { adult: 4 }, at: "2027-06-04 09:05", state: "to_choose", more }, "booking:nowak");

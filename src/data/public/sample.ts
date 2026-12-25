@@ -10,6 +10,7 @@ import { TABLES } from "../../manifest/tables.ts";
 import { idOf, str, type Row } from "../rows.ts";
 import { ADMINIUM, type World } from "../world.ts";
 import { LEGAL } from "../sample/legal.ts";
+import { PLACES } from "../sample/words.ts";
 import fjord from "./pics/fjord.svg";
 import pier from "./pics/pier.svg";
 import quay from "./pics/quay.svg";
@@ -47,7 +48,10 @@ const DOORS: Record<Exclude<Door, "room">, Entry> = {
 /** What each private link opens: the one row that carries it. */
 const LINKED: Record<Exclude<KeyName, "customer">, string> = { link: "bookings", supplier: "departure_parts", waiting: "waitlist" };
 /** The made-up company has drawings where a real one has photographs, by a tour's address and a meeting point's name. */
-const DRAWN: Record<string, string> = { "harbour-walk": quay, "fjord-trip": fjord, "cheese-and-cider": tabletop, "Seegarten, at the clock": quay, "Seegarten pier 2": pier };
+const DRAWN: Record<string, string> = {
+  "harbour-walk": quay, "fjord-trip": fjord, "cheese-and-cider": tabletop,
+  ...Object.fromEntries(([[PLACES.clock, quay], [PLACES.pier, pier], [PLACES.cellar, tabletop]] as const).flatMap(([place, picture]) => Object.values(place.name.texts).map((name) => [name, picture]))),
+};
 const OPEN_TO_ALL: readonly Door[] = ["settings", "programs", "texts", "prices", "places", "departures"];
 /** One voucher the made-up company gave out; every other code is none. */
 export const SAMPLE_VOUCHER = { code: "TOUREN150", worth: 150 };

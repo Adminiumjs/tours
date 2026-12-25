@@ -3,6 +3,7 @@ import { addDays } from "../../i18n/format.ts";
 import { FIRST_DAY, LAST_DAY, PROGRAMS, tour, weekdayOf, type ProgramKey } from "./company.ts";
 import { CLOCK, later, type Sample } from "./maker.ts";
 import { guest, party } from "./parties.ts";
+import { LINES, PAGES } from "./words.ts";
 
 const FIRST = ["Anna", "Bernd", "Carla", "Deniz", "Elif", "Felix", "Gesa", "Holger", "Irina", "Jonna", "Kai", "Lotte", "Milan", "Nele", "Omar", "Pia", "Quirin", "Renate", "Tilda"];
 const LAST = ["Winter", "Kruse", "Voss", "Polat", "Sahin", "Ahlers", "Thiel", "Dietz", "Wolkow", "Riek"];
@@ -14,33 +15,15 @@ const nameAt = (n: number) => `${FIRST[n % FIRST.length]!} ${LAST[(n * 3 + Math.
 
 /** What the tours' own pages say beyond a name and a price. */
 function pages(s: Sample): void {
-  const both = (en: string, de: string) => ({ "en-US": en, "de-DE": de });
-  s.change("settings", {
-    ack_text: both("the deck and the old quays can be wet, and some steps are steep. Children stay with their adults.", "Deck und alte Kais können nass sein, und manche Stufen sind steil. Kinder bleiben bei ihren Erwachsenen."),
-    ack_version: 2,
-    weather_text: both("We go in rain too. When the wind is too strong we call the tour off, and you choose: another day, a voucher or your money.", "Wir fahren auch bei Regen. Ist der Wind zu stark, sagen wir ab, und Sie wählen: anderer Tag, Gutschein oder Ihr Geld."),
-  });
-  s.change("program:fjord", {
-    age_from: 6,
-    included: both("The boat and its skipper\nA guide on board\nOne fish roll for each guest", "Schiff und Schiffsführer\nFührung an Bord\nEin Fischbrötchen je Gast"),
-    not_included: both("drinks\nthe way to the pier", "Getränke\nder Weg zur Brücke"),
-    bring: both("A warm jacket and shoes with a grip.", "Eine warme Jacke und feste Schuhe."),
-    served_text: both("Rolls come with fish. Please ask us before you book.", "Die Brötchen sind mit Fisch. Bitte fragen Sie uns vor dem Buchen."),
-  });
-  s.change("program:harbour", {
-    included: both("A guide for the whole way\nA map of the harbour to take home", "Führung auf dem ganzen Weg\nEin Hafenplan zum Mitnehmen"),
-    not_included: both("food and drinks", "Essen und Getränke"),
-    bring: both("Good shoes. We walk two hours, also over cobbles.", "Gute Schuhe. Wir gehen zwei Stunden, auch über Pflaster."),
-  });
-  s.change("program:cheese", {
-    included: both("Six cheeses with bread\nFour ciders, or apple juice", "Sechs Käse mit Brot\nVier Cidres oder Apfelsaft"),
-    served_text: both("Everything is made with milk, and some of it with nuts.", "Alles enthält Milch, manches auch Nüsse."),
-  });
+  s.change("settings", { ack_text: PAGES.acknowledge, ack_version: 2, weather_text: PAGES.weather });
+  s.change("program:fjord", { age_from: 6, included: PAGES.fjordIn, not_included: PAGES.fjordOut, bring: PAGES.fjordBring, served_text: PAGES.fjordServed });
+  s.change("program:harbour", { included: PAGES.harbourIn, not_included: PAGES.harbourOut, bring: PAGES.harbourBring });
+  s.change("program:cheese", { included: PAGES.cheeseIn, served_text: PAGES.cheeseServed });
 }
 /** The parties the guests' own pages are about: each stands where another guest may stand on the same day. */
 function stories(s: Sample): void {
   const fjord = { program: "fjord", starts: "11:00" } as const;
-  party(s, { ...fjord, day: "2027-06-19", name: "Maja Lind", prices: { adult: 2, child: 1 }, at: "2027-06-11 09:20", language: "en-US", note: "One of us would like cheese instead of fish." }, "guest:own");
+  party(s, { ...fjord, day: "2027-06-19", name: "Maja Lind", prices: { adult: 2, child: 1 }, at: "2027-06-11 09:20", language: "en-US", note: LINES.noFish }, "guest:own");
   party(s, { ...fjord, day: "2027-06-26", name: "Maja Lind", prices: { adult: 2 }, at: "2027-06-11 09:25", language: "en-US" }, "guest:own-later");
   party(s, { ...fjord, day: "2027-06-24", name: "Ole Quandt", prices: { adult: 2 }, at: "2027-06-10 17:12", paid: null, state: "awaiting_transfer", way: "desk", more: { transfer_ok: true, pay_by: "2027-06-17 17:12", acknowledged: false, acknowledged_at: null } }, "guest:transfer");
   party(s, { ...fjord, day: "2027-06-27", name: "Rike Sommer", prices: { adult: 4, child: 2 }, at: "2027-06-11 09:05", paid: null, state: "offered", way: "desk", more: { offer_until: "2027-06-12 09:05", acknowledged: false, acknowledged_at: null } }, "guest:offer");

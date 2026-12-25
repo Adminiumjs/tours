@@ -4,10 +4,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
+import { LANGUAGES } from "../../i18n/languages.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { num, type Row } from "../rows.ts";
+import { World } from "../world.ts";
 import { tour } from "./company.ts";
-import { buildSample, memoryRows, SAMPLE_FILE, SAMPLE_MOMENT, sampleRows, sampleWorld } from "./index.ts";
+import { buildSample, memoryRows, SAMPLE_FILE, SAMPLE_MOMENT, SAMPLE_ZONE, sampleRows, sampleWorld } from "./index.ts";
+import { LINES, PAGES, PARTS, PLACES, PRICES, Said, TOURS } from "./words.ts";
 
 const root = join(import.meta.dirname, "..", "..", "..");
 const world = sampleWorld();
@@ -46,6 +50,33 @@ describe("the made-up company", () => {
     const states = (w: typeof calm) => w.rows.get("bookings")!.map((b) => b["state"]).join();
     expect(states(calm)).toBe(states(world));
     expect(calm.rows.get("departures")!.length).toBe(rows("departures").length);
+  });
+});
+describe("the made-up company on another day", () => {
+  const span = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+  it.each(["2027-01-01", "2027-02-05", "2027-03-12", "2027-12-31", "2028-02-25"])("keeps its statement in the month before, and nothing of it is still to come: %s", (friday) => {
+    const now = Date.parse(instantIn(friday, "09:40", SAMPLE_ZONE));
+    const there = new World(memoryRows("en-US", (day) => addDays(day, span("2027-06-11", friday))), { now, zone: SAMPLE_ZONE });
+    const [statement] = there.rows.get("reseller_statements")!;
+    const month = `${addDays(`${friday.slice(0, 7)}-01`, -1).slice(0, 7)}-01`;
+    expect(statement!["month"]).toBe(month);
+    expect(Date.parse(String(statement!["sent_at"]))).toBeLessThanOrEqual(now);
+    const lines = there.rows.get("statement_lines")!;
+    expect(num(statement!["total_sent"])).toBe(lines.reduce((n, l) => n + num(l["amount"])!, 0));
+    for (const l of lines) {
+      const sold = there.rows.get("bookings")!.find((b) => b["id"] === l["booking_id"])!;
+      expect(dayIn(String(sold["starts_at"]), SAMPLE_ZONE).slice(0, 7)).toBe(month.slice(0, 7));
+      expect(Date.parse(String(sold["created_at"]))).toBeLessThan(Date.parse(String(sold["starts_at"])));
+      if (sold["cancelled_at"] !== null) expect(Date.parse(String(sold["cancelled_at"]))).toBeLessThanOrEqual(now);
+    }
+  });
+  it("says everything it wrote itself in each of the eight languages, and nothing empty", () => {
+    const names = LANGUAGES.map((tag) => memoryRows(tag).get("programs")!.map((p) => String(p["name"])).join());
+    expect(new Set(names).size).toBe(LANGUAGES.length);
+    for (const words of [TOURS, PRICES, PARTS, PLACES, PAGES, LINES].flatMap((part) => Object.values(part).flatMap((x: Said | Record<string, Said>) => (x instanceof Said ? [x] : Object.values(x))))) {
+      expect(Object.values(words.texts).every((x) => x.trim() !== ""), words.texts["en-US"]).toBe(true);
+      expect(new Set(Object.values(words.texts).map((x) => x.split("\n").length)).size, words.texts["en-US"]).toBe(1);
+    }
   });
 });
 describe("the file an operator adds", () => {
