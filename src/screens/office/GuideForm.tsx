@@ -20,7 +20,7 @@ const PAYS = [["pay_tour", "guides.aTour"], ["pay_hour", "guides.anHour"], ["pay
 const orNull = (v: string): string | null => (v.trim() === "" ? null : v.trim());
 
 export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; guide: Row | null }) {
-  const { t, locale } = useI18n();
+  const { t, locale, list: listed } = useI18n();
   const f = useFormat();
   const lang = useLang();
   const saving = useSaving();
@@ -84,7 +84,7 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
             <TextField label={t("guides.phone")} type="tel" maxLength={40} autoComplete="off" value={v.phone} onChange={(e) => set({ phone: e.target.value })} />
           </div>
           <fieldset><legend className="lbl">{t("guides.speaks")}</legend><div className="o-pills">{GUIDED.map((l) => <Btn key={l} className={v.languages.includes(l) ? "pill on" : "pill"} aria-pressed={v.languages.includes(l)} onClick={() => set({ languages: v.languages.includes(l) ? v.languages.filter((x) => x !== l) : [...v.languages, l] })}>{lang(l)}</Btn>)}</div></fieldset>
-          {programs.length === 0 ? null : <fieldset><legend className="lbl">{t("guides.mayLead")}</legend><div className="col">{programs.map((p) => { const id = String(p["id"]); return <Tick key={id} on={v.leads.includes(id)} onChange={(on) => set({ leads: on ? [...v.leads, id] : v.leads.filter((x) => x !== id) })} label={<bdi>{str(p["name"])}</bdi>} />; })}</div>{last.length === 0 ? null : <p className="bad" role="alert">{t("guides.lastOne", { tours: last.map((p) => str(p["name"])).join(", ") })}</p>}</fieldset>}
+          {programs.length === 0 ? null : <fieldset><legend className="lbl">{t("guides.mayLead")}</legend><div className="col">{programs.map((p) => { const id = String(p["id"]); return <Tick key={id} on={v.leads.includes(id)} onChange={(on) => set({ leads: on ? [...v.leads, id] : v.leads.filter((x) => x !== id) })} label={<bdi>{str(p["name"])}</bdi>} />; })}</div>{last.length === 0 ? null : <p className="bad" role="alert">{t("guides.lastOne", { tours: listed(last.map((p) => str(p["name"]) ?? "")) })}</p>}</fieldset>}
           <div className="o-pair">
             <TextField label={t("guides.licenceNo")} hint={t("guides.licenceHint")} maxLength={60} value={v.no} onChange={(e) => set({ no: e.target.value })} />
             <TextField label={t("guides.licenceBy")} maxLength={120} value={v.by} onChange={(e) => set({ by: e.target.value })} />
@@ -96,7 +96,7 @@ export function GuideForm({ port, plan, guide }: { port: StaffPort; plan: Plan; 
         </>
       )}
       {pay ? (
-        <fieldset><legend className="lbl">{t("guides.pay")}</legend><div className="row wrap o-gap">{PAYS.map(([c, w]) => <Num key={c} wide label={`${t("guides.pay")}: ${t(w)}`} value={v[c]} onChange={(x) => set({ [c]: x })} after={`${f.money(0).replace(/[\d.,\s]/g, "")} ${t(w)}`} bad={amountTyped(v[c], f.digits) === null} />)}</div><p className="mut sm">{t("guides.paySub")}</p></fieldset>
+        <fieldset><legend className="lbl">{t("guides.pay")}</legend><div className="row wrap o-gap">{PAYS.map(([c, w]) => <Num key={c} wide label={f.told(t("guides.pay"), t(w))} value={v[c]} onChange={(x) => set({ [c]: x })} after={`${f.money(0).replace(/[\d.,\s]/g, "")} ${t(w)}`} bad={amountTyped(v[c], f.digits) === null} />)}</div><p className="mut sm">{t("guides.paySub")}</p></fieldset>
       ) : null}
       {filed.status !== "ready" || filed.value === null ? null : (
         <SelectField label={t("guides.payee")} hint={t("guides.payeeHint")} value={v.payee} onChange={(e) => set({ payee: e.target.value })}

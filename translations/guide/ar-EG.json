@@ -53,7 +53,14 @@
   "phone.of": "من {n}",
   "phone.come": "لم يصلوا بعد",
   "phone.here": "وصلوا",
-  "phone.allHere": "اكتمل الحضور: {n}",
+  "phone.allHere": {
+    "zero": "اكتمل الحضور: {n}",
+    "one": "اكتمل الحضور: {n}",
+    "two": "اكتمل الحضور: {n}",
+    "few": "اكتمل الحضور: {n}",
+    "many": "اكتمل الحضور: {n}",
+    "other": "اكتمل الحضور: {n}"
+  },
   "phone.scan": "مسح الرمز",
   "phone.walkIn": "*شخصان إضافيان؟* يحجز لهما الاستقبال خلال دقيقة.",
   "phone.jump": "الانتقال إلى حرف",
@@ -61,7 +68,14 @@
   "phone.howMany": "كم حضر منهم؟",
   "phone.fewer": "أقل بواحد",
   "phone.more": "أكثر بواحد",
-  "phone.count": "حضر {n}",
+  "phone.count": {
+    "zero": "حضر {n}",
+    "one": "حضر {n}",
+    "two": "حضر {n}",
+    "few": "حضر {n}",
+    "many": "حضر {n}",
+    "other": "حضر {n}"
+  },
   "phone.takeBack": "التراجع عن تسجيل الحضور",
   "phone.names": "الأسماء",
   "phone.nobodyBooked": "لا حجوزات بعد.",
@@ -140,7 +154,14 @@
   "phone.camera": "استخدام الكاميرا",
   "phone.rests": "الكاميرا متوقفة لتوفير الطاقة.",
   "phone.wake": "متابعة المسح",
-  "phone.next": "{name}: حضر {n} من {of}. الضيف التالي.",
+  "phone.next": {
+    "zero": "{name}: حضر {n} من {of}. الضيف التالي.",
+    "one": "{name}: حضر {n} من {of}. الضيف التالي.",
+    "two": "{name}: حضر {n} من {of}. الضيف التالي.",
+    "few": "{name}: حضر {n} من {of}. الضيف التالي.",
+    "many": "{name}: حضر {n} من {of}. الضيف التالي.",
+    "other": "{name}: حضر {n} من {of}. الضيف التالي."
+  },
   "phone.nextOne": "{name}: تم الحضور. الضيف التالي.",
   "phone.scanNext": "مسح الرمز التالي",
   "phone.change": "تغيير العدد",
@@ -197,7 +218,14 @@
   "phone.noPay": "لا شيء بعد. تُحتسب الجولة بعد انتهائها بيوم.",
   "phone.counted": "محتسبة",
   "phone.forTour": "{amount} عن الجولة",
-  "phone.forHours": "{amount} عن الساعات: {n}",
+  "phone.forHours": {
+    "zero": "{amount} عن {n} ساعة",
+    "one": "{amount} عن ساعة واحدة",
+    "two": "{amount} عن ساعتين",
+    "few": "{amount} عن {n} ساعات",
+    "many": "{amount} عن {n} ساعة",
+    "other": "{amount} عن {n} ساعة"
+  },
   "phone.forGuests": {
     "zero": "{amount} عن {n} ضيف",
     "one": "{amount} عن ضيف واحد",

@@ -32,7 +32,7 @@ export function CustomerApp() {
             </Suspense>
           </Caught>
           <footer>
-            <Slot id="footer" props={footerOf(port.company())} />
+            <Slot id="footer" props={footerOf(port.company(), locale)} />
             {/* The company's legal pages stand under every screen, whatever dresses the rest. */}
             <nav className="g-legal" aria-label={t("guest.legal")}>
               {LEGAL_KINDS.map((kind) => (

@@ -91,7 +91,7 @@ function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
 }
 
 export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
-  const { t, locale, dir } = useI18n();
+  const { t, locale, dir, told } = useI18n();
   const { view, embedded, theme, menuOpen, company } = useStaff((s) => s);
   const menu = menuOf(me.roles);
   const at = underOf(me.roles, view);
@@ -110,7 +110,7 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
             </nav>
           ) : null}
           <span className="grow" />
-          <button type="button" className="me" aria-label={`${t("common.menu")}: ${me.name}`} aria-expanded={menuOpen} onClick={() => staff.set({ menuOpen: true })}>
+          <button type="button" className="me" aria-label={told(t("common.menu"), me.name)} aria-expanded={menuOpen} onClick={() => staff.set({ menuOpen: true })}>
             <Initials name={me.name} size={36} />
             <span>{me.name.split(" ")[0]}</span>
           </button>
@@ -157,7 +157,7 @@ export interface PageProps {
   children: ReactNode;
 }
 export function Page({ title, sub, actions, onBack, act, className, children }: PageProps) {
-  const { t } = useI18n();
+  const { t, told } = useI18n();
   const { port, view, rest } = useStaff((s) => s);
   const head = useRef<HTMLHeadingElement>(null);
   const name = port?.me().name ?? "";
@@ -179,7 +179,7 @@ export function Page({ title, sub, actions, onBack, act, className, children }: 
         {sub !== undefined ? <span className="sub-line">{sub}</span> : null}
         <span className="grow" style={{ flexBasis: 0 }} />
         {actions}
-        <button type="button" className="me narrow" aria-label={`${t("common.menu")}: ${name}`} onClick={() => staff.set({ menuOpen: true })}>
+        <button type="button" className="me narrow" aria-label={told(t("common.menu"), name)} onClick={() => staff.set({ menuOpen: true })}>
           <Initials name={name} size={34} />
         </button>
       </header>

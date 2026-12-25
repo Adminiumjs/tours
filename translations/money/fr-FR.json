@@ -54,7 +54,10 @@
   "desk.read.from": "À partir du {when}, nous gardons {share}.",
   "desk.read.now": "En cas d’annulation dès maintenant, nous gardons {share}.",
   "desk.read.nothing": "En cas d’annulation dès maintenant, rien n’est remboursé.",
-  "desk.read.needs": "La sortie a lieu à partir de {n} participants.",
+  "desk.read.needs": {
+    "one": "La sortie a lieu à partir de {n} participant.",
+    "other": "La sortie a lieu à partir de {n} participants."
+  },
   "desk.share.all": "la totalité",
   "desk.share.half": "la moitié",
   "desk.share.none": "0 %",
@@ -199,10 +202,16 @@
   "req.licence": "Carte professionnelle expirée : {name}",
   "req.speaksNot": "pas de {language}",
   "req.sameGuide": "Un guide ne peut pas mener les deux groupes.",
-  "req.otherCount": "{a} personnes au lieu des {b} demandées.",
+  "req.otherCount": "Personnes : {a}. La demande était pour {b}.",
   "req.tooMany": "Une offre vaut pour 200 personnes au plus.",
-  "req.overPlaces": "{tour} accueille d’habitude {n} personnes. Ce groupe est plus grand.",
-  "req.oneTooFew": "{tour} accueille {n} personnes, un seul groupe ne suffit donc pas.",
+  "req.overPlaces": {
+    "one": "{tour} accueille d’habitude {n} personne. Ce groupe est plus grand.",
+    "other": "{tour} accueille d’habitude {n} personnes. Ce groupe est plus grand."
+  },
+  "req.oneTooFew": {
+    "one": "{tour} accueille {n} personne, un seul groupe ne suffit donc pas.",
+    "other": "{tour} accueille {n} personnes, un seul groupe ne suffit donc pas."
+  },
   "req.tourIn": "La sortie est en",
   "req.boatOut": "Il est alors sur « {tour} », de {from} à {to}.",
   "req.inPlan": "Au planning, c’est une seule sortie de {from} à {to}.",

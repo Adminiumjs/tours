@@ -86,10 +86,16 @@
   "today.handOver": "Confier à un autre",
   "today.silent": "{who} n’a pas répondu",
   "today.saidNo": "{who} a dit non",
-  "today.askedOn": "Demande faite le {day} pour {n} personnes.",
+  "today.askedOn": {
+    "one": "Demande faite le {day} pour {n} personne.",
+    "other": "Demande faite le {day} pour {n} personnes."
+  },
   "today.noReason": "Aucun motif donné.",
   "today.another": "Demander à un autre",
-  "today.request": "{who} demande pour {n} personnes",
+  "today.request": {
+    "one": "{who} demande pour {n} personne",
+    "other": "{who} demande pour {n} personnes"
+  },
   "today.open": "Ouvrir",
   "today.notMade": "Un départ hebdomadaire n’a pas été créé",
   "today.seeWeek": "Voir la semaine",
@@ -141,7 +147,6 @@
   "week.before": "La semaine d’avant",
   "week.after": "La semaine d’après",
   "week.this": "Cette semaine",
-  "week.to": "au",
   "week.whichTour": "Quelle sortie",
   "week.whichGuide": "Quel guide",
   "week.whichBoat": "Quel bateau ou bus",
@@ -163,7 +168,7 @@
   "week.moveTime": "Déplacer de {from} à {to} ?",
   "week.moveDay": "Déplacer du {from} au {to} ?",
   "week.nobody": "Personne n’a encore réservé, il n’y a donc personne à prévenir.",
-  "week.haveBooked": "Participants inscrits : {a}, en {b} groupes.",
+  "week.haveBooked": "Participants inscrits : {a}, groupes : {b}.",
   "week.goOn": "Continuer",
   "week.moveIt": "La déplacer",
   "week.leave": "La laisser à {time}",
@@ -201,7 +206,10 @@
   },
   "dep.nobody": "Personne n’a encore réservé.",
   "dep.nobodySub": "Elle est sur la page et peut être réservée.",
-  "dep.privateNobody": "{who} : {n} personnes. Les noms viendront de là.",
+  "dep.privateNobody": {
+    "one": "{who} : {n} personne. Le nom viendra de là.",
+    "other": "{who} : {n} personnes. Les noms viendront de là."
+  },
   "dep.name": "Nom",
   "dep.people": "Personnes",
   "dep.bookedBy": "Réservé via",
@@ -256,7 +264,10 @@
   "dep.paidBy": "Payé par les clients",
   "dep.wentBack": "Remboursé",
   "dep.couldGo": "Pourrait encore être remboursé",
-  "dep.haveChosen": "Groupes ayant choisi : {n} sur {of}.",
+  "dep.haveChosen": {
+    "one": "Groupes ayant choisi : {n} sur {of}.",
+    "other": "Groupes ayant choisi : {n} sur {of}."
+  },
   "dep.notes": "Notes",
   "dep.writeNote": "Écrire une note",
   "dep.note": "La note",
@@ -265,13 +276,22 @@
   "dep.noNotes": "Aucune note.",
   "dep.history": "Historique",
   "dep.decide": "{n} sur {of}. À décider avant : {when}.",
-  "dep.notReached": "Groupes sans le message : {n} sur {of}.",
+  "dep.notReached": {
+    "one": "Groupes sans le message : {n} sur {of}.",
+    "other": "Groupes sans le message : {n} sur {of}."
+  },
   "dep.cameBack": "le message est revenu.",
   "dep.showNumbers": "Afficher leurs numéros",
   "dep.noPhone": "Pas de numéro de téléphone.",
-  "dep.told": "Groupes prévenus : {n} sur {of}.",
+  "dep.told": {
+    "one": "Groupes prévenus : {n} sur {of}.",
+    "other": "Groupes prévenus : {n} sur {of}."
+  },
   "dep.othersFollow": "Les autres suivent dans une minute.",
-  "dep.counting": "{n} sur {of} sont venus.",
+  "dep.counting": {
+    "one": "{n} sur {of} est venu.",
+    "other": "{n} sur {of} sont venus."
+  },
   "dep.countingSub": "Ce nombre peut encore augmenter tant que le téléphone du guide n’a pas de réseau.",
   "dep.settled": "Soldée. La rémunération du guide est calculée, la liste est close.",
   "dep.guideNo": "{who} a dit non.",
@@ -305,7 +325,10 @@
     "one": "À {n} groupe, par e-mail. Cette sortie seulement.",
     "other": "À {n} groupes, par e-mail. Cette sortie seulement."
   },
-  "write.toMany": "À {n} groupes, par e-mail. Chacun reçoit toutes les langues, l’une sous l’autre. Cette sortie seulement.",
+  "write.toMany": {
+    "one": "À {n} groupe, par e-mail. Il reçoit toutes les langues, l’une sous l’autre. Cette sortie seulement.",
+    "other": "À {n} groupes, par e-mail. Chacun reçoit toutes les langues, l’une sous l’autre. Cette sortie seulement."
+  },
   "write.text": "Le message",
   "write.empty": "Il faut écrire quelque chose ici.",
   "write.send": {
@@ -517,15 +540,15 @@
     "one": "{n} place.",
     "other": "{n} places."
   },
-  "programs.placesKept": "{n} places, dont {kept} mises de côté pour les sites de réservation.",
+  "programs.placesKept": "Places : {n}, dont {kept} mises de côté pour les sites de réservation.",
   "programs.party": {
     "one": "{n} personne au plus par réservation en ligne.",
     "other": "{n} personnes au plus par réservation en ligne."
   },
   "programs.noLeast": "Pas de nombre minimum. Elle a toujours lieu.",
   "programs.leastIs": {
-    "one": "{n} participant, décision {h} heures avant.",
-    "other": "{n} participants, décision {h} heures avant."
+    "one": "{n} participant, décision {h} avant.",
+    "other": "{n} participants, décision {h} avant."
   },
   "programs.notByItself": "Pas annulée toute seule.",
   "programs.byItself": "Annulée toute seule.",
@@ -601,7 +624,10 @@
   "costs.forAll": "pour tous",
   "costs.aPerson": "par personne",
   "costs.aGroup": "par groupe de",
-  "costs.forEach": "par tranche de {n} participants",
+  "costs.forEach": {
+    "one": "par tranche de {n} participant",
+    "other": "par tranche de {n} participants"
+  },
   "costs.groupOf": "Participants dans un groupe",
   "costs.guests": "participants",
   "costs.groups": {
@@ -673,13 +699,19 @@
   "weekly.dropTime": "Retirer {time}",
   "weekly.from": "Du",
   "weekly.untilWord": "Au",
-  "weekly.noEndHint": "Vide : pas de fin. Les sorties sont créées {n} semaines à l’avance, et il s’en ajoute chaque nuit.",
+  "weekly.noEndHint": {
+    "one": "Vide : pas de fin. Les sorties sont créées {n} semaine à l’avance, et il s’en ajoute chaque nuit.",
+    "other": "Vide : pas de fin. Les sorties sont créées {n} semaines à l’avance, et il s’en ajoute chaque nuit."
+  },
   "weekly.endBefore": "La fin est avant le début.",
   "weekly.guideAt": "Guide à {time}",
   "weekly.nobody": "personne",
   "weekly.comes": "Ce que cela donne",
   "weekly.pickFirst": "Choisissez une sortie, ses jours et une heure. Vous verrez alors ici chaque départ avant sa création.",
-  "weekly.later": "Les premiers départs seront créés {n} semaines avant le {day}.",
+  "weekly.later": {
+    "one": "Les premiers départs seront créés {n} semaine avant le {day}.",
+    "other": "Les premiers départs seront créés {n} semaines avant le {day}."
+  },
   "weekly.nothing": "Rien ne serait créé.",
   "weekly.noSuchDay": "Les jours choisis ne tombent pas entre le {from} et le {to}.",
   "weekly.allClosed": "Vous êtes fermés chacun de ces jours.",
@@ -730,7 +762,7 @@
   "weekly.lastDay": "Le dernier jour",
   "weekly.fromDay": "À partir de quel jour ?",
   "weekly.instead": "{now} au lieu de {before}",
-  "weekly.placesInstead": "{now} places au lieu de {before}",
+  "weekly.placesInstead": "Places : {now} au lieu de {before}",
   "weekly.pickDay": "Choisissez au moins un jour.",
   "weekly.noChange": "Rien n’est encore différent.",
   "weekly.endAfter": "Arrêter {tour} à {time} après le {day}",
@@ -805,7 +837,10 @@
   "guides.isBack": "Supprimer les jours à partir du {day}",
   "guides.backNow": "{who} est de nouveau là.",
   "guides.next": "Les prochaines sorties",
-  "guides.noTours": "Aucune sortie dans les {n} prochaines semaines.",
+  "guides.noTours": {
+    "one": "Aucune sortie d’ici {n} semaine.",
+    "other": "Aucune sortie d’ici {n} semaines."
+  },
   "guides.notThere": "Ce guide n’est plus là.",
   "guides.why": "Pourquoi",
   "guides.theirTours": "Sorties de {who} ces jours-là",
@@ -938,7 +973,6 @@
   "found.off": "Sortie annulée : {tour}, {when}",
   "found.offNobody": "Personne ne l’avait réservée.",
   "found.offAll": "Tout le monde a choisi.",
-  "found.offSome": "Groupes ayant choisi : {a} sur {b}.",
   "found.offUntil": "Les autres ont jusqu’au {when}.",
   "found.noAnswer": "Pas encore de réponse",
   "found.remind": {
@@ -1032,6 +1066,7 @@
     "one": "Il ne reste de la place que pour {n} personne.",
     "other": "Il ne reste de la place que pour {n} personnes."
   },
+  "found.roomNone": "Il n’y a plus de place sur cette sortie.",
   "found.needsAdult": "Un adulte doit être du groupe.",
   "found.placesFree": {
     "one": "Il restera alors {n} place libre.",

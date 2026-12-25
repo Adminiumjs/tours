@@ -8,7 +8,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { DepRow, StateChip } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Go, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -90,7 +90,7 @@ function Profile({ port, world, one, heading }: { port: StaffPort; world: World;
               <li key={String(part["id"])}>
                 <Go className="o-go" href={hrefOf("departure", String(part["departure_id"]))} onGo={() => goStaff("departure", String(part["departure_id"]))}>
                   <DepRow starts={String(part["starts_at"])} title={<bdi>{str(part["title"])}</bdi>} chip={isSilent(part, port.now()) ? <Chip tone="warn" icon="hourglass">{t("dep.silent")}</Chip> : part["state"] === "not_needed" ? <Chip>{t("parts.not_needed")}</Chip> : <StateChip of="parts" state={String(part["state"])} />}>
-                    <Day>{f.day(String(part["starts_at"]))}</Day>{tour === null ? null : <>, <bdi>{nameOfTour(tour)}</bdi></>}{num(part["people"]) === null ? null : <>, {t("suppliers.people", { n: num(part["people"])! })}</>}
+                    <Day>{f.day(String(part["starts_at"]))}</Day>{tour === null ? null : <><Comma /><bdi>{nameOfTour(tour)}</bdi></>}{num(part["people"]) === null ? null : <><Comma />{t("suppliers.people", { n: num(part["people"])! })}</>}
                   </DepRow>
                 </Go>
               </li>

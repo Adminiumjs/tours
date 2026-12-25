@@ -140,10 +140,10 @@ export function save(name: string, body: BlobPart, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 export function IntoCalendar({ own, port }: { own: Own; port: PublicPort }) {
-  const { t } = useI18n();
+  const { t, said } = useI18n();
   const go = () => {
     const ref = str(own.b.row["ref"]) ?? own.b.id;
-    const where = own.point === null ? "" : [own.point.name, own.point.address].filter((x) => x !== "").join(", ");
+    const where = own.point === null ? "" : said(own.point.name, own.point.address);
     save(`${ref}.ics`, icsOf({ id: ref, title: own.title, starts: own.starts, ends: own.ends, where, about: [own.point?.how ?? "", ref].filter((x) => x !== "").join("\n") }, port.now()), "text/calendar;charset=utf-8");
   };
   return <Btn wide icon="calendar-plus" onClick={go}>{t("g.calendar")}</Btn>;
@@ -162,7 +162,7 @@ export function Transfer({ port, own }: { port: PublicPort; own: Own }) {
   if (str(to?.["transfer_bic"]) !== null) facts.push([t("g.bank.bic"), str(to?.["transfer_bic"])!]);
   facts.push([t("g.bank.reference"), str(row["ref"]) ?? ""]);
   if (by !== null) facts.push([t("g.bank.by"), f.day(by)]);
-  const copy = useCopy(facts.map(([k, v]) => `${k}: ${v}`).join("\n"));
+  const copy = useCopy(facts.map(([k, v]) => f.told(k, v)).join("\n"));
   if (bank.status === "error") return <NotRead error={bank.error} onRetry={bank.reload} />;
   return (
     <section className="gp-sect">

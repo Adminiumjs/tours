@@ -6,7 +6,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Amount } from "../../components/tour.tsx";
 import { Btn, Choose, Say, TextArea, TextField } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Colon, useI18n } from "../../i18n/index.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { giveBack, splitBack, voidPayment, type Owed } from "../../staff/ports/money.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
@@ -59,7 +59,7 @@ export function GiveBack({ port, owed, onClose }: { port: StaffPort; owed: Owed;
       <TextField label={t("pays.howMuch")} mono inputMode="decimal" value={text} hint={t("pays.owedSum", { m: coins.text(owed.owed) })} error={amount === null ? t("req.badAmount") : tooMuch ? t("pays.tooMuch", { m: coins.text(owed.owed) }) : undefined} onChange={(e) => setText(e.target.value)} />
       {asks ? <Say tone="warn" icon="lock" title={t("pays.limit", { m: coins.text(limit) })}>{t("pays.limitSub")}</Say> : null}
       {byHand.length === 0 || amount === null ? null : <Say tone="info" icon="landmark" title={t("pays.firstSend", { m: coins.text(byHand.reduce((s, x) => s + x.amount, 0)) })}>{t("pays.firstSendSub")}</Say>}
-      {steps.length < 2 ? null : <ul className="m-steps">{steps.map((s) => <li key={String(s.payment["id"])}>{t(`pays.by.${String(s.payment["method"]) as "till"}`)}: <Amount>{coins.text(s.amount)}</Amount></li>)}</ul>}
+      {steps.length < 2 ? null : <ul className="m-steps">{steps.map((s) => <li key={String(s.payment["id"])}>{t(`pays.by.${String(s.payment["method"]) as "till"}`)}<Colon /><Amount>{coins.text(s.amount)}</Amount></li>)}</ul>}
       <TextField label={t("pays.reason")} hint={t("pays.reasonHint")} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
       <p className="mut">{t("pays.theyGetMail")}</p>
     </Sheet>

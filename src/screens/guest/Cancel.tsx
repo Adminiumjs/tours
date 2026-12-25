@@ -7,7 +7,7 @@ import { Btn, classes, Say, TextArea } from "../../components/ui.tsx";
 import { calledOff, cancel, plainWhy, stateOf, stepNow, stepsOf, type Step } from "../../data/public/booking.ts";
 import { isRefusal, type PublicPort } from "../../data/public/port.ts";
 import { num, str } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { OwnBooking, OwnSky, paidOf, type Own } from "./ownBooking.tsx";
 import { Ask, Page, useNow } from "./parts.tsx";
@@ -71,11 +71,11 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
         {steps.map((s) => (
           <li key={s.move} aria-current={s.move === step.move ? "step" : undefined} className={classes(s.move === step.move && "now", s.until !== null && s.until <= now && "past")}>
             <span>{s.until === null ? t("g.after") : rich("g.cancel.until", { a: <span className="d">{f.when(new Date(s.until).toISOString())}</span> })}</span>
-            <span>{s.move === step.move ? `${t("g.cancel.now")} ` : ""}{keeps(s.kept, share(s.move))}</span>
+            <span><Run>{s.move === step.move ? t("g.cancel.now") : null}{keeps(s.kept, share(s.move))}</Run></span>
           </li>
         ))}
       </ul>
-      {step.kept === 0 ? null : <p>{t("g.cancel.lower")} {mail === null ? t("g.cancel.tellUs") : <a href={`mailto:${mail}?subject=${encodeURIComponent(str(b.row["ref"]) ?? "")}`}>{t("g.cancel.write")}</a>}{mail === null ? null : "."}</p>}
+      {step.kept === 0 ? null : <p><Run>{t("g.cancel.lower")}{mail === null ? t("g.cancel.tellUs") : <Stop><a href={`mailto:${mail}?subject=${encodeURIComponent(str(b.row["ref"]) ?? "")}`}>{t("g.cancel.write")}</a></Stop>}</Run></p>}
       <TextArea label={t("g.cancel.why")} rows={2} maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} error={plain ? undefined : t("g.cancel.plain")} />
       <Failed saving={saving} onRetry={go}>{isRefusal(saving.error) && saving.error.status !== 401 ? t("g.cancel.refused") : undefined}</Failed>
       <div className="col gp-gap">

@@ -7,7 +7,7 @@ import { Amount, Day, Time } from "../../components/tour.tsx";
 import { Btn, classes, Field, Icon, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str } from "../../data/rows.ts";
 import { addDays, tidy } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -23,7 +23,7 @@ import { boatOut, capped, daysOf, guidesFor, placesWord, plusMinutes, split, usu
 
 const HOUR = 3_600_000;
 export function OfferForm({ port, page, onNo }: { port: StaffPort; page: RequestPage; onNo?: () => void }) {
-  const { t, rich, list, colon } = useI18n();
+  const { t, rich, list, colon, said } = useI18n();
   const f = useFormat();
   const lang = useLang();
   const coins = useCoins(port);
@@ -148,14 +148,14 @@ export function OfferForm({ port, page, onNo }: { port: StaffPort; page: Request
           return (
             <div key={i} className="m-group">
               <Time>{at[i] ?? "–"}</Time>
-              <span className="grow"><b>{groups.length === 1 ? t("req.group") : t("req.groupN", { n: i + 1 })}</b>, {t("found.people", { n: done[i]!.people })}</span>
+              <span className="grow"><b>{groups.length === 1 ? t("req.group") : t("req.groupN", { n: i + 1 })}</b><Comma />{t("found.people", { n: done[i]!.people })}</span>
               <span className="row"><Icon name="user" size={18} />{guide === null ? t("weekly.noGuideYet") : <bdi>{firstName(str(guide.guide["name"]))}</bdi>}</span>
               <Btn className="pill" aria-expanded={open === i} aria-label={t("req.changeGroup", { n: i + 1 })} onClick={() => setOpen(open === i ? null : i)}>{t(open === i ? "common.close" : "common.change")}</Btn>
               {open !== i ? null : (
                 <div className="m-edit">
                   <TextField label={t("weekly.time")} inputMode="numeric" value={g.starts} error={at[i] == null ? t("weekly.timeBad") : undefined} onChange={(e) => set(i, { starts: e.target.value })} />
                   <TextField label={t("req.howMany")} inputMode="numeric" value={g.people} error={done[i]!.people === 0 ? t("req.needPeople") : undefined} onChange={(e) => set(i, { people: e.target.value })} />
-                  <SelectField label={t("dep.guide")} value={g.guide === "none" ? "none" : String(guide?.guide["id"] ?? "none")} options={[{ value: "none", label: t("weekly.noGuideYet") }, ...options(day, i).map((o) => ({ value: String(o.guide["id"]), label: can(o) ? `${str(o.guide["name"]) ?? ""}${o.speaks === false ? `, ${t("req.speaksNot", { language: lang(language) })}` : ""}` : out(o) }))]} onChange={(e) => set(i, { guide: e.target.value })} />
+                  <SelectField label={t("dep.guide")} value={g.guide === "none" ? "none" : String(guide?.guide["id"] ?? "none")} options={[{ value: "none", label: t("weekly.noGuideYet") }, ...options(day, i).map((o) => ({ value: String(o.guide["id"]), label: can(o) ? said(str(o.guide["name"]), o.speaks === false && t("req.speaksNot", { language: lang(language) })) : out(o) }))]} onChange={(e) => set(i, { guide: e.target.value })} />
                 </div>
               )}
               {bad ? <p className="bad" role="alert">{out(guide)}</p> : at[i] == null || done[i]!.people === 0 ? (open === i ? null : <p className="bad" role="alert">{t("req.lookGroup")}</p>) : null}

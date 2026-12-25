@@ -209,7 +209,7 @@
   "wait.since": "{when} 起",
   "wait.until": "保留至 {when}",
   "wait.half": "名額通知寫了一半，沒有送出。",
-  "wait.is.offered": "已通知",
+  "wait.is.offered": "已報價",
   "wait.is.claimed": "已預訂",
   "wait.is.missed": "逾期未訂",
   "wait.is.left": "已退出",

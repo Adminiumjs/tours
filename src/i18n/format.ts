@@ -63,6 +63,13 @@ export function weekdayText(locale: string, day: string, width: "short" | "long"
   return formatter(latin(locale), { weekday: width, timeZone: "UTC" }).format(d);
 }
 
+/** "15 Oct": what stands beside a weekday that is set apart. */
+export function dayMonthText(locale: string, day: string): string {
+  const d = atNoon(day);
+  if (english(locale)) return `${String(d.getUTCDate())} ${MON[d.getUTCMonth()]!}`;
+  return formatter(latin(locale), { day: "numeric", month: arabic(locale) ? "long" : "short", timeZone: "UTC" }).format(d);
+}
+
 /** "October 2026", of any day in it. */
 export const monthText = (locale: string, day: string): string => formatter(latin(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(atNoon(day));
 
@@ -97,6 +104,51 @@ export function moneyText(locale: string, currency: string, amount: number): str
   }
 }
 
+/** "19", "7,5": a number that is not counted, a rate for one. */
+export const numberText = (locale: string, n: number): string => new Intl.NumberFormat(latin(locale), { maximumFractionDigits: 3 }).format(n);
+
+/** What a language puts between things that stand in one line. No screen joins with a comma or a full stop of its own. */
+export interface Marks {
+  /** Between two things said in one breath, "Card, 9 Mar", and before what a word tells, "Yes: chain". */
+  comma: string;
+  colon: string;
+  /** Between a day and its hour. */
+  dayAndHour: string;
+  /** "Harbour walk, Thu 15 Oct": those that are there, one behind the other. */
+  said: (...parts: readonly (string | null | undefined | false)[]) => string;
+  /** "Call: 040 123". */
+  told: (what: string, rest: string) => string;
+  /** " (by text)", behind what it adds to. */
+  inside: (what: string) => string;
+  /** A sentence with its full stop, and with one alone when it ends in "13. Jan." */
+  stop: (sentence: string) => string;
+  /** What stands between a sentence that ends so and the next: nothing in Chinese, whose own marks are wide enough. */
+  gap: (sentence: string) => string;
+  /** Two or more sentences. */
+  run: (...sentences: readonly (string | null | undefined | false)[]) => string;
+}
+const there = (x: string | null | undefined | false): x is string => typeof x === "string" && x !== "";
+const COMMAS: Record<string, string> = { ar: "، ", zh: "，" };
+const COLONS: Record<string, string> = { fr: "\u00a0: ", zh: "：" };
+export function marksFor(locale: string): Marks {
+  const own = locale.split("-")[0]!.toLowerCase();
+  const wide = own === "zh";
+  const comma = COMMAS[own] ?? ", ";
+  const colon = COLONS[own] ?? ": ";
+  const gap = (sentence: string) => (wide && /[。！？：；，、…]$/.test(sentence) ? "" : " ");
+  return {
+    comma,
+    colon,
+    dayAndHour: wide ? " " : comma,
+    said: (...parts) => parts.filter(there).join(comma),
+    told: (what, rest) => what + colon + rest,
+    inside: (what) => (wide ? `（${what}）` : ` (${what})`),
+    stop: (sentence) => (/[.!?…。！？؟]$/.test(sentence) ? sentence : sentence + (wide ? "。" : ".")),
+    gap,
+    run: (...sentences) => sentences.filter(there).reduce((all, x) => (all === "" ? x : all + gap(all) + x), ""),
+  };
+}
+
 /** A day moved by whole days. */
 export function addDays(day: string, n: number): string {
   const d = atNoon(day);
@@ -119,13 +171,16 @@ export function instantIn(day: string, time: string, zone: string): string {
 }
 
 /** The formats bound to a language, a zone and a currency: what a screen holds. */
-export interface Format {
+export interface Format extends Marks {
   zone: string;
   /** The calendar day of a moment, `YYYY-MM-DD`. */
   dayOf: (moment: string) => string;
   time: (moment: string) => string;
   /** "Thu 15 Oct", of a moment or a day. */
   day: (at: string) => string;
+  /** "Thu", and "15 Oct" beside it. */
+  weekday: (at: string) => string;
+  dayMonth: (at: string) => string;
   date: (at: string) => string;
   dayYear: (at: string) => string;
   /** "October 2026". */
@@ -136,30 +191,43 @@ export interface Format {
   span: (from: string, to: string) => string;
   /** "Thu 15 Oct, 18:00–18:50". */
   slot: (from: string, to: string) => string;
+  /** The same of a day and an hour as they are written, "18:00". */
+  dayAt: (day: string, time: string) => string;
+  /** "Mon 11 Oct 2027 – Fri 15 Oct 2027", or the one day. */
+  days: (from: string, to: string) => string;
   money: (amount: number) => string;
+  number: (n: number) => string;
   /** The places the company's currency has. */
   digits: number;
-  /** "12 months": a count of days, weeks, months or years. */
-  count: (n: number, unit: "day" | "week" | "month" | "year") => string;
+  /** "12 months": a count of hours, days, weeks, months or years. */
+  count: (n: number, unit: "hour" | "day" | "week" | "month" | "year") => string;
 }
 
 export function formatFor(locale: string, zone: string, currency: string): Format {
   const dayOf = (at: string) => dayIn(at, zone);
   const time = (at: string) => timeIn(at, zone);
   const day = (at: string) => dayText(locale, dayOf(at));
-  const comma = arabic(locale) ? "،" : ",";
+  const marks = marksFor(locale);
+  const dayAt = (on: string, hour: string) => day(on) + marks.dayAndHour + hour;
+  const dayYear = (at: string) => dayYearText(locale, dayOf(at));
   return {
+    ...marks,
     zone,
     dayOf,
     time,
     day,
     date: (at) => dateText(locale, dayOf(at)),
-    dayYear: (at) => dayYearText(locale, dayOf(at)),
+    weekday: (at) => weekdayText(locale, dayOf(at)),
+    dayMonth: (at) => dayMonthText(locale, dayOf(at)),
+    dayYear,
     month: (at) => monthText(locale, dayOf(at)),
-    when: (at) => `${day(at)}${comma} ${time(at)}`,
-    slot: (from, to) => `${day(from)}${comma} ${time(from)}–${time(to)}`,
+    when: (at) => dayAt(at, time(at)),
+    slot: (from, to) => dayAt(from, `${time(from)}–${time(to)}`),
+    dayAt,
+    days: (from, to) => (dayOf(from) === dayOf(to) ? dayYear(from) : `${dayYear(from)} – ${dayYear(to)}`),
     span: (from, to) => `${time(from)}–${time(to)}`,
     money: (amount) => moneyText(locale, currency, amount),
+    number: (n) => numberText(locale, n),
     digits: digitsOf(currency),
     count: (n, unit) => new Intl.NumberFormat(latin(locale), { style: "unit", unit, unitDisplay: "long" }).format(n),
   };

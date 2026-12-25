@@ -8,7 +8,7 @@ import { hrefOf } from "../../app/address.ts";
 import type { IconName } from "../../components/icons.ts";
 import { Btn, classes, Go, Icon, Say, TextArea } from "../../components/ui.tsx";
 import { str, type Row } from "../../data/rows.ts";
-import { translator, useI18n, type Params } from "../../i18n/index.tsx";
+import { Comma, type Params, translator, useI18n } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/en.ts";
 import { loadWords } from "../../i18n/load.ts";
 import type { Language } from "../../i18n/locale.ts";
@@ -85,7 +85,7 @@ export const lacking = (languages: readonly string[], texts: Record<string, stri
 
 /** A field for each language; one that is missing says who would read what instead. */
 export function Texts({ languages, texts, label, max, rows = 2, tried = true, onChange }: { languages: readonly string[]; texts: Record<string, string>; label: string; max: number; rows?: number; /** Nothing typed yet is no mistake before the first press. */ tried?: boolean; onChange: (texts: Record<string, string>) => void }) {
-  const { t } = useI18n();
+  const { t, said } = useI18n();
   const lang = useLang();
   // Whoever finds nothing in their own language reads what is there.
   const read = languages.find((l) => (texts[l] ?? "").trim() !== "");
@@ -93,7 +93,7 @@ export function Texts({ languages, texts, label, max, rows = 2, tried = true, on
   return (
     <div className="c-stack">
       {languages.map((l) => (
-        <TextArea key={l} label={languages.length > 1 ? `${label}, ${lang(l)}` : label} rows={rows} lang={l} dir="auto" maxLength={each} value={texts[l] ?? ""} error={(texts[l] ?? "").trim() === "" ? read === undefined ? (tried ? t("off.textNone") : undefined) : t("off.textMissing", { language: lang(read) }) : undefined} onChange={(e) => onChange({ ...texts, [l]: e.target.value })} />
+        <TextArea key={l} label={languages.length > 1 ? said(label, lang(l)) : label} rows={rows} lang={l} dir="auto" maxLength={each} value={texts[l] ?? ""} error={(texts[l] ?? "").trim() === "" ? read === undefined ? (tried ? t("off.textNone") : undefined) : t("off.textMissing", { language: lang(read) }) : undefined} onChange={(e) => onChange({ ...texts, [l]: e.target.value })} />
       ))}
     </div>
   );
@@ -106,20 +106,20 @@ export const Does = ({ icon, bad = false, children }: { icon: IconName; bad?: bo
 export function TourName({ tour, time = true }: { tour: Row; time?: boolean }) {
   const f = useFormat();
   const at = String(tour["starts_at"]);
-  return <><bdi>{nameOfTour(tour)}</bdi>, <Day>{f.day(at)}</Day>{time ? <>, <Time>{f.time(at)}</Time></> : null}</>;
+  return <><bdi>{nameOfTour(tour)}</bdi><Comma /><Day>{f.day(at)}</Day>{time ? <><Comma /><Time>{f.time(at)}</Time></> : null}</>;
 }
 export const TourLink = ({ tour, time }: { tour: Row; time?: boolean }) => <Go className="c-link" href={hrefOf("departure", String(tour["id"]))} onGo={() => goStaff("departure", String(tour["id"]))}><TourName tour={tour} time={time} /></Go>;
 export interface Person { key: string; name: string; phone: string | null; sub?: ReactNode; right?: ReactNode }
 /** Names with their numbers: whoever has none is said to have none. */
 export function PhoneList({ people }: { people: readonly Person[] }) {
-  const { t } = useI18n();
+  const { t, said, told } = useI18n();
   return (
     <ul className="c-phones">
       {people.map((p) => (
         <li key={p.key}>
           <span className="grow"><b><bdi>{p.name === "" ? t("off.noName") : p.name}</bdi></b>{p.sub === undefined ? null : <><br />{p.sub}</>}</span>
           {p.right}
-          {p.phone === null ? <span className="mut">{t("dep.noPhone")}</span> : <Btn icon="phone" aria-label={`${t("office.call")}: ${p.name}, ${p.phone}`} onClick={() => callTo(p.phone!)}><bdi dir="ltr">{p.phone}</bdi></Btn>}
+          {p.phone === null ? <span className="mut">{t("dep.noPhone")}</span> : <Btn icon="phone" aria-label={told(t("office.call"), said(p.name, p.phone))} onClick={() => callTo(p.phone!)}><bdi dir="ltr">{p.phone}</bdi></Btn>}
         </li>
       ))}
     </ul>

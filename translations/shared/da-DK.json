@@ -184,8 +184,14 @@
   "know.cancel": "Afbestilling",
   "know.freeUntil": "Gratis indtil {when}.",
   "know.few": "Hvis der kommer for få",
-  "know.needs": "Turen kræver mindst {n} gæster. Er der færre, giver vi besked senest {when}, og du vælger: en anden dag, en voucher eller dine penge.",
-  "know.needsPlain": "Turen kræver mindst {n} gæster. Er der færre, giver vi besked senest {when}, og du vælger: en anden dag eller dine penge.",
+  "know.needs": {
+    "one": "Turen kræver mindst én gæst. Er der færre, giver vi besked senest {when}, og du vælger: en anden dag, en voucher eller dine penge.",
+    "other": "Turen kræver mindst {n} gæster. Er der færre, giver vi besked senest {when}, og du vælger: en anden dag, en voucher eller dine penge."
+  },
+  "know.needsPlain": {
+    "one": "Turen kræver mindst én gæst. Er der færre, giver vi besked senest {when}, og du vælger: en anden dag eller dine penge.",
+    "other": "Turen kræver mindst {n} gæster. Er der færre, giver vi besked senest {when}, og du vælger: en anden dag eller dine penge."
+  },
   "know.onTheDay": "På dagen",
   "know.nothingToPay": "Der er intet at betale på stedet.",
   "ways.day": "En anden dag",
@@ -194,7 +200,10 @@
   "ways.voucherSub": "Kommer på mail om et minut og gælder til alle vores ture.",
   "ways.money": "Mine penge tilbage: {sum}",
   "ways.moneySub": "Samme vej, som du betalte. Banken bruger et par dage.",
-  "guests.some": "{n} af {of} er her",
+  "guests.some": {
+    "one": "{n} af {of} er her",
+    "other": "{n} af {of} er her"
+  },
   "guests.allHere": "{name}: Alle er her",
   "guests.takeBack": "{name} er her. Fjern fluebenet",
   "photos.add": "Tilføj fotos",

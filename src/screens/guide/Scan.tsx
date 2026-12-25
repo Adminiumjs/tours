@@ -7,7 +7,7 @@ import { Day, Time } from "../../components/tour.tsx";
 import { classes, Icon } from "../../components/ui.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { num, str, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { problemOf, startScanner, type CameraProblem, type Scanner } from "../../lib/camera.ts";
 import { lettersOf, partiesBy, type Party } from "../../staff/ports/guide.ts";
@@ -251,7 +251,7 @@ function Found({ party, here, tour, locale, onPick, onClose }: { party: Party; h
   return (
     <section className="g-found" aria-label={str(party.booking["buyer_name"]) ?? undefined}>
       <div className="g-row"><h2 ref={head} tabIndex={-1} className="grow"><Name>{str(party.booking["buyer_name"]) ?? "?"}</Name> <span className="seats">· {seats}</span></h2><button type="button" className="bare g-sq" aria-label={t("common.close")} onClick={onClose}><Icon name="x" size={28} /></button></div>
-      <p>{speaks}{said === null ? null : <>. <bdi>{said}</bdi></>}</p>
+      <p>{said === null ? speaks : <Run><Stop>{speaks}</Stop><bdi>{said}</bdi></Run>}</p>
       {party.booking["state"] === "resold" ? <p>{t("phone.partner")}</p> : null}
       {here > 0 && here < seats ? <p>{t("guests.some", { n: here, of: seats })}</p> : null}
       <p><b>{t("phone.howMany")}</b></p>

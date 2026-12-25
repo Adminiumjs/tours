@@ -86,10 +86,16 @@
   "today.handOver": "Giv videre",
   "today.silent": "{who} har ikke svaret",
   "today.saidNo": "{who} har sagt nej",
-  "today.askedOn": "Spurgt {day} for {n} personer.",
+  "today.askedOn": {
+    "one": "Spurgt {day} for én person.",
+    "other": "Spurgt {day} for {n} personer."
+  },
   "today.noReason": "Ingen grund oplyst.",
   "today.another": "Spørg en anden",
-  "today.request": "{who} spørger for {n} personer",
+  "today.request": {
+    "one": "{who} spørger for én person",
+    "other": "{who} spørger for {n} personer"
+  },
   "today.open": "Åbn",
   "today.notMade": "En ugentlig afgang blev ikke oprettet",
   "today.seeWeek": "Se ugen",
@@ -141,7 +147,6 @@
   "week.before": "Ugen før",
   "week.after": "Ugen efter",
   "week.this": "Denne uge",
-  "week.to": "til",
   "week.whichTour": "Hvilken tur",
   "week.whichGuide": "Hvilken guide",
   "week.whichBoat": "Hvilken båd eller bus",
@@ -163,7 +168,7 @@
   "week.moveTime": "Flyt fra {from} til {to}?",
   "week.moveDay": "Flyt fra {from} til {to}?",
   "week.nobody": "Ingen har booket endnu, så ingen skal have besked.",
-  "week.haveBooked": "Bookede gæster: {a}, i {b} selskaber.",
+  "week.haveBooked": "Bookede gæster: {a}, selskaber: {b}.",
   "week.goOn": "Videre",
   "week.moveIt": "Flyt den",
   "week.leave": "Behold kl. {time}",
@@ -201,7 +206,10 @@
   },
   "dep.nobody": "Ingen har booket endnu.",
   "dep.nobodySub": "Den er på siden og kan bookes.",
-  "dep.privateNobody": "{who}: {n} personer. Navnene kommer derfra.",
+  "dep.privateNobody": {
+    "one": "{who}: én person. Navnet kommer derfra.",
+    "other": "{who}: {n} personer. Navnene kommer derfra."
+  },
   "dep.name": "Navn",
   "dep.people": "Personer",
   "dep.bookedBy": "Booket via",
@@ -256,7 +264,10 @@
   "dep.paidBy": "Betalt af gæsterne",
   "dep.wentBack": "Gået tilbage",
   "dep.couldGo": "Kan stadig gå tilbage",
-  "dep.haveChosen": "{n} af {of} selskaber har valgt.",
+  "dep.haveChosen": {
+    "one": "{n} af {of} selskaber har valgt.",
+    "other": "{n} af {of} selskaber har valgt."
+  },
   "dep.notes": "Notater",
   "dep.writeNote": "Skriv et notat",
   "dep.note": "Notatet",
@@ -265,13 +276,22 @@
   "dep.noNotes": "Ingen notater.",
   "dep.history": "Historik",
   "dep.decide": "{n} af {of}. Beslut senest {when}.",
-  "dep.notReached": "{n} af {of} selskaber fik ikke beskeden.",
+  "dep.notReached": {
+    "one": "{n} af {of} selskaber fik ikke beskeden.",
+    "other": "{n} af {of} selskaber fik ikke beskeden."
+  },
   "dep.cameBack": "beskeden kom retur.",
   "dep.showNumbers": "Vis deres numre",
   "dep.noPhone": "Intet telefonnummer.",
-  "dep.told": "{n} af {of} selskaber har fået besked.",
+  "dep.told": {
+    "one": "{n} af {of} selskaber har fået besked.",
+    "other": "{n} af {of} selskaber har fået besked."
+  },
   "dep.othersFollow": "De andre følger om et minut.",
-  "dep.counting": "{n} af {of} kom.",
+  "dep.counting": {
+    "one": "{n} af {of} kom.",
+    "other": "{n} af {of} kom."
+  },
   "dep.countingSub": "Tallet kan stadig stige, indtil guidens telefon har signal.",
   "dep.settled": "Afregnet. Guidens honorar er regnet ud, og listen er lukket.",
   "dep.guideNo": "{who} har sagt nej.",
@@ -305,7 +325,10 @@
     "one": "Til ét selskab, på mail. Kun denne tur.",
     "other": "Til {n} selskaber, på mail. Kun denne tur."
   },
-  "write.toMany": "Til {n} selskaber, på mail. Alle får alle sprogene under hinanden. Kun denne tur.",
+  "write.toMany": {
+    "one": "Til ét selskab, på mail. Det får alle sprogene under hinanden. Kun denne tur.",
+    "other": "Til {n} selskaber, på mail. Alle får alle sprogene under hinanden. Kun denne tur."
+  },
   "write.text": "Beskeden",
   "write.empty": "Her skal stå noget.",
   "write.send": {
@@ -517,15 +540,15 @@
     "one": "Én plads.",
     "other": "{n} pladser."
   },
-  "programs.placesKept": "{n} pladser, og {kept} af dem holdes tilbage til bookingportaler.",
+  "programs.placesKept": "Pladser: {n}, heraf {kept} holdt tilbage til bookingportaler.",
   "programs.party": {
     "one": "Højst én person i en booking online.",
     "other": "Højst {n} personer i en booking online."
   },
   "programs.noLeast": "Intet minimumsantal. Den gennemføres altid.",
   "programs.leastIs": {
-    "one": "Én gæst, afgøres {h} timer før.",
-    "other": "{n} gæster, afgøres {h} timer før."
+    "one": "Én gæst, afgøres {h} før.",
+    "other": "{n} gæster, afgøres {h} før."
   },
   "programs.notByItself": "Aflyses ikke af sig selv.",
   "programs.byItself": "Aflyses af sig selv.",
@@ -601,7 +624,10 @@
   "costs.forAll": "for alle",
   "costs.aPerson": "pr. person",
   "costs.aGroup": "pr. gruppe på",
-  "costs.forEach": "pr. {n} gæster",
+  "costs.forEach": {
+    "one": "pr. gæst",
+    "other": "pr. {n} gæster"
+  },
   "costs.groupOf": "Gæster i en gruppe",
   "costs.guests": "gæster",
   "costs.groups": {
@@ -661,8 +687,8 @@
   "costs.left": "Det, der er tilbage, hvis alle er voksne",
   "costs.costs": "Udgifter",
   "costs.noPrice": "Det kræver",
-  "costs.noLeast": "Turen har intet minimumsantal. {n} er pladserne online.",
-  "costs.leastIs": "{n} er minimumsantallet, {of} er pladserne online.",
+  "costs.noLeast": "Turen har intet minimumsantal. Pladser online: {n}.",
+  "costs.leastIs": "Minimumsantal: {n}. Pladser online: {of}.",
   "costs.beforePay": "Før guidens honorar.",
   "weekly.whichTour": "Hvilken tur?",
   "weekly.whichDays": "Hvilke dage?",
@@ -673,13 +699,19 @@
   "weekly.dropTime": "Fjern kl. {time}",
   "weekly.from": "Fra",
   "weekly.untilWord": "Til",
-  "weekly.noEndHint": "Tomt: ingen slutdato. Turene oprettes {n} uger frem, og der kommer flere til hver nat.",
+  "weekly.noEndHint": {
+    "one": "Tomt: ingen slutdato. Turene oprettes en uge frem, og der kommer flere til hver nat.",
+    "other": "Tomt: ingen slutdato. Turene oprettes {n} uger frem, og der kommer flere til hver nat."
+  },
   "weekly.endBefore": "Slutdatoen ligger før startdatoen.",
   "weekly.guideAt": "Guide kl. {time}",
   "weekly.nobody": "ingen",
   "weekly.comes": "Det kommer der ud af det",
   "weekly.pickFirst": "Vælg en tur, dens dage og et tidspunkt. Så ser du her hver afgang, før den oprettes.",
-  "weekly.later": "De første afgange oprettes {n} uger før {day}.",
+  "weekly.later": {
+    "one": "De første afgange oprettes en uge før {day}.",
+    "other": "De første afgange oprettes {n} uger før {day}."
+  },
   "weekly.nothing": "Der ville ikke blive oprettet noget.",
   "weekly.noSuchDay": "De valgte dage findes ikke mellem {from} og {to}.",
   "weekly.allClosed": "I har lukket på alle de dage.",
@@ -730,7 +762,7 @@
   "weekly.lastDay": "Den sidste dag",
   "weekly.fromDay": "Fra hvilken dag?",
   "weekly.instead": "{now} i stedet for {before}",
-  "weekly.placesInstead": "{now} pladser i stedet for {before}",
+  "weekly.placesInstead": "Pladser: {now} i stedet for {before}",
   "weekly.pickDay": "Vælg mindst én dag.",
   "weekly.noChange": "Intet er ændret endnu.",
   "weekly.endAfter": "Stop {tour} kl. {time} efter {day}",
@@ -805,7 +837,10 @@
   "guides.isBack": "Fjern dagene fra {day}",
   "guides.backNow": "{who} er her igen.",
   "guides.next": "De næste ture",
-  "guides.noTours": "Ingen tur i de næste {n} uger.",
+  "guides.noTours": {
+    "one": "Ingen tur i den næste uge.",
+    "other": "Ingen tur i de næste {n} uger."
+  },
   "guides.notThere": "Guiden er her ikke længere.",
   "guides.why": "Hvorfor",
   "guides.theirTours": "Ture med {who} de dage",
@@ -938,7 +973,6 @@
   "found.off": "Aflyst: {tour}, {when}",
   "found.offNobody": "Ingen havde booket den.",
   "found.offAll": "Alle har valgt.",
-  "found.offSome": "{a} af {b} selskaber har valgt.",
   "found.offUntil": "De andre har indtil {when}.",
   "found.noAnswer": "Intet svar endnu",
   "found.remind": {
@@ -1032,6 +1066,7 @@
     "one": "Der er kun plads til én mere.",
     "other": "Der er kun plads til {n} mere."
   },
+  "found.roomNone": "Der er ikke plads til flere på turen.",
   "found.needsAdult": "Der skal en voksen med.",
   "found.placesFree": {
     "one": "Der er så stadig én ledig plads.",

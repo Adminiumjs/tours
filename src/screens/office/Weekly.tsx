@@ -9,7 +9,7 @@ import { DepRow, StateChip } from "../../components/tour.tsx";
 import { Btn, classes, Field, Go, Icon, Say, SelectField } from "../../components/ui.tsx";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -240,7 +240,7 @@ function Edit({ port, plan, slots, id }: { port: StaffPort; plan: Plan; slots: r
         {chosen.length === 0 ? <p className="mut">{t("weekly.pickDay")}</p> : !ending && news.length === 0 ? <p className="mut">{t("weekly.noChange")}</p> : (
           <>
             <div>
-              <h3 className="o-say-h">{ending ? t("weekly.endAfter", { tour: str(program?.["name"]) ?? "", time: was.starts, day: DAY.test(v.last) ? f.day(v.last) : "" }) : `${t("weekly.fromThen", { day: from === "" ? "" : f.day(from) })} ${list(news)}`}</h3>
+              <h3 className="o-say-h">{ending ? t("weekly.endAfter", { tour: str(program?.["name"]) ?? "", time: was.starts, day: DAY.test(v.last) ? f.day(v.last) : "" }) : f.run(t("weekly.fromThen", { day: from === "" ? "" : f.day(from) }), list(news))}</h3>
               <p className="o-17">{t(ending ? "weekly.quietly" : "weekly.earlierStay")}</p>
             </div>
             {held.length === 0 ? <p>{t("weekly.noneBooked")}</p> : (
@@ -272,7 +272,7 @@ function List({ port, slots, plan }: { port: StaffPort; slots: readonly Row[]; p
     <>
       {programs.map((p) => (
         <Sect key={String(p["id"])} title={<bdi>{str(p["name"])}</bdi>}>
-          <ul className="o-lines">{lines(of.get(String(p["id"]))!).map((l) => <li key={l.key}><Go className="o-line" href={hrefOf("weekly", l.id)} onGo={() => goStaff("weekly", l.id)}><b className="t o-17">{l.starts}</b><span className="grow"><b>{l.days}</b><br /><span className="mut">{l.guide === "" ? t("weekly.noGuide") : l.guide}, {l.span}</span></span><Icon name="chevron-right" size={20} /></Go></li>)}</ul>
+          <ul className="o-lines">{lines(of.get(String(p["id"]))!).map((l) => <li key={l.key}><Go className="o-line" href={hrefOf("weekly", l.id)} onGo={() => goStaff("weekly", l.id)}><b className="t o-17">{l.starts}</b><span className="grow"><b>{l.days}</b><br /><span className="mut">{l.guide === "" ? t("weekly.noGuide") : l.guide}<Comma />{l.span}</span></span><Icon name="chevron-right" size={20} /></Go></li>)}</ul>
         </Sect>
       ))}
     </>

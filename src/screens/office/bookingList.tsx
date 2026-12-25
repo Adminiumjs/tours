@@ -7,7 +7,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { StateChip } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Go, Icon } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import type { StaffPort } from "../../staff/port.ts";
@@ -60,7 +60,7 @@ export function BookingList({ port, list, on }: { port: StaffPort; list: Listing
       <li key={id}>
         <Go className={classes("o-found", on === id && "on")} href={hrefOf("booking", id)} aria-current={on === id ? "true" : undefined} onGo={() => goStaff("booking", id)}>
           <b className="t">{str(b["starts_at"]) === null ? "" : <Time>{f.time(String(b["starts_at"]))}</Time>}</b>
-          <span><b><bdi>{str(b["buyer_name"]) ?? t("found.noName")}</bdi></b><br /><span className="mut"><bdi>{str(b["tour"])}</bdi>, {t("found.people", { n: num(b["seats"]) ?? 0 })}</span></span>
+          <span><b><bdi>{str(b["buyer_name"]) ?? t("found.noName")}</bdi></b><br /><span className="mut"><bdi>{str(b["tour"])}</bdi><Comma />{t("found.people", { n: num(b["seats"]) ?? 0 })}</span></span>
           {off === null ? <StateChip of="bookings" state={String(b["state"])} /> : <ChosenChip booking={b} />}
         </Go>
       </li>
@@ -73,7 +73,7 @@ export function BookingList({ port, list, on }: { port: StaffPort; list: Listing
       ) : (
         <>
           <div><Btn className="pill" icon="search" onClick={() => goStaff("bookings")}>{t("found.all")}</Btn></div>
-          {tour === null ? null : <div><h2>{t("found.off", { tour: nameOfTour(tour), when: `${f.day(String(tour["starts_at"]))}, ${f.time(String(tour["starts_at"]))}` })}</h2><p>{rows.length === 0 ? t("found.offNobody") : waiting.length === 0 ? t("found.offAll") : <>{t("found.offSome", { a: rows.length - waiting.length, b: rows.length })} {until === undefined ? null : t("found.offUntil", { when: f.when(until!) })}</>}</p></div>}
+          {tour === null ? null : <div><h2>{t("found.off", { tour: nameOfTour(tour), when: f.when(String(tour["starts_at"])) })}</h2><p>{rows.length === 0 ? t("found.offNobody") : waiting.length === 0 ? t("found.offAll") : <Run>{t("dep.haveChosen", { n: rows.length - waiting.length, of: rows.length })}{until === undefined ? null : t("found.offUntil", { when: f.when(until!) })}</Run>}</p></div>}
         </>
       )}
       <div aria-live="polite" className="vh">{found.status === "ready" && word !== "" ? t("found.count", { n: rows.length }) : ""}</div>

@@ -113,7 +113,7 @@ export function Days({ days, picked, onPick }: { days: readonly DayFree[]; picke
       <div className="days" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d.day}>{weekdayText(locale, d.day)}</span>)}</div>
       <div className="days cells">
         {days.map((d) => (
-          <button key={d.day} type="button" className="cell" aria-pressed={picked === d.day} aria-disabled={d.state === "none" || undefined} aria-label={`${f.day(d.day)}: ${word(d)}`} onClick={() => (d.state === "none" ? undefined : onPick(d.day))}>
+          <button key={d.day} type="button" className="cell" aria-pressed={picked === d.day} aria-disabled={d.state === "none" || undefined} aria-label={f.told(f.day(d.day), word(d))} onClick={() => (d.state === "none" ? undefined : onPick(d.day))}>
             <span className="t">{Number(d.day.slice(8))}</span>
             <span className={classes("w", d.state === "none" && "none", d.state === "full" && "full", d.state === "free" && d.left !== null && "few")}>{word(d)}</span>
           </button>

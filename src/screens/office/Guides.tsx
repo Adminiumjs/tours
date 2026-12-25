@@ -10,7 +10,7 @@ import { DepRow, StateChip } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Go, IconBtn, Say } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -96,7 +96,7 @@ function Profile({ port, plan, guide, heading }: { port: StaffPort; plan: Plan; 
           mail === null ? null : [t("guides.mail"), <a href={`mailto:${mail}`}><bdi>{mail}</bdi></a>],
           [t("guides.languages"), languagesOf(guide).length === 0 ? t("common.notSaid") : list(languagesOf(guide).map(lang))],
           [t("nav.programs"), leads(guide)],
-          licence === null && str(guide["licence_no"]) === null ? null : [t("guides.licence"), <>{[str(guide["licence_no"]), str(guide["licence_by"])].filter((x) => x !== null).join(", ")}{licence === null ? null : <> {t("guides.until", { day: f.dayYear(licence) })}</>}</>],
+          licence === null && str(guide["licence_no"]) === null ? null : [t("guides.licence"), <>{f.said(str(guide["licence_no"]), str(guide["licence_by"]))}{licence === null ? null : <> {t("guides.until", { day: f.dayYear(licence) })}</>}</>],
           pay ? [t("guides.pay"), <>{[["pay_tour", "guides.aTour"], ["pay_hour", "guides.anHour"], ["pay_guest", "guides.aGuest"]].flatMap(([c, w]) => ((num(guide[c!]) ?? 0) === 0 ? [] : [<span key={c} className="o-pay"><Amount>{f.money(num(guide[c!])!)}</Amount> {t(w as "guides.aTour")}</span>]))}{["pay_tour", "pay_hour", "pay_guest"].every((c) => (num(guide[c]) ?? 0) === 0) ? t("guides.noPay") : null}</>] : null,
           [t("guides.asked"), t(yes(guide["asks"]) ? "guides.asksYes" : "guides.asksNo")],
         ]}
@@ -107,7 +107,7 @@ function Profile({ port, plan, guide, heading }: { port: StaffPort; plan: Plan; 
           <ul className="o-who">
             {off.map((a) => (
               <li key={String(a["id"])}>
-                <span className="grow"><b>{f.day(dayPart(a["from_on"]))}{dayPart(a["from_on"]) === dayPart(a["to_on"]) ? null : <> {t("week.to")} {f.day(dayPart(a["to_on"]))}</>}</b><br />{t(a["reason"] === "holiday" ? "guides.holiday" : "guides.other")}</span>
+                <span className="grow"><b>{f.days(dayPart(a["from_on"]), dayPart(a["to_on"]))}</b><br />{t(a["reason"] === "holiday" ? "guides.holiday" : "guides.other")}</span>
                 {may ? <><Btn onClick={() => goStaff("guides", `days-${String(a["id"])}-${id}`)}>{t("common.change")}</Btn><IconBtn icon="trash-2" quiet label={t("guides.isBack", { day: f.day(dayPart(a["from_on"])) })} onClick={() => void saving.run(async () => { await port.remove("guide_absences", String(a["id"])); tell(t("guides.backNow", { who: firstName(name) })); changed(); })} /></> : null}
               </li>
             ))}
@@ -116,7 +116,7 @@ function Profile({ port, plan, guide, heading }: { port: StaffPort; plan: Plan; 
       )}
       <Sect title={t("guides.next")} right={tours.length === 0 ? undefined : <b className="o-count">{tours.length}</b>}>
         {tours.length === 0 ? <p className="o-none">{t("guides.noTours", { n: AHEAD / 7 })}</p> : (
-          <ul className="o-deps">{tours.slice(0, 10).map((x) => <li key={String(x["id"])}><Go className="o-go" href={hrefOf("departure", String(x["id"]))} onGo={() => goStaff("departure", String(x["id"]))}><DepRow starts={String(x["starts_at"])} title={<bdi>{nameOfTour(x)}</bdi>} chip={<StateChip of="departures" state={String(x["state"])} />}><Day>{f.day(String(x["starts_at"]))}</Day>, {t("office.nOf", { n: num(x["booked"]) ?? 0, of: num(x["places"]) ?? 0 })}</DepRow></Go></li>)}</ul>
+          <ul className="o-deps">{tours.slice(0, 10).map((x) => <li key={String(x["id"])}><Go className="o-go" href={hrefOf("departure", String(x["id"]))} onGo={() => goStaff("departure", String(x["id"]))}><DepRow starts={String(x["starts_at"])} title={<bdi>{nameOfTour(x)}</bdi>} chip={<StateChip of="departures" state={String(x["state"])} />}><Day>{f.day(String(x["starts_at"]))}</Day><Comma />{t("office.nOf", { n: num(x["booked"]) ?? 0, of: num(x["places"]) ?? 0 })}</DepRow></Go></li>)}</ul>
         )}
         {tours.length > 10 ? <p className="mut">{t("programs.andMore", { n: tours.length - 10 })}</p> : null}
       </Sect>

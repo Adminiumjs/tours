@@ -38,7 +38,7 @@ export function WriteToAll({ port, tour: fixed, onClose }: { port: StaffPort; /*
     setTried(true);
     if (tour === undefined || empty || heard.length === 0) return;
     void saving.run(async () => {
-      const told = await tellAll(port, String(tour["id"]), { kind: "message", subject: `${nameOfTour(tour)}, ${f.day(String(tour["starts_at"]))}`, body: joined(languages, draft.texts), byText: draft.byText });
+      const told = await tellAll(port, String(tour["id"]), { kind: "message", subject: f.said(nameOfTour(tour), f.day(String(tour["starts_at"]))), body: joined(languages, draft.texts), byText: draft.byText });
       drop();
       tell(t("write.sent", { n: told.reached }));
       changed();
@@ -57,7 +57,7 @@ export function WriteToAll({ port, tour: fixed, onClose }: { port: StaffPort; /*
     <Sheet title={t(fixed === undefined ? "sent.write" : "dep.writeToAll")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" size="big" icon="send" busy={saving.busy} disabled={parties.status === "loading"} onClick={send}>{t("write.send", { n: heard.length })}</Btn><Btn size="big" onClick={onClose}>{t("write.notNow")}</Btn></div>}>
       <Failed saving={saving} onRetry={send} />
       {fixed !== undefined ? null : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : (
-        <SelectField label={t("wait.tour")} value={draft.tour} error={tried && tour === undefined ? t("lead.pick") : undefined} onChange={(e) => change({ tour: e.target.value })} options={[{ value: "", label: t("lead.pick") }, ...tours.map((x) => ({ value: String(x["id"]), label: `${f.when(String(x["starts_at"]))}, ${nameOfTour(x)}: ${t("today.guests", { n: num(x["booked"]) ?? 0 })}` }))]} />
+        <SelectField label={t("wait.tour")} value={draft.tour} error={tried && tour === undefined ? t("lead.pick") : undefined} onChange={(e) => change({ tour: e.target.value })} options={[{ value: "", label: t("lead.pick") }, ...tours.map((x) => ({ value: String(x["id"]), label: f.told(f.said(f.when(String(x["starts_at"])), nameOfTour(x)), t("today.guests", { n: num(x["booked"]) ?? 0 })) }))]} />
       )}
       {parties.status === "error" ? <NotRead error={parties.error} onRetry={parties.reload} /> : tour === undefined || parties.status === "loading" ? null : (
         <>

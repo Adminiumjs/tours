@@ -120,7 +120,7 @@
     "one": "1 ydelse har ingen pris endnu, så der bliver mindre tilbage.",
     "other": "{n} ydelser har ingen pris endnu, så der bliver mindre tilbage."
   },
-  "fig.toDecide": "{n} af {of} gæster. Skal afgøres senest {when}.",
+  "fig.toDecide": "Gæster: {n} af {of}. Skal afgøres senest {when}.",
   "fig.unsoldOne": "Ingen har købt den endnu, så den er ikke med i nogen sum.",
   "fig.freeAgain": "Pladserne er frie igen. Bliver de solgt igen, vokser det.",
   "fig.unpaidOne": "{m} af omsætningen er ikke betalt endnu.",
@@ -212,7 +212,10 @@
   "fig.beside": "{month}, ved siden af {before}.",
   "fig.busy": "Bliver regnet ud. Det tager et øjeblik.",
   "fig.waitsShort": "Filen venter på sin tur og fortsætter af sig selv.",
-  "fig.waits": "Adminium svarer på et bestemt antal spørgsmål i minuttet. Filen venter på sin tur og fortsætter af sig selv om {n} sekunder.",
+  "fig.waits": {
+    "one": "Adminium svarer på et bestemt antal spørgsmål i minuttet. Filen venter på sin tur og fortsætter af sig selv om ét sekund.",
+    "other": "Adminium svarer på et bestemt antal spørgsmål i minuttet. Filen venter på sin tur og fortsætter af sig selv om {n} sekunder."
+  },
   "fig.early": {
     "one": "For tidligt: 1 afgang.",
     "other": "For tidligt: {n} afgange."
@@ -329,10 +332,13 @@
   "setup.dropTime": "Fjern kl. {time}",
   "setup.badTime": "Et tidspunkt som 11:00, tak.",
   "setup.oneDay": "Vælg mindst én dag.",
-  "setup.weeksAhead": "Vi opretter afgangene {w} uger frem.",
+  "setup.weeksAhead": {
+    "one": "Vi opretter afgangene en uge frem.",
+    "other": "Vi opretter afgangene {n} uger frem."
+  },
   "setup.makes": {
-    "one": "Vi opretter {w} uger frem: 1 afgang.",
-    "other": "Vi opretter {w} uger frem: {n} afgange."
+    "one": "Vi opretter {w} frem: 1 afgang.",
+    "other": "Vi opretter {w} frem: {n} afgange."
   },
   "setup.singleDays": "Enkelte dage, ingen ugentlige",
   "setup.daysHalf": "Nogle af dagene er måske allerede gemt. Tryk igen: Ingen bliver oprettet to gange.",
@@ -400,8 +406,6 @@
   "set.f.tax_id": "Momsnummer",
   "set.h.tax_id": "Det står på kvitteringer.",
   "set.f.logo": "Logo",
-  "set.f.eu_on": "Vi sælger til gæster i EU",
-  "set.h.eu_on": "Så viser siden det, EU-reglerne kræver, før nogen betaler.",
   "set.f.small_trader": "Vi opkræver ikke moms",
   "set.h.small_trader": "For små virksomheder. Så står der ikke moms på nogen side eller kvittering.",
   "set.currencyHint": "Den gælder for hele dette Adminium. Priser, du har skrevet, beholder deres tal.",
@@ -576,5 +580,8 @@
   "fig.firstAhead": "Den første er {d}. Dagen efter står dens tal her.",
   "setup.presetName.walk": "Gåtur",
   "setup.presetName.boat": "Bådtur",
-  "setup.presetName.tasting": "Smagning"
+  "setup.presetName.tasting": "Smagning",
+  "set.drafts": "Udkast at begynde med",
+  "set.draftsSub": "Eksempler, som ingen har tjekket. Kopiér et til Adminium, ret det til det, I faktisk gør, og få det læst, før I offentliggør det.",
+  "set.draftWhich": "Hvilken tekst"
 }

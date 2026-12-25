@@ -7,7 +7,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { StateChip } from "../../components/tour.tsx";
 import { Btn, Go, Say } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import type { StaffPort } from "../../staff/port.ts";
@@ -94,7 +94,7 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
     <div className="col o-booking">
       <div className="row o-top"><div className="grow">{heading ? <h2 className="o-guide-h"><bdi>{name ?? t("found.noName")}</bdi></h2> : null}<p><bdi dir="ltr" className="m">{str(b["ref"])}</bdi></p></div>{CALLED_OFF.includes(state) ? <ChosenChip booking={b} /> : <StateChip of="bookings" state={state} />}</div>
       <Notices port={port} page={page} onOpen={setSheet} />
-      <p className="o-17">{tour === null ? <b><bdi>{str(b["tour"])}</bdi></b> : <Go className="o-link" href={hrefOf("departure", String(tour["id"]))} onGo={() => goStaff("departure", String(tour["id"]))}><b><bdi>{str(b["tour"])}</bdi></b></Go>}{starts === null ? null : <><br /><Day>{f.day(starts)}</Day>, <b><Time>{f.time(starts)}</Time></b></>}</p>
+      <p className="o-17">{tour === null ? <b><bdi>{str(b["tour"])}</bdi></b> : <Go className="o-link" href={hrefOf("departure", String(tour["id"]))} onGo={() => goStaff("departure", String(tour["id"]))}><b><bdi>{str(b["tour"])}</bdi></b></Go>}{starts === null ? null : <><br /><Day>{f.day(starts)}</Day><Comma /><b><Time>{f.time(starts)}</Time></b></>}</p>
       {sums.length === 0 ? null : <div className="rule o-sums">{sums.map(([v, w]) => <p key={w}><b className="m">{v}</b><br />{w}</p>)}</div>}
       {!may ? null : (
         <div className="row wrap">
@@ -108,7 +108,7 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
       )}
       <Failed saving={saving} />
       <div className="o-halves">
-        <Sect title={t("found.who")} right={may && state !== "lapsed" ? <Btn className="pill" icon="pencil" aria-label={`${t("common.change")}: ${t("found.who")}`} onClick={() => setSheet("who")}>{t("common.change")}</Btn> : undefined}>
+        <Sect title={t("found.who")} right={may && state !== "lapsed" ? <Btn className="pill" icon="pencil" aria-label={f.told(t("common.change"), t("found.who"))} onClick={() => setSheet("who")}>{t("common.change")}</Btn> : undefined}>
           <Facts
             rows={[
               [t("found.partyWord"), lines.length === 0 ? t("found.people", { n: num(b["seats"]) ?? 0 }) : list(lines.filter((l) => (num(l["qty"]) ?? 0) > 0).map((l) => t("found.line", { n: num(l["qty"]) ?? 0, what: str(l["label"]) ?? "" })))],
@@ -117,14 +117,14 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
               mail === null ? null : [t("guides.mail"), <a href={`mailto:${mail}`}><bdi>{mail}</bdi></a>],
               str(b["company"]) === null ? null : [t("found.company"), <bdi className="o-pre">{[str(b["company"]), str(b["address"])].filter((x) => x !== null).join("\n")}</bdi>],
               [t("common.language"), str(b["language"]) === null ? t("common.notSaid") : lang(b["language"])],
-              [t("dep.bookedBy"), <>{str(reseller?.["name"]) ?? t(`bookedBy.${String(b["way"])}` as "bookedBy.desk")}{str(b["reseller_ref"]) === null ? null : <>, <bdi dir="ltr">{str(b["reseller_ref"])}</bdi></>}</>],
+              [t("dep.bookedBy"), <>{str(reseller?.["name"]) ?? t(`bookedBy.${String(b["way"])}` as "bookedBy.desk")}{str(b["reseller_ref"]) === null ? null : <><Comma /><bdi dir="ltr">{str(b["reseller_ref"])}</bdi></>}</>],
             ]}
           />
         </Sect>
         <Sect title={t("dep.history")} className="o-history"><ol className="past">{story.map((e, i) => <li key={i}><b>{e.what}</b><br /><span className="sm"><Day>{f.when(e.at)}</Day>{e.who === null || e.who === "" ? null : <><Dot /><bdi>{e.who}</bdi></>}</span></li>)}</ol></Sect>
       </div>
       {b["note"] === undefined && !may ? null : (
-        <Sect title={t("found.note")} right={may && state !== "lapsed" ? <Btn className="pill" icon={str(b["note"]) === null ? "plus" : "pencil"} aria-label={str(b["note"]) === null ? undefined : `${t("common.change")}: ${t("found.note")}`} onClick={() => setSheet("note")}>{str(b["note"]) === null ? t("dep.writeNote") : t("common.change")}</Btn> : undefined}>
+        <Sect title={t("found.note")} right={may && state !== "lapsed" ? <Btn className="pill" icon={str(b["note"]) === null ? "plus" : "pencil"} aria-label={str(b["note"]) === null ? undefined : f.told(t("common.change"), t("found.note"))} onClick={() => setSheet("note")}>{str(b["note"]) === null ? t("dep.writeNote") : t("common.change")}</Btn> : undefined}>
           <p className={str(b["note"]) === null ? "mut o-none" : "o-none o-pre"}><bdi>{str(b["note"]) ?? t("found.noNote")}</bdi></p>
         </Sect>
       )}

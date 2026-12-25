@@ -22,7 +22,6 @@ export const SETTINGS: Table = table(
     photo("logo", "Logo"),
     text("country", 2, "Country", { default: "DE" }),
     text("currency", 3, "Currency", { default: "EUR" }),
-    bool("eu_on", "Sells inside the EU", true),
     bool("small_trader", "Charges no VAT", false),
     choice("page_look", "Look of the guests' page", { line: "Line", soft: "Soft", poster: "Poster" }, { default: "line" }),
     // ── a transfer goes here ──
@@ -120,7 +119,7 @@ export const CLOSURES: Table = table(
     id,
     createdAt,
     date("from_on", "From"),
-    date("to_on", "To", { rules: { notBefore: { column: "from_on" } } }),
+    date("to_on", "Until", { rules: { notBefore: { column: "from_on" } } }),
     text("reason", 120, "Reason", { rules: { personal: false } }),
     addOnLink("holiday_id", "holiday-calendars", "holidays", "Public holiday"),
     bool("active", "Closed", true),

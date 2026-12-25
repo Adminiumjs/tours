@@ -263,8 +263,8 @@
   "setup.dropTime": "删除 {time}",
   "setup.badTime": "时间请写成 11:00 这样。",
   "setup.oneDay": "至少选一天。",
-  "setup.weeksAhead": "场次会提前 {w} 周生成。",
-  "setup.makes": "生成未来 {w} 周的场次：{n} 场。",
+  "setup.weeksAhead": "场次会提前 {n} 周生成。",
+  "setup.makes": "生成未来 {w}的场次：{n} 场。",
   "setup.singleDays": "单独的日期，没有每周场次",
   "setup.daysHalf": "有些日期可能已经保存。请再点一次，不会重复生成。",
   "setup.payOwn": "钱直接进你自己的账户，我们不抽成。",
@@ -331,8 +331,6 @@
   "set.f.tax_id": "税号",
   "set.h.tax_id": "会印在收据上。",
   "set.f.logo": "标志",
-  "set.f.eu_on": "我们也卖给欧盟的客人",
-  "set.h.eu_on": "开启后，页面会在付款前说明欧盟法律要求的内容。",
   "set.f.small_trader": "我们不收增值税",
   "set.h.small_trader": "适用于小规模经营者。开启后，页面和收据上都不显示增值税。",
   "set.currencyHint": "适用于整个 Adminium。已填的价格数字不变。",
@@ -489,5 +487,8 @@
   "fig.firstAhead": "第一场是{d}，第二天这里就会有数字。",
   "setup.presetName.walk": "步行游",
   "setup.presetName.boat": "乘船游",
-  "setup.presetName.tasting": "品尝会"
+  "setup.presetName.tasting": "品尝会",
+  "set.drafts": "起草用的样本",
+  "set.draftsSub": "没有人检查过的样本。复制到 Adminium，按实际情况修改，发布前请人审阅。",
+  "set.draftWhich": "哪一份"
 }

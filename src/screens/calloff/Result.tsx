@@ -25,7 +25,7 @@ const LOOK: Record<OffState, { tone: "n" | "pos" | "warn" | "danger" | "info"; i
 function PutBack({ port, o: now_, onClose }: { port: StaffPort; o: OffTour; onClose: () => void }) {
   // As it was when the sheet opened: once the tour is back on, whom to write to still stands here, also after a broken line.
   const [o] = useState(now_);
-  const { t, list } = useI18n();
+  const { t, list, inside } = useI18n();
   const saving = useSaving();
   const now = port.now();
   const plan = backOn(o, now);
@@ -70,7 +70,7 @@ function PutBack({ port, o: now_, onClose }: { port: StaffPort; o: OffTour; onCl
         {stay.length > 0 ? <Does icon="users">{t("back.stay", { n: stay.length })}</Does> : <Does icon="users">{t("back.nobody")}</Does>}
         {plan.gone.length > 0 ? <Does icon="user-minus" bad>{t("back.gone", { n: plan.gone.length })}</Does> : null}
         {plan.parts.length > 0 ? <Does icon="truck">{t("back.suppliers", { who: list([...new Set(plan.parts.map((p) => str(p["supplier_name"]) ?? str(p["title"]) ?? ""))]) })}</Does> : null}
-        {o.guides.length > 0 ? <Does icon="phone" bad>{t("back.guides", { who: list(o.guides.map((g) => (g.phone === null ? g.name : `${g.name} (${g.phone})`))) })}</Does> : null}
+        {o.guides.length > 0 ? <Does icon="phone" bad>{t("back.guides", { who: list(o.guides.map((g) => (g.phone === null ? g.name : `\u2068${g.name}\u2069${inside(`\u2066${g.phone}\u2069`)}`))) })}</Does> : null}
       </ul>
       {stay.length > 0 ? <Texts languages={languages} texts={texts} label={t("back.text")} max={1200} rows={3} onChange={setOwn} /> : null}
     </Sheet>
@@ -102,7 +102,7 @@ function OwedList({ port, owed, onDone }: { port: StaffPort; owed: readonly Owed
       <Failed saving={saving} />
       <PhoneList people={list.map((o): Person => {
         const id = String(o.booking["id"]);
-        const right = <><b><Amount>{f.money(o.amount)}</Amount></b>{o.stuck ? <Btn onClick={() => goStaff("booking", id)}>{t("today.open")}</Btn> : mayGiveBack(port, company, o.amount) ? <Btn icon="check" busy={saving.busy && which === id} disabled={saving.busy} aria-label={`${t("owed.sent")}: ${str(o.booking["buyer_name"]) ?? ""}`} onClick={() => send(o)}>{t("owed.sent")}</Btn> : <span className="mut">{t("owed.ask")}</span>}</>;
+        const right = <><b><Amount>{f.money(o.amount)}</Amount></b>{o.stuck ? <Btn onClick={() => goStaff("booking", id)}>{t("today.open")}</Btn> : mayGiveBack(port, company, o.amount) ? <Btn icon="check" busy={saving.busy && which === id} disabled={saving.busy} aria-label={f.told(t("owed.sent"), str(o.booking["buyer_name"]) ?? "")} onClick={() => send(o)}>{t("owed.sent")}</Btn> : <span className="mut">{t("owed.ask")}</span>}</>;
         return { key: `${id}/${String(o.stuck)}`, name: str(o.booking["buyer_name"]) ?? "", phone: str(o.booking["phone"]), sub: o.stuck ? <span className="bad">{t("owed.stuck")}</span> : rich("owed.ref", { ref: str(o.booking["ref"]) ?? "" }), right };
       })} />
       {onItsWay}

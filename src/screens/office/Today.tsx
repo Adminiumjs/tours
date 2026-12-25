@@ -7,7 +7,7 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { DepRow, StateChip } from "../../components/tour.tsx";
 import { Btn, classes, Go, Icon, Say } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { addDays } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -55,14 +55,14 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
         return {
           key: `few/${id}`, at: n.at,
           title: rich("today.few", { tour: <bdi>{nameOfTour(tour)}</bdi>, day: day(tour["starts_at"]), n: <Time>{booked}</Time>, of: <Time>{minimum}</Time> }),
-          text: <>{t("today.short", { n: minimum - booked })} <b>{t(whole ? "today.ifAhead" : "today.ifAheadBefore")} <span className={left < 0 ? "bad" : undefined}><Day>{f.money(left)}</Day></span></b></>,
+          text: <Run>{t("today.short", { n: minimum - booked })}<b><Run>{t(whole ? "today.ifAhead" : "today.ifAheadBefore")}<span className={left < 0 ? "bad" : undefined}><Day>{f.money(left)}</Day></span></Run></b></Run>,
           acts: [{ label: t("today.goesAhead"), press: () => run(async () => { await goAhead(port, id); tell(t("today.wentAhead", { tour: nameOfTour(tour) })); }) }, { label: t("office.callOff"), press: () => goStaff("calloff", id) }],
         };
       }
       case "free":
         return {
           key: `free/${String(n.tour["id"])}`, at: n.at, title: t("today.free", { n: n.places }),
-          text: <><bdi>{nameOfTour(n.tour)}</bdi>, {day(n.tour["starts_at"])}, <Time>{f.time(String(n.tour["starts_at"]))}</Time>. {t(n.more === 0 ? "today.waits" : "today.waitsMore", { who: str(n.first["name"]) ?? t("today.somebody"), seats: num(n.first["seats"]) ?? 1, n: n.more })}</>,
+          text: <Run><Stop><bdi>{nameOfTour(n.tour)}</bdi><Comma />{day(n.tour["starts_at"])}<Comma /><Time>{f.time(String(n.tour["starts_at"]))}</Time></Stop>{t(n.more === 0 ? "today.waits" : "today.waitsMore", { who: str(n.first["name"]) ?? t("today.somebody"), seats: num(n.first["seats"]) ?? 1, n: n.more })}</Run>,
           acts: [{ label: t("today.offer"), press: () => goStaff("waitlist", String(n.tour["id"])) }],
         };
       case "choosing":
@@ -75,7 +75,7 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
         const { tour, trouble: x } = n;
         const who = "guide" in x ? guideName(w, x.guide) : "";
         const seats = num(tour["booked"]) ?? 0;
-        const about = <><bdi>{nameOfTour(tour)}</bdi>, <Time>{f.time(String(tour["starts_at"]))}</Time><Dot />{t("today.guests", { n: seats })}</>;
+        const about = <><bdi>{nameOfTour(tour)}</bdi><Comma /><Time>{f.time(String(tour["starts_at"]))}</Time><Dot />{t("today.guests", { n: seats })}</>;
         if (x.kind === "twice")
           return {
             key: `guide/${String(tour["id"])}`, at: n.at, red: true, title: t("today.twice", { who }),
@@ -89,7 +89,7 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
       case "declined": {
         const { part, phone } = n;
         const people = num(n.tour?.["booked"]) ?? num(part["people"]) ?? 0;
-        const what = <><bdi>{str(part["title"])}</bdi>, {day(part["starts_at"])}. {n.kind === "silent" ? rich("today.askedOn", { n: num(part["people"]) ?? 0, day: day(part["asked_at"]) }) : (str(part["supplier_note"]) ?? t("today.noReason"))}</>;
+        const what = <Run><Stop><bdi>{str(part["title"])}</bdi><Comma />{day(part["starts_at"])}</Stop>{n.kind === "silent" ? rich("today.askedOn", { n: num(part["people"]) ?? 0, day: day(part["asked_at"]) }) : (str(part["supplier_note"]) ?? t("today.noReason"))}</Run>;
         const call: Act[] = phone === null ? [] : [{ label: t("office.call"), label2: phone, press: () => location.assign(`tel:${phone.replace(/[^\d+]/g, "")}`) }];
         return {
           key: `part/${String(part["id"])}`, at: n.at, red: true, title: t(n.kind === "silent" ? "today.silent" : "today.saidNo", { who: n.supplier }), text: what,
@@ -99,20 +99,20 @@ function useSaid(port: StaffPort, w: Waiting, run: (work: () => Promise<void>) =
       case "request":
         return {
           key: `request/${String(n.request["id"])}`, at: n.at, title: t("today.request", { who: str(n.request["buyer_name"]) ?? "", n: num(n.request["people"]) ?? 0 }),
-          text: <><bdi>{str(n.request["tour"])}</bdi>{str(n.request["note"]) === null ? null : <>. <bdi>{str(n.request["note"])}</bdi></>}</>,
+          text: str(n.request["note"]) === null ? <bdi>{str(n.request["tour"])}</bdi> : <Run><Stop><bdi>{str(n.request["tour"])}</bdi></Stop><bdi>{str(n.request["note"])}</bdi></Run>,
           acts: [{ label: t("today.open"), press: () => goStaff("requests", String(n.request["id"])) }],
         };
       case "unpaid": {
         const who = guideName(w, n.guide);
         const may = port.me().roles.some((r) => r === "owner" || r === "money");
         return {
-          key: `unpaid/${n.guide}`, at: n.at, title: t("today.unpaid", { who }), text: <>{t("today.unpaidSub", { n: n.tours })} {t(may ? "today.unpaidDo" : "today.unpaidAsk")}</>,
+          key: `unpaid/${n.guide}`, at: n.at, title: t("today.unpaid", { who }), text: <Run>{t("today.unpaidSub", { n: n.tours })}{t(may ? "today.unpaidDo" : "today.unpaidAsk")}</Run>,
           acts: [{ label: t(may ? "today.unpaidGo" : "today.open"), press: () => goStaff("guides", may ? `edit-${n.guide}` : n.guide) }],
         };
       }
       case "notMade":
         return {
-          key: `not/${String(n.refusal["id"])}`, at: n.at, red: true, title: t("today.notMade"), text: <>{day(n.refusal["slot_on"])}. {t(`plan.because.${String(n.refusal["reason"])}` as "plan.because.other")} <bdi>{n.title}</bdi></>,
+          key: `not/${String(n.refusal["id"])}`, at: n.at, red: true, title: t("today.notMade"), text: <Run><Stop>{day(n.refusal["slot_on"])}</Stop>{t(`plan.because.${String(n.refusal["reason"])}` as "plan.because.other")}<bdi>{n.title}</bdi></Run>,
           acts: [{ label: t("today.seeWeek"), press: () => goStaff("week", String(n.refusal["slot_on"]).slice(0, 10)) }, { label: t("today.allRight"), press: () => run(async () => { await port.update("slot_refusals", String(n.refusal["id"]), { seen: true }); }) }],
         };
     }
@@ -125,8 +125,7 @@ function Item({ item, now, phone, busy }: { item: Said; now: number; phone: bool
   const at = new Date(item.at).toISOString();
   const today = f.dayOf(at) === f.dayOf(new Date(now).toISOString());
   const late = item.at < now;
-  const day = f.day(at).split(" ");
-  const [big, small] = today || late ? [late ? t("today.since", { time: f.time(at) }) : t("today.by", { time: f.time(at) }), today ? t("common.today") : f.day(at)] : [day[0]!, item.hour === true && !phone ? `${day.slice(1).join(" ")}, ${f.time(at)}` : day.slice(1).join(" ")];
+  const [big, small] = today || late ? [late ? t("today.since", { time: f.time(at) }) : t("today.by", { time: f.time(at) }), today ? t("common.today") : f.day(at)] : [f.weekday(at), item.hour === true && !phone ? f.dayMonth(at) + f.dayAndHour + f.time(at) : f.dayMonth(at)];
   const title = <b className={item.red === true ? "bad" : undefined}>{item.title}</b>;
   // On a phone what can wait is one line, and opens where it is dealt with.
   if (phone && !today && !late)
@@ -143,7 +142,7 @@ function Item({ item, now, phone, busy }: { item: Said; now: number; phone: bool
     <li className="o-need">
       <span className="o-when"><Day><b>{big}</b></Day><Day>{small}</Day></span>
       <span className="o-what">{title}<br />{item.text}</span>
-      <span className="o-acts">{item.acts.map((a) => <Btn key={a.label} className="pill" disabled={busy} aria-label={a.label2 === undefined ? undefined : `${a.label}: ${a.label2}`} onClick={a.press}>{a.label}</Btn>)}</span>
+      <span className="o-acts">{item.acts.map((a) => <Btn key={a.label} className="pill" disabled={busy} aria-label={a.label2 === undefined ? undefined : f.told(a.label, a.label2)} onClick={a.press}>{a.label}</Btn>)}</span>
     </li>
   );
 }
@@ -185,7 +184,7 @@ function TheDay({ port, w, begun }: { port: StaffPort; w: Waiting; begun: Begun 
         {tomorrow.length === 0 ? (begun === "running" ? <p className="o-none li mut">{t("today.nothingTomorrow", { day: f.day(addDays(day, 1)) })}</p> : null) : (
           <>
             <button type="button" className="bare o-open li" aria-expanded={open} onClick={() => setOpen(!open)}>
-              <span className="grow"><b className="o-17">{t("today.tomorrow", { day: f.day(addDays(day, 1)) })}</b><br />{t("today.toursAnd", { n: tomorrow.length })}, {t("today.guests", { n: tomorrow.reduce((n, x) => n + (num(x["booked"]) ?? 0), 0) })}</span>
+              <span className="grow"><b className="o-17">{t("today.tomorrow", { day: f.day(addDays(day, 1)) })}</b><br />{t("today.toursAnd", { n: tomorrow.length })}<Comma />{t("today.guests", { n: tomorrow.reduce((n, x) => n + (num(x["booked"]) ?? 0), 0) })}</span>
               <Icon name={open ? "chevron-up" : "chevron-down"} size={22} />
             </button>
             {open ? <ul>{tomorrow.map((x) => <TourLine key={String(x["id"])} tour={x} w={w} next={false} now={now} />)}</ul> : null}

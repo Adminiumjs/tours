@@ -7,7 +7,7 @@ import { useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Empty, Go, Say, TextField } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -34,7 +34,7 @@ export default function Closures({ port }: ScreenProps) {
   const gone = all.filter((c) => dayPart(c["to_on"]) < now).reverse();
   const row = (c: Row) => {
     const [from, to] = [dayPart(c["from_on"]), dayPart(c["to_on"])];
-    return { key: String(c["id"]), title: <>{f.dayYear(from)}{from === to ? null : <> – {f.dayYear(to)}</>}</>, sub: <><bdi>{str(c["reason"])}</bdi>{yes(c["active"]) ? null : <>. {t("set.openAnyway")}</>}</>, pale: !yes(c["active"]), onOpen: () => setOpen(c) };
+    return { key: String(c["id"]), title: f.days(from, to), sub: yes(c["active"]) ? <bdi>{str(c["reason"])}</bdi> : <Run><Stop><bdi>{str(c["reason"])}</bdi></Stop>{t("set.openAnyway")}</Run>, pale: !yes(c["active"]), onOpen: () => setOpen(c) };
   };
   return (
     <Page title={t("nav.closures")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newClosure")}</Btn> : undefined}>

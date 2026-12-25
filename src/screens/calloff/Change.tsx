@@ -11,7 +11,7 @@ import { Line } from "../../components/tour.tsx";
 import { Btn, classes, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { formatFor, instantIn } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -148,7 +148,7 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
   const languageOf = (l: string) => <button type="button" key={l} className={classes("btn pill", l === look && "on")} aria-pressed={l === look} aria-label={lang(l)} onClick={() => setShown(l)}>{l.split("-")[0]!.toUpperCase()}</button>;
   return (
     <Page title={t("nav.change")} onBack={onBack} className="c-off">
-      <p className="o-17"><b><bdi>{nameOfTour(tour)}</bdi>, <Day>{f.day(old.starts)}</Day></b></p>
+      <p className="o-17"><b><bdi>{nameOfTour(tour)}</bdi><Comma /><Day>{f.day(old.starts)}</Day></b></p>
       <OnlyLook port={port}>{t("chg.lookOnly")}</OnlyLook>
       <Failed saving={saving} onRetry={press}>{refused?.code === "ROW_CHANGED" ? t("chg.quicker") : refused?.code === "BOOKING_TAKEN" ? t("week.takenNow") : undefined}</Failed>
       {half ? <Say tone="warn" icon="mail-x" title={t("chg.half")}>{t("chg.halfSub", { n: heard.length })}</Say> : null}
@@ -189,7 +189,7 @@ function Form({ port, read, to, onBack }: { port: StaffPort; read: Read; to: { d
                   <div className="c-mail" lang={look} dir="auto">
                     <p><b>{t("chg.subjectIs", { subject })}</b></p>
                     <p>{(texts[look] ?? "") === "" ? (nothing ? t("chg.nothing") : t("off.textNone")) : texts[look]}</p>
-                    <p>{str(company["name"])}{str(company["phone"]) === null ? null : <>, <bdi dir="ltr">{str(company["phone"])}</bdi></>}</p>
+                    <p>{str(company["name"])}{str(company["phone"]) === null ? null : <><Comma /><bdi dir="ltr">{str(company["phone"])}</bdi></>}</p>
                   </div>
                 )}
                 {nothing || draft.own ? null : <div><Btn icon="pencil" onClick={() => change({ own: true, texts })}>{t("chg.edit")}</Btn></div>}

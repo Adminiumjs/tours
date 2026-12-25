@@ -15,7 +15,7 @@ import { isOtherPrice, isRefusal, isSoldOut, type PublicPort } from "../../data/
 import { labelIn, readDeparture, readShelf, type Departure, type Tour } from "../../data/public/tours.ts";
 import { mailShown } from "../../data/hints.ts";
 import { num, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -267,7 +267,7 @@ function Codes({ bad, onType }: { bad: string | null; onType: () => void }) {
     return (
       <div className="gp-code">
         <Icon name="check" size={20} />
-        <span className="grow">{t("g.code.used")} <bdi dir="ltr" className="t">{codes.join(", ")}</bdi></span>
+        <span className="grow"><Run>{t("g.code.used")}<bdi dir="ltr" className="t">{codes.join(" · ")}</bdi></Run></span>
         <Btn kind="quiet" onClick={() => trip.set({ codes: [] })}>{t("g.code.remove")}</Btn>
       </div>
     );

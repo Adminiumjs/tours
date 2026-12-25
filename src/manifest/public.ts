@@ -33,7 +33,7 @@ const NEWS = {
 };
 
 // ── what is on sale ──
-const SETTINGS_SELECT = ["name", "street", "city", "email", "phone", "tax_id", "logo", "country", "currency", "eu_on", "small_trader", "choose_hours", "vouchers_on", "weather_text", "minimum_text", "ack_text", "ack_version", "page_look"];
+const SETTINGS_SELECT = ["name", "street", "city", "email", "phone", "tax_id", "logo", "country", "currency", "small_trader", "choose_hours", "vouchers_on", "weather_text", "minimum_text", "ack_text", "ack_version", "page_look"];
 const BANK = ["transfer_holder", "transfer_iban", "transfer_bic", "transfer_days"];
 const PHOTOS = ["photo", "photo_2", "photo_3", "photo_4"];
 const PROGRAM_SELECT = [

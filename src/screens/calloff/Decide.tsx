@@ -6,7 +6,7 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Icon, Say } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Colon, Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { goAhead, nextDecision, readFew, withoutPart, type FewGuests } from "../../staff/ports/calloff.ts";
@@ -21,14 +21,13 @@ import { Day, OnlyLook, Time, TourLink, TourName } from "./parts.tsx";
 
 /** The day it must be done by, and beside it the hour where it is today. */
 function When({ at, now, hour }: { at: number; now: number; hour: boolean }) {
-  const { t } = useI18n();
+  const { t, rich } = useI18n();
   const f = useFormat();
   const moment = new Date(at).toISOString();
   const today = f.dayOf(moment) === f.dayOf(new Date(now).toISOString());
   if (hour && at < now) return <span className="when bad"><Time>{f.time(moment)}</Time><br /><Day>{today ? t("dec.over") : f.day(moment)}</Day></span>;
-  if (hour) return <span className="when">{today ? t("today.by", { time: "" }).trim() : null} <Time>{f.time(moment)}</Time><br />{today ? t("common.today") : <Day>{f.day(moment)}</Day>}</span>;
-  const [day, ...date] = f.day(moment).split(" ");
-  return <span className="when"><b className="t">{day}</b><br /><Day>{date.join(" ")}</Day></span>;
+  if (hour) return <span className="when">{today ? rich("today.by", { time: <Time>{f.time(moment)}</Time> }) : <Time>{f.time(moment)}</Time>}<br />{today ? t("common.today") : <Day>{f.day(moment)}</Day>}</span>;
+  return <span className="when"><b className="t">{f.weekday(moment)}</b><br /><Day>{f.dayMonth(moment)}</Day></span>;
 }
 const Entry = ({ when, children, acts }: { when: ReactNode; children: ReactNode; acts: ReactNode }) => (
   <li><div className="c-need">{when}<div className="what">{children}</div><div className="o-acts">{acts}</div></div></li>
@@ -44,14 +43,14 @@ function Few({ x, now, acts }: { x: FewGuests; now: number; acts: ReactNode }) {
   const auto = str(tour["auto_off_at"]);
   return (
     <Entry when={<When hour at={Date.parse(String(tour["decide_at"]))} now={now} />} acts={acts}>
-      <b><TourLink tour={tour} />: <Time>{t("office.nOf", { n: booked, of: minimum })}</Time></b>
+      <b><TourLink tour={tour} /><Colon /><bdi className="t">{t("office.nOf", { n: booked, of: minimum })}</bdi></b>
       <span>{late ? t("dec.passed", { time: f.when(String(tour["decide_at"])) }) : t("today.short", { n: minimum - booked })}</span>
-      <span>{t(x.before ? "today.ifAheadBefore" : "today.ifAhead")} <b className={x.left < 0 ? "bad" : undefined}><Day>{f.money(x.left)}</Day></b><br />{parties.length === 0 ? t("dec.nobody") : rich("dec.ifNot", { sum: <b className="d">{f.money(x.back)}</b> })}</span>
+      <span><Run>{t(x.before ? "today.ifAheadBefore" : "today.ifAhead")}<b className={x.left < 0 ? "bad" : undefined}><Day>{f.money(x.left)}</Day></b></Run><br />{parties.length === 0 ? t("dec.nobody") : rich("dec.ifNot", { sum: <b className="d">{f.money(x.back)}</b> })}</span>
       {auto !== null && Date.parse(auto) > now ? <Say tone="warn" icon="alarm-clock" title={t("dec.auto", { when: f.when(auto) })}>{t("dec.autoSub")}</Say> : null}
       {parties.length === 0 ? null : (
         <ul className="c-two">{parties.map((b) => <li key={String(b["id"])}><b><bdi>{str(b["buyer_name"]) ?? t("off.noName")}</bdi></b><span>{t("found.people", { n: num(b["seats"]) ?? 0 })}</span><Amount>{f.money(num(b["total"]) ?? 0)}</Amount></li>)}</ul>
       )}
-      {parties.length === 0 ? null : x.days.length === 0 ? <span className="mut">{t("dec.noDays")}</span> : <span>{t("dec.days", { n: parties.length })} <b>{list(x.days.map((d) => f.day(String(d["starts_at"]))))}</b></span>}
+      {parties.length === 0 ? null : x.days.length === 0 ? <span className="mut">{t("dec.noDays")}</span> : <span><Run>{t("dec.days", { n: parties.length })}<b>{list(x.days.map((d) => f.day(String(d["starts_at"]))))}</b></Run></span>}
     </Entry>
   );
 }
@@ -111,7 +110,7 @@ export default function Decide({ port }: ScreenProps) {
       {none ? (
         <div className="o-none c-stack">
           <p className="row"><Icon name="circle-check" size={24} /><b className="o-17">{t("dec.none")}</b></p>
-          {ready.next === null ? <p>{t("dec.noNext")}</p> : <p>{rich("dec.next", { when: <Day>{f.when(String(ready.next["decide_at"]))}</Day> })} <TourLink tour={ready.next} /></p>}
+          {ready.next === null ? <p>{t("dec.noNext")}</p> : <p><Run>{rich("dec.next", { when: <Day>{f.when(String(ready.next["decide_at"]))}</Day> })}<TourLink tour={ready.next} /></Run></p>}
         </div>
       ) : null}
       <Group title={t("dec.few")} n={ready.few.length}>
@@ -142,12 +141,12 @@ export default function Decide({ port }: ScreenProps) {
                         <Btn className="pill" disabled={saving.busy} onClick={() => run(id, async () => { await withoutPart(port, part); tell(t("dep.notNeeded")); })}>{t("dec.without")}</Btn>
                       </>
                     )}
-                    {n.phone === null ? null : <Btn className="pill" aria-label={`${t("office.call")}: ${n.supplier}, ${n.phone}`} onClick={() => callTo(n.phone!)}>{t("office.call")}</Btn>}
+                    {n.phone === null ? null : <Btn className="pill" aria-label={f.told(t("office.call"), f.said(n.supplier, n.phone))} onClick={() => callTo(n.phone!)}>{t("office.call")}</Btn>}
                   </>
                 )}>
                   <b className={kind === "declined" ? "bad" : undefined}>{t(kind === "silent" ? "today.silent" : "today.saidNo", { who: n.supplier })}</b>
                   {tour === null ? null : <span><TourName tour={tour} /></span>}
-                  <span><bdi>{str(part["title"])}</bdi>. {rich("today.askedOn", { n: num(part["people"]) ?? 0, day: <Day>{f.day(String(part["asked_at"]))}</Day> })}</span>
+                  <span><Run><Stop><bdi>{str(part["title"])}</bdi></Stop>{rich("today.askedOn", { n: num(part["people"]) ?? 0, day: <Day>{f.day(String(part["asked_at"]))}</Day> })}</Run></span>
                   {kind === "silent" ? null : <span>{str(part["supplier_note"]) === null ? t("today.noReason") : <q><bdi>{str(part["supplier_note"])}</bdi></q>}</span>}
                 </Entry>
               );

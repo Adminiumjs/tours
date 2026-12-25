@@ -41,7 +41,10 @@
   "phone.of": "von {n}",
   "phone.come": "Fehlen noch",
   "phone.here": "Da",
-  "phone.allHere": "Alle {n} sind da",
+  "phone.allHere": {
+    "one": "Alle da: {n}",
+    "other": "Alle {n} sind da"
+  },
   "phone.scan": "Scannen",
   "phone.walkIn": "*Noch zwei Leute dazu?* Der Schalter bucht sie in einer Minute.",
   "phone.jump": "Zu einem Buchstaben springen",
@@ -49,7 +52,10 @@
   "phone.howMany": "Wie viele sind da?",
   "phone.fewer": "Einer weniger",
   "phone.more": "Einer mehr",
-  "phone.count": "Da: {n}",
+  "phone.count": {
+    "one": "Da: {n}",
+    "other": "Da: {n}"
+  },
   "phone.takeBack": "Haken entfernen",
   "phone.names": "Namen",
   "phone.nobodyBooked": "Noch hat niemand gebucht.",
@@ -116,7 +122,10 @@
   "phone.camera": "Kamera nutzen",
   "phone.rests": "Die Kamera pausiert, um Strom zu sparen.",
   "phone.wake": "Weiter scannen",
-  "phone.next": "{name}: {n} von {of} da. Der Nächste, bitte.",
+  "phone.next": {
+    "one": "{name}: {n} von {of} da. Der Nächste, bitte.",
+    "other": "{name}: {n} von {of} da. Der Nächste, bitte."
+  },
   "phone.nextOne": "{name} ist da. Der Nächste, bitte.",
   "phone.scanNext": "Den Nächsten scannen",
   "phone.change": "Anzahl ändern",
@@ -165,7 +174,10 @@
   "phone.noPay": "Noch nichts. Eine Tour zählt einen Tag danach.",
   "phone.counted": "Gezählt",
   "phone.forTour": "{amount} für die Tour",
-  "phone.forHours": "{amount} für {n} Std.",
+  "phone.forHours": {
+    "one": "{amount} für {n} Std.",
+    "other": "{amount} für {n} Std."
+  },
   "phone.forGuests": {
     "one": "{amount} für {n} Gast",
     "other": "{amount} für {n} Gäste"

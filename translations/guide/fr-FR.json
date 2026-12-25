@@ -41,7 +41,10 @@
   "phone.of": "sur {n}",
   "phone.come": "Encore attendus",
   "phone.here": "Présents",
-  "phone.allHere": "Tous présents ({n})",
+  "phone.allHere": {
+    "one": "Tous présents ({n})",
+    "other": "Tous présents ({n})"
+  },
   "phone.scan": "Scanner",
   "phone.walkIn": "*Deux personnes de plus ?* Le guichet les inscrit en une minute.",
   "phone.jump": "Aller à une lettre",
@@ -49,7 +52,10 @@
   "phone.howMany": "Combien sont là ?",
   "phone.fewer": "Un de moins",
   "phone.more": "Un de plus",
-  "phone.count": "Présents : {n}",
+  "phone.count": {
+    "one": "Présents : {n}",
+    "other": "Présents : {n}"
+  },
   "phone.takeBack": "Retirer le pointage",
   "phone.names": "Noms",
   "phone.nobodyBooked": "Personne n’a encore réservé.",
@@ -116,7 +122,10 @@
   "phone.camera": "Utiliser la caméra",
   "phone.rests": "La caméra est en veille pour économiser la batterie.",
   "phone.wake": "Reprendre le scan",
-  "phone.next": "{name} : {n} sur {of} présents. Au suivant.",
+  "phone.next": {
+    "one": "{name} : {n} sur {of} présent. Au suivant.",
+    "other": "{name} : {n} sur {of} présents. Au suivant."
+  },
   "phone.nextOne": "{name} est là. Au suivant.",
   "phone.scanNext": "Scanner le suivant",
   "phone.change": "Modifier le nombre",
@@ -165,7 +174,10 @@
   "phone.noPay": "Rien pour l’instant. Une sortie est comptée un jour après.",
   "phone.counted": "Comptées",
   "phone.forTour": "{amount} pour la sortie",
-  "phone.forHours": "{amount} pour {n} h",
+  "phone.forHours": {
+    "one": "{amount} pour {n} h",
+    "other": "{amount} pour {n} h"
+  },
   "phone.forGuests": {
     "one": "{amount} pour {n} participant",
     "other": "{amount} pour {n} participants"

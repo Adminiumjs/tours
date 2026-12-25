@@ -7,7 +7,7 @@ import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Icon, IconBtn, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { typed } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -172,7 +172,7 @@ function WhoForm(p: FormProps) {
 
 interface PriceLine { key: string; id: string | null; label: string; texts: Record<string, string>; from: string; to: string; price: string; seats: string; adults: string; open: boolean }
 function PricesForm(p: FormProps) {
-  const { t, locale } = useI18n();
+  const { t, locale, told } = useI18n();
   const f = useFormat();
   const lang = useLang();
   const { program, prices, texts } = p.page;
@@ -196,10 +196,10 @@ function PricesForm(p: FormProps) {
           <div key={x.key} role="row" className={x.open ? "one open" : "one"}>
             <span role="cell"><b>{x.label === "" ? t("programs.newPrice") : <bdi>{x.label}</bdi>}</b></span>
             <span role="cell"><bdi dir="ltr">{ages(x)}</bdi></span>
-            <span role="cell"><Num wide label={`${t("dep.price")}: ${x.label}`} value={x.price} onChange={(price) => set(x.key, { price })} after={sign} bad={x.price !== "" && bad(x).price} /></span>
+            <span role="cell"><Num wide label={told(t("dep.price"), x.label)} value={x.price} onChange={(price) => set(x.key, { price })} after={sign} bad={x.price !== "" && bad(x).price} /></span>
             <span role="cell">{x.seats}</span>
             <span role="cell">{Number(x.adults) > 0 ? Number(x.adults) > 1 ? x.adults : <><Icon name="check" size={20} /><span className="vh">{t("common.yes")}</span></> : t("common.no")}</span>
-            <span role="cell"><IconBtn icon={x.open ? "chevron-up" : "pencil"} quiet label={`${t("common.change")}: ${x.label}`} aria-expanded={x.open} onClick={() => set(x.key, { open: !x.open })} /></span>
+            <span role="cell"><IconBtn icon={x.open ? "chevron-up" : "pencil"} quiet label={told(t("common.change"), x.label)} aria-expanded={x.open} onClick={() => set(x.key, { open: !x.open })} /></span>
             {!x.open ? null : (
               <div role="cell" className="more">
                 <TextField label={t("programs.forWhom")} hint={t("programs.forWhomHint")} maxLength={80} value={x.label} onChange={(e) => set(x.key, { label: e.target.value })} />
@@ -343,11 +343,11 @@ function BookingForm(p: FormProps) {
   );
 }
 function TaxForm(p: FormProps) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const f = useFormat();
   const save = useSave(p);
   const { program, prices } = p.page;
-  const [v, set] = useTyped({ way: str(program["tax_way"]) ?? "normal", rate: String(num(program["tax_rate"]) ?? 0).replace(".", typed(0.5, locale).includes(",") ? "," : "."), two: (num(program["services"]) ?? 1) > 1, why: str(program["no_package_reason"]) ?? "" });
+  const [v, set] = useTyped({ way: str(program["tax_way"]) ?? "normal", rate: f.number(num(program["tax_rate"]) ?? 0), two: (num(program["services"]) ?? 1) > 1, why: str(program["no_package_reason"]) ?? "" });
   const rate = amountTyped(v.rate, 2);
   const dear = Math.max(0, ...prices.map((x) => num(x["price"]) ?? 0));
   const law = v.two && dear > 500;
@@ -385,23 +385,23 @@ function useShort(port: StaffPort, page: ProgramPage, company: Row, place: strin
   const inside = linesOf(wordsIn(p["included"], locale));
   const kept = n("kept_back");
   return {
-    texts: <><b><bdi>{str(p["name"])}</bdi></b><br />{ready.length === 0 ? null : <>{t("programs.textsReady", { n: ready.length, languages: list(ready.map(lang)) })} </>}{short.map((l) => <span key={l} className="wrn">{lack(l)} </span>)}</>,
+    texts: <><b><bdi>{str(p["name"])}</bdi></b><br /><Run>{ready.length === 0 ? null : t("programs.textsReady", { n: ready.length, languages: list(ready.map(lang)) })}{short.map((l) => <span key={l} className="wrn">{lack(l)}</span>)}</Run></>,
     pictures: photos.length === 0 ? <span className="wrn">{t("programs.noPicture")}</span> : <span className="row"><img className="o-thumb" src={photos[0]!} alt="" />{t("programs.pictures", { n: photos.length })}</span>,
     length: length(n("minutes")),
     where: place ?? <span className="bad">{t("programs.noPoint")}</span>,
     languages: guided.length === 0 ? <span className="wrn">{t("programs.noLanguage")}</span> : list(guided.map(lang)),
-    who: <>{num(p["age_from"]) === null ? t("programs.allAges") : t("programs.fromYears", { n: n("age_from") })} {t("programs.needsAnAdult")}</>,
-    prices: prices.length === 0 ? <span className="bad">{t("programs.noPrice")}</span> : prices.map((x, i) => <span key={String(x["id"])}>{i > 0 ? ", " : null}<bdi>{str(x["label"])}</bdi> <Day>{f.money(num(x["price"]) ?? 0)}</Day></span>),
-    inside: inside.length === 0 ? <span className="mut">{t("programs.insideNone")}</span> : inside.join(", "),
-    places: <>{kept === 0 ? t("programs.placesAre", { n: n("places") }) : t("programs.placesKept", { n: n("places"), kept })} {t("programs.party", { n: n("max_party") })}</>,
-    least: num(p["minimum"]) === null ? t("programs.noLeast") : <>{t("programs.leastIs", { n: n("minimum"), h: n("decide_hours") || 48 })} {t(num(p["auto_off_hours"]) === null ? "programs.notByItself" : "programs.byItself")}</>,
+    who: <Run>{num(p["age_from"]) === null ? t("programs.allAges") : t("programs.fromYears", { n: n("age_from") })}{t("programs.needsAnAdult")}</Run>,
+    prices: prices.length === 0 ? <span className="bad">{t("programs.noPrice")}</span> : prices.map((x, i) => <span key={String(x["id"])}>{i > 0 ? <Comma /> : null}<bdi>{str(x["label"])}</bdi> <Day>{f.money(num(x["price"]) ?? 0)}</Day></span>),
+    inside: inside.length === 0 ? <span className="mut">{t("programs.insideNone")}</span> : inside.join(f.comma),
+    places: <Run>{kept === 0 ? t("programs.placesAre", { n: n("places") }) : t("programs.placesKept", { n: n("places"), kept })}{t("programs.party", { n: n("max_party") })}</Run>,
+    least: num(p["minimum"]) === null ? t("programs.noLeast") : <Run>{t("programs.leastIs", { n: n("minimum"), h: f.count(n("decide_hours") || 48, "hour") })}{t(num(p["auto_off_hours"]) === null ? "programs.notByItself" : "programs.byItself")}</Run>,
     cancel: cancelling(p),
-    booking: <>{t("programs.closesIs", { n: n("close_hours") })} {t("programs.remindIs", { n: n("remind_hours") })}</>,
-    tax: <>{p["tax_way"] === "margin" ? t("programs.taxMarginIs") : t("programs.taxNormalIs", { n: new Intl.NumberFormat(locale).format(num(p["tax_rate"]) ?? 0) })}{num(p["package_open"]) === 1 ? <> <span className="bad">{t("programs.lack.package")}</span></> : null}</>,
+    booking: <Run>{t("programs.closesIs", { n: n("close_hours") })}{t("programs.remindIs", { n: n("remind_hours") })}</Run>,
+    tax: <>{p["tax_way"] === "margin" ? t("programs.taxMarginIs") : t("programs.taxNormalIs", { n: f.number(num(p["tax_rate"]) ?? 0) })}{num(p["package_open"]) === 1 ? <> <span className="bad">{t("programs.lack.package")}</span></> : null}</>,
   };
 }
 function Basics({ port, page, open }: { port: StaffPort; page: ProgramPage; open: Key | null }) {
-  const { t } = useI18n();
+  const { t, told } = useI18n();
   const company = useStaff((s) => s.company);
   const saving = useSaving();
   const end = useSaving();
@@ -422,7 +422,7 @@ function Basics({ port, page, open }: { port: StaffPort; page: ProgramPage; open
             <section key={k} className={on ? "open" : undefined}>
               <h2>{t(`programs.row.${k}`)}</h2>
               <div>{on ? <Form port={port} page={page} saving={saving} close={close} company={company} /> : short[k]}</div>
-              {on || !may ? null : <Btn kind="quiet" aria-label={`${t("common.change")}: ${t(`programs.row.${k}`)}`} onClick={() => { saving.clear(); goStaff("program", `${k}-${id}`); }}>{t("common.change")}</Btn>}
+              {on || !may ? null : <Btn kind="quiet" aria-label={told(t("common.change"), t(`programs.row.${k}`))} onClick={() => { saving.clear(); goStaff("program", `${k}-${id}`); }}>{t("common.change")}</Btn>}
             </section>
           );
         })}

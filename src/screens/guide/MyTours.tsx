@@ -8,7 +8,7 @@ import { classes, Icon, Say } from "../../components/ui.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { answerAsk, answerHelp } from "../../staff/ports/guide.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
@@ -134,13 +134,13 @@ export default function MyTours({ port }: ScreenProps) {
     <>
       <SignalLine port={port} at={daysAt} />
       {marked.size > 0 ? <Say tone="info" icon="clock" title={t("phone.changed", { n: marked.size })}>{t("phone.changedSub")}</Say> : null}
-      {changes.away.map((at) => <div key={at} className="say n" role="status"><Icon name="user-minus" size={20} /><div className="grow"><b>{rich("phone.away", { when: <Day>{f.when(at)}</Day> })}</b> {t("phone.awaySub")}</div></div>)}
+      {changes.away.map((at) => <div key={at} className="say n" role="status"><Icon name="user-minus" size={20} /><div className="grow"><Run><b>{rich("phone.away", { when: <Day>{f.when(at)}</Day> })}</b>{t("phone.awaySub")}</Run></div></div>)}
       {licence !== null && licence <= addDays(today, LICENCE) ? <Say tone="warn" icon="id-card" title={rich(licence < today ? "phone.licenceOver" : "phone.licence", { day: <Day>{f.day(licence)}</Day> })}>{t("phone.licenceSub")}</Say> : null}
       {next === undefined && asked.length > 0 ? <h1 className="vh">{t("nav.mytours")}</h1> : null}
       {asked.map((d) => (
         <section key={String(d["id"])} className="g-ask" aria-label={t(help(d) === undefined ? "phone.askTitle" : "phone.askHelp")}>
           <h2>{t(help(d) === undefined ? "phone.askTitle" : "phone.askHelp")}</h2>
-          <p><b><Day>{f.slot(String(d["starts_at"]), String(d["ends_at"]))}</Day></b><br />{str(d["title"])}, {speaks(d)}{place(d) === null ? null : <><br /><bdi>{place(d)}</bdi></>}</p>
+          <p><b><Day>{f.slot(String(d["starts_at"]), String(d["ends_at"]))}</Day></b><br />{str(d["title"])}<Comma />{speaks(d)}{place(d) === null ? null : <><br /><bdi>{place(d)}</bdi></>}</p>
           <div className="g-yn"><Big disabled={saving.busy || off} onPress={() => answer(d, true)}>{t("common.yes")}</Big><Big disabled={saving.busy || off} onPress={() => answer(d, false)}>{t("common.no")}</Big></div>
         </section>
       ))}
@@ -156,7 +156,7 @@ export default function MyTours({ port }: ScreenProps) {
             <div className="g-off">{str(next["off_text"]) === null ? null : <p><b><bdi>{str(next["off_text"])}</bdi></b></p>}<p>{t("phone.offSub")}</p></div>
           ) : (
             <>
-              <p className="g-who"><b>{people(next)}</b>{held == null || held.parties.length === 0 ? null : <>, {t("phone.parties", { n: held.parties.length })}</>}, {speaks(next)}</p>
+              <p className="g-who"><b>{people(next)}</b>{held == null || held.parties.length === 0 ? null : <><Comma />{t("phone.parties", { n: held.parties.length })}</>}<Comma />{speaks(next)}</p>
               {changes.moved.has(String(next["id"])) ? <p><b>{t("phone.moved")}</b></p> : null}
               {changes.place.has(String(next["id"])) ? <p><b>{t("phone.otherPlace")}</b></p> : null}
               {help(next) === undefined ? null : <p><b>{t("phone.help")}</b></p>}

@@ -4,7 +4,7 @@ import { Suspense, useEffect } from "react";
 import "../i18n/forStaff.ts";
 import { Loading } from "../components/States.tsx";
 import { Empty } from "../components/ui.tsx";
-import { useI18n } from "../i18n/index.tsx";
+import { Run, useI18n } from "../i18n/index.tsx";
 import { FormatProvider } from "../i18n/useFormat.tsx";
 import { Frame, Page } from "../staff/Frame.tsx";
 import { firstOf, mayOpen } from "../staff/nav.ts";
@@ -48,7 +48,7 @@ export function StaffApp() {
         ) : me.roles.length === 0 ? (
           <Page title={t("app.name")}>
             <Empty>
-              <b>{t("staff.noRole")}</b> {t("staff.noRoleSub")}
+              <Run><b>{t("staff.noRole")}</b>{t("staff.noRoleSub")}</Run>
             </Empty>
           </Page>
         ) : null}

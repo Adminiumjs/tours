@@ -12,7 +12,7 @@ import { Amount, Day } from "../../components/tour.tsx";
 import { Btn, Chip, classes, Empty, Say, TextField, type IconName, type Tone } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { addDays, monthText, tidy } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -130,10 +130,10 @@ function One({ port, s }: { port: StaffPort; s: Statement }) {
   };
   return (
     <section className="col m-paper">
-      <header><div className="row"><h2 className="grow"><bdi>{name}</bdi>, {word}</h2><Chip tone={tone} icon={icon}>{t(`stat.${state as "draft"}`)}</Chip></div><p>{owes(s)}</p></header>
+      <header><div className="row"><h2 className="grow"><bdi>{name}</bdi><Comma />{word}</h2><Chip tone={tone} icon={icon}>{t(`stat.${state as "draft"}`)}</Chip></div><p>{owes(s)}</p></header>
       {!s.sent || state === "settled" ? null : state === "agreed" ? <Say tone="pos" icon="check" title={dayOf("agreed_at") === null ? t("stat.agreedSay") : t("stat.agreedOn", { day: dayOf("agreed_at")! })}>{s.total === 0 ? undefined : t(weDo ? "stat.thenPay" : "stat.thenWait", { m: coins.text(Math.abs(s.total)) })}</Say> : <Say tone="info" icon="send" title={t("stat.sentOn", { day: sentOn })}>{s.row!["state"] === "draft" ? t("stat.brokeOff") : t("stat.noAnswer")}</Say>}
       {state !== "settled" ? null : <Say tone="n" icon="lock" title={dayOf("settled_at") === null ? undefined : t("stat.settledOn", { day: dayOf("settled_at")! })}>{t("stat.settledSay")}</Say>}
-      {fixes.length === 0 ? null : <Say tone="info" icon="history" title={t("stat.fixes", { n: fixes.length })}>{fixes.slice(0, 4).map((l) => <span key={String(l.booking["id"])} className="m-fix">{t(l.booking["departure_state"] === "called_off" ? "stat.fixOff" : "stat.fix", { tour: str(l.booking["tour"]) ?? "", day: str(l.booking["starts_at"]) === null ? "" : f.day(String(l.booking["starts_at"])), number: str(l.booking["ref"]) ?? "" })} {t(l.amount < 0 ? "stat.less" : "stat.moreNow", { m: coins.text(Math.abs(l.amount)) })} </span>)}</Say>}
+      {fixes.length === 0 ? null : <Say tone="info" icon="history" title={t("stat.fixes", { n: fixes.length })}>{fixes.slice(0, 4).map((l) => <span key={String(l.booking["id"])} className="m-fix"><Run>{t(l.booking["departure_state"] === "called_off" ? "stat.fixOff" : "stat.fix", { tour: str(l.booking["tour"]) ?? "", day: str(l.booking["starts_at"]) === null ? "" : f.day(String(l.booking["starts_at"])), number: str(l.booking["ref"]) ?? "" })}{t(l.amount < 0 ? "stat.less" : "stat.moreNow", { m: coins.text(Math.abs(l.amount)) })}</Run> </span>)}</Say>}
       {older.length === 0 ? null : <Say tone="n" icon="info">{t("stat.older", { n: older.length, month: word })}</Say>}
       {s.lines.length === 0 ? <p className="m-none rule">{t("stat.empty")}</p> : <Lines port={port} s={s} />}
       {s.since === 0 ? null : <Say tone="warn" icon="history" title={t("stat.since", { m: coins.text(Math.abs(s.since)) })}>{t("stat.sinceSub")}</Say>}
@@ -168,7 +168,7 @@ function Lines({ port, s }: { port: StaffPort; s: Statement }) {
       <tbody>
         {s.lines.map((l) => (
           <tr key={String(l.booking["id"])}>
-            <td><Day>{day(l.booking)}</Day></td><td><bdi className="t">{str(l.booking["ref"])}</bdi></td><td>{str(l.booking["tour"])}{l.correction ? <span className="mut">, {t("stat.changed")}</span> : null}</td>
+            <td><Day>{day(l.booking)}</Day></td><td><bdi className="t">{str(l.booking["ref"])}</bdi></td><td>{str(l.booking["tour"])}{l.correction ? <span className="mut"><Comma />{t("stat.changed")}</span> : null}</td>
             <td className="end">{num(l.booking["seats"])}</td><td className="end"><Amount>{coins.text(saleOfLine(l, coins.digits))}</Amount></td><td className="end"><Amount>{coins.text(l.amount)}</Amount></td>
           </tr>
         ))}
@@ -202,7 +202,7 @@ function Mail({ port, s, to, only, onClose }: { port: StaffPort; s: Statement; t
     <Sheet title={t(only ? "stat.look" : "stat.send")} onClose={onClose} foot={<div className="row wrap">{only ? null : <Btn kind="main" icon="send" busy={saving.busy} onClick={send}>{t("req.sendNo")}</Btn>}<Btn onClick={onClose}>{t("common.close")}</Btn></div>}>
       <Failed saving={saving}>{code === "ROW_CHANGED" || code === "UNIQUE_VIOLATION" || code === "CONFLICT" ? t("stat.quicker") : undefined}</Failed>
       <dl className="m-mail"><div><dt>{t("stat.to")}</dt><dd><bdi>{to ?? "–"}</bdi></dd></div><div><dt>{t("stat.subject")}</dt><dd>{t("stat.subjectIs", { month })}</dd></div></dl>
-      <div className="m-letter"><p>{t("stat.hello", { name: str(s.row?.["reseller_name"]) ?? str(s.reseller["name"]) ?? "" })}</p><p>{t("stat.came", { n: s.lines.length, month })} {owes(s)}.</p><p>{t("stat.tellUs")}</p><p><bdi>{str(company["name"]) ?? ""}</bdi></p></div>
+      <div className="m-letter"><p>{t("stat.hello", { name: str(s.row?.["reseller_name"]) ?? str(s.reseller["name"]) ?? "" })}</p><p><Run>{t("stat.came", { n: s.lines.length, month })}<Stop>{owes(s)}</Stop></Run></p><p>{t("stat.tellUs")}</p><p><bdi>{str(company["name"]) ?? ""}</bdi></p></div>
       <Lines port={port} s={s} />
       {s.lines.length > 50 ? <p className="mut">{t("stat.firstLines", { n: 50 })}</p> : null}
       {only || s.sent ? null : <TextField label={t("stat.invoice")} hint={t("stat.invoiceHint")} value={invoice} maxLength={40} autoComplete="off" onChange={(e) => setInvoice(e.target.value)} />}

@@ -39,7 +39,10 @@
     "one": "Ein Gast hat gebucht: Die Mindestzahl ist erreicht. Wähl einen anderen Grund.",
     "other": "{n} haben gebucht: Die Mindestzahl ist erreicht. Wähl einen anderen Grund."
   },
-  "off.enoughOf": "{tour} hat {n} Gäste: Die Mindestzahl ist erreicht. „Zu wenige“ stimmt hier nicht.",
+  "off.enoughOf": {
+    "one": "{tour} hat einen Gast: Die Mindestzahl ist erreicht. „Zu wenige“ stimmt hier nicht.",
+    "other": "{tour} hat {n} Gäste: Die Mindestzahl ist erreicht. „Zu wenige“ stimmt hier nicht."
+  },
   "off.nothingYet": "Noch nichts.",
   "off.tickFirst": "Hak zuerst eine Tour an. Dann steht hier, wer Bescheid bekommt und wie viel zurückgehen könnte.",
   "off.tooLate": "Diese Tour hat begonnen.",

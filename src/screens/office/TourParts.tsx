@@ -6,7 +6,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { StateChip } from "../../components/tour.tsx";
 import { Btn, Chip, IconBtn, Say, SelectField } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Colon, Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { anotherSupplier, answerFor, askAgain, RUNNING, type TourPage } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
@@ -18,7 +18,7 @@ const phoneOf = (page: TourPage, part: Row): string | null => str(page.suppliers
 export const callTo = (phone: string): void => location.assign(`tel:${phone.replace(/[^\d+]/g, "")}`);
 
 function PartLine({ port, page, part, onOpen }: { port: StaffPort; page: TourPage; part: Row; onOpen: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, told } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const { tour } = page;
@@ -41,9 +41,9 @@ function PartLine({ port, page, part, onOpen }: { port: StaffPort; page: TourPag
   const refused = refusalOf(saving.error);
   return (
     <li className="o-part">
-      <span className="o-what"><b><bdi>{str(part["title"])}</bdi></b><br /><bdi>{part["source"] === "supplier" ? supplier : t("dep.ourOwn")}</bdi>{price === null ? null : <>, {price}</>}{str(part["reference"]) === null ? null : <><br />{t("dep.reference", { ref: str(part["reference"])! })}</>}{str(part["supplier_note"]) === null ? null : <><br /><bdi>{str(part["supplier_note"])}</bdi></>}</span>
+      <span className="o-what"><b><bdi>{str(part["title"])}</bdi></b><br /><bdi>{part["source"] === "supplier" ? supplier : t("dep.ourOwn")}</bdi>{price === null ? null : <><Comma />{price}</>}{str(part["reference"]) === null ? null : <><br />{t("dep.reference", { ref: str(part["reference"])! })}</>}{str(part["supplier_note"]) === null ? null : <><br /><bdi>{str(part["supplier_note"])}</bdi></>}</span>
       <span>{silent && mayAsk ? <Chip tone="warn" icon="hourglass">{t("dep.silent")}</Chip> : state === "not_needed" ? <Chip>{t("parts.not_needed")}</Chip> : <StateChip of="parts" state={state} />}</span>
-      {mayAsk && part["source"] === "supplier" ? <IconBtn icon="ellipsis" quiet label={`${t("dep.more")}: ${str(part["title"]) ?? ""}`} onClick={onOpen} /> : null}
+      {mayAsk && part["source"] === "supplier" ? <IconBtn icon="ellipsis" quiet label={told(t("dep.more"), str(part["title"]) ?? "")} onClick={onOpen} /> : null}
       <Failed saving={saving}>{refused?.code === "ROW_CHANGED" ? t("dep.answeredNow") : undefined}</Failed>
       {other ? (
         <Say tone="danger" icon="users" title={t("dep.theyKnow", { was: knew, now: booked })} act={<Btn kind="main" icon="send" busy={saving.busy} onClick={send}>{t("dep.sendNumber")}</Btn>} />
@@ -79,7 +79,7 @@ function OnePart({ port, page, part, onClose }: { port: StaffPort; page: TourPag
           <div className="row wrap">
             {state === "asked" ? <Btn icon="check" busy={saving.busy} onClick={() => run(() => answerFor(port, part, "confirmed"), t("dep.saidYes", { who }))}>{t("dep.theySaidYes")}</Btn> : null}
             {state === "asked" ? <Btn icon="x" busy={saving.busy} onClick={() => run(() => answerFor(port, part, "declined"), t("dep.saidNo", { who }))}>{t("dep.theySaidNo")}</Btn> : null}
-            {phone === null ? null : <Btn icon="phone" onClick={() => callTo(phone)}>{t("office.call")}: <bdi dir="ltr">{phone}</bdi></Btn>}
+            {phone === null ? null : <Btn icon="phone" onClick={() => callTo(phone)}>{t("office.call")}<Colon /><bdi dir="ltr">{phone}</bdi></Btn>}
           </div>
         </section>
       ) : null}

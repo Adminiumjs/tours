@@ -14,7 +14,7 @@ import { framed, frameLink, outside } from "../../data/public/frame.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { labelIn, readDeparture } from "../../data/public/tours.ts";
 import { idOf, num, str, yes } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useStore } from "../../state/store.ts";
@@ -228,7 +228,7 @@ function Stands({ port, own }: { port: PublicPort; own: Own }) {
         </button>
       )}
       {over ? null : <Acts port={port} own={own} now={now} onName={() => setOpen("name")} />}
-      {over || own.tour === null ? null : <p>{t("g.more")} <To view="tour" rest={own.tour.slug}>{t("g.more.second")}</To></p>}
+      {over || own.tour === null ? null : <p><Run>{t("g.more")}<To view="tour" rest={own.tour.slug}>{t("g.more.second")}</To></Run></p>}
       {over ? null : <Meet own={own} port={port} />}
       {wantsNames(row) && !over ? <Names port={port} own={own} /> : null}
       {stateOf(own.b) === "booked" ? <InvoiceRow onOpen={() => setOpen("invoice")} /> : null}
@@ -253,7 +253,7 @@ function Meet({ own, port }: { own: Own; port: PublicPort }) {
       {own.point?.photo == null ? null : <Picture src={own.point.photo} />}
       <div className="col">
         {own.point === null || own.point.how === "" ? null : <p>{own.point.how}</p>}
-        {own.tour === null || own.tour.bring === "" ? null : <p><b>{t("g.bring")}</b> {own.tour.bring}</p>}
+        {own.tour === null || own.tour.bring === "" ? null : <p><Run><b>{t("g.bring")}</b>{own.tour.bring}</Run></p>}
       </div>
       <div className="gp-two">
         {own.point?.map == null ? null : <LinkBtn href={own.point.map} icon="map-pin" wide out>{t("g.way")}</LinkBtn>}
@@ -356,7 +356,7 @@ function Changed({ port, own, onKeep }: { port: PublicPort; own: Own; onKeep: ()
         <Btn wide icon="calendar-days" onClick={() => goOwn("move")}>{t("g.act.move")}</Btn>
         {step === null ? null : <Btn wide icon="undo-2" onClick={() => goOwn("cancel")}>{t("g.changed.cancel", { m: f.money(step.back) })}</Btn>}
       </div>
-      <p>{rich(until === at(own.b, "starts_at") ? "g.changed.until" : "g.changed.untilOnly", { a: <b className="d">{f.when(new Date(until).toISOString())}</b> })} {t("g.changed.silent")}</p>
+      <p><Run>{rich(until === at(own.b, "starts_at") ? "g.changed.until" : "g.changed.untilOnly", { a: <b className="d">{f.when(new Date(until).toISOString())}</b> })}{t("g.changed.silent")}</Run></p>
     </Page>
   );
 }

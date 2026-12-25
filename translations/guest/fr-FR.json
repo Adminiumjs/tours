@@ -88,10 +88,16 @@
   "g.trip.where": "Où nous retrouver",
   "g.trip.who": "Pour qui",
   "g.trip.everyone": "Ouvert à tous.",
-  "g.trip.fromAge": "Dès {n} ans.",
+  "g.trip.fromAge": {
+    "one": "Dès {n} an.",
+    "other": "Dès {n} ans."
+  },
   "g.trip.noChildAlone": "Pas d’enfant seul : il faut un adulte par groupe.",
   "g.trip.weather": "La météo",
-  "g.trip.least": "Au moins {n} participants.",
+  "g.trip.least": {
+    "one": "Au moins {n} participant.",
+    "other": "Au moins {n} participants."
+  },
   "g.trip.decided": {
     "one": "Nous décidons {n} heure avant.",
     "other": "Nous décidons {n} heures avant."
@@ -111,10 +117,10 @@
   "g.trip.shareKept": "nous gardons {n} %",
   "g.trip.alone": "La voulez-vous pour votre groupe seul ?",
   "g.tell.done": "Vous êtes sur la liste",
-  "g.tell.doneSub": "Nous vous écrivons une fois si des places se libèrent. Elles vont à qui réserve en premier.",
-  "g.tell.what": "{tour}, {d}. Nous vous écrivons si des places se libèrent. Rien n’est réservé et aucune place n’est gardée.",
+  "g.tell.doneSub": "Si des places se libèrent, nous pouvons vous envoyer une offre par e-mail. Elle vous garde les places jusqu’à l’heure qu’elle indique. D’ici là, aucune place n’est gardée.",
+  "g.tell.what": "{tour}, {d}. Si des places se libèrent, nous pouvons vous envoyer une offre. Rien n’est réservé et aucune place n’est gardée.",
   "g.tell.places": "Places",
-  "g.tell.once": "Cette adresse ne nous sert que pour cet e-mail.",
+  "g.tell.once": "Cette adresse ne nous sert que pour cette liste.",
   "g.tell.often": "Cette adresse figure déjà sur assez de nos listes aujourd’hui. Réessayez demain, ou appelez-nous.",
   "g.book.gone": "Ce jour n’est plus réservable",
   "g.book.goneSub": "La sortie a été retirée du programme, ou elle a commencé.",
@@ -262,7 +268,7 @@
   "g.bank.inMail": "Le compte est indiqué dans l’e-mail que nous vous avons envoyé.",
   "g.act.move": "Prendre un autre jour",
   "g.act.moveFree": "sans frais jusqu’au {a}",
-  "g.act.moveLonger": "sans frais jusqu’au {a} : le bureau vous l’a accordé",
+  "g.act.moveLonger": "sans frais jusqu’au {a} : nous vous l’avons accordé",
   "g.act.moveLate": "Ce n’est plus possible : c’était sans frais jusqu’au {a}.",
   "g.act.moveNever": "Pas pour cette réservation. Appelez-nous.",
   "g.act.cancelAll": "maintenant : {m} remboursés",
@@ -371,8 +377,11 @@
   },
   "g.offer.until": "Valable jusqu’au {d}.",
   "g.offer.in": "Ce qui est compris",
-  "g.offer.changed": "Le bureau a modifié cette offre.",
-  "g.offer.was": "C’était {a} pour {n} personnes au plus.",
+  "g.offer.changed": "Nous avons modifié cette offre.",
+  "g.offer.was": {
+    "one": "C’était {a} pour {n} personne.",
+    "other": "C’était {a} pour {n} personnes au plus."
+  },
   "g.offer.transfer": "Payer plutôt par virement",
   "g.offer.payUs": "Contactez-nous pour savoir comment payer.",
   "g.offer.hold": "Nous vous gardons la sortie jusqu’au {d}.",
@@ -393,7 +402,7 @@
     "one": "C’était {a} pour {n} personne.",
     "other": "C’était {a} pour {n} personnes."
   },
-  "g.place.changed": "Le bureau a modifié cette réservation.",
+  "g.place.changed": "Nous avons modifié cette réservation.",
   "g.place.hold": "Nous gardons vos places jusqu’au {d}.",
   "g.place.paid": "Vos {m} sont bien arrivés. Vos places sont réservées.",
   "g.place.askAgain": "Contactez-nous et nous regardons s’il reste de la place.",
@@ -452,9 +461,9 @@
   "g.data.keep": "Laisser comme c’est",
   "g.data.notNow": "Ce n’est pas possible tant qu’une réservation est encore en cours.",
   "g.wait.on": "Vous êtes sur la liste d’attente",
-  "g.wait.onSub": "Nous vous écrivons si des places se libèrent. Elles vont à qui réserve en premier.",
-  "g.wait.free": "Des places se sont libérées",
-  "g.wait.freeSub": "Elles ne sont pas gardées : elles vont à qui réserve en premier.",
+  "g.wait.onSub": "Si des places se libèrent, nous pouvons vous envoyer une offre par e-mail. Elle vous garde les places jusqu’à l’heure qu’elle indique. D’ici là, aucune place n’est gardée.",
+  "g.wait.free": "Nous vous gardons des places",
+  "g.wait.freeSub": "Notre offre est dans l’e-mail que nous vous avons envoyé. Payez avant l’heure indiquée et c’est réservé. Ensuite, les places sont libres pour d’autres.",
   "g.wait.left": "Vous n’êtes plus sur la liste",
   "g.wait.leftSub": "Nous ne vous écrirons plus au sujet de cette sortie.",
   "g.wait.over": "Cette liste est close",

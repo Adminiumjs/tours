@@ -67,7 +67,7 @@ export const GUIDE_ABSENCES: Table = table("guide_absences", "Guide away", "Guid
   createdAt,
   fk("guide_id", "guides", "Guide"),
   date("from_on", "From"),
-  date("to_on", "To", { rules: { notBefore: { column: "from_on" } } }),
+  date("to_on", "Until", { rules: { notBefore: { column: "from_on" } } }),
   choice("reason", "Why", { holiday: "Holiday", other: "Other" }, { default: "holiday" }),
 ]);
 

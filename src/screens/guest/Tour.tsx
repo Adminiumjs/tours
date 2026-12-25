@@ -11,7 +11,7 @@ import { isMail } from "../../data/public/booking.ts";
 import { isRefusal, type PublicPort } from "../../data/public/port.ts";
 import { readNext, readShelf, type Departure, type Tour } from "../../data/public/tours.ts";
 import { wordsIn } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -74,7 +74,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
       <div className="gp-under">
         {full.length > 0 ? (
           <div className="gp-full">
-            <p>{full.length === on.length ? rich("g.trip.full", { d: <span className="d">{f.day(on[0]!.starts)}</span> }) : rich("g.trip.fullAt", { t: <Time>{f.time(full[0]!.starts)}</Time> })} {t("g.trip.weWrite")}</p>
+            <p><Run>{full.length === on.length ? rich("g.trip.full", { d: <span className="d">{f.day(on[0]!.starts)}</span> }) : rich("g.trip.fullAt", { t: <Time>{f.time(full[0]!.starts)}</Time> })}{t("g.trip.weWrite")}</Run></p>
             <Btn icon="bell" onClick={() => setTell(full[0]!)}>{t("g.trip.tell")}</Btn>
           </div>
         ) : null}
@@ -118,7 +118,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
       {tour.long === "" ? null : <p className="gp-long">{tour.long}</p>}
       {tour.included.length === 0 && tour.notIncluded.length === 0 ? null : (
         <Sect title={t("g.trip.inPrice")}>
-          <Bullets rows={[...tour.included.map((x) => ({ icon: "check" as const, words: x })), ...(tour.notIncluded.length === 0 ? [] : [{ icon: "minus" as const, words: `${t("g.trip.notIn")} ${tour.notIncluded.join(comma)}` }])]} />
+          <Bullets rows={[...tour.included.map((x) => ({ icon: "check" as const, words: x })), ...(tour.notIncluded.length === 0 ? [] : [{ icon: "minus" as const, words: f.run(t("g.trip.notIn"), tour.notIncluded.join(comma)) }])]} />
         </Sect>
       )}
       {tour.point === null ? null : (
@@ -138,13 +138,13 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
   const asks = (
     <div className="gp-more2">
       <Sect title={t("g.trip.who")}>
-        <p className="gp-pad">{tour.ageFrom === null ? t("g.trip.everyone") : t("g.trip.fromAge", { n: tour.ageFrom })} {t("g.trip.noChildAlone")}</p>
+        <p className="gp-pad"><Run>{tour.ageFrom === null ? t("g.trip.everyone") : t("g.trip.fromAge", { n: tour.ageFrom })}{t("g.trip.noChildAlone")}</Run></p>
         {tour.served === "" ? null : <p className="li gp-pad row"><Icon name="info" size={21} /><b className="grow">{tour.served}</b></p>}
-        {tour.bring === "" ? null : <p className="li gp-pad">{t("g.bring")} {tour.bring}</p>}
+        {tour.bring === "" ? null : <p className="li gp-pad"><Run>{t("g.bring")}{tour.bring}</Run></p>}
       </Sect>
       {tour.minimum === null && weather === "" ? null : (
         <Sect title={tour.minimum === null ? t("g.trip.weather") : t("know.few")}>
-          {tour.minimum === null ? null : <p className="gp-pad">{t("g.trip.least", { n: tour.minimum })} {sample?.decideAt == null ? null : t("g.trip.decided", { n: Math.max(1, Math.round((Date.parse(sample.starts) - Date.parse(sample.decideAt)) / 3_600_000)) })}</p>}
+          {tour.minimum === null ? null : <p className="gp-pad"><Run>{t("g.trip.least", { n: tour.minimum })}{sample?.decideAt == null ? null : t("g.trip.decided", { n: Math.max(1, Math.round((Date.parse(sample.starts) - Date.parse(sample.decideAt)) / 3_600_000)) })}</Run></p>}
           {weather === "" ? null : <p className="gp-pad">{weather}</p>}
         </Sect>
       )}
@@ -155,10 +155,10 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
           <div><dt>{t("g.after")}</dt><dd>{keeps(tour.lateKeep)}</dd></div>
         </dl>
       </Sect>
-      {tour.privateOk ? <p>{t("g.trip.alone")} <To view="request" rest={tour.slug}>{t("g.ask.title")}</To></p> : null}
+      {tour.privateOk ? <p><Run>{t("g.trip.alone")}<To view="request" rest={tour.slug}>{t("g.ask.title")}</To></Run></p> : null}
     </div>
   );
-  const begins = dep === null ? null : <b>{f.day(dep.starts)}{comma}{f.time(dep.starts)}</b>;
+  const begins = dep === null ? null : <b>{f.when(dep.starts)}</b>;
   const cover = <div className="gp-cover"><Picture src={tour.photo} kind={tour.kind} /></div>;
   const intro = (
     <div className="gp-intro">
@@ -188,7 +188,7 @@ function One({ port, tour, next, back }: { port: PublicPort; tour: Tour; next: D
 
 /** A place on the waiting list: a mail comes when places are free, and nothing is held until then. */
 export function TellMe({ port, d, tour, seats: wanted = 1, onClose }: { port: PublicPort; d: Departure; tour: Tour; seats?: number; onClose: () => void }) {
-  const { t, locale, rich, comma } = useI18n();
+  const { t, locale, rich } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [name, setName] = useState(trip.get().who.name);
@@ -212,7 +212,7 @@ export function TellMe({ port, d, tour, seats: wanted = 1, onClose }: { port: Pu
     );
   return (
     <Sheet title={t("g.trip.tell")} onClose={onClose}>
-      <p>{rich("g.tell.what", { tour: <b>{tour.name}</b>, d: <b className="d">{f.day(d.starts)}{comma}{f.time(d.starts)}</b> })}</p>
+      <p>{rich("g.tell.what", { tour: <b>{tour.name}</b>, d: <b className="d">{f.when(d.starts)}</b> })}</p>
       <form className="col" noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
         <div className="count" role="group" aria-label={t("g.tell.places")}>
           <b>{t("g.tell.places")}</b>

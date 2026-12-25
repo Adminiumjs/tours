@@ -5,9 +5,10 @@ import { Know, Sum, Time, type SumRow } from "../../components/tour.tsx";
 import { Btn, Icon, Say, Tick } from "../../components/ui.tsx";
 import { givesVouchers, type Cuts } from "../../data/public/booking.ts";
 import type { PublicPort } from "../../data/public/port.ts";
-import { num, wordsIn, yes } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { num, str, wordsIn, yes } from "../../data/rows.ts";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { noWithdrawal } from "../../legal/withdrawal.ts";
 import { companyName, To } from "./parts.tsx";
 import { ackText } from "./words.ts";
 
@@ -30,9 +31,9 @@ export function CutText({ cuts, now }: { cuts: Cuts; now: number }) {
   const when = (at: number) => <b className="d">{f.when(new Date(at).toISOString())}</b>;
   const { free, part, partKeep, lateKeep } = cuts;
   if (free !== null && now < free)
-    return <>{rich("know.freeUntil", { when: when(free) })} {part === null ? t("g.cut.after", { x: kept(lateKeep) }) : <>{t("g.cut.then", { x: kept(partKeep) })} {rich("g.cut.from", { b: <span className="d">{f.when(new Date(part).toISOString())}</span>, x: <>{kept(lateKeep)}</> })}</>}</>;
-  if (part !== null && now < part) return <>{t("g.cut.notFree")} {rich("g.cut.until", { b: when(part), x: <>{kept(partKeep)}</> })} {t("g.cut.after", { x: kept(lateKeep) })}</>;
-  return <>{t("g.cut.notFree")} {t("g.cut.now", { x: kept(lateKeep) })}</>;
+    return <Run>{rich("know.freeUntil", { when: when(free) })}{part === null ? t("g.cut.after", { x: kept(lateKeep) }) : <Run>{t("g.cut.then", { x: kept(partKeep) })}{rich("g.cut.from", { b: <span className="d">{f.when(new Date(part).toISOString())}</span>, x: <>{kept(lateKeep)}</> })}</Run>}</Run>;
+  if (part !== null && now < part) return <Run>{t("g.cut.notFree")}{rich("g.cut.until", { b: when(part), x: <>{kept(partKeep)}</> })}{t("g.cut.after", { x: kept(lateKeep) })}</Run>;
+  return <Run>{t("g.cut.notFree")}{t("g.cut.now", { x: kept(lateKeep) })}</Run>;
 }
 /** Open, right above the button, never behind a link: what a cancel costs, too few guests, no withdrawal, what is paid on the day. */
 export function GoodToKnow({ port, cuts, now, minimum, decideAt, onSite, served = "" }: { port: PublicPort; cuts: Cuts; now: number; minimum: number | null; decideAt: string | null; onSite: string; served?: string }) {
@@ -41,7 +42,7 @@ export function GoodToKnow({ port, cuts, now, minimum, decideAt, onSite, served 
   const more = wordsIn(port.company()["minimum_text"], locale);
   const rows: { title: string; children: ReactNode }[] = [{ title: t("know.cancel"), children: <CutText cuts={cuts} now={now} /> }];
   if (minimum !== null && decideAt !== null && Date.parse(decideAt) > now) rows.push({ title: t("know.few"), children: <>{rich(givesVouchers(port) ? "know.needs" : "know.needsPlain", { n: minimum, when: <b className="d">{f.when(decideAt)}</b> })}{more === "" ? null : ` ${more}`}</> });
-  if (yes(port.company()["eu_on"])) rows.push({ title: t("g.know.withdrawal"), children: t("g.know.noWithdrawal") });
+  if (noWithdrawal(str(port.company()["country"]))) rows.push({ title: t("g.know.withdrawal"), children: t("g.know.noWithdrawal") });
   rows.push({ title: t("know.onTheDay"), children: onSite === "" ? t("know.nothingToPay") : onSite });
   if (served !== "") rows.push({ title: t("g.know.served"), children: <b>{served}</b> });
   return (
@@ -71,7 +72,7 @@ export function PayButton({ port, sum, busy, disabled = false, onPay, children }
     <div className="col gp-pay">
       <Btn kind="main" size="big" wide busy={busy} disabled={disabled} onClick={onPay}>{busy ? t(sum > 0 ? "g.pay.opening" : "g.pay.booking") : sum > 0 ? t("g.pay.go", { m: f.money(sum) }) : t("g.pay.free")}</Btn>
       {children}
-      <p className="sm">{rich(sum > 0 ? "g.pay.who" : "g.pay.nothing", { company })} {rich("g.pay.terms", { terms: <To view="legal" rest="terms">{t("legal.terms")}</To> })}</p>
+      <p className="sm"><Run>{rich(sum > 0 ? "g.pay.who" : "g.pay.nothing", { company })}{rich("g.pay.terms", { terms: <To view="legal" rest="terms">{t("legal.terms")}</To> })}</Run></p>
     </div>
   );
 }

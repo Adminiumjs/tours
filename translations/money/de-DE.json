@@ -54,7 +54,10 @@
   "desk.read.from": "Ab {when} behalten wir {share} ein.",
   "desk.read.now": "Bei einer Stornierung ab jetzt behalten wir {share} ein.",
   "desk.read.nothing": "Bei einer Stornierung ab jetzt gibt es nichts zurück.",
-  "desk.read.needs": "Die Tour findet ab {n} Gästen statt.",
+  "desk.read.needs": {
+    "one": "Die Tour findet ab einem Gast statt.",
+    "other": "Die Tour findet ab {n} Gästen statt."
+  },
   "desk.share.all": "alles",
   "desk.share.half": "die Hälfte",
   "desk.share.none": "nichts",
@@ -199,10 +202,16 @@
   "req.licence": "Die Lizenz von {name} ist abgelaufen",
   "req.speaksNot": "kein {language}",
   "req.sameGuide": "Ein Guide kann nicht beide Gruppen führen.",
-  "req.otherCount": "{a} Personen statt der angefragten {b}.",
+  "req.otherCount": "Personen: {a}. Angefragt waren {b}.",
   "req.tooMany": "Ein Angebot gilt für höchstens 200 Personen.",
-  "req.overPlaces": "{tour} nimmt sonst {n} Personen mit. Diese Gruppe ist größer.",
-  "req.oneTooFew": "{tour} nimmt {n} Personen mit, eine Gruppe reicht also nicht.",
+  "req.overPlaces": {
+    "one": "{tour} nimmt sonst eine Person mit. Diese Gruppe ist größer.",
+    "other": "{tour} nimmt sonst {n} Personen mit. Diese Gruppe ist größer."
+  },
+  "req.oneTooFew": {
+    "one": "{tour} nimmt eine Person mit, eine Gruppe reicht also nicht.",
+    "other": "{tour} nimmt {n} Personen mit, eine Gruppe reicht also nicht."
+  },
   "req.tourIn": "Die Tour ist auf",
   "req.boatOut": "Es ist dann bei „{tour}“, {from} bis {to}.",
   "req.inPlan": "Im Plan ist es eine Tour von {from} bis {to}.",

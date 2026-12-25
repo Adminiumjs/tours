@@ -86,10 +86,16 @@
   "today.handOver": "Hand over",
   "today.silent": "{who} has not answered",
   "today.saidNo": "{who} said no",
-  "today.askedOn": "Asked for {n} people on {day}.",
+  "today.askedOn": {
+    "one": "Asked for one person on {day}.",
+    "other": "Asked for {n} people on {day}."
+  },
   "today.noReason": "No reason given.",
   "today.another": "Ask another",
-  "today.request": "{who} asks for {n} people",
+  "today.request": {
+    "one": "{who} asks for one person",
+    "other": "{who} asks for {n} people"
+  },
   "today.open": "Open",
   "today.notMade": "A weekly tour was not made",
   "today.seeWeek": "See the week",
@@ -114,7 +120,10 @@
     "one": "One tour",
     "other": "{n} tours"
   },
-  "today.untold": { "one": "One message did not arrive.", "other": "{n} messages did not arrive." },
+  "today.untold": {
+    "one": "One message did not arrive.",
+    "other": "{n} messages did not arrive."
+  },
   "today.untoldSub": "Somebody has not heard from you.",
   "today.tellNow": "See who",
   "today.broken": "This list did not load.",
@@ -138,7 +147,6 @@
   "week.before": "The week before",
   "week.after": "The week after",
   "week.this": "This week",
-  "week.to": "to",
   "week.whichTour": "Which tour",
   "week.whichGuide": "Which guide",
   "week.whichBoat": "Which boat or bus",
@@ -160,7 +168,7 @@
   "week.moveTime": "Move it from {from} to {to}?",
   "week.moveDay": "Move it from {from} to {to}?",
   "week.nobody": "Nobody has booked yet, so nobody has to be told.",
-  "week.haveBooked": "{a} guests in {b} parties have booked.",
+  "week.haveBooked": "Guests booked: {a}. Parties: {b}.",
   "week.goOn": "Go on",
   "week.moveIt": "Move it",
   "week.leave": "Leave it at {time}",
@@ -198,7 +206,10 @@
   },
   "dep.nobody": "Nobody has booked yet.",
   "dep.nobodySub": "It is on the page and can be booked.",
-  "dep.privateNobody": "{who}: {n} people. The names come from them.",
+  "dep.privateNobody": {
+    "one": "{who}: one person. The name comes from them.",
+    "other": "{who}: {n} people. The names come from them."
+  },
   "dep.name": "Name",
   "dep.people": "People",
   "dep.bookedBy": "Booked by",
@@ -253,7 +264,10 @@
   "dep.paidBy": "Paid by the guests",
   "dep.wentBack": "Went back",
   "dep.couldGo": "Could still go back",
-  "dep.haveChosen": "{n} of {of} parties have chosen.",
+  "dep.haveChosen": {
+    "one": "{n} of {of} parties has chosen.",
+    "other": "{n} of {of} parties have chosen."
+  },
   "dep.notes": "Notes",
   "dep.writeNote": "Write a note",
   "dep.note": "The note",
@@ -262,13 +276,22 @@
   "dep.noNotes": "No notes.",
   "dep.history": "History",
   "dep.decide": "{n} of {of}. Decide by {when}.",
-  "dep.notReached": "{n} of {of} parties did not get the message.",
+  "dep.notReached": {
+    "one": "{n} of {of} parties did not get the message.",
+    "other": "{n} of {of} parties did not get the message."
+  },
   "dep.cameBack": "the message came back.",
   "dep.showNumbers": "Show their numbers",
   "dep.noPhone": "No phone number.",
-  "dep.told": "{n} of {of} parties told.",
+  "dep.told": {
+    "one": "{n} of {of} parties told.",
+    "other": "{n} of {of} parties told."
+  },
   "dep.othersFollow": "The others follow in a minute.",
-  "dep.counting": "{n} of {of} came.",
+  "dep.counting": {
+    "one": "{n} of {of} came.",
+    "other": "{n} of {of} came."
+  },
   "dep.countingSub": "The count may still grow until the guide's phone has a signal.",
   "dep.settled": "Settled. The guide's pay is counted, the list is closed.",
   "dep.guideNo": "{who} said no.",
@@ -302,7 +325,10 @@
     "one": "To one party, by mail. Only this tour.",
     "other": "To {n} parties, by mail. Only this tour."
   },
-  "write.toMany": "To {n} parties, by mail. Everybody gets all the languages, one under the other. Only this tour.",
+  "write.toMany": {
+    "one": "To one party, by mail. They get all the languages, one under the other. Only this tour.",
+    "other": "To {n} parties, by mail. Everybody gets all the languages, one under the other. Only this tour."
+  },
   "write.text": "The message",
   "write.empty": "Something has to stand here.",
   "write.send": {
@@ -514,15 +540,15 @@
     "one": "One place.",
     "other": "{n} places."
   },
-  "programs.placesKept": "{n} places, and {kept} of them are kept for booking sites.",
+  "programs.placesKept": "Places: {n}. Kept for booking sites: {kept}.",
   "programs.party": {
     "one": "At most one person in one booking online.",
     "other": "At most {n} people in one booking online."
   },
   "programs.noLeast": "No least number. It always goes ahead.",
   "programs.leastIs": {
-    "one": "One guest, decided {h} hours before.",
-    "other": "{n} guests, decided {h} hours before."
+    "one": "One guest, decided {h} before.",
+    "other": "{n} guests, decided {h} before."
   },
   "programs.notByItself": "Not called off by itself.",
   "programs.byItself": "Called off by itself.",
@@ -598,7 +624,10 @@
   "costs.forAll": "for all",
   "costs.aPerson": "a person",
   "costs.aGroup": "for a group of",
-  "costs.forEach": "for each {n} guests",
+  "costs.forEach": {
+    "one": "for each guest",
+    "other": "for each {n} guests"
+  },
   "costs.groupOf": "Guests in a group",
   "costs.guests": "guests",
   "costs.groups": {
@@ -658,8 +687,8 @@
   "costs.left": "What is left, all adults",
   "costs.costs": "Costs",
   "costs.noPrice": "For this it needs",
-  "costs.noLeast": "This tour has no least number. {n} are the places online.",
-  "costs.leastIs": "{n} is the least number, {of} are the places online.",
+  "costs.noLeast": "This tour has no least number. Places online: {n}.",
+  "costs.leastIs": "Least number: {n}. Places online: {of}.",
   "costs.beforePay": "Before the guide's pay.",
   "weekly.whichTour": "Which tour?",
   "weekly.whichDays": "On which days?",
@@ -670,13 +699,19 @@
   "weekly.dropTime": "Take {time} away",
   "weekly.from": "From",
   "weekly.untilWord": "Until",
-  "weekly.noEndHint": "Empty: no end. Tours are made {n} weeks ahead, and more each night.",
+  "weekly.noEndHint": {
+    "one": "Empty: no end. Tours are made one week ahead, and more each night.",
+    "other": "Empty: no end. Tours are made {n} weeks ahead, and more each night."
+  },
   "weekly.endBefore": "The end is before the start.",
   "weekly.guideAt": "Guide at {time}",
   "weekly.nobody": "nobody",
   "weekly.comes": "What comes of it",
   "weekly.pickFirst": "Choose a tour, its days and a time. Here you then see each departure before it is made.",
-  "weekly.later": "The first departures are made {n} weeks before {day}.",
+  "weekly.later": {
+    "one": "The first departures are made one week before {day}.",
+    "other": "The first departures are made {n} weeks before {day}."
+  },
   "weekly.nothing": "Nothing would be made.",
   "weekly.noSuchDay": "The days you chose do not come between {from} and {to}.",
   "weekly.allClosed": "You are closed on each of these days.",
@@ -727,7 +762,7 @@
   "weekly.lastDay": "The last day",
   "weekly.fromDay": "From which day?",
   "weekly.instead": "{now} instead of {before}",
-  "weekly.placesInstead": "{now} places instead of {before}",
+  "weekly.placesInstead": "Places: {now} instead of {before}",
   "weekly.pickDay": "Choose at least one day.",
   "weekly.noChange": "Nothing is different yet.",
   "weekly.endAfter": "End {tour} at {time} after {day}",
@@ -802,7 +837,10 @@
   "guides.isBack": "Take away the days from {day}",
   "guides.backNow": "{who} is there again.",
   "guides.next": "The next tours",
-  "guides.noTours": "No tour in the next {n} weeks.",
+  "guides.noTours": {
+    "one": "No tour in the next week.",
+    "other": "No tour in the next {n} weeks."
+  },
   "guides.notThere": "This guide is no longer there.",
   "guides.why": "Why",
   "guides.theirTours": "{who}'s tours in these days",
@@ -935,7 +973,6 @@
   "found.off": "Called off: {tour}, {when}",
   "found.offNobody": "Nobody had booked it.",
   "found.offAll": "Everybody has chosen.",
-  "found.offSome": "{a} of {b} parties have chosen.",
   "found.offUntil": "The others have until {when}.",
   "found.noAnswer": "No answer yet",
   "found.remind": {
@@ -1026,9 +1063,10 @@
   "found.later": "Later",
   "found.partySaved": "The party is changed.",
   "found.roomFor": {
-    "one": "There is no more room on this tour.",
+    "one": "There is only room for one more.",
     "other": "There is only room for {n} more."
   },
+  "found.roomNone": "There is no more room on this tour.",
   "found.needsAdult": "One adult has to come along.",
   "found.placesFree": {
     "one": "One place is then still free.",

@@ -41,7 +41,10 @@
   "phone.of": "af {n}",
   "phone.come": "Mangler",
   "phone.here": "Her",
-  "phone.allHere": "Alle {n} er her",
+  "phone.allHere": {
+    "one": "Alle er her ({n})",
+    "other": "Alle {n} er her"
+  },
   "phone.scan": "Scan",
   "phone.walkIn": "*To personer mere?* Skranken booker dem på et minut.",
   "phone.jump": "Hop til et bogstav",
@@ -49,7 +52,10 @@
   "phone.howMany": "Hvor mange er her?",
   "phone.fewer": "Én færre",
   "phone.more": "Én mere",
-  "phone.count": "{n} er her",
+  "phone.count": {
+    "one": "{n} er her",
+    "other": "{n} er her"
+  },
   "phone.takeBack": "Fjern fluebenet",
   "phone.names": "Navne",
   "phone.nobodyBooked": "Ingen har booket endnu.",
@@ -116,7 +122,10 @@
   "phone.camera": "Brug kameraet",
   "phone.rests": "Kameraet holder pause for at spare strøm.",
   "phone.wake": "Scan videre",
-  "phone.next": "{name}: {n} af {of} er her. Den næste.",
+  "phone.next": {
+    "one": "{name}: {n} af {of} er her. Den næste.",
+    "other": "{name}: {n} af {of} er her. Den næste."
+  },
   "phone.nextOne": "{name} er her. Den næste.",
   "phone.scanNext": "Scan den næste",
   "phone.change": "Ret antallet",
@@ -165,7 +174,10 @@
   "phone.noPay": "Intet endnu. En tur tælles med dagen efter.",
   "phone.counted": "Talt med",
   "phone.forTour": "{amount} for turen",
-  "phone.forHours": "{amount} for {n} t.",
+  "phone.forHours": {
+    "one": "{amount} for {n} t.",
+    "other": "{amount} for {n} t."
+  },
   "phone.forGuests": {
     "one": "{amount} for {n} gæst",
     "other": "{amount} for {n} gæster"

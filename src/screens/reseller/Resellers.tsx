@@ -10,7 +10,8 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Chip, Choose, Empty, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { numberText } from "../../i18n/format.ts";
+import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -41,8 +42,8 @@ export default function Resellers({ port, rest }: ScreenProps) {
           {rows.map((r) => (
             <li key={String(r["id"])}>
               <Open onOpen={() => goStaff("resellers", String(r["id"]))} right={yes(r["active"]) ? undefined : <Chip icon="ban">{t("res.off")}</Chip>}>
-                <b>{str(r["name"])}</b>, {t(`res.kind.${String(r["kind"]) as "hotel"}`)}<br />
-                <span className="mut">{share(r)}{str(r["email"]) === null ? <> {t("res.noMail")}</> : null}</span>
+                <b>{str(r["name"])}</b><Comma />{t(`res.kind.${String(r["kind"]) as "hotel"}`)}<br />
+                <span className="mut"><Run>{share(r)}{str(r["email"]) === null ? t("res.noMail") : null}</Run></span>
               </Open>
             </li>
           ))}
@@ -60,7 +61,7 @@ function Form({ port, row, all, onClose }: { port: StaffPort; row: Row | null; a
   const id = row === null ? null : String(row["id"]);
   const [v, set] = useTyped({
     name: str(row?.["name"]) ?? "", kind: (str(row?.["kind"]) ?? "hotel") as (typeof KINDS)[number], email: str(row?.["email"]) ?? "", language: str(row?.["language"]) ?? ((LANGUAGES as readonly string[]).includes(locale) ? locale : "en-US"),
-    collects: (str(row?.["collects"]) ?? "us") as "us" | "them", percent: row === null ? "15" : String(num(row["percent"]) ?? 0).replace(".", locale.startsWith("en") ? "." : ","), code: str(row?.["code"]) ?? "", payee: str(row?.["payee_code"]) ?? "", active: row === null || yes(row["active"]),
+    collects: (str(row?.["collects"]) ?? "us") as "us" | "them", percent: row === null ? "15" : numberText(locale, num(row["percent"]) ?? 0), code: str(row?.["code"]) ?? "", payee: str(row?.["payee_code"]) ?? "", active: row === null || yes(row["active"]),
   });
   const [pressed, setPressed] = useState(false);
   const free = useAsync(async () => ({ way: id === null || (await mayChangeWay(port, id)), payees: await payees(port) }), [port, id]);

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSaving } from "../../components/saving.tsx";
 import { SelectField, TextArea, TextField } from "../../components/ui.tsx";
 import { str, yes } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -58,7 +58,7 @@ export function NewProgram({ port }: { port: StaffPort }) {
         <Pills label={t("programs.kind")} list={KINDS.map((k) => ({ value: k, label: t(`programs.kinds.${k}`) }))} value={v.kind as "walk"} onPick={(kind) => set({ kind })} />
         <TextArea label={t("programs.short")} hint={t("common.optional")} rows={2} maxLength={300} value={v.short} onChange={(e) => set({ short: e.target.value })} />
         <div><p className="lbl">{t("programs.row.length")}</p><div className="row wrap"><Num label={t("programs.hoursWord")} value={v.h} onChange={(x) => set({ h: x })} after={t("programs.hoursWord")} bad={h === null} /><Num label={t("programs.minutesWord")} value={v.m} onChange={(x) => set({ m: x })} after={t("programs.minutesWord")} bad={m === null || minutes === 0} /></div></div>
-        {night ? <p className="bad">{t("programs.night")} {t("programs.nightSub")}</p> : null}
+        {night ? <p className="bad"><Run>{t("programs.night")}{t("programs.nightSub")}</Run></p> : null}
         <div className="row wrap o-gap"><div><p className="lbl">{t("programs.placesWord")}</p><Num label={t("programs.placesOn")} value={v.places} onChange={(x) => set({ places: x })} bad={places === null} /></div><div><p className="lbl">{t("programs.adultPrice")}</p><Num wide label={t("programs.adultPrice")} value={v.price} onChange={(x) => set({ price: x })} after={f.money(0).replace(/[\d.,\s]/g, "")} bad={v.price !== "" && price === null} /></div></div>
         <SelectField label={t("programs.guidedIn")} value={v.language} onChange={(e) => set({ language: e.target.value as typeof v.language })} options={GUIDED.map((l) => ({ value: l, label: lang(l) }))} />
         {list.length === 0 ? null : <SelectField label={t("programs.where")} value={v.point} onChange={(e) => set({ point: e.target.value })} options={[{ value: "", label: t("lead.pick") }, ...list.map((x) => ({ value: String(x["id"]), label: str(x["name"]) ?? "" })), { value: "+", label: t("programs.newPoint") }]} />}

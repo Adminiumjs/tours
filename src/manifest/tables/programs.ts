@@ -122,7 +122,7 @@ export const PROGRAM_PRICES: Table = table(
     int("seats", "Places it takes", { default: 1, rules: { validation: { min: 0, max: 20 } } }),
     int("is_adult", "Adults in it", { default: 1, rules: { validation: { min: 0, max: 20 } } }),
     int("position", "Order", { default: 0 }),
-    bool("active", "Offered", true),
+    bool("active", "On sale", true),
     // Above this, two kinds of service sold together may be a package.
     flag("over_limit", "Over the limit for packages", { gt: ["price", 500] }),
   ],

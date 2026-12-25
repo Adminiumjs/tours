@@ -7,7 +7,7 @@ import { Failed, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, classes, Go, Icon, Say, SelectField, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { readSettings, saveSettings } from "../../staff/ports/figures.ts";
@@ -17,6 +17,7 @@ import { useMedia } from "../../state/useMedia.ts";
 import { useCoins } from "../../i18n/coins.ts";
 import { whole } from "../office/fields.tsx";
 import { Pills } from "../office/parts.tsx";
+import { Drafts } from "./Drafts.tsx";
 import { CURRENCIES, MAIL, Out, PictureField, pictureToSave, TextsField, textsOf, textsToSave, type Picture, type Texts } from "./parts.tsx";
 import { Website } from "./Website.tsx";
 
@@ -69,7 +70,7 @@ interface FormProps {
   money: { currency: string | null; mayChange: boolean };
 }
 function Form({ port, part, row, money }: FormProps) {
-  const { t, locale } = useI18n();
+  const { t, locale, said } = useI18n();
   const coins = useCoins(port);
   const saving = useSaving();
   // On a phone the part is the page, and its name the first heading.
@@ -126,7 +127,7 @@ function Form({ port, part, row, money }: FormProps) {
   const field = (c: string, more: { hint?: string; type?: string; mono?: boolean; numeric?: boolean; max?: number; complete?: string } = {}) => (
     <TextField label={t(`set.f.${c}` as "set.f.name")} hint={more.hint} error={err(c)} type={more.type} mono={more.mono} inputMode={more.numeric === true ? "numeric" : undefined} autoComplete={more.complete ?? "off"} maxLength={more.max ?? 160} value={text(c)} onChange={(e) => set({ [c]: e.target.value })} />
   );
-  const tick = (c: string, sub = true) => <Tick on={flag(c)} onChange={(on) => set({ [c]: on })} label={t(`set.f.${c}` as "set.f.name")} sub={sub ? t(`set.h.${c}` as "set.h.eu_on") : undefined} />;
+  const tick = (c: string, sub = true) => <Tick on={flag(c)} onChange={(on) => set({ [c]: on })} label={t(`set.f.${c}` as "set.f.name")} sub={sub ? t(`set.h.${c}` as "set.h.tax_id") : undefined} />;
   const forms: Record<Part, () => ReactNode> = {
     company: () => {
       const names = new Intl.DisplayNames([locale], { type: "region" });
@@ -138,7 +139,7 @@ function Form({ port, part, row, money }: FormProps) {
             <SelectField label={t("set.f.country")} value={text("country").toUpperCase()} options={codes.map((c) => ({ value: c, label: country(c) }))} onChange={(e) => set({ country: e.target.value })} />
             {field("phone", { type: "tel", max: 40 })}{field("email", { type: "email", max: 254 })}</div>
           <PictureField port={port} label={t("set.f.logo")} value={logo} onChange={setLogo} />
-          {tick("eu_on")}{tick("small_trader")}
+          {tick("small_trader")}
         </>
       );
     },
@@ -147,7 +148,7 @@ function Form({ port, part, row, money }: FormProps) {
       const codes = [...new Set([port.currency(), ...CURRENCIES])];
       return (
         <>
-          {money.mayChange ? <SelectField label={t("setup.currency")} hint={t("set.currencyHint")} value={currency} options={[...(currency === "" ? [{ value: "", label: t("setup.pick") }] : []), ...codes.map((c) => ({ value: c, label: `${c}, ${names.of(c) ?? c}` }))]} onChange={(e) => setCurrency(e.target.value)} /> : <p><b>{t("setup.currency")}</b><br />{port.currency()}, {names.of(port.currency())}. <span className="mut">{t("set.currencyAdmin")}</span></p>}
+          {money.mayChange ? <SelectField label={t("setup.currency")} hint={t("set.currencyHint")} value={currency} options={[...(currency === "" ? [{ value: "", label: t("setup.pick") }] : []), ...codes.map((c) => ({ value: c, label: said(c, names.of(c) ?? c) }))]} onChange={(e) => setCurrency(e.target.value)} /> : <p><b>{t("setup.currency")}</b><br /><Run><Stop>{port.currency()}<Comma />{names.of(port.currency())}</Stop><span className="mut">{t("set.currencyAdmin")}</span></Run></p>}
           <div><Sub className="set-sub">{t("set.transfer")}</Sub><p className="mut">{t("set.transferSub")}</p></div>
           <div className="set-pair">{field("transfer_holder", { max: 120 })}{field("transfer_iban", { max: 40, mono: true })}{field("transfer_bic", { max: 16, mono: true })}{field("transfer_days", { numeric: true })}</div>
           <TextField label={t("set.f.refund_limit", { sign: coins.sign })} hint={t("set.h.refund_limit")} error={err("refund_limit")} mono inputMode="decimal" autoComplete="off" value={"refund_limit" in draft ? String(draft["refund_limit"]) : num(row["refund_limit"]) === null ? "" : coins.typed(num(row["refund_limit"])!)} onChange={(e) => set({ refund_limit: e.target.value })} />
@@ -156,7 +157,7 @@ function Form({ port, part, row, money }: FormProps) {
         </>
       );
     },
-    times: () => <><p className="mut">{t("set.timesSub")}</p><div className="set-pair">{(Object.keys(TIMES) as (keyof typeof TIMES)[]).map((c) => <div key={c}>{field(c, { numeric: true, hint: t(`set.h.${c}` as "set.h.eu_on") })}</div>)}</div>{tick("guides_accept")}</>,
+    times: () => <><p className="mut">{t("set.timesSub")}</p><div className="set-pair">{(Object.keys(TIMES) as (keyof typeof TIMES)[]).map((c) => <div key={c}>{field(c, { numeric: true, hint: t(`set.h.${c}` as "set.h.tax_id") })}</div>)}</div>{tick("guides_accept")}</>,
     words: () => <><p className="mut">{t("set.wordsSub")}</p>{TEXTS.map((c) => <TextsField key={c} label={t(`set.f.${c}`)} hint={t(`set.h.${c}`)} value={c in draft ? (draft[c] as Texts) : textsOf(row[c])} onChange={(v) => set({ [c]: v })} />)}<p><Out href="/studio/legal">{t("set.toLegal")}</Out></p></>,
     messages: () => (
       <>
@@ -171,6 +172,7 @@ function Form({ port, part, row, money }: FormProps) {
         <Pills label={t("set.f.page_look")} list={(["line", "soft", "poster"] as const).map((v) => ({ value: v, label: t(`set.look.${v}`) }))} value={(text("page_look") || "line") as "line"} onPick={(v) => set({ page_look: v })} />
         <p className="mut">{t("set.lookSub")}</p>
         <Go href={hrefOf("settings", "website")} onGo={() => goStaff("settings", "website")} className="set-later alone"><Icon name="app-window" size={22} /><span><b>{t("setup.website")}</b><br /><span className="mut">{t("setup.websiteSub")}</span></span><Icon name="chevron-right" size={18} /></Go>
+        <Drafts company={row} />
         <p><Out href="/studio/legal">{t("set.toLegal")}</Out></p>
       </>
     ),

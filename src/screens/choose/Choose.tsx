@@ -17,7 +17,7 @@ import { isRefusal, isShut, type PublicPort } from "../../data/public/port.ts";
 import type { Departure } from "../../data/public/tours.ts";
 import { num, str } from "../../data/rows.ts";
 import { addDays, tidy } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -68,7 +68,7 @@ function OtherDays({ port, own, onTaken }: { port: PublicPort; own: Own; onTaken
   if (read.status === "loading") return <Loading />;
   if (read.status === "error") return <NotRead error={read.error} onRetry={read.reload} />;
   const { fit, full, other } = read.value;
-  const day = (d: Departure) => <><span className="d">{f.day(d.starts)}</span>, <Time>{f.time(d.starts)}</Time></>;
+  const day = (d: Departure) => <><span className="d">{f.day(d.starts)}</span><Comma /><Time>{f.time(d.starts)}</Time></>;
   const gone = (d: Departure) => {
     setFilled(f.day(d.starts));
     setTo(null);
@@ -106,7 +106,7 @@ function OtherDays({ port, own, onTaken }: { port: PublicPort; own: Own; onTaken
             const on = to?.id === d.id;
             return (
               <button key={d.id} type="button" className={classes("c-day", on && "on")} aria-pressed={on} aria-disabled={dead || undefined} onClick={() => (dead ? undefined : (setTo(on ? null : d), setFilled(null)))}>
-                <span>{day(d)}{d.language === b.row["tour_language"] ? null : <>, {t("c.in", { language: language(d.language) })}</>}{d.decideAt === null || Date.parse(d.decideAt) <= port.now() ? null : <><br /><span className="sm">{t("c.decide", { when: f.when(d.decideAt) })}</span></>}</span>
+                <span>{day(d)}{d.language === b.row["tour_language"] ? null : <><Comma />{t("c.in", { language: language(d.language) })}</>}{d.decideAt === null || Date.parse(d.decideAt) <= port.now() ? null : <><br /><span className="sm">{t("c.decide", { when: f.when(d.decideAt) })}</span></>}</span>
                 <span className={classes("sm", dead && "full", !dead && d.left !== null && "few")}>{dead ? t("days.full") : d.left !== null ? t("days.left", { n: d.left }) : t("days.places")}</span>
                 {dead ? <span /> : <Icon name={on ? "check" : "chevron-right"} size={20} />}
               </button>

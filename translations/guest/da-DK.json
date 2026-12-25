@@ -88,10 +88,16 @@
   "g.trip.where": "Her mødes vi",
   "g.trip.who": "Hvem kan komme med",
   "g.trip.everyone": "Alle kan komme med.",
-  "g.trip.fromAge": "Alle fra {n} år.",
+  "g.trip.fromAge": {
+    "one": "Alle fra 1 år.",
+    "other": "Alle fra {n} år."
+  },
   "g.trip.noChildAlone": "Børn kan ikke komme alene: Der skal en voksen med i hvert selskab.",
   "g.trip.weather": "Vejret",
-  "g.trip.least": "Mindst {n} gæster.",
+  "g.trip.least": {
+    "one": "Mindst én gæst.",
+    "other": "Mindst {n} gæster."
+  },
   "g.trip.decided": {
     "one": "Vi beslutter det {n} time før.",
     "other": "Vi beslutter det {n} timer før."
@@ -111,10 +117,10 @@
   "g.trip.shareKept": "vi beholder {n} %",
   "g.trip.alone": "Vil I have den for jer selv?",
   "g.tell.done": "Du står på listen",
-  "g.tell.doneSub": "Vi skriver til dig én gang, når der bliver plads. Den, der booker først, får pladserne.",
-  "g.tell.what": "{tour}, {d}. Vi skriver til dig, når der bliver plads. Intet er booket, og intet er reserveret.",
+  "g.tell.doneSub": "Bliver der plads, kan vi sende dig et tilbud på mail. Det holder pladserne til dig indtil det tidspunkt, der står i det. Indtil da er intet reserveret.",
+  "g.tell.what": "{tour}, {d}. Bliver der plads, kan vi sende dig et tilbud. Intet er booket, og intet er reserveret.",
   "g.tell.places": "Pladser",
-  "g.tell.once": "Vi bruger kun adressen til den ene mail.",
+  "g.tell.once": "Vi bruger kun adressen til denne liste.",
   "g.tell.often": "Adressen står på nok af vores lister i dag. Prøv igen i morgen, eller ring til os.",
   "g.book.gone": "Dagen kan ikke længere bookes",
   "g.book.goneSub": "Turen er taget af planen, eller den er begyndt.",
@@ -262,7 +268,7 @@
   "g.bank.inMail": "Kontoen står i den mail, vi har sendt dig.",
   "g.act.move": "Tag en anden dag",
   "g.act.moveFree": "gratis indtil {a}",
-  "g.act.moveLonger": "gratis indtil {a}: Kontoret har givet dig lov",
+  "g.act.moveLonger": "gratis indtil {a}: Det har vi givet dig lov til",
   "g.act.moveLate": "Ikke længere: Det var gratis indtil {a}.",
   "g.act.moveNever": "Ikke med denne booking. Ring til os.",
   "g.act.cancelAll": "nu: {m} tilbage",
@@ -371,8 +377,11 @@
   },
   "g.offer.until": "Åbent indtil {d}.",
   "g.offer.in": "Det er med",
-  "g.offer.changed": "Kontoret har ændret tilbuddet.",
-  "g.offer.was": "Før var det {a} til op til {n} personer.",
+  "g.offer.changed": "Vi har ændret tilbuddet.",
+  "g.offer.was": {
+    "one": "Før var det {a} til én person.",
+    "other": "Før var det {a} til op til {n} personer."
+  },
   "g.offer.transfer": "Betal med overførsel i stedet",
   "g.offer.payUs": "Kontakt os om, hvordan du kan betale.",
   "g.offer.hold": "Vi holder turen til dig indtil {d}.",
@@ -393,7 +402,7 @@
     "one": "Før var det {a} til {n} person.",
     "other": "Før var det {a} til {n} personer."
   },
-  "g.place.changed": "Kontoret har ændret bookingen.",
+  "g.place.changed": "Vi har ændret bookingen.",
   "g.place.hold": "Vi holder dine pladser indtil {d}.",
   "g.place.paid": "Dine {m} er kommet frem. Dine pladser er booket.",
   "g.place.askAgain": "Kontakt os, så ser vi, om der stadig er plads.",
@@ -452,9 +461,9 @@
   "g.data.keep": "Lad det være, som det er",
   "g.data.notNow": "Det kan ikke gøres, mens en booking stadig er åben.",
   "g.wait.on": "Du står på ventelisten",
-  "g.wait.onSub": "Vi skriver til dig, når der bliver plads. Den, der booker først, får pladserne.",
-  "g.wait.free": "Der er blevet plads",
-  "g.wait.freeSub": "De er ikke reserveret: Den, der booker først, får dem.",
+  "g.wait.onSub": "Bliver der plads, kan vi sende dig et tilbud på mail. Det holder pladserne til dig indtil det tidspunkt, der står i det. Indtil da er intet reserveret.",
+  "g.wait.free": "Vi holder pladser til dig",
+  "g.wait.freeSub": "Vores tilbud står i den mail, vi har sendt dig. Betaler du inden det tidspunkt, der står i den, er du booket. Derefter kan andre tage pladserne.",
   "g.wait.left": "Du er taget af listen",
   "g.wait.leftSub": "Vi skriver ikke mere til dig om turen.",
   "g.wait.over": "Listen er lukket",

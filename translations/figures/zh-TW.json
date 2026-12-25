@@ -263,8 +263,8 @@
   "setup.dropTime": "刪除 {time}",
   "setup.badTime": "時間請寫成 11:00 這樣。",
   "setup.oneDay": "至少選一天。",
-  "setup.weeksAhead": "場次會提前 {w} 週產生。",
-  "setup.makes": "產生未來 {w} 週的場次：{n} 場。",
+  "setup.weeksAhead": "場次會提前 {n} 週產生。",
+  "setup.makes": "產生未來 {w}的場次：{n} 場。",
   "setup.singleDays": "單獨的日期，沒有每週場次",
   "setup.daysHalf": "有些日期可能已經儲存。請再按一次，不會重複產生。",
   "setup.payOwn": "錢直接進你自己的帳戶，我們不抽成。",
@@ -331,8 +331,6 @@
   "set.f.tax_id": "統一編號",
   "set.h.tax_id": "會印在收據上。",
   "set.f.logo": "標誌",
-  "set.f.eu_on": "我們也賣給歐盟的客人",
-  "set.h.eu_on": "開啟後，頁面會在付款前說明歐盟法律要求的內容。",
   "set.f.small_trader": "我們不收營業稅",
   "set.h.small_trader": "適用於小規模營業人。開啟後，頁面和收據上都不顯示營業稅。",
   "set.currencyHint": "適用於整個 Adminium。已填的價格數字不變。",
@@ -489,5 +487,8 @@
   "fig.firstAhead": "第一場是{d}，隔天這裡就會有數字。",
   "setup.presetName.walk": "步行導覽",
   "setup.presetName.boat": "搭船遊",
-  "setup.presetName.tasting": "品嚐會"
+  "setup.presetName.tasting": "品嚐會",
+  "set.drafts": "起草用的範本",
+  "set.draftsSub": "沒有人檢查過的範本。複製到 Adminium，依實際情況修改，發布前請人審閱。",
+  "set.draftWhich": "哪一份"
 }

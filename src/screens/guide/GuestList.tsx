@@ -8,7 +8,7 @@ import { Day, Line, StateChip, Time } from "../../components/tour.tsx";
 import { Btn, classes, Icon, Say, TextArea } from "../../components/ui.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { num, str } from "../../data/rows.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -82,7 +82,7 @@ export default function GuestList({ port, rest }: ScreenProps) {
 }
 
 function Open({ port, id, list, back, off }: { port: StaffPort; id: string; list: List; back: React.ReactNode; off: boolean }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, comma } = useI18n();
   const f = useFormat();
   const lines = usePhone((s) => s.lines);
   const [open, setOpen] = useState<string | null>(null);
@@ -123,7 +123,7 @@ function Open({ port, id, list, back, off }: { port: StaffPort; id: string; list
           {theirs.length > 0 ? <span className="some">{rich("phone.otherCounted", { name: <bdi>{str(theirs.at(-1)!["made_by"])}</bdi>, n: theirs.reduce((sum, a) => sum + (num(a["people"]) ?? 0), 0) })}</span> : null}
           {fresh.includes(p) ? <span className="some">{t("phone.justNow")}</span> : null}
           {off && waits(p, lines) ? <span className="some">{t("phone.waits")}</span> : null}
-          {foreign || extra.length > 0 ? <span className="some speaks">{foreign ? <><Icon name="languages" size={18} />{speaks(p)}</> : null}{extra.length > 0 ? <span>{t("phone.plus", { what: extra.join(", ") })}</span> : null}</span> : null}
+          {foreign || extra.length > 0 ? <span className="some speaks">{foreign ? <><Icon name="languages" size={18} />{speaks(p)}</> : null}{extra.length > 0 ? <span>{t("phone.plus", { what: extra.join(comma) })}</span> : null}</span> : null}
           {said === null ? null : <span className="some"><bdi>{said}</bdi></span>}
         </button>
         <button type="button" className={classes("here", n >= seats && "all")} aria-pressed={n > 0} disabled={!may} aria-label={t(n > 0 ? "guests.takeBack" : "guests.allHere", { name })} onClick={() => void count(port, id, p, n > 0 ? 0 : seats)}>
@@ -153,7 +153,7 @@ function Open({ port, id, list, back, off }: { port: StaffPort; id: string; list
       {keys.length > 1 ? <nav className="g-keys" aria-label={t("phone.jump")}>{keys.map((k) => <button key={k.label} type="button" className="bare" onClick={() => jump(k.letters)}>{k.label}</button>)}</nav> : null}
       <SignalLine port={port} at={at} />
       {over ? <Say tone="danger" icon="circle-x" title={str(tour["called_off_at"]) === null ? t("phone.offPlain") : rich("phone.off", { time: <Time>{f.time(String(tour["called_off_at"]))}</Time> })}>{t("phone.offCall")}</Say> : null}
-      {fresh.length > 0 ? <Say tone="info" icon="user-plus">{fresh.length === 1 ? rich("phone.booked", { name: <bdi>{nameOf(fresh[0]!)}</bdi> }) : rich("phone.bookedMore", { n: fresh.length })} {t("phone.bookedSub")}</Say> : null}
+      {fresh.length > 0 ? <Say tone="info" icon="user-plus"><Run>{fresh.length === 1 ? rich("phone.booked", { name: <bdi>{nameOf(fresh[0]!)}</bdi> }) : rich("phone.bookedMore", { n: fresh.length })}{t("phone.bookedSub")}</Run></Say> : null}
       {others.length > 0 && !over ? <Say tone="info" icon="users">{rich("phone.otherToo", { name: <bdi>{others[0]}</bdi> })}</Say> : null}
       {off ? <Offline /> : null}
       {off ? <YourNote port={port} id={id} list={list} /> : null}
@@ -181,16 +181,16 @@ function Offline() {
 }
 
 function PartySheet({ party, here, may, speaks, onClose, onPick }: { party: Party; here: number; may: boolean; speaks: string; onClose: () => void; onPick: (n: number) => void }) {
-  const { t, locale } = useI18n();
+  const { t, locale, comma } = useI18n();
   const phone = str(party.booking["phone"]);
-  const what = party.lines.map((l) => lineOf(l, locale)).join(", ");
+  const what = party.lines.map((l) => lineOf(l, locale)).join(comma);
   const people = party.people.map((p) => str(p["name"])).filter((n): n is string => n !== null);
   return (
     <Sheet title={<><Name>{nameOf(party)}</Name> <span className="seats">· {seatsOf(party)}</span></>} onClose={onClose}>
       <div className="g-sheet">
         {may ? <><p><b>{t("phone.howMany")}</b></p><HowMany of={seatsOf(party)} here={here} onPick={onPick} /></> : null}
         <p>{what === "" ? null : <><bdi>{what}</bdi> · </>}{speaks}</p>
-        {people.length === 0 ? null : <p><b>{t("phone.names")}</b><br /><bdi>{people.join(", ")}</bdi></p>}
+        {people.length === 0 ? null : <p><b>{t("phone.names")}</b><br /><bdi>{people.join(comma)}</bdi></p>}
         {phone === null ? null : <a className="btn big g-big" href={`tel:${phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" size={24} /><span>{t("phone.call", { phone: `\u2066${phone}\u2069` })}</span></a>}
         {may && here > 0 ? <Big icon="undo-2" onPress={() => onPick(0)}>{t("phone.takeBack")}</Big> : null}
       </div>

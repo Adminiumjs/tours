@@ -3,11 +3,12 @@
  * whose dates, times and amounts are set in the figures' face. A language the app has no words for reads English, and a
  * key is never shown.
  */
-import { createContext, Fragment, isValidElement, useContext, useMemo, type ReactNode } from "react";
+import { Children, createContext, Fragment, isValidElement, useContext, useMemo, type ReactNode } from "react";
 
 import { useLanguage } from "./locale.ts";
 import shared from "../../translations/shared/en-US.json" with { type: "json" };
 import type { MessageKey } from "./en.ts";
+import { marksFor, type Marks } from "./format.ts";
 import { formOf, type Word, type Words } from "./word.ts";
 
 export type Params = Record<string, string | number>;
@@ -87,16 +88,13 @@ export function richly(raw: string, params: Record<string, ReactNode> = {}): Rea
   return raw.split(/(\*[^*]+\*)/).map((part, i) => (part.startsWith("*") && part.endsWith("*") && part.length > 2 ? <b key={i}>{holes(part.slice(1, -1), String(i))}</b> : <Fragment key={i}>{holes(part, String(i))}</Fragment>));
 }
 
-export interface I18n {
+export interface I18n extends Marks {
   t: T;
   rich: Rich;
   locale: string;
   dir: "ltr" | "rtl";
   /** "Saddle, lock and pump": several things in one line. */
   list: (rows: readonly string[]) => string;
-  /** What stands between two things said in one breath, "Card, 9 Mar", and before what a word tells, "Yes: chain". */
-  comma: string;
-  colon: string;
 }
 const lists = new Map<string, Intl.ListFormat>();
 /** A list of short things as the language writes one. */
@@ -106,14 +104,10 @@ export function listText(locale: string, rows: readonly string[]): string {
   if (f === undefined) lists.set(locale, (f = new Intl.ListFormat(locale, locale.startsWith("zh") ? { type: "conjunction", style: "long" } : { type: "unit", style: "short" })));
   return f.format(rows);
 }
-const COMMA: Record<string, string> = { ar: "، ", zh: "，" };
-/** The same of a language that is not the page's own. */
-export const commaIn = (locale: string): string => COMMA[locale.split("-")[0]!] ?? ", ";
 /** What is written in somebody's own language says which, and runs its way. */
 export const inTheirs = (locale: string): { lang: string; dir: "ltr" | "rtl" } => ({ lang: locale, dir: dirFor(locale) });
-const COLON: Record<string, string> = { fr: "\u00a0: ", zh: "：" };
 /** Everything said in one language, for a paper or a page that is not in this page's own. */
-export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: commaIn(locale), colon: COLON[locale.split("-")[0]!] ?? ": " });
+export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), ...marksFor(locale) });
 
 const Ctx = createContext<I18n>(speak("en-US"));
 
@@ -123,6 +117,20 @@ export function I18nProvider({ locale = "en-US", children }: { locale?: string; 
 }
 
 export const useI18n = (): I18n => useContext(Ctx);
+
+/** The same marks between drawn things. `Run` is two or more sentences, `Stop` one that ends in what somebody wrote or a day. */
+export const Comma = () => useI18n().comma;
+export const Colon = () => useI18n().colon;
+export const Inside = ({ children }: { children: ReactNode }) => <>{useI18n().inside("\n").split("\n").flatMap((mark, i) => (i === 0 ? [mark, <Fragment key="in">{children}</Fragment>] : [mark]))}</>;
+export function Run({ children }: { children: ReactNode }) {
+  const { gap } = useI18n();
+  const said = Children.toArray(children).filter((x) => x !== "");
+  return <>{said.map((x, i) => <Fragment key={i}>{i === 0 ? null : gap(lastOf(said[i - 1]))}{x}</Fragment>)}</>;
+}
+export function Stop({ children }: { children: ReactNode }) {
+  const { stop } = useI18n();
+  return <>{children}{stop(lastOf(children)).slice(lastOf(children).length)}</>;
+}
 
 /** The page's words in the language the page speaks now (`locale.ts`): the root of each side. */
 export function LanguageRoot({ children }: { children: ReactNode }) {
