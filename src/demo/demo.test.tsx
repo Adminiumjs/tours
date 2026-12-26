@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 /** The demo: its days, its stories, the bar, the website's card and a new start. Played with a real mouse in `e2e/visual`. */
 import { demoJsonIssues } from "@adminiumjs/app-kit/demo";
+import { demoTypesMatch } from "@adminiumjs/app-kit/testing";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -252,6 +254,8 @@ describe("the website's card", () => {
   };
   it("is one the website can show, and every shortcut is a story", () => {
     expect(demoJsonIssues(document_(), { appKey: "tours", dir: DEMO_DIR })).toEqual([]);
+    // The website holds this file against its own before it shows the demo.
+    expect(demoTypesMatch(pathToFileURL(resolve("src/demo-types.ts")))).toBe(true);
     const all = DEMO_CARD.screens.flatMap((s) => (s.shortcuts ?? []).map((c) => c.id));
     expect([...all].sort()).toEqual(STORIES.map((s) => s.id).filter((id) => id !== "round").sort());
   });
