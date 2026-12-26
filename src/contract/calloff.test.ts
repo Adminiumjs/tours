@@ -268,6 +268,8 @@ for (const [engine, there] of ENGINES)
       const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", state: "to_ask" });
       await askSupplier(ports.office, part, 2);
       const guest = await co.guestBooked(tour, { adults: 2 });
+      // A minute later: MySQL keeps whole seconds, and whoever books in the second of the change knows the new time.
+      await co.later(co.now() + 60_000);
       const now = (await ports.office.row("departures", id(tour)))!;
       const starts = co.iso(Date.parse(String(now["starts_at"])) + 2 * HOUR);
       const changed = await changeTour(ports.office, now, { starts, point: str(now["meeting_point_id"]), big: true, words: "The tide is later." });
@@ -353,12 +355,12 @@ for (const [engine, there] of ENGINES)
         await door(late.id, false);
         for (const [at, b] of [["own_voucher", late], ["my_voucher", asked]] as const) expect(isShut(await refused(page.change(at, String(b.id), { state: "voucher_wanted" }))), at).toBe(true);
         expect(page.holds("customer")).toBe(true);
-        // While it is paused Adminium saves no booking at all; the choice stays open and nothing is lost.
-        expect(await refused(page.change("own_booking", String(late.id), { state: "money_back" }))).not.toBeNull();
+        // The choice stays open and nothing is lost: the money can be had while it is paused.
         expect(stateOf(await mine(page))).toBe("to_choose");
+        await page.change("own_booking", String(late.id), { state: "money_back" });
+        expect(stateOf(await mine(page))).toBe("money_back");
         await pause(false);
         await door(late.id, true);
-        await page.change("own_booking", String(late.id), { state: "money_back" });
         // Taken away for good, with this page still open: Adminium wants it paused first.
         await pause(true);
         ok(await co.root.delete("/api/v1/add-ons/offers"));
