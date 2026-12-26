@@ -195,4 +195,18 @@ for (const [engine, there] of ENGINES)
         expect(into.status, JSON.stringify(into.body)).toBeGreaterThanOrEqual(400);
       }
     });
+    it("reminds whoever booked before the evening before, and nobody who booked after it", async () => {
+      const start = new Date(co.now() + 5 * DAY).toISOString().slice(0, 10);
+      const tour = await co.departure((Date.parse(`${start}T12:00:00Z`) - co.now()) / HOUR);
+      const early = await co.booked(tour);
+      // The evening before, half past six on the company's wall in summer.
+      await co.later(Date.parse(`${start}T16:30:00Z`) - DAY);
+      const reminded = async () => (await co.told("day_before")).filter((m) => String(m["to_address"]).endsWith("@day-guests.dev")).map((m) => String(m["booking_id"]));
+      await co.until(async () => ((await reminded()).includes(String(early["id"])) ? true : undefined), "the reminder", 120_000, 1_000);
+      const late = await co.booked(tour);
+      await co.until(async () => (await co.told("booked")).find((m) => String(m["booking_id"]) === String(late["id"])), "the mail that it is booked", 120_000, 1_000);
+      await co.later(co.now() + 20 * MINUTE);
+      await new Promise((r) => setTimeout(r, 5_000));
+      expect(await reminded()).not.toContain(String(late["id"]));
+    }, 6 * MINUTE);
   });
