@@ -13,7 +13,7 @@ import { needsOf } from "../screens/office/needs.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
 import {
-  addHelper, anotherSupplier, answerFor, askAgain, askSupplier, cancelBooking, cancelByUs, cancelStep, changeParty, changeWeekly, changeWho, copyProgram, daysFor, endWeekly, fillAhead, fillParts, findBookings, giveTo, handOver, lastToLead,
+  addHelper, anotherSupplier, answerFor, askAgain, askSupplier, cancelBooking, cancelByUs, cancelStep, changeParty, changeWeekly, changeWho, copyProgram, daysFor, endWeekly, findBookings, giveTo, handOver, lastToLead,
   letMoveUntil, linkAgain, makeWeekly, mayMove, moveBooking, moveTour, ordersOf, partsAhead, putOnSale, readBooking, readPlan, readProgram, readToday, readTour, saveDeparture, savePrices, saveText, saveUnderSlug, setAway, setLeads,
   swapGuides, today, toursOfSlots, writeNote,
 } from "../staff/ports/office.ts";
@@ -60,14 +60,13 @@ for (const [engine, there] of ENGINES)
         expect(await findBookings(port, "Nobody 0171"), who).toEqual([]);
       }
       expect(await ordersOf(ports.office)).toEqual([]);
-      expect(await fillAhead(ports.office, [])).toBe(0);
     });
 
     it("makes a program with its words, prices and parts, and a second one of the same name", async () => {
       made.holm = await ports.office.save("suppliers", { name: "Holm smokehouse", kind: "food", email: `holm.${engine}@day-guests.dev`, language: "en-US" });
       made.ropes = await ports.office.save("suppliers", { name: "Kai catering", kind: "food", email: `kai.${engine}@day-guests.dev`, language: "en-US" });
       const program = { name: "Fjord trip", kind: "boat", minutes: 180, places: 12, minimum: 2, meeting_point_id: co.at.quay["id"], tax_rate: "19.00", kept_back: 0 };
-      const parts = [{ title: "Fuel", kind: "transport", cost_basis: "tour", cost: "90.00" }, { title: "Fish rolls", kind: "food", source: "supplier", supplier_id: made.holm["id"], cost_basis: "person", cost: "4.50", needs_confirming: true }];
+      const parts = [{ title: "Fuel", kind: "transport", cost_basis: "tour", cost: "90.00" }, { title: "Fish rolls", kind: "food", source: "supplier", supplier_id: made.holm["id"], cost_basis: "person", cost: "4.50", state: "to_ask" }];
       const first = await saveUnderSlug(ports.office, { program, prices: [{ label: "Adult", price: "49.00", seats: 1, is_adult: 1 }], parts });
       const second = await saveUnderSlug(ports.office, { program, prices: [{ label: "Adult", price: "49.00", seats: 1, is_adult: 1 }] });
       expect([first["slug"], second["slug"]]).toEqual(["fjord-trip", "fjord-trip-2"]);
@@ -84,12 +83,10 @@ for (const [engine, there] of ENGINES)
       expect(await refusal(ports.desk.update("programs", id(first), { places: 40 }))).not.toBe("taken");
     });
 
-    it("makes one tour on one day with its parts, once also when two open it at the same moment", async () => {
+    it("makes one tour on one day with its parts, in the same save", async () => {
       made.tour = await saveDeparture(ports.office, { program: made.fjord, day: day(6), starts: "11:00", language: "en-US" });
       made.other = await saveDeparture(ports.office, { program: made.fjord, day: day(6), starts: "15:00", language: "en-US" });
       expect([dayOf(String(made.tour["starts_at"])), timeIn(String(made.tour["starts_at"]), ZONE), Number(made.tour["places"])]).toEqual([day(6), "11:00", 12]);
-      for (const p of await ports.office.rows("departure_parts", { where: [{ column: "departure_id", op: "eq", value: made.other["id"] }] })) await ports.office.remove("departure_parts", id(p));
-      await Promise.all([fillParts(ports.office, id(made.other)), fillParts(ports.owner, id(made.other))]);
       const page = (await readTour(ports.office, id(made.other)))!;
       expect(page.parts.map((p) => [p["title"], p["state"]])).toEqual([["Fuel", "not_needed"], ["Fish rolls", "to_ask"]]);
       await writeNote(ports.office, id(made.tour), "The quay is being repaired.");
@@ -157,7 +154,7 @@ for (const [engine, there] of ENGINES)
       expect(lastToLead(tarek, [], await all())).toEqual([]);
     });
 
-    it("every week from a day on: made ahead, and its parts are there when the office opens it", async () => {
+    it("every week from a day on: made ahead, each with its parts from the start", async () => {
       await makeWeekly(ports.office, { program: made.fjord, weekdays: [weekdayOf(day(4))], times: [{ starts: "09:00", guide: null }], from: day(4), until: null, vehicle: null, places: 12, language: "en-US" });
       made.slot = (await ports.office.rows("departure_slots"))[0]!;
       const tours = await co.until(async () => {
@@ -165,13 +162,8 @@ for (const [engine, there] of ENGINES)
         return list.length >= 4 ? list : undefined;
       }, "the weekly departures", 120_000, 1_000);
       expect(tours.slice(0, 3).map((t) => dayOf(String(t["starts_at"])))).toEqual([day(4), day(11), day(18)]);
-      const page = (await readTour(ports.office, id(tours[1])))!;
-      expect(page.parts.map((p) => [p["title"], p["state"]])).toEqual([["Fuel", "not_needed"], ["Fish rolls", "to_ask"]]);
-      // Nobody opened this one: the first page of the office fills those a supplier has to be asked about by tomorrow.
-      const near = { ...tours[2]!, ask_at: new Date(co.now() + HOUR).toISOString() };
-      const had = (await ports.office.rows("departure_parts", { where: [{ column: "departure_id", op: "eq", value: near["id" as never] }] })).length;
-      expect(await fillAhead(ports.office, [near])).toBe(had === 0 ? 1 : 0);
-      expect(await fillAhead(ports.office, [near])).toBe(0);
+      const parts = await ports.office.rows("departure_parts", { order: "position.asc" });
+      for (const tour of tours) expect(parts.filter((p) => String(idOf(p["departure_id"])) === id(tour)).map((p) => [p["title"], p["state"]]), dayOf(String(tour["starts_at"]))).toEqual([["Fuel", "not_needed"], ["Fish rolls", "to_ask"]]);
       expect((await partsAhead(ports.office, id(made.fjord), { title: "Fish rolls", kind: "food" })).parts.length).toBeGreaterThanOrEqual(3);
     });
 

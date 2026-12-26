@@ -95,14 +95,11 @@ for (const [engine, there] of ENGINES)
 
     it("\"forget me\" reaches every booking of theirs, and no rule puts them back", async () => {
       await co.later(co.now() + 5 * DAY);
-      // From Adminium 0.4.17 on a number is asked as an address is, and everybody meant is ticked; before, it had a route of its own.
+      // A number is asked as an address is, and everybody meant is ticked.
       const forget = async (asked: { address: string } | { phone: string }) => {
         const confirm = Object.values(asked)[0]!;
-        const found = await co.root.post<{ data: { people?: { id: string }[] } }>("/api/v1/privacy/find", asked);
-        const people = found.status === 200 ? found.body.data.people : undefined;
-        if (people?.length === 0) return;
-        const number = "phone" in asked && people === undefined;
-        ok(await co.root.post(number ? "/api/v1/privacy/phone/erase" : "/api/v1/privacy/erase", { ...asked, confirm, ...(people === undefined ? {} : { people: people.map((p) => p.id) }) }));
+        const people = ok(await co.root.post<{ data: { people?: { id: string }[] } }>("/api/v1/privacy/find", asked)).data.people ?? [];
+        if (people.length > 0 || "address" in asked) ok(await co.root.post("/api/v1/privacy/erase", { ...asked, confirm, ...(people.length === 0 ? {} : { people: people.map((p) => p.id) }) }));
       };
       for (const who of ["hanna", "lena"]) await forget({ address: at(who) });
       for (const phone of Object.values(phones)) await forget({ phone });

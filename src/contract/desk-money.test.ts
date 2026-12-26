@@ -18,6 +18,7 @@ import {
   agreeStatement, awaited, codeFor, confirm, declineRequest, drawInvoice, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
   saleOfLine, saveReseller, sellAtTill, sellForReseller, sendOffer, sendPayLink, sendStatement, settleStatement, takeBackOffer, voidPayment, writeRequest, type DeskParty, type OfferDraft, type Statement,
 } from "../staff/ports/money.ts";
+import { cancelByUs } from "../staff/ports/office.ts";
 import { companyOn, DAY, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -221,18 +222,29 @@ for (const [engine, there] of ENGINES)
       expect(refusalOf(await giveBack(ports.owner, String(booking["id"]), 63.5, false, "", entry.refunds, new Set()).catch((e: unknown) => e))?.code).toBe("ROW_CHANGED");
       expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
     });
-    it("a part of what was paid online goes back the same way, sent by Adminium", async () => {
+    it("a part of what was paid online goes back by itself, the same way, once; what came at the till too somebody sends", async () => {
+      const mine = async (b: Row) => (await co.rows("refunds")).filter((r) => String(r["booking_id"]) === String(b["id"]));
+      const sent = (b: Row) => co.until(async () => (await mine(b)).find((r) => ["pending", "done"].includes(String(r["refund_state"]))), "the refund to be sent", 60_000);
       const booking = await online(await departure(12.2));
       await cancels(booking["id"], "cancelled_part");
-      const entry = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(booking["id"]))!;
-      expect(entry.owed).toBe(63.5);
-      await giveBack(ports.money, String(booking["id"]), 63.5, true, "Cancelled late", entry.refunds, new Set());
-      // The service has it; the bank takes its days.
-      const sent = await co.until(async () => (await co.rows("refunds")).find((r) => String(r["booking_id"]) === String(booking["id"]) && ["pending", "done"].includes(String(r["refund_state"]))), "the refund to be sent", 60_000);
-      expect([sent["method"], Number(sent["amount"]), String(sent["provider_ref"]).length > 5]).toEqual(["online", 63.5, true]);
-      const after = await readOwed(ports.money);
-      expect(after.owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
+      expect((await readOwed(ports.money)).owed.map((o) => String(o.booking["id"]))).not.toContain(String(booking["id"]));
+      const refund = await sent(booking);
+      expect([refund["method"], Number(refund["amount"]), String(refund["provider_ref"]).length > 5]).toEqual(["online", 63.5, true]);
       expect(sums(await of(booking["id"]), "refunded", "earned", "give_back")).toEqual([63.5, 63.5, 0]);
+      // Cancelled by the office, which keeps a fifth: the same way.
+      const ours = await online(await departure(91));
+      await cancelByUs(ports.office, await of(ours["id"]), 20);
+      expect(Number((await sent(ours))["amount"])).toBe(101.6);
+      expect(sums(await of(ours["id"]), "give_back", "earned")).toEqual([0, 25.4]);
+      // One more came along and paid at the till: Adminium gives back what came online, and the rest is on the list.
+      const both = await online(await departure(92));
+      await co.save(co.staff.desk.caller, "booking_lines", { booking_id: both["id"], price_id: adult["id"], qty: 1 });
+      await co.set("bookings", both["id"], { seats: 4 }, co.staff.desk.caller);
+      await co.pays(both);
+      await cancels(both["id"], "cancelled");
+      expect(Number((await sent(both))["amount"])).toBe(127);
+      const entry = (await readOwed(ports.money)).owed.find((o) => String(o.booking["id"]) === String(both["id"]));
+      expect([entry?.owed, (await mine(both)).length]).toEqual([49, 1]);
     });
     it("one that fails is owed again until it is sent another way", async () => {
       const booking = await sellAtTill(ports.desk, family(await departure(90)), receipt(), newSale());
@@ -421,6 +433,7 @@ for (const [engine, there] of ENGINES)
         const paper = await drawInvoice(ports[who], String(booking["id"]), "en-US");
         const page = await (await co.staff[who].caller.fetcher()(new URL(paper.printUrl!, co.base).href)).text();
         for (const words of ["127.00", "Quay Street 1", "20.28", "106.72", "19%", "Fjord trip", new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: ports.desk.zone() }).format(new Date(String((await of(booking["id"]))["starts_at"])))]) expect(page, who).toContain(words);
+        expect(page, who).toContain("Till receipt");
         expect(page, who).not.toContain("Margin scheme");
       }
     });

@@ -149,7 +149,7 @@ for (const [engine, there] of ENGINES)
       const boats = await co.make("suppliers", { name: "Kiel Boats", kind: "transport", email: `boats.${engine}@day-guests.dev`, language: "en-US" });
       // Few hours to go: the question is due, and whether it goes ahead is open.
       const tour = await departure(30);
-      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Boat with skipper", kind: "transport", source: "supplier", supplier_id: boats["id"], cost_basis: "person", cost: "4.00", needs_confirming: true, state: "to_ask" });
+      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Boat with skipper", kind: "transport", source: "supplier", supplier_id: boats["id"], cost_basis: "person", cost: "4.00", state: "to_ask" });
       await co.until(async () => ((await co.row("departures", tour["id"]))["state"] === "to_decide" ? true : undefined), "the tour to wait for a decision", 120_000, 1_000);
       await sellAtTill(ports.desk, family(tour, { prices: [{ price: adult, qty: 5 }] }), `R8-${engine}`, newSale());
       const now = async () => { const [d, p] = [await co.row("departures", tour["id"]), await co.row("departure_parts", part["id"])]; return [d["state"], Number(d["heads"]), Number(p["heads"])]; };

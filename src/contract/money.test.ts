@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { refOf } from "../data/public/doors.ts";
 import { companyOn, HOUR, ok, why, type Row } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
-import { waitsFor } from "../testing/waits.ts";
 
 const OWN = refOf("own_booking");
 const sums = (row: Row, ...columns: string[]) => columns.map((c) => Number(row[c] ?? 0));
@@ -77,10 +76,6 @@ for (const [engine, there] of ENGINES)
       expect(sums(await of(near["id"]), "give_back", "earned")).toEqual([63.5, 63.5]);
       ok(await back(near, "63.50"), 201);
       expect(sums(await of(near["id"]), "give_back")).toEqual([0]);
-    });
-    waitsFor("part-refund", it, "sends the half back by itself on the service it was paid with", async () => {
-      const [refund] = await co.rows("refunds");
-      expect(refund?.["method"]).toBe("online");
     });
     it("one child fewer: €29 come back; one adult more: €49 to pay", async () => {
       const booking = await party(await departure(102));

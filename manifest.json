@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.15",
+    "minAdminiumVersion": "0.4.17",
     "engines": [
       "sqlite",
       "postgres",
@@ -160,7 +160,7 @@
     "suggests": [
       {
         "key": "payments-stripe",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": true,
         "reason": {
           "en-US": "Bookings paid online by card",
@@ -175,7 +175,7 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "Bookings paid online through PayPal",
@@ -190,7 +190,7 @@
       },
       {
         "key": "offers",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": true,
         "reason": {
           "en-US": "Vouchers and discount codes",
@@ -205,7 +205,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "What guides and resellers are owed",
@@ -220,7 +220,7 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "Invoices for bookings",
@@ -235,7 +235,7 @@
       },
       {
         "key": "forms",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "Reviews after a tour",
@@ -250,7 +250,7 @@
       },
       {
         "key": "holiday-calendars",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "Public holidays to close on",
@@ -4069,9 +4069,12 @@
             }
           },
           {
-            "ref": "needs_confirming",
-            "type": "bool",
-            "default": false,
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "not_needed",
+              "to_ask"
+            ],
             "label": {
               "en-US": "The supplier has to say yes",
               "de-DE": "Der Dienstleister muss zusagen",
@@ -4081,6 +4084,33 @@
               "ar-EG": "يلزم تأكيد المورّد",
               "zh-CN": "需要供应商确认",
               "zh-TW": "需要供應商確認"
+            },
+            "default": "not_needed",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "not_needed": {
+                    "en-US": "Nobody to ask",
+                    "de-DE": "Niemand anzufragen",
+                    "fr-FR": "Personne à qui demander",
+                    "da-DK": "Ingen at spørge",
+                    "cs-CZ": "Není koho se ptát",
+                    "ar-EG": "لا أحد يلزم سؤاله",
+                    "zh-CN": "不用询问",
+                    "zh-TW": "不用詢問"
+                  },
+                  "to_ask": {
+                    "en-US": "To ask",
+                    "de-DE": "Anzufragen",
+                    "fr-FR": "À demander",
+                    "da-DK": "Skal spørges",
+                    "cs-CZ": "Zeptat se",
+                    "ar-EG": "يلزم السؤال",
+                    "zh-CN": "待询问",
+                    "zh-TW": "待詢問"
+                  }
+                }
+              }
             }
           },
           {
@@ -7157,136 +7187,6 @@
             }
           },
           {
-            "ref": "go_due",
-            "type": "int",
-            "default": 0,
-            "label": {
-              "en-US": "Enough, and still waiting",
-              "de-DE": "Genug, und wartet noch",
-              "fr-FR": "Assez, et attend encore",
-              "da-DK": "Nok, og venter stadig",
-              "cs-CZ": "Dost hostů a ještě čeká",
-              "ar-EG": "العدد كافٍ وما زالت تنتظر",
-              "zh-CN": "人数已够，仍在等待",
-              "zh-TW": "人數已夠，仍在等待"
-            },
-            "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "and": [
-                      {
-                        "eq": [
-                          "state",
-                          "to_decide"
-                        ]
-                      },
-                      {
-                        "eq": [
-                          "enough",
-                          1
-                        ]
-                      }
-                    ]
-                  },
-                  1,
-                  0
-                ]
-              }
-            }
-          },
-          {
-            "ref": "heads_due",
-            "type": "int",
-            "default": 0,
-            "label": {
-              "en-US": "The parts count with an old number",
-              "de-DE": "Die Teile rechnen mit einer alten Zahl",
-              "fr-FR": "Les prestations comptent avec un ancien nombre",
-              "da-DK": "Delene regner med et gammelt antal",
-              "cs-CZ": "Části počítají se starým počtem",
-              "ar-EG": "الخدمات تُحسب بعدد قديم",
-              "zh-CN": "项目按旧人数计算",
-              "zh-TW": "項目按舊人數計算"
-            },
-            "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "and": [
-                      {
-                        "or": [
-                          {
-                            "eq": [
-                              "state",
-                              "planned"
-                            ]
-                          },
-                          {
-                            "eq": [
-                              "state",
-                              "to_decide"
-                            ]
-                          },
-                          {
-                            "eq": [
-                              "state",
-                              "going"
-                            ]
-                          },
-                          {
-                            "eq": [
-                              "state",
-                              "done"
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "or": [
-                          {
-                            "gt": [
-                              {
-                                "coalesce": [
-                                  "booked",
-                                  0
-                                ]
-                              },
-                              {
-                                "coalesce": [
-                                  "heads",
-                                  0
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "gt": [
-                              {
-                                "coalesce": [
-                                  "heads",
-                                  0
-                                ]
-                              },
-                              {
-                                "coalesce": [
-                                  "booked",
-                                  0
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  1,
-                  0
-                ]
-              }
-            }
-          },
-          {
             "ref": "empty",
             "type": "int",
             "default": 0,
@@ -8251,6 +8151,25 @@
             }
           ]
         },
+        "fromTemplate": {
+          "column": "program_id",
+          "tasks": "program_parts",
+          "children": "departure_parts",
+          "copy": [
+            "day",
+            "starts",
+            "position",
+            "kind",
+            "title",
+            "source",
+            "supplier_id",
+            "cost_basis",
+            "group_of",
+            "cost",
+            "state",
+            "note"
+          ]
+        },
         "belongs": [
           {
             "column": "guide_id",
@@ -8904,21 +8823,6 @@
                 "min": 0,
                 "max": 100000
               }
-            }
-          },
-          {
-            "ref": "needs_confirming",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "The supplier has to say yes",
-              "de-DE": "Der Dienstleister muss zusagen",
-              "fr-FR": "Le prestataire doit dire oui",
-              "da-DK": "Leverandøren skal sige ja",
-              "cs-CZ": "Dodavatel musí souhlasit",
-              "ar-EG": "يلزم تأكيد المورّد",
-              "zh-CN": "需要供应商确认",
-              "zh-TW": "需要供應商確認"
             }
           },
           {
@@ -17666,7 +17570,10 @@
             "nullable": true
           }
         ],
-        "keyField": "typed"
+        "keyField": "typed",
+        "keep": {
+          "law": "tax"
+        }
       },
       {
         "ref": "arrivals",
@@ -17988,6 +17895,9 @@
             }
           }
         ],
+        "keep": {
+          "law": "tax"
+        },
         "belongs": [
           {
             "via": "departure_id"
@@ -18188,6 +18098,788 @@
                     "zh-TW": "兌換券"
                   }
                 }
+              }
+            }
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "booking_id",
+                "from": "language",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "on_paper",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "How, on an invoice",
+              "de-DE": "Zahlungsweg, auf einer Rechnung",
+              "fr-FR": "Moyen de paiement, sur une facture",
+              "da-DK": "Betalingsmåde, på en faktura",
+              "cs-CZ": "Způsob platby, na faktuře",
+              "ar-EG": "طريقة الدفع، على الفاتورة",
+              "zh-CN": "付款方式（发票上）",
+              "zh-TW": "付款方式（發票上）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "method",
+                          "online"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "method",
+                          "bank"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "method",
+                          "online"
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "fr-FR"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "ar-EG"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "fr-FR"
+                                ]
+                              },
+                              {
+                                "join": [
+                                  "booking_ref",
+                                  " · En ligne"
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "ar-EG"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · عبر الإنترنت"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Online"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "zh-CN"
+                                ]
+                              },
+                              {
+                                "join": [
+                                  "booking_ref",
+                                  " · 在线支付"
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-TW"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · 線上付款"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Online"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "de-DE"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "fr-FR"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "da-DK"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "cs-CZ"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "de-DE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "fr-FR"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "de-DE"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Überweisung"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "fr-FR"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Virement"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Bank transfer"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "da-DK"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Overførsel"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "cs-CZ"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Převod"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Bank transfer"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "ar-EG"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-CN"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "ar-EG"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · تحويل بنكي"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "zh-CN"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · 银行转账"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Bank transfer"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-TW"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · 銀行轉帳"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Bank transfer"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "method",
+                          "till"
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "de-DE"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "fr-FR"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "da-DK"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "cs-CZ"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "de-DE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "fr-FR"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "de-DE"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "till_receipt",
+                                      " · Kassenbon"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "fr-FR"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "till_receipt",
+                                          " · Ticket de caisse"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "till_receipt",
+                                          " · Till receipt"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "da-DK"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "till_receipt",
+                                      " · Kassebon"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "cs-CZ"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "till_receipt",
+                                          " · Účtenka z pokladny"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "till_receipt",
+                                          " · Till receipt"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "ar-EG"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-CN"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "ar-EG"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "till_receipt",
+                                      " · إيصال الكاشير"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "zh-CN"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "till_receipt",
+                                          " · 收银小票"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "till_receipt",
+                                          " · Till receipt"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-TW"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "till_receipt",
+                                      " · 收銀收據"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "till_receipt",
+                                      " · Till receipt"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "language",
+                                  "de-DE"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "fr-FR"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "language",
+                                  "cs-CZ"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "de-DE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "fr-FR"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "de-DE"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Gutschein"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "fr-FR"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Bon"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Voucher"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "cs-CZ"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Poukaz"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Voucher"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "ar-EG"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-CN"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "ar-EG"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · قسيمة"
+                                    ]
+                                  },
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "language",
+                                          "zh-CN"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · 代金券"
+                                        ]
+                                      },
+                                      {
+                                        "join": [
+                                          "booking_ref",
+                                          " · Voucher"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "language",
+                                      "zh-TW"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · 兌換券"
+                                    ]
+                                  },
+                                  {
+                                    "join": [
+                                      "booking_ref",
+                                      " · Voucher"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -22163,8 +22855,6 @@
             "private",
             "enough",
             "undecided",
-            "go_due",
-            "heads_due",
             "empty",
             "unused",
             "may_be_off",
@@ -23086,8 +23776,6 @@
             "private",
             "enough",
             "undecided",
-            "go_due",
-            "heads_due",
             "empty",
             "unused",
             "may_be_off",
@@ -23409,7 +24097,7 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
+            "state",
             "note"
           ],
           "writable": [
@@ -23424,7 +24112,7 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
+            "state",
             "note"
           ]
         },
@@ -23564,7 +24252,6 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
             "note",
             "people",
             "confirmed_cost",
@@ -23586,7 +24273,6 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
             "note",
             "people",
             "confirmed_cost",
@@ -24654,7 +25340,7 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
+            "state",
             "note"
           ],
           "writable": [
@@ -24669,7 +25355,7 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
+            "state",
             "note"
           ]
         },
@@ -24907,7 +25593,6 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
             "note",
             "people",
             "confirmed_cost",
@@ -24929,7 +25614,6 @@
             "cost_basis",
             "group_of",
             "cost",
-            "needs_confirming",
             "note",
             "people",
             "confirmed_cost",
@@ -25312,6 +25996,20 @@
           "evenIfKept": true
         },
         {
+          "table": "refunds",
+          "column": "reason",
+          "holds": "details",
+          "via": "customer_id",
+          "evenIfKept": true
+        },
+        {
+          "table": "payments",
+          "column": "void_reason",
+          "holds": "details",
+          "via": "customer_id",
+          "evenIfKept": true
+        },
+        {
           "table": "booking_people",
           "column": "name",
           "holds": "name",
@@ -25357,6 +26055,30 @@
           "table": "messages",
           "column": "to_address",
           "holds": "email",
+          "via": "customer_id"
+        },
+        {
+          "table": "messages",
+          "column": "error",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "messages",
+          "column": "subject_override",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "messages",
+          "column": "body_override",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "requests",
+          "column": "answer_text",
+          "holds": "details",
           "via": "customer_id"
         }
       ]
@@ -27075,9 +27797,6 @@
         "refundOn": {
           "moves": [
             {
-              "from": [
-                "to_choose"
-              ],
               "to": "money_back",
               "by": [
                 "customer",
@@ -27086,16 +27805,37 @@
               ]
             },
             {
-              "from": [
-                "booked"
-              ],
               "to": "cancelled",
               "by": [
                 "customer",
                 "staff"
               ]
+            },
+            {
+              "to": "cancelled_part",
+              "by": [
+                "customer",
+                "staff"
+              ]
+            },
+            {
+              "to": "cancelled_late",
+              "by": [
+                "customer",
+                "staff"
+              ]
+            },
+            {
+              "to": "cancelled_by_us",
+              "by": [
+                "customer",
+                "staff"
+              ]
             }
-          ]
+          ],
+          "amount": {
+            "column": "give_back"
+          }
         },
         "instantOnly": true
       }
@@ -27168,7 +27908,8 @@
             "orderBy": "id",
             "columns": {
               "paidOn": "paid_at",
-              "amount": "amount"
+              "amount": "amount",
+              "method": "on_paper"
             },
             "unless": "voided"
           }
@@ -28106,7 +28847,10 @@
           "where": {
             "column": "state",
             "eq": "booked"
-          }
+          },
+          "madeAt": [
+            "created_at"
+          ]
         }
       },
       {
@@ -28135,7 +28879,10 @@
           "where": {
             "column": "state",
             "eq": "booked"
-          }
+          },
+          "madeAt": [
+            "created_at"
+          ]
         }
       },
       {
@@ -43883,79 +44630,6 @@
       }
     },
     {
-      "key": "enough-guests-later",
-      "name": {
-        "en-US": "A tour with enough guests that still waits",
-        "de-DE": "Eine Tour hat genug Gäste und wartet noch",
-        "fr-FR": "Une sortie a assez de monde et attend encore",
-        "da-DK": "En tur har nok gæster og venter stadig",
-        "cs-CZ": "Výlet má dost hostů a ještě čeká",
-        "ar-EG": "جولة اكتمل عددها وما زالت تنتظر",
-        "zh-CN": "人数已够但仍在等待的行程",
-        "zh-TW": "人數已夠但仍在等待的行程"
-      },
-      "enabled": true,
-      "trigger": {
-        "kind": "schedule",
-        "schedule": {
-          "kind": "interval",
-          "everyMinutes": "5"
-        },
-        "forEach": {
-          "table": "departures",
-          "where": [
-            {
-              "left": {
-                "field": "go_due"
-              },
-              "op": "is",
-              "right": 1
-            }
-          ],
-          "once": false
-        }
-      },
-      "graph": {
-        "version": 1,
-        "nodes": [
-          {
-            "id": "t",
-            "kind": "trigger",
-            "title": {
-              "en-US": "A tour with enough guests that still waits",
-              "de-DE": "Eine Tour hat genug Gäste und wartet noch",
-              "fr-FR": "Une sortie a assez de monde et attend encore",
-              "da-DK": "En tur har nok gæster og venter stadig",
-              "cs-CZ": "Výlet má dost hostů a ještě čeká",
-              "ar-EG": "جولة اكتمل عددها وما زالت تنتظر",
-              "zh-CN": "人数已够但仍在等待的行程",
-              "zh-TW": "人數已夠但仍在等待的行程"
-            }
-          },
-          {
-            "id": "a",
-            "kind": "action",
-            "title": {
-              "en-US": "Let it go ahead",
-              "de-DE": "Stattfinden lassen",
-              "fr-FR": "Maintenir la sortie",
-              "da-DK": "Gennemfør turen",
-              "cs-CZ": "Nechat ho konat",
-              "ar-EG": "إقامة الجولة",
-              "zh-CN": "确定成团",
-              "zh-TW": "確定成團"
-            },
-            "action": {
-              "kind": "record.update",
-              "values": {
-                "state": "going"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
       "key": "enough-at-deciding",
       "name": {
         "en-US": "Enough guests on the day of the decision",
@@ -44907,79 +45581,6 @@
               "ar-EG": "تُحسب خدمات الجولة حسب عدد الضيوف المحجوز",
               "zh-CN": "服务项目按预订人数计算",
               "zh-TW": "服務項目依預訂人數計算"
-            }
-          },
-          {
-            "id": "a",
-            "kind": "action",
-            "title": {
-              "en-US": "Pass the number on",
-              "de-DE": "Zahl weitergeben",
-              "fr-FR": "Transmettre le nombre",
-              "da-DK": "Giv antallet videre",
-              "cs-CZ": "Předat počet",
-              "ar-EG": "إبلاغ العدد",
-              "zh-CN": "转告人数",
-              "zh-TW": "轉知人數"
-            },
-            "action": {
-              "kind": "record.update",
-              "values": {
-                "heads": "{{record.booked}}"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "key": "count-heads-later",
-      "name": {
-        "en-US": "The parts of a tour still count with an old number",
-        "de-DE": "Die Teile einer Tour rechnen noch mit einer alten Zahl",
-        "fr-FR": "Les prestations d’une sortie comptent encore avec un ancien nombre",
-        "da-DK": "En turs dele regner stadig med et gammelt antal",
-        "cs-CZ": "Části výletu ještě počítají se starým počtem",
-        "ar-EG": "خدمات جولة ما زالت تُحسب بعدد قديم",
-        "zh-CN": "行程项目仍按旧人数计算",
-        "zh-TW": "行程項目仍按舊人數計算"
-      },
-      "enabled": true,
-      "trigger": {
-        "kind": "schedule",
-        "schedule": {
-          "kind": "interval",
-          "everyMinutes": "5"
-        },
-        "forEach": {
-          "table": "departures",
-          "where": [
-            {
-              "left": {
-                "field": "heads_due"
-              },
-              "op": "is",
-              "right": 1
-            }
-          ],
-          "once": false
-        }
-      },
-      "graph": {
-        "version": 1,
-        "nodes": [
-          {
-            "id": "t",
-            "kind": "trigger",
-            "title": {
-              "en-US": "The parts of a tour still count with an old number",
-              "de-DE": "Die Teile einer Tour rechnen noch mit einer alten Zahl",
-              "fr-FR": "Les prestations d’une sortie comptent encore avec un ancien nombre",
-              "da-DK": "En turs dele regner stadig med et gammelt antal",
-              "cs-CZ": "Části výletu ještě počítají se starým počtem",
-              "ar-EG": "خدمات جولة ما زالت تُحسب بعدد قديم",
-              "zh-CN": "行程项目仍按旧人数计算",
-              "zh-TW": "行程項目仍按舊人數計算"
             }
           },
           {

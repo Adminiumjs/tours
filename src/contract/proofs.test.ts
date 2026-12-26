@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { refOf } from "../data/public/doors.ts";
 import { companyOn, DAY, HOUR, MINUTE, ok, why, type Row } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
-import { waitsFor } from "../testing/waits.ts";
 
 const OWN = refOf("own_booking");
 
@@ -63,10 +62,17 @@ for (const [engine, there] of ENGINES)
       const second = await co.save(co.staff.office.caller, "departures", { program_id: co.at.harbour["id"], starts_at: co.iso(at), ends_at: co.iso(at + 2 * HOUR), language: "en-US", places: 12, guide_id: co.at.jule["id"] });
       expect([second.status, String(second.code)]).toEqual([409, "BOOKING_TAKEN"]);
     });
-    waitsFor("parts-with-departure", it, "gives each of them the parts of its program", async () => {
-      await co.make("program_parts", { program_id: co.at.harbour["id"], title: "Fish rolls", kind: "food", cost_basis: "person", cost: "4.50" });
-      const [any] = (await co.rows("departures")).filter((d) => d["slot_id"] !== null);
-      expect((await co.rows("departure_parts")).filter((p) => String(p["departure_id"]) === String(any!["id"]))).toHaveLength(1);
+    it("gives each tour the parts of its program in the same save, made by hand or by the week, and none to one that is refused", async () => {
+      await co.make("program_parts", { program_id: co.at.harbour["id"], title: "Fish rolls", kind: "food", cost_basis: "person", cost: "4.50", state: "to_ask", source: "supplier", supplier_id: (await co.make("suppliers", { name: "Holm", kind: "food", email: `holm.${engine}@day-guests.dev`, language: "en-US", payment_days: 14, active: true }))["id"] });
+      const partsOf = async (d: Row) => (await co.rows("departure_parts")).filter((p) => String(p["departure_id"]) === String(d["id"])).map((p) => [p["title"], p["state"], Number(p["cost"])]);
+      const byHand = await co.departure(24 * 40, { guide_id: co.at.tarek["id"] });
+      expect(await partsOf(byHand)).toEqual([["Fish rolls", "to_ask", 4.5]]);
+      const before = (await co.rows("departure_parts")).length;
+      expect((await co.save(co.staff.office.caller, "departures", { program_id: co.at.harbour["id"], starts_at: byHand["starts_at"], ends_at: byHand["ends_at"], language: "en-US", places: 12, guide_id: co.at.tarek["id"] })).code).toBe("BOOKING_TAKEN");
+      expect((await co.rows("departure_parts")).length).toBe(before);
+      const slot = await co.make("departure_slots", { program_id: co.at.harbour["id"], weekday: "wed", starts: "16:00", minutes: 60, places: 8, language: "en-US", guide_id: co.at.jule["id"], from_on: "2027-06-14", active: true }, undefined, co.staff.office.caller);
+      const weekly = await co.until(async () => (await co.rows("departures")).find((d) => String(d["slot_id"]) === String(slot["id"])), "a week to be made", 180_000, 2_000);
+      expect(await partsOf(weekly)).toEqual([["Fish rolls", "to_ask", 4.5]]);
     });
 
     it("keeps places back for booking sites: guests find them taken, the desk may use them", async () => {

@@ -197,7 +197,14 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         expect(Number(kept[0]!["transfer_ready"])).toBe(0);
         expect((await rows("bookings")).length + (await rows("programs")).length).toBe(0);
         await enter(port);
-        expect((await rows("settings"))[0]).toMatchObject({ paper_as: "Kai & Co\nQuay 1\n20457 Hamburg\nDE 123", voucher_as: "Kai & Co" });
+        expect((await rows("settings"))[0]).toMatchObject({ paper_as: "Kai & Co\nQuay 1\n20457 Hamburg\nDE 123", voucher_as: "Kai & Co\n+" });
+        // The foot of a voucher's mail is suggested once: what the owner writes there afterwards stays theirs.
+        const foot = async () => (await port.rows("offers/settings", { limit: 1 }))[0]!;
+        expect(await foot()).toMatchObject({ from_name: "Kai & Co", address_lines: "Quay 1\n20457 Hamburg", tax_name: "USt-IdNr.", tax_number: "DE 123", foot_from: "tours" });
+        await port.update("offers/settings", String((await foot())["id"]), { address_lines: "The old boathouse" });
+        await saveSettings(port, { ...own, name: "Kai & Sons", street: "Quay 2" });
+        await enter(port);
+        expect(await foot()).toMatchObject({ from_name: "Kai & Sons", address_lines: "The old boathouse", tax_number: "DE 123" });
       }, 1_500_000);
     });
   });

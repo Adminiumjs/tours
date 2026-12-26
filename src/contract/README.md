@@ -13,6 +13,7 @@ Each file opens a company of its own with `companyOn(engine, file)` from `src/te
 | `money` | The worked cases of what is kept, given back and shared, as real saves |
 | `doors`, `roles` | Who reads and writes what: at every public door, and in every role |
 | `on-file` | Whoever books by mail or phone is a guest on file, at the desk and by hand: messages, "my data" and "forget me" reach them |
+| `erased` | A person who is erased is gone from every column of every table but the books, and who signed in a while ago proves the address again |
 | `crowd` | Hundreds of bookings on one tour among thousands of other rows |
 | `guest`, `office`, `guide`, `calloff`, `desk-money`, `figures` | One a part of the app, with its screens |
 
@@ -21,4 +22,3 @@ Each file opens a company of its own with `companyOn(engine, file)` from `src/te
 | `CONTRACT_ENGINES=sqlite` | Runs one database only |
 | `CONTRACT_DB_SUFFIX` | Keeps two runs on one machine apart |
 | `CONTRACT_PORT_BASE` | The first port (6241) |
-| `CONTRACT_WAITING=all` | Also runs what waits for a later Adminium (`src/manifest/pending.ts`) |

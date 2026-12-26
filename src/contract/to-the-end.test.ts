@@ -83,7 +83,7 @@ for (const [engine, there] of ENGINES)
     it("suppliers are asked once, however often the clock looks", async () => {
       const boats = await co.make("suppliers", { name: "Kiel Boats", kind: "transport", email: `boats.${engine}@day-guests.dev`, language: "en-US" });
       const tour = await departure(30);
-      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Boat with skipper", kind: "transport", source: "supplier", supplier_id: boats["id"], cost_basis: "person", cost: "4.00", needs_confirming: true, state: "to_ask" });
+      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Boat with skipper", kind: "transport", source: "supplier", supplier_id: boats["id"], cost_basis: "person", cost: "4.00", state: "to_ask" });
       await co.later(co.now() + 20 * MIN);
       await wait(20_000);
       const before = (await co.told("part_ask", { departure_part_id: part["id"] })).length;
@@ -123,7 +123,7 @@ for (const [engine, there] of ENGINES)
       await all();
       const boats = await co.make("suppliers", { name: "Bay Boats", kind: "transport", email: `bay.${engine}@day-guests.dev`, language: "en-US" });
       const tour = await departure(50);
-      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Boat", kind: "transport", source: "supplier", supplier_id: boats["id"], cost_basis: "tour", cost: "300.00", needs_confirming: true, state: "to_ask" });
+      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Boat", kind: "transport", source: "supplier", supplier_id: boats["id"], cost_basis: "tour", cost: "300.00", state: "to_ask" });
       const sold = await sellAtTill(ports.desk, family(tour, 4), "WE-boat", newSale());
       await co.set("departure_parts", part["id"], { state: "asked", people: 4 });
       await co.set("departure_parts", part["id"], { state: "confirmed", confirmed_cost: "300.00", confirmed_basis: "all" });

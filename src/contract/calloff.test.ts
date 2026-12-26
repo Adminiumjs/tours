@@ -77,7 +77,7 @@ for (const [engine, there] of ENGINES)
 
     it("says before the press who is told and what could go back, with the party of the desk and the one that is paying", async () => {
       const [a, b] = [await co.departure(30, { guide_id: co.at.jule["id"] }), await co.departure(34)];
-      const part = await co.make("departure_parts", { departure_id: a["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", needs_confirming: true, state: "to_ask" });
+      const part = await co.make("departure_parts", { departure_id: a["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", state: "to_ask" });
       await askSupplier(ports.office, part, 5);
       const hotel = await co.make("resellers", { name: "Harbour hotel", kind: "hotel", email: `hotel.${engine}@day-guests.dev`, code: `HOTEL${engine.slice(0, 2)}`, collects: "them", language: "en-US" });
       const desk = await co.booked(a, { adults: 2 });
@@ -169,7 +169,7 @@ for (const [engine, there] of ENGINES)
 
     it("puts back a tour that was called off by mistake, with its guests and suppliers, and goes on where it stopped", async () => {
       const tour = await co.departure(60);
-      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", needs_confirming: true, state: "to_ask" });
+      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", state: "to_ask" });
       await askSupplier(ports.office, part, 4);
       // Two on their own page, and two written down in Adminium itself: a rule puts those on file.
       const [stay, stay2, gone, loose] = [await co.guestBooked(tour), await co.guestBooked(tour), await co.booked(tour, { adults: 1 }), await co.booked(tour, { adults: 1 })];
@@ -265,7 +265,7 @@ for (const [engine, there] of ENGINES)
 
     it("changes the time in a big way: once, with the way out open, and everybody is told", async () => {
       const tour = await co.departure(100);
-      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", needs_confirming: true, state: "to_ask" });
+      const part = await co.make("departure_parts", { departure_id: tour["id"], title: "Fish rolls", kind: "food", source: "supplier", supplier_id: holm["id"], cost_basis: "person", cost: "4.50", state: "to_ask" });
       await askSupplier(ports.office, part, 2);
       const guest = await co.guestBooked(tour, { adults: 2 });
       const now = (await ports.office.row("departures", id(tour)))!;
