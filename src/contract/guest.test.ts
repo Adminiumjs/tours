@@ -277,7 +277,7 @@ for (const [engine, there] of ENGINES)
     it("says of a mail and a phone only what one knows them by, and takes another name and phone", async () => {
       const day = await co.departure(343);
       await co.inBrowser(async (page) => {
-        await hold(page, await orderOf(page, day, 1), { ...who("Kim Long", "kim"), phone: "+49 431 5550 418" }, { expect: "38.00", key: newKey(), terms: null });
+        await hold(page, await orderOf(page, day, 1), { ...who("Kim Long", "kim"), phone: "+49 431 0000 418" }, { expect: "38.00", key: newKey(), terms: null });
         const b = await mine(page);
         expect([b.row["mail_shown"], b.row["phone_shown"], "email" in b.row, "phone" in b.row]).toEqual(["k…@day-guests.dev", "+49 … 418", false, false]);
         await changeSelf(page, b, { name: "Kim Longer", phone: "+45 7010 2299" });
@@ -338,8 +338,8 @@ for (const [engine, there] of ENGINES)
       await co.guestBooked(await co.departure(347), { adults: 1, more: { email: b, buyer_name: "Bea" } });
       const [ada, bea] = [await co.guest(a!), (await co.rows("customers")).find((c) => c["email"] === b)!];
       const me = (await ada.list(refOf("me")))[0]!;
-      ok(await ada.change(refOf("me"), me["id"], { name: "Ada Berg", phone: "+49 431 5550 777" }));
-      expect(await co.row("customers", me["id"])).toMatchObject({ name: "Ada Berg", phone: "+49 431 5550 777" });
+      ok(await ada.change(refOf("me"), me["id"], { name: "Ada Berg", phone: "+49 431 0000 777" }));
+      expect(await co.row("customers", me["id"])).toMatchObject({ name: "Ada Berg", phone: "+49 431 0000 777" });
       expect((await ada.change(refOf("me"), bea["id"], { name: "Not Bea" })).status).toBeGreaterThanOrEqual(400);
       expect((await co.row("customers", bea["id"]))["name"]).toBe("Bea");
       const stranger = await co.visitor();
@@ -353,7 +353,7 @@ for (const [engine, there] of ENGINES)
       await byLink(a.id, async (page) => {
         expect((await page.rows("own_booking")).map((r) => String(r["id"]))).toEqual([String(a.id)]);
         expect(await refused(page.change("own_booking", String(b.id), { state: "cancelled", cancelled_by: "guest" }))).not.toBeNull();
-        for (const patch of [{ phone: "+49 431 5550 999" }, { phone_shown: "… 999" }, { leave_reason: "Not mine." }, { acknowledged: true }, { given_back: true }]) expect(await refused(page.change("own_booking", String(b.id), patch)), Object.keys(patch)[0]).not.toBeNull();
+        for (const patch of [{ phone: "+49 431 0000 999" }, { phone_shown: "… 999" }, { leave_reason: "Not mine." }, { acknowledged: true }, { given_back: true }]) expect(await refused(page.change("own_booking", String(b.id), patch)), Object.keys(patch)[0]).not.toBeNull();
         const untouched = await co.row("bookings", b.id);
         expect([untouched["phone"], untouched["leave_reason"], yes(untouched["given_back"])]).toEqual([null, null, false]);
       });

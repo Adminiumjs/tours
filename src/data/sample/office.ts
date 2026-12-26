@@ -24,5 +24,5 @@ export function officeRows(s: Sample): void {
   s.add("departure_guides", { departure_id: tour("fjord", "2027-06-19", "11:00"), guide_id: link("guide:jule"), role: "helper", state: "planned" });
   // A week off for Tarek, not handed over yet.
   s.add("guide_absences", { guide_id: link("guide:tarek"), from_on: "2027-06-26", to_on: "2027-07-02", reason: "holiday" });
-  s.add("requests", { program_id: link("program:harbour"), customer_id: guest(s, "Marta Steen"), buyer_name: "Marta Steen", email: "marta.steen@example.com", phone: "0431 5550 311", language: "de-DE", people: 24, wish_on: "2027-06-22", note: LINES.school, state: "new", created_at: "2027-06-10 15:20" }, "request:school");
+  s.add("requests", { program_id: link("program:harbour"), customer_id: guest(s, "Marta Steen"), buyer_name: "Marta Steen", email: "marta.steen@example.com", phone: "0431 0000 311", language: "de-DE", people: 24, wish_on: "2027-06-22", note: LINES.school, state: "new", created_at: "2027-06-10 15:20" }, "request:school");
 }

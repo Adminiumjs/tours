@@ -2,7 +2,7 @@
 import type { Row } from "../rows.ts";
 
 export const MADE_UP = {
-  name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", email: "hallo@lotsenweg.example.com", phone: "0431 5550 140", tax_id: "DE999999999",
+  name: "Lotsenweg Touren", street: "Seegartenweg 4", city: "24103 Kiel", email: "hallo@lotsenweg.example.com", phone: "0431 0000 140", tax_id: "DE999999999",
   transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00", transfer_bic: "SAMPLEDEXXX",
 } as const;
 const SAID = Object.entries(MADE_UP);

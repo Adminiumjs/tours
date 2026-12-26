@@ -112,7 +112,7 @@ describe("the guest list", () => {
     Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
     const { page } = await openStaff("guestlist", { as: "tarek", rest: WALK });
     expect(textOf(page.querySelector("h1"))).toBe("The list is not on this phone.");
-    expect(page.querySelector<HTMLAnchorElement>('a[href^="tel:"]')?.href).toBe("tel:04315550140");
+    expect(page.querySelector<HTMLAnchorElement>('a[href^="tel:"]')?.href).toBe("tel:04310000140");
   });
 });
 

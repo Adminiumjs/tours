@@ -45,13 +45,13 @@ export function companyRows(s: Sample): void {
     ...MADE_UP, country: "DE", no_withdrawal: "1", currency: "EUR", weeks_ahead: 3, review_ask_on: true, refund_limit: 100,
   }, "settings");
   for (const [key, street] of Object.entries(POINTS) as [keyof typeof POINTS, string][]) s.add("meeting_points", { name: PLACES[key].name, street, postcode: "24103", town: "Kiel", how_to_find: PLACES[key].how }, `point:${key}`);
-  s.add("suppliers", { name: "Fördeschiff Janssen", kind: "transport", contact_name: "Enno Janssen", email: "janssen@example.com", phone: "0431 5550 210", language: "de-DE" }, "supplier:janssen");
-  s.add("suppliers", { name: "Räucherei Holm", kind: "food", contact_name: "Silke Holm", email: "holm@example.com", phone: "0431 5550 220", language: "de-DE" }, "supplier:holm");
-  s.add("suppliers", { name: "Käsekeller am Markt", kind: "food", contact_name: "Pelle Lund", email: "kaesekeller@example.com", phone: "0431 5550 230", language: "de-DE" }, "supplier:kaesekeller");
+  s.add("suppliers", { name: "Fördeschiff Janssen", kind: "transport", contact_name: "Enno Janssen", email: "janssen@example.com", phone: "0431 0000 210", language: "de-DE" }, "supplier:janssen");
+  s.add("suppliers", { name: "Räucherei Holm", kind: "food", contact_name: "Silke Holm", email: "holm@example.com", phone: "0431 0000 220", language: "de-DE" }, "supplier:holm");
+  s.add("suppliers", { name: "Käsekeller am Markt", kind: "food", contact_name: "Pelle Lund", email: "kaesekeller@example.com", phone: "0431 0000 230", language: "de-DE" }, "supplier:kaesekeller");
   s.add("vehicles", { name: "MS Janssen", kind: "boat", places: 45, note: "Hired with its skipper." }, "vehicle:janssen");
 
   const pay: Record<string, Record<string, string | boolean | null>> = {
-    jule: { pay_tour: "60.00", phone: "0431 5550 151" }, tarek: { pay_hour: "24.00", phone: "0431 5550 152" }, birte: { pay_tour: "90.00", phone: "0431 5550 153", licence_no: "SK 2210", licence_by: "City of Kiel", licence_until: "2027-06-28" }, sven: { pay_guest: "3.50", phone: "0431 5550 154", freelance: true, asks: true },
+    jule: { pay_tour: "60.00", phone: "0431 0000 151" }, tarek: { pay_hour: "24.00", phone: "0431 0000 152" }, birte: { pay_tour: "90.00", phone: "0431 0000 153", licence_no: "SK 2210", licence_by: "City of Kiel", licence_until: "2027-06-28" }, sven: { pay_guest: "3.50", phone: "0431 0000 154", freelance: true, asks: true },
   };
   for (const g of TEAM.filter((p) => p.key in pay)) s.add("guides", { name: g.name, user_id: person(g.key), email: g.email, languages: g.key === "tarek" ? ["de-DE", "en-US", "ar-EG"] : ["de-DE", "en-US"], ...pay[g.key] }, `guide:${g.key}`);
 

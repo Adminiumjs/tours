@@ -23,7 +23,7 @@ for (const [engine, there] of ENGINES)
     const at = (who: string) => `${who}.${engine}@day-guests.dev`;
     let tour: Row;
     let named = 0;
-    const phones = { desk: "+49 431 5550101", hand: "+49 431 5550102" };
+    const phones = { desk: "+49 431 0000101", hand: "+49 431 0000102" };
     const fresh = (b: Row) => co.row("bookings", b["id"]);
     /** The booking with its guest: a rule ties the two, once the minute is over in which Adminium lets a save be taken back. */
     const tied = (b: Row): Promise<Row> => co.until(async () => (idOf((await fresh(b))["customer_id"]) === null ? undefined : fresh(b)), `the guest of booking ${String(b["id"])}`, 150_000, 500);
@@ -108,6 +108,6 @@ for (const [engine, there] of ENGINES)
         // Name and address stay with the books for as long as the tax office may ask; a wish is no part of them.
         expect((await fresh(b))["note"] ?? null, key).toBeNull();
       }
-      expect(JSON.stringify(await co.rows("customers"))).not.toMatch(/hanna|lena|555010/);
+      expect(JSON.stringify(await co.rows("customers"))).not.toMatch(/hanna|lena|431 0000/);
     });
   });

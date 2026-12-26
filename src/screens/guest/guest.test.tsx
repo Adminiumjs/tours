@@ -161,11 +161,11 @@ describe("a booking that stands", () => {
   it("takes another phone, and says no more of it than its end", async () => {
     await open("Maja Lind");
     await pressed(/^Change name or phone/);
-    await type(field(dialog(), "Phone"), "+49 431 5550 418");
+    await type(field(dialog(), "Phone"), "+49 431 0000 418");
     await press(control(dialog(), "Save"));
-    expect(booking("Maja Lind")[0]).toMatchObject({ phone: "+49 431 5550 418", phone_shown: "+49 … 418" });
+    expect(booking("Maja Lind")[0]).toMatchObject({ phone: "+49 431 0000 418", phone_shown: "+49 … 418" });
     expect(said()).toContain("Maja Lind, +49 … 418");
-    expect(said()).not.toContain("5550 418");
+    expect(said()).not.toContain("0000 418");
   });
   it("says what a tour was before it changed, to whoever was on it by then", async () => {
     const row = booking("Maja Lind")[0]!;
