@@ -5,7 +5,7 @@
  */
 import { addDays } from "../../i18n/format.ts";
 import { LANGUAGES } from "../../i18n/languages.ts";
-import { MADE_UP } from "./made-up.ts";
+import { MADE_UP, MADE_UP_WAYS } from "./made-up.ts";
 import { CLOCK, later, link, person, TODAY, type Link, type Sample } from "./maker.ts";
 import { TEAM } from "./team.ts";
 import { PARTS, PLACES, PRICES, TOURS, type Said } from "./words.ts";
@@ -42,7 +42,7 @@ export const weekdayOf = (day: string): string => WEEKDAYS[new Date(`${day}T12:0
 
 export function companyRows(s: Sample): void {
   s.add("settings", {
-    ...MADE_UP, country: "DE", no_withdrawal: "1", currency: "EUR", weeks_ahead: 3, review_ask_on: true, refund_limit: 100,
+    ...MADE_UP, ...MADE_UP_WAYS, country: "DE", no_withdrawal: "1", currency: "EUR",
   }, "settings");
   for (const [key, street] of Object.entries(POINTS) as [keyof typeof POINTS, string][]) s.add("meeting_points", { name: PLACES[key].name, street, postcode: "24103", town: "Kiel", how_to_find: PLACES[key].how }, `point:${key}`);
   s.add("suppliers", { name: "Fördeschiff Janssen", kind: "transport", contact_name: "Enno Janssen", email: "janssen@example.com", phone: "0431 0000 210", language: "de-DE" }, "supplier:janssen");

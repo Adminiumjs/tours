@@ -191,7 +191,7 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         await enter(port);
         const own = { name: "Kai & Co", street: "Quay 1", city: "20457 Hamburg", country: "DE", tax_id: "DE 123", email: "kai@example.com" };
         await saveSettings(port, own);
-        expect((await rows("settings"))[0]).toMatchObject({ ...own, transfer_iban: null, phone: null, paper_as: null, voucher_as: null });
+        expect((await rows("settings"))[0]).toMatchObject({ ...own, transfer_iban: null, phone: null, ack_text: null, weather_text: null, weeks_ahead: 12, refund_limit: null, paper_as: null, voucher_as: null });
         await remove();
         const kept = await rows("settings");
         expect(kept).toHaveLength(1);

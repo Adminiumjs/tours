@@ -1,8 +1,12 @@
 /** The ports of the staff's screens on the made-up company, each as somebody who works there: the same calls as on a real Adminium, and the same refusals. */
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
-import { num } from "../../data/rows.ts";
+import { num, type Row } from "../../data/rows.ts";
+import { SAMPLE_FILE } from "../../data/sample/file.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
+import { emptied } from "../../data/sample/made-up.ts";
 import { COUNTED } from "../../manifest/tables/guests.ts";
 import { newKey, type StaffPort } from "../port.ts";
 import { ADMINIUM } from "../../data/world.ts";
@@ -82,8 +86,19 @@ describe("the office", () => {
     const own = { name: "Kai & Co", street: "Quay 1", city: "20457 Hamburg", country: "DE", tax_id: "DE 1" };
     // Typed over it while the sample is still there: theirs, without the account that was invented, and handed over later.
     expect(await saveSettings(live(true), own)).toMatchObject({ ...own, transfer_holder: null, transfer_iban: null, transfer_bic: null, phone: null, paper_as: null });
+    expect(world.read(ADMINIUM, "settings")[0]).toMatchObject({ ack_text: null, weather_text: null, weeks_ahead: 12, refund_limit: null, review_ask_on: false });
     expect(asked.some((a) => a.startsWith("PUT"))).toBe(false);
     expect(paperReady(await handOver(live(false), world.read(ADMINIUM, "settings")[0]!))).toBe(true);
+  });
+  it("gives back every setting of the made-up company, and none that somebody changed", () => {
+    const made = sampleWorld().read(ADMINIUM, "settings")[0]!;
+    const row = (JSON.parse(readFileSync(SAMPLE_FILE, "utf8")) as { tables: { ref: string; rows: Row[] }[] }).tables.find((x) => x.ref === "settings")!.rows[0]!;
+    // The country and what follows from it are asked for again; the number of a text only ever goes up.
+    const asked = ["@onlyIfEmpty", "country", "no_withdrawal", "currency", "ack_version"];
+    expect(Object.keys(emptied(made)).sort()).toEqual(Object.keys(row).filter((c) => !asked.includes(c)).sort());
+    const kept = { ack_text: { ...(made["ack_text"] as Row), "en-US": "Mind the step." }, weeks_ahead: 6 };
+    expect(Object.keys(emptied({ ...made, ...kept }))).not.toEqual(expect.arrayContaining(["ack_text"]));
+    expect(emptied({ ...made, ...kept })).not.toHaveProperty("weeks_ahead");
   });
   it("takes the tours along when a weekly departure changes, and leaves those with guests at their hour", async () => {
     const port = open().as("ole");
