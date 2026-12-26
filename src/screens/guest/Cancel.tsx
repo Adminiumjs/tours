@@ -66,7 +66,7 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
         <p className="gp-huge">{t("g.cancel.back", { m: f.money(step.back) })}</p>
         <p className="gp-strong">{step.kept === 0 ? t("g.cancel.keptNone") : t("g.cancel.kept", { m: f.money(step.kept) })}</p>
       </section>
-      {step.back === 0 ? null : <p>{t(step.kept === 0 ? "g.cancel.how" : "g.cancel.howOffice")}</p>}
+      {step.back === 0 ? null : <p>{t(byHand(b) ? "g.cancel.howOffice" : "g.cancel.how")}</p>}
       <ul className="rule rows gp-steps">
         {steps.map((s) => (
           <li key={s.move} aria-current={s.move === step.move ? "step" : undefined} className={classes(s.move === step.move && "now", s.until !== null && s.until <= now && "past")}>
@@ -85,6 +85,8 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
     </Page>
   );
 }
+/** What was not paid online somebody has to send. */
+const byHand = (b: Own["b"]): boolean => b.payments.some((p) => p["method"] !== "online");
 /** Done: said here, in the place of the question, with the way to the booking. */
 function Gone({ own, go }: { own: Own; go: () => void }) {
   const { t } = useI18n();
@@ -99,7 +101,7 @@ function Gone({ own, go }: { own: Own; go: () => void }) {
       <h1 className="gp-mid">{t("g.cancel.done")}</h1>
       {stuck ? <Say tone="warn" icon="landmark" title={t("g.end.stuck")}>{t("g.end.stuckSub")}</Say> : null}
       <p className="gp-strong">{back === 0 ? t("g.cancel.nothingBack") : t("g.cancel.back", { m: f.money(back) })}{kept > 0 ? <><br />{t("g.cancel.kept", { m: f.money(kept) })}</> : null}</p>
-      {back === 0 ? null : <p>{t(kept > 0 ? "g.cancel.howOffice" : "g.cancel.how")}</p>}
+      {back === 0 ? null : <p>{t(byHand(own.b) ? "g.cancel.howOffice" : "g.cancel.how")}</p>}
       <p>{t("g.cancel.mail")}</p>
       <Btn wide onClick={go}>{t("g.move.see")}</Btn>
     </Page>

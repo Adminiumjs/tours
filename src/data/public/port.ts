@@ -109,6 +109,8 @@ export class Refused extends Error {
 export const SIGNED_OUT = "PUBLIC_SIGNED_OUT";
 export const isSignedOut = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === SIGNED_OUT;
 /** Adminium answered, and said no: anything else is a line that broke. */
+/** Signed in more than ten minutes ago: Adminium wants the six figures of a new mail before it hands out or deletes what it keeps. */
+export const asksForCode = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === "PUBLIC_CODE_STEP_UP";
 export const isRefusal = (error: unknown): error is Refused => typeof (error as { status?: unknown } | null)?.status === "number";
 /** A door Adminium shut since the page was opened, because what it needs was switched off. */
 export const isShut = (error: unknown): boolean => ["PUBLIC_REF_NOT_FOUND", "PUBLIC_SWITCHED_OFF"].includes(String((error as { code?: unknown } | null)?.code));

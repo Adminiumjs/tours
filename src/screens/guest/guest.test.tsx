@@ -250,6 +250,23 @@ describe("one's own bookings", () => {
     await press(control(dialog(), "Forget me now"));
     expect([gone.mock.calls.length, textOf(dialog()).includes("We have forgotten you.")]).toEqual([1, true]);
   });
+  it("ask whoever signed in a while ago for the figures of a new mail, and then do what was wanted", async () => {
+    port = samplePublic(world, { signedIn: String(booking("Maja Lind")[0]!["customer_id"]) });
+    const [sent, gone] = [vi.fn(async () => undefined), vi.fn(async () => undefined)];
+    gone.mockRejectedValueOnce(new Refused(403, "PUBLIC_CODE_STEP_UP", "prove it"));
+    Object.assign(port, { sendLink: sent, forgetMe: gone });
+    await show("mine");
+    await pressed("What you keep about me");
+    await press(control(dialog(), /^Forget me/));
+    await press(control(dialog(), "Forget me now"));
+    expect([sent.mock.calls.length, textOf(dialog()).includes("Is it still you?")]).toEqual([1, true]);
+    await type(field(dialog(), /figures/), "12");
+    await press(control(dialog(), "Next"));
+    expect(gone).toHaveBeenCalledTimes(1);
+    await type(field(dialog(), /figures/), "123456");
+    await press(control(dialog(), "Next"));
+    expect([gone.mock.calls.length, textOf(dialog()).includes("We have forgotten you.")]).toEqual([2, true]);
+  });
   it("have an address each, and one of somebody else's opens nothing", async () => {
     const [mine] = booking("Maja Lind");
     port = samplePublic(world, { signedIn: String(mine!["customer_id"]) });

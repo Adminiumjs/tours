@@ -479,5 +479,8 @@
   "g.data.anyway": "M’oublier maintenant",
   "g.data.gone": "C’est fait. Nous vous avons oublié.",
   "g.data.goneSub": "Vos réservations restent chez nous aussi longtemps que le fisc peut les demander. Vos liens ne fonctionnent plus.",
-  "g.sign.usedSub": "Il fonctionne une seule fois, et peu de temps. Envoyez-vous-en un nouveau : il arrive à l’adresse de votre réservation."
+  "g.sign.usedSub": "Il fonctionne une seule fois, et peu de temps. Envoyez-vous-en un nouveau : il arrive à l’adresse de votre réservation.",
+  "g.data.prove": "Est-ce toujours vous ?",
+  "g.data.proveSub": "Vous vous êtes connecté il y a un moment. Nous avons envoyé un nouvel e-mail à {a}, pour que personne d’autre ne puisse le faire sur cet appareil.",
+  "g.data.proveAgain": "Renvoyer l’e-mail"
 }

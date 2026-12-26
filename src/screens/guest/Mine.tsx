@@ -7,7 +7,7 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { Loading, NotRead } from "../../components/States.tsx";
 import { StateChip } from "../../components/tour.tsx";
 import { Btn, Icon, Pieces, Say, TextField } from "../../components/ui.tsx";
-import { isSignedOut, type PublicPort } from "../../data/public/port.ts";
+import { asksForCode, isRefusal, isSignedOut, type PublicPort } from "../../data/public/port.ts";
 import { mailShown } from "../../data/hints.ts";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -83,9 +83,11 @@ function Signed({ port }: { port: PublicPort }) {
 /** Still to come, or still to be decided: whoever is forgotten now loses the way to it. */
 const OPEN = ["booked", "moving", "resold", "to_choose", "voucher_wanted", "held", "offered", "awaiting_transfer"];
 function MyData({ port, me, ahead, onClose }: { port: PublicPort; me: Row; ahead: readonly Row[]; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const f = useFormat();
   const [gone, setGone] = useState(false);
+  /** What waits for the six figures of a new mail. */
+  const [waits, setWaits] = useState<{ work: () => Promise<void> } | null>(null);
   const saving = useSaving();
   /** A name and a phone are changed only where the page is told which row is theirs. */
   const id = idOf(me["id"]);
@@ -100,13 +102,26 @@ function MyData({ port, me, ahead, onClose }: { port: PublicPort; me: Row; ahead
       onClose();
     });
   };
-  const forget = () => void saving.run(async () => {
+  const mail = str(me["email"]) ?? "";
+  /** Adminium hands out and deletes only for whoever proved their address just now: after that it asks for a new mail. */
+  const proved = (work: () => Promise<void>) => void saving.run(async () => {
+    try {
+      await work();
+    } catch (error) {
+      if (!asksForCode(error)) throw error;
+      await port.sendLink(mail, locale);
+      setWaits({ work });
+    }
+  });
+  const forget = () => proved(async () => {
     await port.forgetMe();
     pick(null);
     setGone(true);
   });
+  const file = () => proved(async () => save("my-data.json", await port.myData(), "application/json"));
   const leave = () => goCustomer("tours");
   if (gone) return <Sheet title={t("g.data.gone")} onClose={leave} foot={<Btn kind="main" onClick={leave}>{t("common.close")}</Btn>}><p>{t("g.data.goneSub")}</p></Sheet>;
+  if (waits !== null) return <Prove port={port} mail={mail} onClose={() => setWaits(null)} onProved={async () => { await waits.work(); setWaits(null); }} />;
   const next = ahead[0];
   if (sure)
     return (
@@ -122,8 +137,45 @@ function MyData({ port, me, ahead, onClose }: { port: PublicPort; me: Row; ahead
       {id === null ? null : <><TextField label={t("g.who.name")} autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setBad(false); }} error={bad ? t("g.who.noDigits") : undefined} />
       <TextField label={t("g.who.phone")} type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></>}
       <Failed saving={saving} onRetry={store} />
-      <Btn wide icon="download" onClick={() => void saving.run(async () => save("my-data.json", await port.myData(), "application/json"))}>{t("g.data.file")}</Btn>
+      <Btn wide icon="download" onClick={file}>{t("g.data.file")}</Btn>
       <Btn wide icon="trash-2" onClick={() => setSure(true)}>{t("g.data.forget")}</Btn>
+    </Sheet>
+  );
+}
+/** The six figures of a new mail, for whoever signed in a while ago; then what they wanted goes on by itself. */
+function Prove({ port, mail, onClose, onProved }: { port: PublicPort; mail: string; onClose: () => void; onProved: () => Promise<void> }) {
+  const { t, rich, locale } = useI18n();
+  const saving = useSaving();
+  const [code, setCode] = useState("");
+  const [wrong, setWrong] = useState(false);
+  const typed = code.replace(/\s/g, "");
+  const enter = () => {
+    if (!/^\d{6}$/.test(typed)) return setWrong(true);
+    setWrong(false);
+    void saving.run(async () => {
+      const ok = await port.enterCode(mail, typed).catch((error: unknown) => {
+        if (isRefusal(error) && error.status < 500 && error.status !== 429) return false;
+        throw error;
+      });
+      if (!ok) return setWrong(true);
+      await onProved();
+    });
+  };
+  const again = () => void saving.run(async () => {
+    await port.sendLink(mail, locale);
+    setCode("");
+    setWrong(false);
+  });
+  const said = isRefusal(saving.error) && saving.error.status === 429 ? t("g.sign.often") : isRefusal(saving.error) && saving.error.status === 503 ? t("g.sign.away") : undefined;
+  return (
+    <Sheet title={t("g.data.prove")} onClose={onClose} foot={<><Btn onClick={onClose}>{t("common.cancel")}</Btn><Btn kind="main" busy={saving.busy} onClick={enter}>{t("common.next")}</Btn></>}>
+      <p>{rich("g.data.proveSub", { a: <b><bdi dir="ltr">{mail}</bdi></b> })}</p>
+      <form className="col gp-gap" noValidate onSubmit={(e) => { e.preventDefault(); enter(); }}>
+        <TextField label={t("g.sign.code")} mono inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} error={wrong ? t("g.sign.codeWrong") : undefined} />
+        <Failed saving={saving} onRetry={enter}>{said}</Failed>
+        <Btn wide icon="mail" busy={saving.busy} onClick={again}>{t("g.data.proveAgain")}</Btn>
+      </form>
+      <p className="sm mut">{t("g.sign.none")}</p>
     </Sheet>
   );
 }

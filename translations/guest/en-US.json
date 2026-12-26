@@ -479,5 +479,8 @@
   "g.data.anyway": "Forget me now",
   "g.data.gone": "Done. We have forgotten you.",
   "g.data.goneSub": "Your bookings stay with us as long as the tax office may ask for them. Your links do not work any more.",
-  "g.sign.usedSub": "It works once, and not for long. Send yourself a new one: it comes to the address you booked with."
+  "g.sign.usedSub": "It works once, and not for long. Send yourself a new one: it comes to the address you booked with.",
+  "g.data.prove": "Is it still you?",
+  "g.data.proveSub": "You signed in a while ago. We have sent a new mail to {a}, so that nobody else at this device can do this.",
+  "g.data.proveAgain": "Send the mail again"
 }

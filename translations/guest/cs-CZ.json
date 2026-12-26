@@ -503,5 +503,8 @@
   "g.data.anyway": "Smazat hned",
   "g.data.gone": "Hotovo. Smazali jsme vás.",
   "g.data.goneSub": "Vaše rezervace u nás zůstanou, dokud se na ně může ptát finanční úřad. Vaše odkazy už nefungují.",
-  "g.sign.usedSub": "Funguje jednou a krátce. Pošlete si nový: přijde na adresu, se kterou jste rezervovali."
+  "g.sign.usedSub": "Funguje jednou a krátce. Pošlete si nový: přijde na adresu, se kterou jste rezervovali.",
+  "g.data.prove": "Jste to stále vy?",
+  "g.data.proveSub": "Od vašeho přihlášení už uběhla chvíle. Na {a} jsme poslali nový e-mail, aby to na tomto zařízení nemohl udělat nikdo jiný.",
+  "g.data.proveAgain": "Poslat e-mail znovu"
 }

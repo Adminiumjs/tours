@@ -479,5 +479,8 @@
   "g.data.anyway": "Glem mig nu",
   "g.data.gone": "Færdig. Vi har glemt dig.",
   "g.data.goneSub": "Dine bookinger bliver hos os, så længe skattevæsenet kan spørge efter dem. Dine links virker ikke længere.",
-  "g.sign.usedSub": "Det virker én gang og ikke længe. Send dig selv et nyt: Det kommer til den adresse, du bookede med."
+  "g.sign.usedSub": "Det virker én gang og ikke længe. Send dig selv et nyt: Det kommer til den adresse, du bookede med.",
+  "g.data.prove": "Er det stadig dig?",
+  "g.data.proveSub": "Det er lidt siden, du loggede ind. Vi har sendt en ny mail til {a}, så ingen andre ved denne enhed kan gøre det.",
+  "g.data.proveAgain": "Send mailen igen"
 }

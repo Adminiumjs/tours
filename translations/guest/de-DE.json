@@ -479,5 +479,8 @@
   "g.data.anyway": "Jetzt vergessen",
   "g.data.gone": "Erledigt. Wir haben Sie vergessen.",
   "g.data.goneSub": "Ihre Buchungen bleiben bei uns, solange das Finanzamt danach fragen darf. Ihre Links funktionieren nicht mehr.",
-  "g.sign.usedSub": "Er funktioniert einmal und nicht lange. Schicken Sie sich einen neuen: Er kommt an die Adresse, mit der Sie gebucht haben."
+  "g.sign.usedSub": "Er funktioniert einmal und nicht lange. Schicken Sie sich einen neuen: Er kommt an die Adresse, mit der Sie gebucht haben.",
+  "g.data.prove": "Sind das noch Sie?",
+  "g.data.proveSub": "Ihre Anmeldung ist schon etwas her. Wir haben eine neue E-Mail an {a} geschickt, damit das niemand anderes an diesem Gerät tun kann.",
+  "g.data.proveAgain": "E-Mail noch einmal schicken"
 }
