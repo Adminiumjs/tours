@@ -90,8 +90,8 @@ interface Opened {
 }
 let opened: Opened | null = null;
 async function start(port: StaffPort, stops: (() => void)[]): Promise<Queue> {
-  const { connectionId } = await port.place("arrivals");
-  const queue = openQueue({ session: sessionOf(port, connectionId), store: port.source === "sample" ? memoryStore() : phoneStore(queueName("tours", connectionId, port.me().id ?? "nobody")), online });
+  const { connectionId, installId } = await port.place("arrivals");
+  const queue = openQueue({ session: sessionOf(port, connectionId), store: port.source === "sample" ? memoryStore() : phoneStore(queueName("tours", connectionId, port.me().id ?? "nobody", installId)), online });
   const told = new Set<string>();
   const show = () => opened?.port === port && phone.set({ lines: queue.lines(), ...(queue.offline() && queue.busy() ? { lost: true } : {}) });
   stops.push(

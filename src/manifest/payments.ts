@@ -2,10 +2,11 @@
  * How a booking is paid: online on the company's own account, or written down by hand as a transfer or its own till's receipt.
  * Adminium moves no money itself, and there is no other way by hand than these two.
  *
- * What goes back by itself goes back whole. A cancel that keeps a share waits for the office: `pending.ts`, "part-refund".
+ * What came online goes back by itself: as much as `give_back` says once the booking has moved. The rest the company sends.
  */
 const PAYABLE_IN = ["held", "offered", "awaiting_transfer"];
-const back = (from: string, to: string, ...by: string[]) => ({ from: [from], to, by });
+/** The moves after which money goes back; `staff/ports/owed.ts` counts with the same. */
+export const GIVES_BACK = ["cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"];
 
 export const PAYMENTS = {
   handWays: ["bank-transfer", "till-receipt"],
@@ -46,7 +47,7 @@ export const PAYMENTS = {
         state: "refund_state",
         auto: { values: { method: "online" } },
       },
-      refundOn: { moves: [{ from: ["to_choose"], to: "money_back", by: ["customer", "system", "staff"] }, back("booked", "cancelled", "customer", "staff")] },
+      refundOn: { moves: [{ to: "money_back", by: ["customer", "system", "staff"] }, ...GIVES_BACK.map((to) => ({ to, by: ["customer", "staff"] }))], amount: { column: "give_back" } },
       instantOnly: true,
     },
   ],

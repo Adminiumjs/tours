@@ -62,7 +62,7 @@ export function companyRows(s: Sample): void {
     }, `program:${key}`);
     for (const language of LANGUAGES) s.add("program_texts", { program_id: link(`program:${key}`), language, title: p.name.in(language), short: p.short.in(language), long: p.long.in(language) }, `text:${key}:${language}`);
     p.prices.forEach((x, i) => s.add("program_prices", { program_id: link(`program:${key}`), label: PRICES[x.key], label_texts: PRICES[x.key], age_from: x.from ?? null, age_to: x.to ?? null, price: x.price, is_adult: x.adult ? 1 : 0, position: i }, priceLabel(key, x.key)));
-    p.cost.forEach((c, i) => s.add("program_parts", { program_id: link(`program:${key}`), position: i, kind: c.kind, title: PARTS[c.key], source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true }));
+    p.cost.forEach((c, i) => s.add("program_parts", { program_id: link(`program:${key}`), position: i, kind: c.kind, title: PARTS[c.key], source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, state: "to_ask" }));
     for (const g of p.guides) s.add("program_guides", { program_id: link(`program:${key}`), guide_id: link(`guide:${g}`) });
     for (const [weekday, times] of Object.entries(p.week)) for (const starts of times) s.add("departure_slots", { program_id: link(`program:${key}`), weekday, starts, minutes: p.minutes, places: p.places, language: p.language, guide_id: link(`guide:${guideOf(p, weekday, starts)}`), vehicle_id: p.vehicle === null ? null : link(`vehicle:${p.vehicle}`), from_on: FIRST_DAY }, `slot:${key}:${weekday}:${starts}`);
   }
@@ -84,7 +84,7 @@ export function toursOf(s: Sample, day: string): void {
         // Made three weeks ahead, in the night; decided two days before, where there is something to decide; closed a day after.
         created_at: later(`${day} 02:00`, -21 * 1440), going_at: state === "planned" ? null : later(at, -2 * 1440), going_by: state === "planned" || p.minimum === null ? null : "Ole Brandt", settled_at: state === "settled" ? later(ends, 1440) : null,
       }, label);
-      p.cost.forEach((c, i) => s.add("departure_parts", { departure_id: link(label), position: i, kind: c.kind, title: PARTS[c.key], source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, needs_confirming: true, state: past(later(at, -6 * 1440)) !== null ? "confirmed" : past(later(at, -7 * 1440)) !== null ? "asked" : "to_ask", asked_at: past(later(at, -7 * 1440)), answered_at: past(later(at, -6 * 1440)) }, `part:${label}:${c.key}`));
+      p.cost.forEach((c, i) => s.add("departure_parts", { departure_id: link(label), position: i, kind: c.kind, title: PARTS[c.key], source: "supplier", supplier_id: link(`supplier:${c.supplier}`), cost_basis: c.basis, cost: c.cost, state: past(later(at, -6 * 1440)) !== null ? "confirmed" : past(later(at, -7 * 1440)) !== null ? "asked" : "to_ask", asked_at: past(later(at, -7 * 1440)), answered_at: past(later(at, -6 * 1440)) }, `part:${label}:${c.key}`));
     }
 }
 /** Who leads the tour of a day and hour, by name. */

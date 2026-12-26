@@ -150,7 +150,8 @@ export const PROGRAM_PARTS: Table = table(
     choice("cost_basis", "Costs", COST_BASES, { default: "person" }),
     int("group_of", "People in a group", { ...opt, rules: { requiredWhen: { column: "cost_basis", in: ["group"] }, validation: { min: 1, max: 2_000 } } }),
     money("cost", "Cost", { ...opt, rules: { validation: { min: 0, max: 100_000 } } }),
-    bool("needs_confirming", "The supplier has to say yes", false),
+    // What the part of a new tour begins as.
+    choice("state", "The supplier has to say yes", { not_needed: "Nobody to ask", to_ask: "To ask" }, { default: "not_needed" }),
     longText("note", "Note for the supplier"),
   ],
   { keyField: "title" },

@@ -311,6 +311,11 @@ export class World {
       const via = this.linkOf(child, ref);
       for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, system);
     }
+    if (t.fromTemplate !== undefined && !empty(row[t.fromTemplate.column])) {
+      const { column, tasks, children: child, copy } = t.fromTemplate;
+      const [from, via] = [this.linkOf(tasks, t.columns.find((c) => c.ref === column)!.references!), this.linkOf(child, ref)];
+      for (const one of this.rows.get(tasks)!.filter((r) => alike(r[from], row[column]))) this.insert(ADMINIUM, child, { ...Object.fromEntries(copy.map((c) => [c, one[c]])), [via]: row["id"] }, {}, true);
+    }
     this.settle();
     const states = statesOf(t);
     if (states !== undefined && !system) {

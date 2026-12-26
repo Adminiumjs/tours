@@ -45,6 +45,8 @@ export interface Table {
   capacity?: Record<string, unknown> | Record<string, unknown>[];
   /** Who and what the row takes for its time: nobody leads two tours at once. */
   occupies?: Record<string, unknown>;
+  /** The rows a new one takes from the row it is made after: a departure its program's parts, in the same save. */
+  fromTemplate?: { column: string; tasks: string; children: string; copy: string[] };
   /** Dated rows made from weekly ones, so many weeks ahead. */
   timetable?: Record<string, unknown>;
   /** The price an add-on lowers inside the save. */

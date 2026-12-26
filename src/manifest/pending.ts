@@ -1,9 +1,9 @@
 /**
- * What this app needs that its Adminium cannot run yet, each with the exact place where it goes in. A word Adminium does not
- * know stays out of `manifest.json` until the release that carries it, so nothing here pretends to be kept.
+ * What this app does not do yet, each with the exact place where it goes in: a word its Adminium does not know, or one that is
+ * not taken in. It stays out of `manifest.json` until then, so nothing here pretends to be kept.
  */
 export interface Pending {
-  id: "part-refund" | "parts-with-departure" | "offline-page" | "links-in-texts";
+  id: "offline-page" | "links-in-texts";
   /** What is missing, in one line. */
   what: string;
   /** Where it goes in, once a release carries it. */
@@ -13,18 +13,6 @@ export interface Pending {
 }
 
 export const PENDING: Pending[] = [
-  {
-    id: "part-refund",
-    what: "Part of a payment goes back by itself when a move happens",
-    where: ["payments.ts, `refundOn`: `amount: { column: 'give_back' }`, and `cancelled_part` and `cancelled_by_us` among its moves", "src/contract/money.test.ts: what stands in `waitsFor('part-refund', …)`"],
-    untilThen: "A free cancel and a tour called off give everything back by themselves. A cancel that keeps a share says at once what comes back; the office sends it from the booking.",
-  },
-  {
-    id: "parts-with-departure",
-    what: "Rows below a row that takes a guide's or a boat's time, made in the same save or from a template",
-    where: ["tables/departures.ts, DEPARTURE_PARTS: `fromTemplate` over program_parts for a new departure", "staff/ports/office.ts, `fillParts` and the second save in `saveDeparture` go", "src/contract/proofs.test.ts: what stands in `waitsFor('parts-with-departure', …)`"],
-    untilThen: "The office's port writes a hand-made departure and then its parts, all of them or none. A departure of the weekly plan gets its parts when the office opens it.",
-  },
   {
     id: "offline-page",
     what: "The staff pages open without a signal",

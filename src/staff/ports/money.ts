@@ -4,11 +4,11 @@
  * bank account say.
  */
 import { shownOf } from "../../data/hints.ts";
-import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { groupBy, idOf, num, str, type Row } from "../../data/rows.ts";
 import { addDays, dayIn, digitsOf, instantIn, rounded as roundedTo, tidy } from "../../i18n/format.ts";
 import { newKey, refusalOf, type Condition, type StaffPort } from "../port.ts";
 import { callOff } from "./calloff.ts";
-import { PAYING, partsOwed, sumOf, went } from "./owed.ts";
+import { leftOf, PAYING, partsOwed } from "./owed.ts";
 import { addHelper, cancelByUs, removeHelper, RUNNING, saveDeparture, toursBetween } from "./office.ts";
 
 const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
@@ -360,9 +360,6 @@ export async function findPayments(port: StaffPort, word: string): Promise<Row[]
   return [...new Map(found.flat().map((p) => [String(p["id"]), p])).values()].sort((a, b) => at(b["paid_at"]) - at(a["paid_at"]));
 }
 
-/** What of a payment has not gone back yet. */
-export const leftOf = (payment: Row, refunds: readonly Row[]): number =>
-  yes(payment["voided"]) ? 0 : Math.max(0, tidy((num(payment["amount"]) ?? 0) - sumOf(refunds.filter((r) => went(r) && idOf(r["payment_id"]) === String(payment["id"])))));
 /** What came online goes back first, the way it came; a voucher last, as nobody paid money with it here. */
 const first = (p: Row): number => (p["method"] === "online" ? 0 : p["method"] === "voucher" ? 2 : 1);
 /** The payments an amount comes from, of each kind the last one first. */

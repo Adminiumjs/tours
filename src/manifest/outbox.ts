@@ -34,6 +34,8 @@ const DAY_BEFORE = {
     at: "starts_at",
     lead: { via: "program_id", table: "programs", column: "remind_hours", fallback: setting("remind_hours"), max: 168, at: "17:00" },
     where: { column: "state", eq: "booked" },
+    // Whoever books this evening for tomorrow has just been told it all.
+    madeAt: ["created_at"],
   },
 };
 const TO_CHOOSE = { due: { date: "choose_remind_at", days: 0, at: "09:00" }, dropWhen: [goneUnless("state", ["booked", "moving", "to_choose", "voucher_wanted", ...ENDED], "to_choose", "moving")] };

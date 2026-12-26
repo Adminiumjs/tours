@@ -23,7 +23,7 @@ The address it prints opens the guests' page. `/today?side=staff` is the office 
 | | |
 |---|---|
 | `src/manifest/` | The tables with their rules, the states, roles, messages and public doors. `npm run manifest` writes `manifest.json` from it |
-| `src/manifest/pending.ts` | What waits for a later Adminium, and the exact place where each goes in |
+| `src/manifest/pending.ts` | What the app does not do yet, and the exact place where each goes in |
 | `src/app/`, `src/components/` | The frame, the addresses, and the parts every screen is drawn from |
 | `src/screens/<part>/` | The screens: `guest`, `supplier`, `office`, `guide`, `calloff`, `desk`, `money`, `reseller`, `figures`, `setup` |
 | `src/staff/ports/<part>.ts` | What a part reads and writes, over the one port in `src/staff/port.ts` |

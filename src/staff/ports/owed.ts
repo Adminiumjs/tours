@@ -4,7 +4,7 @@
  */
 import { idOf, num, yes, type Row } from "../../data/rows.ts";
 import { rounded, tidy } from "../../i18n/format.ts";
-import type { Pending } from "../../manifest/pending.ts";
+import { GIVES_BACK } from "../../manifest/payments.ts";
 
 /** Sent, or on its way; one that could not be sent counts for nothing. */
 export const went = (r: Row): boolean => r["refund_state"] !== "not-sent";
@@ -18,13 +18,28 @@ export function owedOf(booking: Row, refunds: readonly Row[], digits: number): n
   if (OPEN.includes(String(booking["state"]))) return 0;
   return Math.max(0, rounded((num(booking["paid"]) ?? 0) - sumOf(refunds.filter(went)) - (num(booking["kept_total"]) ?? 0), digits));
 }
-/** Part of a payment goes back by itself too. The type turns to `true`, and asks for it here, once `part-refund` is no longer pending. */
-const PARTS_GO_BACK: "part-refund" extends Pending["id"] ? false : true = false;
 /** The moves after which Adminium gives back by itself what came online (`payments.ts`, `refundOn`). */
-const BY_ITSELF = ["money_back", "cancelled"];
-/** Paid online, and nothing of it gone back yet: Adminium sends that back whole by itself. The rest is sent by hand. */
+const BY_ITSELF = ["money_back", ...GIVES_BACK];
+/** What of a payment has not gone back yet. */
+export const leftOf = (payment: Row, refunds: readonly Row[]): number =>
+  yes(payment["voided"]) ? 0 : Math.max(0, tidy((num(payment["amount"]) ?? 0) - sumOf(refunds.filter((r) => went(r) && idOf(r["payment_id"]) === idOf(payment["id"])))));
+/**
+ * Paid online, and Adminium sends it back by itself. It tries once: what the service said no to, and what only came after the
+ * booking was cancelled, somebody sends by hand.
+ */
 export const goesByItself = (booking: Row, payment: Row, refunds: readonly Row[]): boolean =>
-  BY_ITSELF.includes(String(booking["state"])) && payment["method"] === "online" && !yes(payment["voided"]) && (PARTS_GO_BACK || !refunds.some((r) => idOf(r["payment_id"]) === idOf(payment["id"])));
+  BY_ITSELF.includes(String(booking["state"])) && payment["method"] === "online" && leftOf(payment, refunds) > 0
+  && !refunds.some((r) => idOf(r["payment_id"]) === idOf(payment["id"]) && !went(r))
+  && !(Date.parse(String(payment["paid_at"])) > Date.parse(String(booking["cancelled_at"])));
+/** Which payments give by themselves, and how much: the newest first, each up to what it still holds. */
+export function byItself(booking: Row, payments: readonly Row[], refunds: readonly Row[], digits: number): { payment: Row; amount: number }[] {
+  let open = owedOf(booking, refunds, digits);
+  return payments.filter((p) => goesByItself(booking, p, refunds)).sort((a, b) => Number(b["id"]) - Number(a["id"])).flatMap((payment) => {
+    const amount = Math.min(open, leftOf(payment, refunds));
+    open = tidy(open - amount);
+    return amount > 0 ? [{ payment, amount }] : [];
+  });
+}
 
 export interface OwedParts {
   /** On its way back the way it came within the minute: nobody sends anything. */
@@ -37,7 +52,7 @@ export interface OwedParts {
 export function partsOwed(booking: Row, payments: readonly Row[], refunds: readonly Row[], digits: number): OwedParts {
   const [ours, back] = [payments, refunds].map((list) => list.filter((r) => idOf(r["booking_id"]) === idOf(booking["id"]))) as [Row[], Row[]];
   const owed = owedOf(booking, back, digits);
-  const alone = Math.min(owed, sumOf(ours.filter((p) => goesByItself(booking, p, back))));
+  const alone = tidy(byItself(booking, ours, back, digits).reduce((sum, p) => sum + p.amount, 0));
   const hand = tidy(owed - alone);
   return { alone, hand, stuck: hand > 0 && back.some((r) => !went(r)) };
 }

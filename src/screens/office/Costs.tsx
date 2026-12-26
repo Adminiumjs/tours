@@ -39,7 +39,7 @@ function PartForm({ port, page, part, suppliers, onClose, onAhead }: { port: Sta
   const askHours = num(program["ask_hours"]) ?? num(company["ask_hours"]) ?? 168;
   const [v, set] = useTyped({
     title: str(part?.["title"]) ?? "", kind: str(part?.["kind"]) ?? "transport", who: part === null ? "" : part["source"] === "ours" ? "ours" : (idOf(part["supplier_id"]) ?? ""),
-    cost: num(part?.["cost"]) === null ? "" : typed(num(part!["cost"])!, locale, f.digits), basis: str(part?.["cost_basis"]) ?? "person", group: String(num(part?.["group_of"]) ?? ""), confirm: part === null ? true : yes(part["needs_confirming"]), note: str(part?.["note"]) ?? "",
+    cost: num(part?.["cost"]) === null ? "" : typed(num(part!["cost"])!, locale, f.digits), basis: str(part?.["cost_basis"]) ?? "person", group: String(num(part?.["group_of"]) ?? ""), confirm: part === null ? true : part["state"] === "to_ask", note: str(part?.["note"]) ?? "",
   });
   const [dropping, setDropping] = useState(false);
   // Somebody new is written here: what was typed about the part stays.
@@ -60,11 +60,11 @@ function PartForm({ port, page, part, suppliers, onClose, onAhead }: { port: Sta
         setFresh(null);
         set({ who });
       }
-      const values: Row = { title: v.title.trim(), kind: v.kind, source: bought ? "supplier" : "ours", supplier_id: bought ? who : null, cost, cost_basis: v.basis, group_of: v.basis === "group" ? group : null, needs_confirming: bought && v.confirm, note: v.note.trim() === "" ? null : v.note.trim() };
+      const values: Row = { title: v.title.trim(), kind: v.kind, source: bought ? "supplier" : "ours", supplier_id: bought ? who : null, cost, cost_basis: v.basis, group_of: v.basis === "group" ? group : null, state: bought && v.confirm ? "to_ask" : "not_needed", note: v.note.trim() === "" ? null : v.note.trim() };
       const made = part === null ? await port.save("program_parts", { program_id: id, position: Math.max(-1, ...page.parts.map((p) => num(p["position"]) ?? 0)) + 1, ...values }) : await port.update("program_parts", String(part["id"]), values);
       const costs = part !== null && (num(part["cost"]) !== Number(cost) || part["cost_basis"] !== v.basis || num(part["group_of"]) !== (v.basis === "group" ? group : null));
       // Read by its old name: the parts of the departures still carry it.
-      const other = part !== null && (idOf(part["supplier_id"]) !== (bought ? who : null) || yes(part["needs_confirming"]) !== (bought && v.confirm));
+      const other = part !== null && (idOf(part["supplier_id"]) !== (bought ? who : null) || (part["state"] === "to_ask") !== (bought && v.confirm));
       const ahead = part === null || costs || other ? await partsAhead(port, id, part ?? made) : null;
       tell(t("costs.saved"));
       changed();
@@ -120,7 +120,7 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
   const per = (p: Row) => (p["cost_basis"] === "tour" ? t("costs.forAll") : p["cost_basis"] === "group" ? t("costs.forEach", { n: num(p["group_of"]) ?? 1 }) : t("costs.aPerson"));
   const askHours = num(program["ask_hours"]) ?? num(company["ask_hours"]) ?? 168;
   const before = askHours % 24 === 0 && askHours > 0 ? t("costs.askedDays", { n: askHours / 24 }) : t("costs.askedHours", { n: askHours });
-  const noMail = parts.filter((p) => yes(p["needs_confirming"])).map((p) => suppliers.find((s) => s["id"] === idOf(p["supplier_id"]))).find((s) => s !== undefined && str(s["email"]) === null);
+  const noMail = parts.filter((p) => p["state"] === "to_ask").map((p) => suppliers.find((s) => s["id"] === idOf(p["supplier_id"]))).find((s) => s !== undefined && str(s["email"]) === null);
   const minutes = num(program["minutes"]) ?? 60;
   // Whoever usually leads it: the first who may, since each guide's pay is their own.
   const usual = page.slots.map((s) => idOf(s["guide_id"])).find((g) => g !== null);
@@ -141,7 +141,7 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
     <>
       {ahead === null ? null : (
         <Say tone="warn" icon="euro" title={ahead.kind === "who" ? t("costs.alsoWho", { part: str(ahead.part["title"]) ?? "", who: nameOf(ahead.part), n: ahead.parts.length }) : ahead.kind === "new" ? t("costs.alsoNew", { part: str(ahead.part["title"]) ?? "", n: ahead.tours.length }) : t("costs.alsoCost", { part: str(ahead.part["title"]) ?? "", m: f.money(num(ahead.part["cost"]) ?? 0), n: ahead.parts.length })} act={<span className="row wrap"><Btn kind="main" busy={saving.busy} onClick={() => void saving.run(async () => { await (ahead.kind === "who" ? supplierAhead(port, ahead.parts, ahead.part) : ahead.kind === "new" ? addAhead(port, ahead.tours, ahead.part) : costAhead(port, ahead.parts, { cost: ahead.part["cost"], cost_basis: ahead.part["cost_basis"], group_of: ahead.part["group_of"] ?? null })); tell(t("costs.alsoDone")); setAhead(null); changed(); })}>{t("costs.alsoThese", { n: ahead.kind === "new" ? ahead.tours.length : ahead.parts.length })}</Btn><Btn onClick={() => setAhead(null)}>{t("costs.onlyNew")}</Btn></span>}>
-          {run(t("costs.laterToo"), ahead.kind === "cost" && t("costs.confirmedKeep"), ahead.kind === "who" && yes(ahead.part["needs_confirming"]) && t("costs.askedInTime"), ahead.kind === "who" && t("costs.saidKeep"))}
+          {run(t("costs.laterToo"), ahead.kind === "cost" && t("costs.confirmedKeep"), ahead.kind === "who" && ahead.part["state"] === "to_ask" && t("costs.askedInTime"), ahead.kind === "who" && t("costs.saidKeep"))}
         </Say>
       )}
       <Failed saving={saving} />
@@ -156,7 +156,7 @@ function Parts({ port, page }: { port: StaffPort; page: ProgramPage }) {
                 <>
                   <span><b className="o-17"><bdi>{str(p["title"])}</bdi></b><br /><bdi>{nameOf(p)}</bdi></span>
                   <span className="end"><Amount>{f.money(num(p["cost"]) ?? 0)}</Amount><br />{per(p)}</span>
-                  <span className="mut">{yes(p["needs_confirming"]) ? <><span className="must">{t("costs.must")}</span><span>{before}</span></> : null}</span>
+                  <span className="mut">{p["state"] === "to_ask" ? <><span className="must">{t("costs.must")}</span><span>{before}</span></> : null}</span>
                   {may ? <IconBtn icon="pencil" quiet label={f.told(t("common.change"), str(p["title"]) ?? "")} onClick={() => setOpen(String(p["id"]))} /> : <span />}
                 </>
               )}

@@ -10,7 +10,7 @@
  */
 import { l } from "./labels.ts";
 
-export const RANGE = "^1.0.56";
+export const RANGE = "^1.0.58";
 export const OFFERS = "offers";
 export const EARNINGS = "earnings";
 /** Parts of the app that switch on with an add-on. */

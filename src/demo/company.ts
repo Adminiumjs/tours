@@ -13,7 +13,8 @@ import { CLOCK } from "../data/sample/maker.ts";
 import * as WORDS from "../data/sample/words.ts";
 import { ADMINIUM, World, type Children, type Who } from "../data/world.ts";
 import { addDays, dayIn } from "../i18n/format.ts";
-import { goesByItself } from "../staff/ports/owed.ts";
+import { digitsOf } from "../i18n/format.ts";
+import { byItself } from "../staff/ports/owed.ts";
 import { dayNow, fridayFor, momentOn, moveTo } from "./calendar.ts";
 import { HEARD, Post } from "./post.ts";
 
@@ -68,9 +69,8 @@ export class DemoCompany extends World {
     for (const booking of this.rows.get("bookings")!) {
       const mine = (r: Row) => idOf(r["booking_id"]) === String(booking["id"]);
       const refunds = this.rows.get("refunds")!.filter(mine);
-      for (const payment of this.rows.get("payments")!.filter(mine))
-        if (goesByItself(booking, payment, refunds) && !refunds.some((r) => idOf(r["payment_id"]) === String(payment["id"])))
-          super.save(ADMINIUM, "refunds", { payment_id: payment["id"], booking_id: booking["id"], amount: payment["amount"], method: "online", refund_state: "pending" });
+      for (const { payment, amount } of byItself(booking, this.rows.get("payments")!.filter(mine), refunds, digitsOf(this.currency)))
+        super.save(ADMINIUM, "refunds", { payment_id: payment["id"], booking_id: booking["id"], amount, method: "online", refund_state: "pending" });
     }
   }
   override save(who: Who, ref: string, values: Row, children: Children = {}, clientKey?: string): Row {

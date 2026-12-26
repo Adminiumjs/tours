@@ -11,7 +11,7 @@ import { answersOf, callOff, goAhead, toDecide } from "./calloff.ts";
 import { leftOver, saveSettings, stepsDone } from "./figures.ts";
 import { countIn, guestList, myTours, takeBack } from "./guide.ts";
 import { confirm, holdAtDesk, takeAtTill } from "./money.ts";
-import { changeWeekly, fillParts, giveTo, lackingIn, moveBooking, openTo, partsAhead, putOnSale, saveDeparture, saveProgram, supplierAhead, toursBetween } from "./office.ts";
+import { changeWeekly, giveTo, lackingIn, moveBooking, openTo, partsAhead, putOnSale, saveDeparture, saveProgram, supplierAhead, toursBetween } from "./office.ts";
 import { handOver, lackingOnPaper, paperReady } from "./paper.ts";
 
 const open = () => {
@@ -48,7 +48,7 @@ describe("the office", () => {
     const port = open().as("ole");
     const program = (await port.rows("programs", { where: [{ column: "slug", op: "eq", value: "fjord-trip" }] }))[0]!;
     const tour = await saveDeparture(port, { program, day: "2027-06-15", starts: "18:00", language: "en-US" });
-    expect((await fillParts(port, String(tour["id"]))).map((p) => [p["title"], p["state"]])).toEqual([["Boat with skipper", "to_ask"], ["Fish rolls", "to_ask"]]);
+    expect((await port.rows("departure_parts", { where: [{ column: "departure_id", op: "eq", value: tour["id"] }], order: "position.asc" })).map((p) => [p["title"], p["state"]])).toEqual([["Boat with skipper", "to_ask"], ["Fish rolls", "to_ask"]]);
     const [morning] = await toursBetween(port, "2027-06-15", "2027-06-15");
     const same = await saveDeparture(port, { program, day: "2027-06-15", starts: "10:30", language: "en-US" });
     expect(await why(giveTo(port, String(same["id"]), String(morning!["guide_id"])))).toBe("BOOKING_TAKEN");

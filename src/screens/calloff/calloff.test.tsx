@@ -206,7 +206,7 @@ describe("the waiting list", () => {
     expect(textOf(dialog())).toContain("A mail address, please.");
     await type(field(dialog(), "Mail"), "rosa@example.com");
     await pressed("Put on the list", dialog());
-    expect(the(world, "waitlist", (e) => e["name"] === "Rosa Lind")).toMatchObject({ state: "waiting", seats: 2 });
+    expect(the(world, "waitlist", (e) => e["name"] === "Rosa Lind")).toMatchObject({ state: "waiting", seats: 2, customer_id: the(world, "customers", (c) => c["email"] === "rosa@example.com")["id"] });
   });
 });
 

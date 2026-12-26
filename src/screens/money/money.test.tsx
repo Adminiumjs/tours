@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { num, type Row } from "../../data/rows.ts";
 import { ADMINIUM, type World } from "../../data/world.ts";
-import { leftOf, splitBack } from "../../staff/ports/money.ts";
+import { splitBack } from "../../staff/ports/money.ts";
+import { leftOf } from "../../staff/ports/owed.ts";
 import { owedOf } from "../../staff/ports/owed.ts";
 import { digitsOf } from "../../i18n/format.ts";
 import type { StaffView } from "../../surface-nav.ts";

@@ -68,6 +68,9 @@ const TIMETABLE = {
   ],
 };
 
+/** What a tour's own part takes from the program's; `state` with it: what a supplier has to say yes to begins as "to ask". */
+export const PART_OF_PROGRAM = ["day", "starts", "position", "kind", "title", "source", "supplier_id", "cost_basis", "group_of", "cost", "state", "note"] as const;
+
 export const DEPARTURES: Table = table(
   "departures",
   "Departure",
@@ -135,8 +138,6 @@ export const DEPARTURES: Table = table(
     // Heard by the rule that lets a tour go ahead: a total alone tells nobody that it moved.
     int("enough", "Enough guests", { default: 0, rules: { announce: true, formula: { if: [{ isNull: "request_id" }, { if: [{ gte: [zero("booked"), zero("minimum")] }, 1, 0] }, 1] } } }),
     flag("undecided", "Too few, and not decided", { and: [eq("state", "to_decide"), eq("enough", 0)] }),
-    flag("go_due", "Enough, and still waiting", { and: [eq("state", "to_decide"), eq("enough", 1)] }),
-    flag("heads_due", "The parts count with an old number", { and: [among("state", "planned", "to_decide", "going", "done"), { or: [{ gt: [zero("booked"), zero("heads")] }, { gt: [zero("heads"), zero("booked")] }] }] }),
     // Nobody is on it and nobody came: once it is over a rule ends it as "not run", and it is never closed and paid.
     // Whatever its state: a move is judged on the row as it will be.
     flag("empty", "Nobody is on it", { and: [{ lte: [zero("booked"), 0] }, { lte: [zero("came"), 0] }] }),
@@ -171,6 +172,7 @@ export const DEPARTURES: Table = table(
     unique: [["slot_id", "slot_on"]],
     occupies: { resource: ["guide_id", "vehicle_id"], start: "starts_at", end: "ends_at", countWhere: { column: "state", values: ["planned", "to_decide", "going", "done", "settled"] } },
     timetable: TIMETABLE,
+    fromTemplate: { column: "program_id", tasks: "program_parts", children: "departure_parts", copy: [...PART_OF_PROGRAM] },
     // A guide reaches the tours they lead, and those they help on while the plan says so.
     belongs: [
       { column: "guide_id", person: "user_id" },
@@ -206,7 +208,6 @@ export const DEPARTURE_PARTS: Table = table(
     choice("cost_basis", "Costs", COST_BASES, { default: "person" }),
     int("group_of", "People in a group", { ...opt, rules: { requiredWhen: { column: "cost_basis", in: ["group"] }, validation: { min: 1, max: 2_000 } } }),
     money("cost", "Cost", { ...opt, rules: { validation: { min: 0, max: 100_000 } } }),
-    bool("needs_confirming", "The supplier has to say yes", false),
     longText("note", "Note for the supplier"),
     // ── the tour's, in step ──
     text("tour", 120, "Tour", { ...opt, rules: { personal: false, ...taken("departure_id", "title") } }),

@@ -104,7 +104,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["ea
         if (answer === undefined) throw new Error(`the sample has no answer to "${method} ${path}"`);
         return answer({ path, body, world, person }) as T;
       }),
-    place: async (table) => ({ connectionId: "sample", table }),
+    place: async (table) => ({ connectionId: "sample", installId: "sample", table }),
     signOut: async () => undefined,
   };
 }

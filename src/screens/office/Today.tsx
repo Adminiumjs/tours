@@ -12,7 +12,7 @@ import { addDays } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { goAhead, readSent } from "../../staff/ports/calloff.ts";
-import { askAgain, fillAhead, nameOfTour, readToday, type Waiting } from "../../staff/ports/office.ts";
+import { askAgain, nameOfTour, readToday, type Waiting } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -235,11 +235,6 @@ export default function Today({ port }: ScreenProps) {
   const mine = useRef(new Set<string>()).current;
   useEvery(60_000, all.reload);
   const ready = all.status === "ready" ? all.value : null;
-  // Tours made by the clock get their parts here, in time for the suppliers to be asked. A try that fails is made again with the next look.
-  const tours = ready?.w.plan.tours;
-  useEffect(() => {
-    if (tours !== undefined) void fillAhead(port, tours).catch(() => undefined);
-  }, [port, tours]);
   const decided = useDecided(ready?.w.few ?? null, mine, port);
   const me = port.me();
   const today = f.dayOf(new Date(port.now()).toISOString());

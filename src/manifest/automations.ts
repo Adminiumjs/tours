@@ -14,7 +14,7 @@ const is = (field: string, right: string | number) => ({ left: { field }, op: "i
 const span = (field: string, op: "within_last" | "within_next" | "more_than_ago", amount: number, unit: "minutes" | "hours" | "days") => ({ left: { field }, op, right: { amount, unit } });
 const updated = (table: string, changedColumn: string, ...when: Word[]) => ({ kind: "record", event: "updated", table, changedColumn, when });
 const created = (table: string, ...when: Word[]) => ({ kind: "record", event: "created", table, ...(when.length === 0 ? {} : { when }) });
-/** A rule on the clock asks a number, never a word with a `_` in it: on SQLite Adminium 0.4.15 finds no row by such a word. */
+/** On the clock, over the rows of a table that meet `where`: `once` for each of them, or every time. */
 const every = (everyMinutes: "5" | "15" | "60", table: string, once: boolean, ...where: Word[]) => ({ kind: "schedule", schedule: { kind: "interval", everyMinutes }, forEach: { table, where, once } });
 
 const rule = (key: string, name: string, trigger: Word, title: string, action: Word) => ({
@@ -40,8 +40,6 @@ const PASS_ON = "Pass the number on";
 export const AUTOMATIONS = [
   // ── moves ──
   rule("enough-guests", "Enough guests came together", updated("departures", "enough", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
-  // A booking made in one go with its lines tells nobody what it moved on its tour: the clock looks again.
-  rule("enough-guests-later", "A tour with enough guests that still waits", every("5", "departures", false, is("go_due", 1)), GO, set({ state: "going" })),
   rule("enough-at-deciding", "Enough guests on the day of the decision", updated("departures", "state", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
   rule("call-off-by-itself", "Too few guests, where the program calls off by itself", every("5", "departures", false, is("undecided", 1), span("auto_off_at", "within_last", 2, "days")), "Call it off", set({ state: "called_off", off_cause: "too_few", called_off_at: NOW })),
   // Nobody was on it when it was over: it did not run and costs nothing.
@@ -60,7 +58,6 @@ export const AUTOMATIONS = [
   rule("ask-guide-new", "The guide of a new tour is asked first", created("departures", is("ask_lead", "true")), "Ask the guide", set({ lead_state: "asked" })),
   // ── the parts of a tour count with who is booked, until a supplier is asked ──
   rule("count-heads", "The parts of a tour count with the guests booked", updated("departures", "booked_now"), PASS_ON, set({ heads: "{{record.booked}}" })),
-  rule("count-heads-later", "The parts of a tour still count with an old number", every("5", "departures", false, is("heads_due", 1)), PASS_ON, set({ heads: "{{record.booked}}" })),
   // ── a guide's code in Earnings came after their tour was closed: the pay goes out now ──
   rule("pay-late", "A guide's code came after the tour was closed", every("5", "departures", false, is("code_due", 1)), "Pay the guide", set({ late_code: "{{record.code_now}}" })),
   // ── a guest is on file, whoever wrote the booking (`issues.ts` puts them there) ──

@@ -96,7 +96,7 @@ export interface StaffPort {
    */
   call<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T>;
   /** Where a table of the app is in this Adminium, for such a question. */
-  place(table: string): Promise<{ connectionId: string; table: string }>;
+  place(table: string): Promise<{ connectionId: string; installId: string | null; table: string }>;
   signOut(): Promise<void>;
 }
 export const OWN_TEXTS = ["terms", "privacy", "legal_notice"] as const;

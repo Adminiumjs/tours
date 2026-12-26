@@ -152,7 +152,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       if (!reply.ok) throw new SessionPortError(said?.error?.message ?? "", reply.status, said?.error?.code ?? "UNKNOWN", said?.error?.details ?? {});
       return said as T;
     },
-    place: async (table) => ({ connectionId: await transport.connection(), table: tables[table] ?? table }),
+    place: async (table) => ({ connectionId: await transport.connection(), installId: config.installId, table: tables[table] ?? table }),
     signOut: async () => {
       await send("/api/v1/auth/logout", "POST").catch(() => undefined);
       // The whole window, when Adminium frames the page: signing out ends that page's sign-in too.
