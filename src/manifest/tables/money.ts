@@ -1,9 +1,18 @@
 /** What came in, what went back, and what stands between the company and those who sell for it. */
-import { addOnLink, at, bool, choice, clientKey, createdAt, date, decimal, eq, fk, guestVia, id, int, KEPT_FOR_TAX, longText, money, opt, stampNow, stampWho, sum, table, taken, text, worked, zero, type Table } from "../columns.ts";
+import { addOnLink, among, at, bool, choice, clientKey, createdAt, date, decimal, eq, fk, followed, guestVia, id, int, KEPT_FOR_TAX, longText, money, opt, saidIn, stampNow, stampWho, sum, table, taken, text, worked, zero, type Table } from "../columns.ts";
 import { OFFERS, VOUCHERS } from "../add-ons.ts";
 import { COLLECTS } from "./guests.ts";
 
 const AMOUNT = { rules: { validation: { min: 0.01, max: 1_000_000 } } };
+
+/** How something was paid, as a guest reads it on an invoice in their own language. */
+const PAID_WORDS = {
+  online: { "en-US": "Online", "fr-FR": "En ligne", "ar-EG": "عبر الإنترنت", "zh-CN": "在线支付", "zh-TW": "線上付款" },
+  bank: { "en-US": "Bank transfer", "de-DE": "Überweisung", "fr-FR": "Virement", "da-DK": "Overførsel", "cs-CZ": "Převod", "ar-EG": "تحويل بنكي", "zh-CN": "银行转账", "zh-TW": "銀行轉帳" },
+  till: { "en-US": "Till receipt", "de-DE": "Kassenbon", "fr-FR": "Ticket de caisse", "da-DK": "Kassebon", "cs-CZ": "Účtenka z pokladny", "ar-EG": "إيصال الكاشير", "zh-CN": "收银小票", "zh-TW": "收銀收據" },
+  voucher: { "en-US": "Voucher", "de-DE": "Gutschein", "fr-FR": "Bon", "cs-CZ": "Poukaz", "ar-EG": "قسيمة", "zh-CN": "代金券", "zh-TW": "兌換券" },
+};
+const paidIn = (way: keyof typeof PAID_WORDS, before: string) => saidIn("language", before, PAID_WORDS[way]);
 
 export const PAYMENTS: Table = table(
   "payments",
@@ -17,6 +26,9 @@ export const PAYMENTS: Table = table(
     text("booking_ref", 16, "Booking's number", { ...opt, rules: taken("booking_id", "ref") }),
     money("amount", "Amount", AMOUNT),
     choice("method", "How", { online: "Online", bank: "Bank transfer", till: "Till receipt", voucher: "Voucher" }, { default: "till" }),
+    text("language", 16, "Language", { ...opt, rules: { personal: false, ...followed("booking_id", "language") } }),
+    // Behind a receipt's or the booking's number, never a voucher's code: whoever holds that can spend it.
+    text("on_paper", 160, "How, on an invoice", { ...opt, rules: { personal: false, formula: { if: [among("method", "online", "bank"), { if: [eq("method", "online"), paidIn("online", "booking_ref"), paidIn("bank", "booking_ref")] }, { if: [eq("method", "till"), paidIn("till", "till_receipt"), paidIn("voucher", "booking_ref")] }] } } }),
     at("paid_at", "Paid on", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
     text("till_receipt", 40, "Receipt number", { ...opt, rules: { personal: false, requiredWhen: { column: "method", in: ["till"] } } }),
     text("card_code", 64, "Voucher's code", { ...opt, rules: { requiredWhen: { column: "method", in: ["voucher"] } } }),

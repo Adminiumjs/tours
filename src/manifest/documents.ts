@@ -20,8 +20,8 @@ export const DOCUMENTS = [
       taxRate: { column: "rate_named" },
       tax: { column: "tax" },
       total: { column: "total" },
-      // Without how it was paid: "till" and "online" are words of ours, and the invoice may speak Danish.
-      payments: { collection: { table: "payments", via: "booking_id", orderBy: "id", columns: { paidOn: "paid_at", amount: "amount" }, unless: "voided" } },
+      // How it was paid in the guest's own words: "till" and "online" are ours, and the invoice may speak Danish.
+      payments: { collection: { table: "payments", via: "booking_id", orderBy: "id", columns: { paidOn: "paid_at", amount: "amount", method: "on_paper" }, unless: "voided" } },
     },
   },
 ];
