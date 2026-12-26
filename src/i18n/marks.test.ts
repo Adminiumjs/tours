@@ -41,8 +41,8 @@ const outOf = (n: ts.Node): ts.Node => (ts.isConditionalExpression(n.parent) || 
 
 describe("the marks between words", () => {
   it("are never written by hand in a page", () => {
-    // A spot on the map is two numbers and no sentence; the sample's world speaks to whoever builds on it.
-    expect(files(SRC).flatMap((path) => (/setup\/spot\.ts$|data\/world\.ts$/.test(path) ? [] : byHand(path, readFileSync(path, "utf8"))))).toEqual([]);
+    // A spot on the map is two numbers and no sentence; the sample's world and the demo card's contract, a copy, speak to whoever builds on them.
+    expect(files(SRC).flatMap((path) => (/setup\/spot\.ts$|data\/world\.ts$|src\/demo-types\.ts$/.test(path) ? [] : byHand(path, readFileSync(path, "utf8"))))).toEqual([]);
   });
   it("and one that is, is found", () => {
     const found = (code: string) => byHand(join(SRC, "x.tsx"), code).length;
