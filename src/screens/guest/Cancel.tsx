@@ -6,7 +6,7 @@ import { Failed, useSaving } from "../../components/saving.tsx";
 import { Btn, classes, Say, TextArea } from "../../components/ui.tsx";
 import { calledOff, cancel, plainWhy, stateOf, stepNow, stepsOf, type Step } from "../../data/public/booking.ts";
 import { isRefusal, type PublicPort } from "../../data/public/port.ts";
-import { num, str } from "../../data/rows.ts";
+import { num, str, yes } from "../../data/rows.ts";
 import { Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { OwnBooking, OwnSky, paidOf, type Own } from "./ownBooking.tsx";
@@ -86,7 +86,7 @@ function Sure({ port, own }: { port: PublicPort; own: Own }) {
   );
 }
 /** What was not paid online somebody has to send. */
-const byHand = (b: Own["b"]): boolean => b.payments.some((p) => p["method"] !== "online");
+const byHand = (b: Own["b"]): boolean => b.payments.some((p) => !yes(p["voided"]) && p["method"] !== "online");
 /** Done: said here, in the place of the question, with the way to the booking. */
 function Gone({ own, go }: { own: Own; go: () => void }) {
   const { t } = useI18n();
