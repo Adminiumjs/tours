@@ -26836,8 +26836,8 @@
         "PATCH"
       ],
       "select": [
-        "id",
         "name",
+        "id",
         "email",
         "phone",
         "language",

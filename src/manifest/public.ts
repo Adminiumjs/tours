@@ -170,7 +170,8 @@ export const PUBLIC_ACCESS: Word[] = [
   {
     table: "customers",
     methods: ["GET", "PATCH"],
-    select: ["id", "name", "email", "phone", "language", "news_ok"],
+    // The first is what Adminium calls them by in its own mails.
+    select: ["name", "id", "email", "phone", "language", "news_ok"],
     writable: ["name", "phone", "language"],
     writableValues: { language: LANGUAGES },
     limits: { plainText: ["name"] },
