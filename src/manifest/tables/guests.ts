@@ -335,7 +335,8 @@ export const BOOKING_CODES: Table = table(
   "Code of a booking",
   "Codes of bookings",
   [id, createdAt, fk("booking_id", "bookings", "Booking"), guestVia("booking_id"), text("typed", 64, "Code"), addOnLink("code_id", OFFERS, "codes", "Discount code"), addOnLink("voucher_id", OFFERS, "vouchers", "Voucher"), at("removed_at", "Taken off", opt)],
-  { keyField: "typed" },
+  // Why a booking cost less, or what else paid for it: part of the books as the booking is.
+  { keyField: "typed", keep: KEPT_FOR_TAX },
 );
 
 /** Counted at the start, part of a party at a time, on a phone that may have no signal. */
@@ -357,7 +358,8 @@ export const ARRIVALS: Table = table(
     // The pay is counted when the tour is closed: from then on nobody's tick changes any more.
     bool("taken_back", "Taken back", false, { rules: { changes: [{ while: { column: "departure_state", in: [...ON, "done"] } }] } }),
   ],
-  { belongs: [{ via: "departure_id" }, { via: "booking_id" }] },
+  // How many came, and who counted them: a guide's pay is worked out from it, so it stays with the books. It names no guest.
+  { keep: KEPT_FOR_TAX, belongs: [{ via: "departure_id" }, { via: "booking_id" }] },
 );
 
 export const WAITLIST: Table = table(

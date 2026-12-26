@@ -499,9 +499,12 @@ export const offList = (port: StaffPort, entry: Row): Promise<Row> => port.updat
 /** Missed their offer, and would like another one. */
 export const waitAgain = (port: StaffPort, entry: Row): Promise<Row> => port.update("waitlist", String(entry["id"]), { state: "waiting" }, undefined, { state: "missed" });
 
-/** Somebody on the phone who would come if a place gets free. */
-export const putOnList = (port: StaffPort, tour: Row, who: { name: string; email: string; seats: number; language: string }): Promise<Row> =>
-  port.save("waitlist", { departure_id: tour["id"], name: who.name.trim() === "" ? null : who.name.trim(), email: who.email.trim(), seats: who.seats, language: who.language });
+/** Somebody on the phone who would come if a place gets free: on file as a guest, so that what they ask us to forget is found. */
+export async function putOnList(port: StaffPort, tour: Row, who: { name: string; email: string; seats: number; language: string }): Promise<Row> {
+  const [name, email] = [str(who.name.trim()), who.email.trim()];
+  const guest = await guestOnFile(port, { email, buyer_name: name, language: who.language });
+  return port.save("waitlist", { departure_id: tour["id"], customer_id: guest["id"], name, email, seats: who.seats, language: who.language });
+}
 
 // ── what went out ──
 export interface Post { message: Row; booking: Row | null; tour: Row | null; /** It never arrived, and nothing after it did. */ open: boolean }

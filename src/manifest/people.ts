@@ -24,6 +24,9 @@ export const PEOPLE = [
       copy("bookings", "leave_reason", "details", { evenIfKept: true }),
       copy("bookings", "mail_shown", "details", { evenIfKept: true }),
       copy("bookings", "phone_shown", "details", { evenIfKept: true }),
+      // Why money went back or was written down wrongly is typed freely; the sum, the day and the reference stay.
+      copy("refunds", "reason", "details", { evenIfKept: true }),
+      copy("payments", "void_reason", "details", { evenIfKept: true }),
       copy("booking_people", "name", "name"),
       copy("waitlist", "email", "email"),
       copy("waitlist", "name", "name"),
@@ -32,6 +35,11 @@ export const PEOPLE = [
       copy("requests", "phone", "phone"),
       copy("requests", "note", "details"),
       copy("messages", "to_address", "email"),
+      // What the mail service answered often names the address, and words typed for one guest name the guest.
+      copy("messages", "error", "details"),
+      copy("messages", "subject_override", "details"),
+      copy("messages", "body_override", "details"),
+      copy("requests", "answer_text", "details"),
     ],
   },
 ];
