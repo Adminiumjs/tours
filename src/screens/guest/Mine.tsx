@@ -128,7 +128,7 @@ function MyData({ port, me, ahead, onClose }: { port: PublicPort; me: Row; ahead
       <Sheet title={t("g.data.sure")} onClose={() => setSure(false)} foot={next === undefined ? <><Btn onClick={() => setSure(false)}>{t("g.data.keep")}</Btn><Btn kind="main" busy={saving.busy} onClick={forget}>{t("g.data.forget")}</Btn></> : <><Btn kind="main" onClick={onClose}>{t("g.data.after")}</Btn><Btn busy={saving.busy} onClick={forget}>{t("g.data.anyway")}</Btn></>}>
         {next === undefined ? null : <Say tone="warn" icon="triangle-alert" title={t("g.data.ahead", { tour: str(next["tour"]) ?? "", when: f.when(String(next["starts_at"])) })}>{t("g.data.lose")}</Say>}
         <p>{t("g.data.sureSub")}</p>
-        <Failed saving={saving} onRetry={forget}>{t("g.data.notNow")}</Failed>
+        <Failed saving={saving} onRetry={forget}>{noMail(saving.error, t) ?? t("g.data.notNow")}</Failed>
       </Sheet>
     );
   return (
@@ -136,12 +136,14 @@ function MyData({ port, me, ahead, onClose }: { port: PublicPort; me: Row; ahead
       <p className="mut"><Pieces rows={[str(me["email"])]} /></p>
       {id === null ? null : <><TextField label={t("g.who.name")} autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setBad(false); }} error={bad ? t("g.who.noDigits") : undefined} />
       <TextField label={t("g.who.phone")} type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></>}
-      <Failed saving={saving} onRetry={store} />
+      <Failed saving={saving} onRetry={store}>{noMail(saving.error, t)}</Failed>
       <Btn wide icon="download" onClick={file}>{t("g.data.file")}</Btn>
       <Btn wide icon="trash-2" onClick={() => setSure(true)}>{t("g.data.forget")}</Btn>
     </Sheet>
   );
 }
+/** Why no mail with figures went out; nothing where it is about something else. */
+const noMail = (error: unknown, t: ReturnType<typeof useI18n>["t"]): string | undefined => (!isRefusal(error) ? undefined : error.status === 429 ? t("g.sign.often") : error.status === 503 ? t("g.sign.away") : undefined);
 /** The six figures of a new mail, for whoever signed in a while ago; then what they wanted goes on by itself. */
 function Prove({ port, mail, onClose, onProved }: { port: PublicPort; mail: string; onClose: () => void; onProved: () => Promise<void> }) {
   const { t, rich, locale } = useI18n();
@@ -166,13 +168,12 @@ function Prove({ port, mail, onClose, onProved }: { port: PublicPort; mail: stri
     setCode("");
     setWrong(false);
   });
-  const said = isRefusal(saving.error) && saving.error.status === 429 ? t("g.sign.often") : isRefusal(saving.error) && saving.error.status === 503 ? t("g.sign.away") : undefined;
   return (
     <Sheet title={t("g.data.prove")} onClose={onClose} foot={<><Btn onClick={onClose}>{t("common.cancel")}</Btn><Btn kind="main" busy={saving.busy} onClick={enter}>{t("common.next")}</Btn></>}>
       <p>{rich("g.data.proveSub", { a: <b><bdi dir="ltr">{mail}</bdi></b> })}</p>
       <form className="col gp-gap" noValidate onSubmit={(e) => { e.preventDefault(); enter(); }}>
         <TextField label={t("g.sign.code")} mono inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} error={wrong ? t("g.sign.codeWrong") : undefined} />
-        <Failed saving={saving} onRetry={enter}>{said}</Failed>
+        <Failed saving={saving} onRetry={enter}>{noMail(saving.error, t)}</Failed>
         <Btn wide icon="mail" busy={saving.busy} onClick={again}>{t("g.data.proveAgain")}</Btn>
       </form>
       <p className="sm mut">{t("g.sign.none")}</p>

@@ -433,7 +433,9 @@ for (const [engine, there] of ENGINES)
         const paper = await drawInvoice(ports[who], String(booking["id"]), "en-US");
         const page = await (await co.staff[who].caller.fetcher()(new URL(paper.printUrl!, co.base).href)).text();
         for (const words of ["127.00", "Quay Street 1", "20.28", "106.72", "19%", "Fjord trip", new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: ports.desk.zone() }).format(new Date(String((await of(booking["id"]))["starts_at"])))]) expect(page, who).toContain(words);
+        expect(page, who).toMatch(/Paid on [^<]*\d{4}/);
         expect(page, who).toContain("Till receipt");
+        expect(page, who).not.toContain("How to pay");
         expect(page, who).not.toContain("Margin scheme");
       }
     });
