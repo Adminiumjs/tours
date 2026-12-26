@@ -95,7 +95,9 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
           const got = (await rows(table.ref)).sort((a, b) => Number(a["id"]) - Number(b["id"]));
           want.forEach((row, n) => {
             for (const c of worked) {
-              const [a, b] = [row[c.ref] ?? null, got[n]?.[c.ref] ?? null];
+              // Every booking gets a number of its own when the sample is added: a sentence that names one is compared without it.
+              const plain = (v: unknown) => (typeof v === "string" ? v.replace(/TO-[0-9A-Z]{8}/g, "TO-") : (v ?? null));
+              const [a, b] = [plain(row[c.ref]), plain(got[n]?.[c.ref])];
               const asNumber = (v: unknown) => (typeof v === "boolean" ? Number(v) : v === "true" ? 1 : v === "false" ? 0 : Number(v));
               const same = a === null || b === null || a === "" || b === "" ? (a ?? "") === (b ?? "") : c.type === "text" ? a === b : c.type === "timestamptz" || c.type === "date" ? Date.parse(String(a)) === Date.parse(String(b)) : Math.abs(asNumber(a) - asNumber(b)) < 0.005;
               if (!same) wrong.push(`${table.ref}[${String(n)}].${c.ref}: sample ${String(a)}, Adminium ${String(b)}`);
