@@ -270,6 +270,8 @@ for (const [engine, there] of ENGINES)
       const guest = await co.guestBooked(tour, { adults: 2 });
       // A minute later: MySQL keeps whole seconds, and whoever books in the second of the change knows the new time.
       await co.later(co.now() + 60_000);
+      // A page keeps the clock it was opened with, and the server's has moved: it is opened again.
+      await again("office", "owner", "desk");
       const now = (await ports.office.row("departures", id(tour)))!;
       const starts = co.iso(Date.parse(String(now["starts_at"])) + 2 * HOUR);
       const changed = await changeTour(ports.office, now, { starts, point: str(now["meeting_point_id"]), big: true, words: "The tide is later." });
