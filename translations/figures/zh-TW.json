@@ -497,5 +497,18 @@
   "setup.taxHint": "不收稅請填 0。",
   "setup.badTax": "請輸入 0 到 50 之間的數字。",
   "fig.kind.empty": "未出團",
-  "fig.emptyAhead": "之後有 {n} 場還沒有預訂，不在清單裡。"
+  "fig.emptyAhead": "之後有 {n} 場還沒有預訂，不在清單裡。",
+  "set.holidays": "加入國定假日",
+  "set.holidaysFrom": "勾選要公休的日子。來自假期日曆外掛：{where}",
+  "set.holidaysArea": "地區",
+  "set.area.alsace": "阿爾薩斯與摩澤爾",
+  "set.area.england": "英格蘭與威爾斯",
+  "set.holidaysAll": "全部勾選",
+  "set.holidaysNoTick": "全部取消",
+  "set.holidaysShut": "已公休",
+  "set.holidaysAdd": "加入 {n} 天",
+  "set.holidaysAdded": "已加入 {n} 個公休日",
+  "set.holidaysWhole": "這些是全國通行的假日。你所在地區的假日請自行加入。",
+  "set.holidaysNone": "外掛裡沒有這個國家接下來的假日：{where}",
+  "set.holidaysNowhere": "設定裡還沒有國家，所以無法顯示假日。"
 }

@@ -497,5 +497,18 @@
   "setup.taxHint": "不收税请填 0。",
   "setup.badTax": "请输入 0 到 50 之间的数字。",
   "fig.kind.empty": "未出团",
-  "fig.emptyAhead": "之后有 {n} 场还没有预订，不在列表里。"
+  "fig.emptyAhead": "之后有 {n} 场还没有预订，不在列表里。",
+  "set.holidays": "添加公众假期",
+  "set.holidaysFrom": "勾选要休息的日子。来自假期日历插件：{where}",
+  "set.holidaysArea": "地区",
+  "set.area.alsace": "阿尔萨斯和摩泽尔",
+  "set.area.england": "英格兰和威尔士",
+  "set.holidaysAll": "全部勾选",
+  "set.holidaysNoTick": "全部取消",
+  "set.holidaysShut": "已休息",
+  "set.holidaysAdd": "添加 {n} 天",
+  "set.holidaysAdded": "已添加 {n} 个休息日",
+  "set.holidaysWhole": "这些是全国通行的假日。你所在地区的假日请自己添加。",
+  "set.holidaysNone": "插件里没有这个国家接下来的假日：{where}",
+  "set.holidaysNowhere": "设置里还没有国家，所以无法显示假日。"
 }

@@ -209,13 +209,16 @@ const OWNER_LIMITS: Record<string, Limit> = {
   refunds: BACK_BY_HAND,
 };
 
+/** The public holidays to close on, where that add-on is there. */
+const HOLIDAYS = { addOn: "holiday-calendars", table: "holidays", actions: ["read"] };
+
 interface Role { key: string; name: string; secondFactor?: true; permissions: string[]; limits: Record<string, Limit>; tables?: unknown[] }
 const WRITTEN: Role[] = [
   { key: DESK, name: "Desk", permissions: DESK_PERMISSIONS, limits: DESK_LIMITS },
   { key: GUIDE, name: "Guide", permissions: GUIDE_PERMISSIONS, limits: GUIDE_LIMITS, tables: GUIDE_TABLES },
-  { key: OFFICE, name: "Office", secondFactor: true, permissions: OFFICE_PERMISSIONS, limits: OFFICE_LIMITS },
+  { key: OFFICE, name: "Office", secondFactor: true, permissions: OFFICE_PERMISSIONS, limits: OFFICE_LIMITS, tables: [HOLIDAYS] },
   { key: MONEY, name: "Money", secondFactor: true, permissions: MONEY_PERMISSIONS, limits: MONEY_LIMITS, tables: EARNINGS_WHOLE },
-  { key: OWNER, name: "Owner", secondFactor: true, permissions: OWNER_PERMISSIONS, limits: OWNER_LIMITS, tables: [...EARNINGS_WHOLE, OFFERS_NAME] },
+  { key: OWNER, name: "Owner", secondFactor: true, permissions: OWNER_PERMISSIONS, limits: OWNER_LIMITS, tables: [...EARNINGS_WHOLE, OFFERS_NAME, HOLIDAYS] },
 ];
 
 /** Whoever writes a table whole writes every column but those Adminium works out. */

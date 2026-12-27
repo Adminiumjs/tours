@@ -30,11 +30,15 @@ const render = (node: ReactElement) =>
 const dark = () => typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
 const themeNow = (): "light" | "dark" => (dark() ? "dark" : "light");
 
+/** The visitor's language, also where the page stops before it chose one. In a frame on the company's website, that site says it. */
+const chooseLanguage = () => setLanguage(pickLanguage(readFrame()?.lang, keptLanguage(), ...browserLanguages()));
+
 /** Adminium's address and key, asked at this page's own mount; null after saying why there is none. */
 async function livePort(): Promise<PublicPort | null> {
   const { customerConfig, listedSites } = await import("./publicConfig.ts");
   const config = await customerConfig();
   if (config === null || config === "closed") {
+    await chooseLanguage();
     showStartupFailure(mount, config === null ? "startup.noConfig" : "startup.closed");
     return null;
   }
@@ -44,8 +48,10 @@ async function livePort(): Promise<PublicPort | null> {
     return again === null || again === "closed" ? null : again;
   });
   const port = await livePublic(config, { framed: readFrame() !== null });
-  if (port === null) showStartupFailure(mount, "startup.noConfig");
-  else (await import("./data/public/frame.ts")).joinSite(listedSites());
+  if (port === null) {
+    await chooseLanguage();
+    showStartupFailure(mount, "startup.noConfig");
+  } else (await import("./data/public/frame.ts")).joinSite(listedSites());
   return port;
 }
 
@@ -84,7 +90,7 @@ async function bootCustomer(): Promise<void> {
   await openLink(port, customer.get().view);
   bridge = await connectToHost(APP_KEY, "customer", sync.path(), { onTheme: (theme) => customer.set({ theme }), onPath: (path) => sync.applyPath(path) });
   customer.subscribe(sync.reflect);
-  await setLanguage(pickLanguage(frame?.lang, keptLanguage(), ...browserLanguages()));
+  await chooseLanguage();
   render(<CustomerApp />);
 }
 
@@ -134,9 +140,13 @@ async function bootDemo(): Promise<void> {
   render(<DemoRoot />);
 }
 
-const failed = (error: unknown) => {
+const failed = async (error: unknown) => {
   console.error(error);
-  showStartupFailure(mount, "startup.title", typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : null);
+  const code = typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : null;
+  await chooseLanguage();
+  // Public pages switched off in Adminium are no fault of this page: it is not open yet.
+  if (code === "PUBLIC_API_DISABLED") showStartupFailure(mount, "startup.closed");
+  else showStartupFailure(mount, "startup.title", code);
 };
 // The sample build holds both sides: `?side=staff` opens the staff side.
 if (DEMO) void bootDemo().catch(failed);

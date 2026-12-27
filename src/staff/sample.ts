@@ -35,9 +35,11 @@ function heldNow(person: SamplePerson): SamplePerson {
   const roles = person.roles.filter((key) => !ROLES.some((r) => r.key === key && r.secondFactor === true));
   return { ...person, roles: roles.length > 0 ? roles : ["none"] };
 }
+/** What Holiday Calendars would hold for the rest of the sample's year. */
+const HOLIDAYS = [["2027-05-17", "Pfingstmontag"], ["2027-10-03", "Tag der Deutschen Einheit"], ["2027-12-25", "Erster Weihnachtstag"], ["2027-12-26", "Zweiter Weihnachtstag"]] as const;
 /** What the sample says where Adminium is asked beyond rows: by method and the start of the path (`POST /api/v1/payments/`). */
 export type SampleCall = (at: { path: string; body: unknown; world: World; person: SamplePerson }) => unknown;
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["earnings", "offers"] as readonly string[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["earnings", "offers", "holiday-calendars"] as readonly string[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
   const files = new Map<string, string>();
   const person = heldNow(someone);
   const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, roles: rolesOf(someone.roles, someone.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
@@ -48,6 +50,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["ea
   };
   /** What Earnings would hold: a payee for each guide with a code, and the pay of each tour that was closed. A guide reads their own. */
   const beside = (table: string): Row[] => {
+    if (table === "holiday-calendars/holidays") return HOLIDAYS.map(([day, name], i) => ({ id: String(i + 1), country: "DE", region: null, day, name }));
     const guides = world.rows.get("guides")!;
     const all = person.roles.some((r) => r === "owner" || r === "money");
     if (table === "earnings/payees") return all ? guides.filter((g) => typeof g["payee_code"] === "string").map((g) => ({ id: `payee-${String(g["id"])}`, name: g["name"], kind: "other", code: g["payee_code"] })) : [];

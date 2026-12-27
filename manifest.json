@@ -160,7 +160,7 @@
     "suggests": [
       {
         "key": "payments-stripe",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": true,
         "reason": {
           "en-US": "Bookings paid online by card",
@@ -175,7 +175,7 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "Bookings paid online through PayPal",
@@ -190,7 +190,7 @@
       },
       {
         "key": "offers",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": true,
         "reason": {
           "en-US": "Vouchers and discount codes",
@@ -205,7 +205,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "What guides and resellers are owed",
@@ -220,7 +220,7 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "Invoices for bookings",
@@ -235,7 +235,7 @@
       },
       {
         "key": "forms",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "Reviews after a tour",
@@ -250,7 +250,7 @@
       },
       {
         "key": "holiday-calendars",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "Public holidays to close on",
@@ -24461,7 +24461,16 @@
             "count"
           ]
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "holiday-calendars",
+          "table": "holidays",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     },
     {
       "key": "money",
@@ -25906,6 +25915,13 @@
               "from_name"
             ]
           }
+        },
+        {
+          "addOn": "holiday-calendars",
+          "table": "holidays",
+          "actions": [
+            "read"
+          ]
         }
       ]
     }

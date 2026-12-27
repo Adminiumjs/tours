@@ -90,6 +90,8 @@ const among = (column: string, value: readonly unknown[]): Condition => ({ colum
 const readable = (port: StaffPort, table: string, query?: RowsQuery): Promise<Row[]> => (port.me().can(table, "read") ? port.rows(table, query) : Promise.resolve([]));
 const idsOf = (rows: readonly Row[], column = "id"): string[] => [...new Set(rows.flatMap((r) => idOf(r[column]) ?? []))];
 export const RUNNING = ["planned", "to_decide", "going"];
+/** A tour that stays where its day is closed: booked, decided on or made by hand. Adminium takes an empty one of the weekly plan away again. */
+export const staysWhenClosed = (tour: Row): boolean => RUNNING.includes(String(tour["state"])) && (tour["state"] !== "planned" || idOf(tour["slot_id"]) === null || (num(tour["booked"]) ?? 0) > 0);
 /** `09:00` or `09:00:00`: a database may add the seconds. */
 export const hhmm = (v: unknown): string => String(v ?? "").slice(0, 5);
 

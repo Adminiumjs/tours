@@ -48,6 +48,8 @@
 .ln .set-out { display: inline-flex; align-items: center; gap: 6px; }
 .ln .set-h { min-height: 40px; padding-bottom: 5px; }
 .ln .set-rows > li + li { border-top: 1px solid var(--border-strong); }
+.ln .set-holidays > li + li { border-top: 1px solid var(--border-strong); }
+.ln .set-holidays .tick { padding: 10px 0; }
 .ln .set-pale { opacity: .75; }
 .ln .set-later {
   display: grid;

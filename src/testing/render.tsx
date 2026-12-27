@@ -45,12 +45,12 @@ export interface Opened {
   world: World;
 }
 /** A staff screen on the made-up company, as somebody who works there (`ina`, `ole`, `frauke`, `mats`, `jule` …). */
-export async function openStaff(view: StaffView, options: { as?: string; rest?: string; now?: number; locale?: string; prepare?: (world: World) => void } = {}): Promise<Opened> {
+export async function openStaff(view: StaffView, options: { as?: string; rest?: string; now?: number; locale?: string; prepare?: (world: World) => void; addOns?: readonly string[] } = {}): Promise<Opened> {
   const world = sampleWorld(options.now);
   options.prepare?.(world);
   const person = SAMPLE_PEOPLE.find((p) => p.id === (options.as ?? "ina"));
   if (person === undefined) throw new Error(`nobody of the sample is called "${String(options.as)}"`);
-  const port = sampleStaff(world, person);
+  const port = sampleStaff(world, person, options.addOns === undefined ? {} : { addOns: options.addOns });
   staff.set({ port, view, rest: options.rest ?? null, toast: null, menuOpen: false });
   await enter(port);
   return { page: await draw(<StaffApp />, options.locale), world };

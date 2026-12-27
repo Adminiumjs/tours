@@ -593,5 +593,18 @@
   "fig.emptyAhead": {
     "one": "1 tour ahead has no booking yet. It is not in the list.",
     "other": "{n} tours ahead have no booking yet. They are not in the list."
-  }
+  },
+  "set.holidays": "Add public holidays",
+  "set.holidaysFrom": "Tick the days to close on. From the Holiday Calendars add-on: {where}",
+  "set.holidaysArea": "Area",
+  "set.area.alsace": "Alsace and Moselle",
+  "set.area.england": "England and Wales",
+  "set.holidaysAll": "Tick all",
+  "set.holidaysNoTick": "Untick all",
+  "set.holidaysShut": "Already closed",
+  "set.holidaysAdd": "Add days: {n}",
+  "set.holidaysAdded": "Closed days added: {n}",
+  "set.holidaysWhole": "These are the days the whole country keeps. Add the holidays of your region by hand.",
+  "set.holidaysNone": "The add-on has no coming holidays for this country: {where}",
+  "set.holidaysNowhere": "The settings name no country yet, so no holidays can be shown."
 }

@@ -17,6 +17,7 @@ import {
   letMoveUntil, linkAgain, makeWeekly, mayMove, moveBooking, moveTour, ordersOf, partsAhead, putOnSale, readBooking, readPlan, readProgram, readToday, readTour, saveDeparture, savePrices, saveText, saveUnderSlug, setAway, setLeads,
   swapGuides, today, toursOfSlots, writeNote,
 } from "../staff/ports/office.ts";
+import { closeOn, hasCalendar, holidaysAhead, WHOLE } from "../staff/ports/holidays.ts";
 import { tellAll } from "../staff/ports/calloff.ts";
 import { companyOn, DAY, HOUR, ok, why, ZONE, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
@@ -26,7 +27,7 @@ const refusal = (work: Promise<unknown>) => work.then(() => "taken", (error: { c
 for (const [engine, there] of ENGINES)
   // Each step stands on the ones before it.
   describe.skipIf(why !== null || !there)(engine, () => {
-    const co = companyOn(engine, "office");
+    const co = companyOn(engine, "office", { addOns: ["holiday-calendars"] });
     const ports = {} as Record<StaffKey, StaffPort>;
     const portOf = async (who: StaffKey): Promise<StaffPort> => {
       const { caller } = co.staff[who];
@@ -348,5 +349,21 @@ for (const [engine, there] of ENGINES)
       expect((await ports.desk.row("bookings", id(party)))!["state"]).toBe("booked");
       await letMoveUntil(ports.office, id(party), new Date(co.now() + 15 * 60_000).toISOString());
       expect(idOf((await moveBooking(ports.office, id(party), id(other)))["departure_id"])).toBe(id(other));
+    });
+
+    it("closes on public holidays from the calendar: none twice, and a tour planned on one stays", async () => {
+      const ahead = (who: StaffKey) => holidaysAhead(ports[who], "de", day(1));
+      expect([hasCalendar(ports.office), [...(await ahead("office")).keys()]]).toEqual([true, [WHOLE]]);
+      const days = (await ahead("owner")).get(WHOLE)!;
+      expect(days.map((d) => d.name)).toEqual(["Tag der Deutschen Einheit", "Erster Weihnachtstag", "Zweiter Weihnachtstag"]);
+      const [first, second] = [days[0]!, days[1]!];
+      const tour = await co.departure((Date.parse(`${first.day}T10:00:00Z`) - co.now()) / HOUR);
+      const party = await co.booked(tour, { adults: 2 });
+      expect(await closeOn(ports.office, [first])).toBe(1);
+      expect(await closeOn(ports.owner, [first, second])).toBe(1);
+      const closed = await ports.office.rows("closures", { where: [{ column: "from_on", op: "gte", value: first.day }, { column: "to_on", op: "lte", value: second.day }], order: "from_on.asc" });
+      expect(closed.map((c) => [String(c["from_on"]).slice(0, 10), String(c["to_on"]).slice(0, 10), c["reason"], idOf(c["holiday_id"]), yes(c["active"])])).toEqual([first, second].map((d) => [d.day, d.day, d.name, d.id, true]));
+      expect([(await ports.office.row("departures", id(tour)))!["state"], (await ports.office.row("bookings", id(party)))!["state"]]).toEqual(["planned", "booked"]);
+      for (const who of ["desk", "money", "guide"] as const) expect(await refusal(ahead(who)), who).not.toBe("taken");
     });
   });

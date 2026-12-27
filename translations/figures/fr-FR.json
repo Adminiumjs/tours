@@ -593,5 +593,18 @@
   "fig.emptyAhead": {
     "one": "{n} sortie à venir n’a pas encore de réservation. Elle n’est pas dans la liste.",
     "other": "{n} sorties à venir n’ont pas encore de réservation. Elles ne sont pas dans la liste."
-  }
+  },
+  "set.holidays": "Ajouter les jours fériés",
+  "set.holidaysFrom": "Cochez les jours de fermeture. Depuis le module Jours fériés : {where}",
+  "set.holidaysArea": "Région",
+  "set.area.alsace": "Alsace et Moselle",
+  "set.area.england": "Angleterre et pays de Galles",
+  "set.holidaysAll": "Tout cocher",
+  "set.holidaysNoTick": "Tout décocher",
+  "set.holidaysShut": "Déjà fermé",
+  "set.holidaysAdd": "Ajouter les jours : {n}",
+  "set.holidaysAdded": "Jours de fermeture ajoutés : {n}",
+  "set.holidaysWhole": "Ce sont les jours valables dans tout le pays. Ajoutez vous-même ceux de votre région.",
+  "set.holidaysNone": "Le module n’a aucun jour férié à venir pour ce pays : {where}",
+  "set.holidaysNowhere": "Les paramètres n’indiquent pas encore de pays, aucun jour férié ne peut donc être affiché."
 }

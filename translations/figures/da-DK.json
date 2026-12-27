@@ -593,5 +593,18 @@
   "fig.emptyAhead": {
     "one": "1 kommende tur har ingen booking endnu. Den er ikke på listen.",
     "other": "{n} kommende ture har ingen booking endnu. De er ikke på listen."
-  }
+  },
+  "set.holidays": "Tilføj helligdage",
+  "set.holidaysFrom": "Sæt flueben ved de dage, I holder lukket. Fra tilføjelsen Helligdagskalendere: {where}",
+  "set.holidaysArea": "Område",
+  "set.area.alsace": "Alsace og Moselle",
+  "set.area.england": "England og Wales",
+  "set.holidaysAll": "Sæt flueben ved alle",
+  "set.holidaysNoTick": "Fjern alle flueben",
+  "set.holidaysShut": "Allerede lukket",
+  "set.holidaysAdd": "Tilføj dage: {n}",
+  "set.holidaysAdded": "Lukkedage tilføjet: {n}",
+  "set.holidaysWhole": "Det er de dage, der gælder i hele landet. Helligdage i din egen region tilføjer du selv.",
+  "set.holidaysNone": "Tilføjelsen har ingen kommende helligdage for dette land: {where}",
+  "set.holidaysNowhere": "Indstillingerne nævner endnu ikke noget land, så der kan ikke vises helligdage."
 }

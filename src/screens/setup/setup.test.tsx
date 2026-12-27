@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { yes } from "../../data/rows.ts";
 import type { World } from "../../data/world.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
+import type { StaffPort } from "../../staff/port.ts";
+import { holidaysAhead } from "../../staff/ports/holidays.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import { clean, control, dialog, field, has, openStaff, press, textOf, type } from "../../testing/render.tsx";
 import { doneIn, readFirst, removeSample, SAMPLE_SLUGS, waysIn } from "./first.ts";
@@ -205,6 +207,34 @@ describe("meeting points, boats and closed days", () => {
     await press(control(page, "Open again"));
     await press(control(dialog(), "Open again"));
     expect(all(world, "closures")).toHaveLength(0);
+  });
+  it("take over the public holidays that are ticked: none twice, and a tour planned on one stays", async () => {
+    const { page, world } = await openStaff("closures", { prepare: (w) => {
+      w.rows.get("closures")!.push({ id: "900", from_on: "2027-12-24", to_on: "2027-12-25", reason: "Christmas", active: true, holiday_id: null });
+      Object.assign(w.rows.get("departures")!.find((d) => d["state"] === "planned")!, { starts_at: "2027-10-03T08:00:00Z", slot_id: null });
+    } });
+    await press(control(page, "Add public holidays"));
+    expect(textOf(dialog())).not.toContain("Pfingstmontag");
+    expect(textOf(dialog())).toMatch(/Erster Weihnachtstag\s*Already closed/);
+    expect(textOf(dialog())).toMatch(/Tag der Deutschen Einheit\s*1 tour with \d+ guests? is planned in this time\. It stays until you call it off\./);
+    expect(has(dialog(), /^Add days/)).toBe(false);
+    await press(control(dialog(), "Tick all"));
+    await press(control(dialog(), "Add days: 2"));
+    expect(all(world, "closures").filter((c) => c["id"] !== "900")).toMatchObject([
+      { from_on: "2027-10-03", to_on: "2027-10-03", reason: "Tag der Deutschen Einheit", holiday_id: 2 },
+      { from_on: "2027-12-26", to_on: "2027-12-26", reason: "Zweiter Weihnachtstag", holiday_id: 4 },
+    ]);
+    expect(all(world, "departures").find((d) => String(d["starts_at"]).startsWith("2027-10-03"))!["state"]).toBe("planned");
+    await press(control(page, "Add public holidays"));
+    expect(has(dialog(), "Tick all")).toBe(false);
+  });
+  it("know nothing of public holidays without that add-on", async () => {
+    expect(has((await openStaff("closures", { addOns: [] })).page, "Add public holidays")).toBe(false);
+  });
+  it("list a country by its areas, the whole country first", async () => {
+    const rows = [["1", "alsace-moselle", "2027-12-25"], ["2", "alsace-moselle", "2027-12-26"], ["3", null, "2027-12-25"], ["4", null, "2027-12-25"]].map(([id, region, day]) => ({ id, region, day, name: "x" }));
+    const areas = await holidaysAhead({ rows: async () => rows } as unknown as StaffPort, "fr", "2027-01-01");
+    expect([...areas].map(([area, days]) => [area, days.map((d) => d.id)])).toEqual([["", ["3"]], ["alsace-moselle", ["1", "2"]]]);
   });
   it("are nobody's who has no part in them", async () => {
     for (const view of ["points", "vehicles", "closures", "settings"] as const) {

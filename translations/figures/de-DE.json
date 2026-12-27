@@ -593,5 +593,18 @@
   "fig.emptyAhead": {
     "one": "1 kommende Tour hat noch keine Buchung. Sie steht nicht in der Liste.",
     "other": "{n} kommende Touren haben noch keine Buchung. Sie stehen nicht in der Liste."
-  }
+  },
+  "set.holidays": "Feiertage übernehmen",
+  "set.holidaysFrom": "Hake die Tage an, an denen ihr schließt. Aus dem Add-on Feiertagskalender: {where}",
+  "set.holidaysArea": "Gebiet",
+  "set.area.alsace": "Elsass und Département Moselle",
+  "set.area.england": "England und Wales",
+  "set.holidaysAll": "Alle anhaken",
+  "set.holidaysNoTick": "Alle Haken entfernen",
+  "set.holidaysShut": "Schon geschlossen",
+  "set.holidaysAdd": "Tage übernehmen: {n}",
+  "set.holidaysAdded": "Geschlossene Tage eingetragen: {n}",
+  "set.holidaysWhole": "Das sind die Tage, die im ganzen Land gelten. Feiertage deiner Region trägst du selbst ein.",
+  "set.holidaysNone": "Das Add-on hat für dieses Land keine kommenden Feiertage: {where}",
+  "set.holidaysNowhere": "In den Einstellungen steht noch kein Land, deshalb gibt es hier keine Feiertage."
 }

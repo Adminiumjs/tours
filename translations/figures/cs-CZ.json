@@ -625,5 +625,18 @@
     "one": "Jeden nadcházející výlet zatím nemá rezervaci. V seznamu není.",
     "few": "{n} nadcházející výlety zatím nemají rezervaci. V seznamu nejsou.",
     "other": "{n} nadcházejících výletů zatím nemá rezervaci. V seznamu nejsou."
-  }
+  },
+  "set.holidays": "Převzít svátky",
+  "set.holidaysFrom": "Zaškrtněte dny, kdy máte zavřeno. Z doplňku Kalendáře svátků: {where}",
+  "set.holidaysArea": "Oblast",
+  "set.area.alsace": "Alsasko a Mosela",
+  "set.area.england": "Anglie a Wales",
+  "set.holidaysAll": "Zaškrtnout vše",
+  "set.holidaysNoTick": "Zrušit zaškrtnutí",
+  "set.holidaysShut": "Už zavřeno",
+  "set.holidaysAdd": "Převzít dny: {n}",
+  "set.holidaysAdded": "Přidané zavřené dny: {n}",
+  "set.holidaysWhole": "Toto jsou dny platné v celé zemi. Svátky svého regionu přidejte ručně.",
+  "set.holidaysNone": "Doplněk nemá pro tuto zemi žádné nadcházející svátky: {where}",
+  "set.holidaysNowhere": "V nastavení zatím není uvedena země, svátky proto nelze zobrazit."
 }

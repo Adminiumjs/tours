@@ -11,11 +11,13 @@ import { Run, Stop, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { RUNNING, today, toursBetween } from "../../staff/ports/office.ts";
+import { hasCalendar } from "../../staff/ports/holidays.ts";
+import { staysWhenClosed, today, toursBetween } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { SaveRow, useTyped } from "../office/fields.tsx";
 import { dayPart } from "../office/plan.ts";
+import { Holidays } from "./Holidays.tsx";
 import { Ask, DateField, Rows } from "./parts.tsx";
 
 const YEAR = 366;
@@ -27,6 +29,7 @@ export default function Closures({ port }: ScreenProps) {
   const read = useKept(useAsync(() => port.rows("closures", { order: "from_on.asc" }), [port, version]));
   const [open, setOpen] = useState<Row | "new" | null>(null);
   const [past, setPast] = useState(false);
+  const [holidays, setHolidays] = useState(false);
   const may = port.me().can("closures", "create");
   if (open !== null) return <Closure key={open === "new" ? "new" : String(open["id"])} port={port} closure={open === "new" ? null : open} onClose={() => setOpen(null)} />;
   const all = read.status === "ready" ? read.value : [];
@@ -37,7 +40,7 @@ export default function Closures({ port }: ScreenProps) {
     return { key: String(c["id"]), title: f.days(from, to), sub: yes(c["active"]) ? <bdi>{str(c["reason"])}</bdi> : <Run><Stop><bdi>{str(c["reason"])}</bdi></Stop>{t("set.openAnyway")}</Run>, pale: !yes(c["active"]), onOpen: () => setOpen(c) };
   };
   return (
-    <Page title={t("nav.closures")} actions={may ? <Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newClosure")}</Btn> : undefined} className="o-list">
+    <Page title={t("nav.closures")} actions={may ? <>{hasCalendar(port) ? <Btn icon="calendar-plus" onClick={() => setHolidays(true)}>{t("set.holidays")}</Btn> : null}<Btn kind="main" icon="plus" onClick={() => setOpen("new")}>{t("set.newClosure")}</Btn></> : undefined} className="o-list">
       {read.status === "loading" ? <Loading /> : read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : (
         <>
           <p className="mut">{t("set.closuresSub")}</p>
@@ -45,6 +48,7 @@ export default function Closures({ port }: ScreenProps) {
           {gone.length === 0 ? null : past ? <><h2 className="set-h">{t("set.pastClosures")}</h2><Rows rows={gone.map(row)} /></> : <p><Btn kind="quiet" icon="chevron-down" onClick={() => setPast(true)}>{t("set.showPast", { n: gone.length })}</Btn></p>}
         </>
       )}
+      {holidays && read.status === "ready" ? <Holidays port={port} closures={all} onClose={() => setHolidays(false)} /> : null}
     </Page>
   );
 }
@@ -60,7 +64,7 @@ function Closure({ port, closure, onClose }: { port: StaffPort; closure: Row | n
   const badTo = v.from !== "" && (to < v.from || (Date.parse(to) - Date.parse(v.from)) / 86_400_000 > YEAR);
   const ok = v.from !== "" && !badTo;
   const now = today(port);
-  const tours = useAsync(async () => (ok && to >= now ? (await toursBetween(port, v.from < now ? now : v.from, to)).filter((x) => RUNNING.includes(String(x["state"]))) : []), [port, v.from, to, ok, now]);
+  const tours = useAsync(async () => (ok && to >= now ? (await toursBetween(port, v.from < now ? now : v.from, to)).filter(staysWhenClosed) : []), [port, v.from, to, ok, now]);
   const there = tours.status === "ready" ? tours.value : [];
   const guests = there.reduce((s, x) => s + (num(x["booked"]) ?? 0), 0);
   const save = () => {
