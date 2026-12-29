@@ -1,7 +1,7 @@
 {
   "name": "tours",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Tours: departures, bookings and payment online, guides, boats and suppliers, call-offs and what each tour leaves over, for companies that lead people on day tours, on your own database, for Adminium.",
   "license": "MIT",
