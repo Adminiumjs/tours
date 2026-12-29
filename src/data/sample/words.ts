@@ -66,16 +66,16 @@ export const TOURS = {
     ),
   },
   cheese: {
-    name: say("Cheese and cider evening", "Käse und Cidre am Abend", "Soirée fromages et cidres", "Aften med ost og cider", "Večer se sýry a cidrem", "أمسية الجبن والسيدر", "奶酪与苹果酒之夜", "起司與蘋果酒之夜"),
+    name: say("Cheese and apple juice evening", "Käse und Apfelsaft am Abend", "Soirée fromages et jus de pomme", "Aften med ost og æblejuice", "Večer se sýry a jablečným džusem", "أمسية الجبن وعصير التفاح", "奶酪与苹果汁之夜", "起司與蘋果汁之夜"),
     short: say(
-      "Six cheeses from the coast and four ciders, in a cellar by the harbour.",
-      "Sechs Käse von der Küste und vier Cidres, in einem Keller am Hafen.",
-      "Six fromages de la côte et quatre cidres, dans une cave près du port.",
-      "Seks oste fra kysten og fire slags cider, i en kælder ved havnen.",
-      "Šest sýrů z pobřeží a čtyři cidry, ve sklepě u přístavu.",
-      "ستة أنواع من جبن الساحل وأربعة من السيدر، في قبو قرب الميناء.",
-      "六种海岸奶酪配四款苹果酒，就在港口旁的酒窖里。",
-      "六種海岸起司配四款蘋果酒，就在港口旁的酒窖裡。",
+      "Six cheeses from the coast and four apple juices, in a cellar by the harbour.",
+      "Sechs Käse von der Küste und vier Apfelsäfte, in einem Keller am Hafen.",
+      "Six fromages de la côte et quatre jus de pomme, dans une cave près du port.",
+      "Seks oste fra kysten og fire slags æblejuice, i en kælder ved havnen.",
+      "Šest sýrů z pobřeží a čtyři jablečné džusy, ve sklepě u přístavu.",
+      "ستة أنواع من جبن الساحل وأربعة أنواع من عصير التفاح، في قبو قرب الميناء.",
+      "六种海岸奶酪配四款苹果汁，就在港口旁的地窖里。",
+      "六種海岸起司配四款蘋果汁，就在港口旁的地窖裡。",
     ),
     long: say(
       "We taste our way along the coast. Tell us when you book what you do not eat.",
@@ -98,7 +98,7 @@ export const PRICES = {
 export const PARTS = {
   boat: say("Boat with skipper", "Schiff mit Schiffsführer", "Bateau avec capitaine", "Skib med skipper", "Loď s kapitánem", "مركب مع ربّان", "游船（含船长）", "遊船（含船長）"),
   rolls: say("Fish rolls", "Fischbrötchen", "Petits pains au poisson", "Fisk i brød", "Rybí housky", "شطائر السمك", "鱼肉小面包", "魚肉小麵包"),
-  cheese: say("Cheese and cider", "Käse und Cidre", "Fromages et cidres", "Ost og cider", "Sýry a cidr", "جبن وسيدر", "奶酪与苹果酒", "起司與蘋果酒"),
+  cheese: say("Cheese and apple juice", "Käse und Apfelsaft", "Fromages et jus de pomme", "Ost og æblejuice", "Sýry a jablečný džus", "جبن وعصير تفاح", "奶酪与苹果汁", "起司與蘋果汁"),
 } as const;
 export const PLACES = {
   clock: {
@@ -128,7 +128,7 @@ export const PLACES = {
     ),
   },
   cellar: {
-    name: say("The cheese cellar", "Der Käsekeller", "La cave aux fromages", "Ostekælderen", "Sýrový sklep", "قبو الجبن", "奶酪酒窖", "起司酒窖"),
+    name: say("The cheese cellar", "Der Käsekeller", "La cave aux fromages", "Ostekælderen", "Sýrový sklep", "قبو الجبن", "奶酪地窖", "起司地窖"),
     how: say(
       "Down the steps, the green door.",
       "Die Stufen hinunter, die grüne Tür.",
@@ -190,14 +190,14 @@ export const PAGES = {
     "一雙好走的鞋。我們要走兩個小時，有些路是石板路。",
   ),
   cheeseIn: say(
-    "Six cheeses with bread\nFour ciders, or apple juice",
-    "Sechs Käse mit Brot\nVier Cidres oder Apfelsaft",
-    "Six fromages avec du pain\nQuatre cidres, ou du jus de pomme",
-    "Seks oste med brød\nFire slags cider eller æblejuice",
-    "Šest sýrů s chlebem\nČtyři cidry, nebo jablečný džus",
-    "ستة أنواع من الجبن مع الخبز\nأربعة أنواع من السيدر أو عصير التفاح",
-    "六种奶酪配面包\n四款苹果酒，或苹果汁",
-    "六種起司配麵包\n四款蘋果酒，或蘋果汁",
+    "Six cheeses with bread\nFour apple juices from the orchards around",
+    "Sechs Käse mit Brot\nVier Apfelsäfte von den Höfen der Umgebung",
+    "Six fromages avec du pain\nQuatre jus de pomme des vergers voisins",
+    "Seks oste med brød\nFire slags æblejuice fra gårdene omkring",
+    "Šest sýrů s chlebem\nČtyři jablečné džusy z okolních sadů",
+    "ستة أنواع من الجبن مع الخبز\nأربعة أنواع من عصير التفاح من البساتين المجاورة",
+    "六种奶酪配面包\n四款来自附近果园的苹果汁",
+    "六種起司配麵包\n四款來自附近果園的蘋果汁",
   ),
   cheeseServed: say(
     "Everything is made with milk, and some of it with nuts.",
@@ -222,8 +222,8 @@ export const LINES = {
     "Den aften er fuld, og der er ikke plads til et bord mere i kælderen. To uger senere er der plads til jer alle ni.",
     "Ten večer je plný a druhý stůl se do sklepa nevejde. O dva týdny později je místo pro vás všech devět.",
     "تلك الأمسية مكتملة، ولا يتسع القبو لطاولة ثانية. بعد أسبوعين هناك أماكن لكم أنتم التسعة.",
-    "那晚已经满了，酒窖里放不下第二张桌子。两周之后有位子，九位都坐得下。",
-    "那晚已經滿了，酒窖裡放不下第二張桌子。兩週之後有位子，九位都坐得下。",
+    "那晚已经满了，地窖里放不下第二张桌子。两周之后有位子，九位都坐得下。",
+    "那晚已經滿了，地窖裡放不下第二張桌子。兩週之後有位子，九位都坐得下。",
   ),
   stick: say("One of us walks with a stick.", "Eine von uns geht am Stock.", "L’une d’entre nous marche avec une canne.", "En af os går med stok.", "Jedna z nás chodí o holi.", "إحدانا تمشي بعكاز.", "我们当中有一位拄拐杖。", "我們當中有一位拄拐杖。"),
   pram: say("We come with a pram.", "Wir kommen mit einem Kinderwagen.", "Nous venons avec une poussette.", "Vi kommer med en barnevogn.", "Přijedeme s kočárkem.", "سنأتي ومعنا عربة أطفال.", "我们会推婴儿车来。", "我們會推嬰兒車來。"),

@@ -12,7 +12,7 @@ import { PARTS, PLACES, PRICES, TOURS, type Said } from "./words.ts";
 
 export type ProgramKey = "harbour" | "fjord" | "cheese";
 export interface Price { key: keyof typeof PRICES; price: number; adult: boolean; from?: number; to?: number }
-interface Program { name: Said; slug: string; kind: string; minutes: number; places: number; minimum: number | null; point: string; adultOnly?: number; keptBack: number; prices: Price[]; short: Said; long: Said; cost: { key: keyof typeof PARTS; kind: string; supplier: string | null; basis: string; cost: number }[]; week: Record<string, string[]>; guides: string[]; vehicle: string | null; language: string }
+interface Program { name: Said; slug: string; kind: string; minutes: number; places: number; minimum: number | null; point: string; keptBack: number; prices: Price[]; short: Said; long: Said; cost: { key: keyof typeof PARTS; kind: string; supplier: string | null; basis: string; cost: number }[]; week: Record<string, string[]>; guides: string[]; vehicle: string | null; language: string }
 const every = (times: string[]) => Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, times]));
 export const PROGRAMS: Record<ProgramKey, Program> = {
   harbour: {
@@ -26,7 +26,7 @@ export const PROGRAMS: Record<ProgramKey, Program> = {
     cost: [{ key: "boat", kind: "transport", supplier: "janssen", basis: "tour", cost: 450 }, { key: "rolls", kind: "food", supplier: "holm", basis: "person", cost: 5.2 }],
   },
   cheese: {
-    ...TOURS.cheese, slug: "cheese-and-cider", kind: "tasting", minutes: 150, places: 14, minimum: 6, point: "cellar", adultOnly: 18, keptBack: 0, week: { fri: ["18:00"] }, guides: ["jule"], vehicle: null, language: "de-DE",
+    ...TOURS.cheese, slug: "cheese-and-juice", kind: "tasting", minutes: 150, places: 14, minimum: 6, point: "cellar", keptBack: 0, week: { fri: ["18:00"] }, guides: ["jule"], vehicle: null, language: "de-DE",
     prices: [{ key: "adult", price: 39, adult: true }],
     cost: [{ key: "cheese", kind: "food", supplier: "kaesekeller", basis: "person", cost: 14.5 }],
   },
@@ -57,7 +57,7 @@ export function companyRows(s: Sample): void {
 
   for (const [key, p] of Object.entries(PROGRAMS) as [ProgramKey, Program][]) {
     s.add("programs", {
-      name: p.name, slug: p.slug, kind: p.kind, minutes: p.minutes, places: p.places, minimum: p.minimum, languages: ["de-DE", "en-US"], meeting_point_id: link(`point:${p.point}`), age_from: p.adultOnly ?? null, part_hours: 6, kept_back: p.keptBack,
+      name: p.name, slug: p.slug, kind: p.kind, minutes: p.minutes, places: p.places, minimum: p.minimum, languages: ["de-DE", "en-US"], meeting_point_id: link(`point:${p.point}`), part_hours: 6, kept_back: p.keptBack,
       tax_rate: 19, state: "on_sale", ...(key === "cheese" ? { names_wanted: true } : {}),
     }, `program:${key}`);
     for (const language of LANGUAGES) s.add("program_texts", { program_id: link(`program:${key}`), language, title: p.name.in(language), short: p.short.in(language), long: p.long.in(language) }, `text:${key}:${language}`);

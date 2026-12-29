@@ -9,7 +9,7 @@ import type { StaffPort } from "../../staff/port.ts";
 import { holidaysAhead } from "../../staff/ports/holidays.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import { clean, control, dialog, field, has, openStaff, press, textOf, type } from "../../testing/render.tsx";
-import { doneIn, readFirst, removeSample, SAMPLE_SLUGS, waysIn } from "./first.ts";
+import { doneIn, isSampleTour, readFirst, removeSample, SAMPLE_SLUGS, waysIn } from "./first.ts";
 import { textsOf, textsToSave } from "./parts.tsx";
 import { spotOf } from "./spot.ts";
 
@@ -84,6 +84,9 @@ describe("the first steps", () => {
   });
   it("do not take the tours of the sample for the company's own", async () => {
     expect([...SAMPLE_SLUGS].sort()).toEqual(all(sampleWorld(), "programs").map((p) => String(p["slug"])).sort());
+    // A sample added before 0.1.2 has another address for its evening with cheese.
+    expect([...SAMPLE_SLUGS, "cheese-and-bread"].every(isSampleTour)).toBe(true);
+    expect(["cheese", "harbour-walk-2", "cheese-and-", "old-town"].some(isSampleTour)).toBe(false);
   });
   it("count a step as done by what is there", async () => {
     const { world } = await openStaff("setup", { prepare: empty });

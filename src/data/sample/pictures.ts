@@ -7,7 +7,7 @@ import type { Row } from "../rows.ts";
 import { PLACES } from "./words.ts";
 
 const DRAWN: Record<string, string> = {
-  "harbour-walk": quay, "fjord-trip": fjord, "cheese-and-cider": tabletop,
+  "harbour-walk": quay, "fjord-trip": fjord, "cheese-and-juice": tabletop,
   ...Object.fromEntries(([[PLACES.clock, quay], [PLACES.pier, pier], [PLACES.cellar, tabletop]] as const).flatMap(([place, picture]) => Object.values(place.name.texts).map((name) => [name, picture]))),
 };
 /** Puts them where nobody has put a picture. */

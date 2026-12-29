@@ -55,7 +55,7 @@ const afternoon = ({ c }: Scene): Row => c.tour("harbour-walk", 0, "14:00");
 const few = ({ c }: Scene): Row => c.tour("fjord-trip", 2);
 const boat = ({ c }: Scene): Row => c.tour("fjord-trip", 1);
 const yesterday = ({ c }: Scene): Row => c.tour("fjord-trip", -1);
-const cheese = ({ c }: Scene): Row => c.tour("cheese-and-cider", -7);
+const cheese = ({ c }: Scene): Row => c.tour("cheese-and-juice", -7);
 const off = (tour: Row): boolean => tour["state"] === "called_off";
 /** Who leads a tour; whoever leads the walk at ten where nobody does. */
 const leads = ({ c }: Scene, tour: Row): StaffKey => {

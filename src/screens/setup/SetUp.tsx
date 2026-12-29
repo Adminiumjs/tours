@@ -29,7 +29,7 @@ import { useRhythm } from "../office/Programs.tsx";
 import { closuresAhead, doneIn, FIRST_STEPS, makeFirstDays, makeFirstTour, PRESETS, readFirst, removeSample, switchPaying, type First, type FirstStep } from "./first.ts";
 import { Ask, CountryField, CURRENCIES, MAIL, Out } from "./parts.tsx";
 
-const ICONS_OF: Record<(typeof PRESETS)[number]["key"], IconName> = { walk: "footprints", boat: "ship", tasting: "wine" };
+const ICONS_OF: Record<(typeof PRESETS)[number]["key"], IconName> = { walk: "footprints", boat: "ship", tasting: "utensils" };
 
 export default function SetUp({ port }: ScreenProps) {
   const { t, list } = useI18n();

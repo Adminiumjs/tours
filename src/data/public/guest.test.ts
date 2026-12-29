@@ -35,7 +35,7 @@ async function booked(world: World, port: PublicPort) {
 describe("the shelf", () => {
   it("reads a tour in the reader's language, with the lowest price somebody can book at alone", async () => {
     const { port, tour, tours } = await open();
-    expect(tours.map((x) => [x.slug, x.from])).toEqual([["harbour-walk", 19], ["fjord-trip", 49], ["cheese-and-cider", 39]]);
+    expect(tours.map((x) => [x.slug, x.from])).toEqual([["harbour-walk", 19], ["fjord-trip", 49], ["cheese-and-juice", 39]]);
     expect([tour.included.length, tour.notIncluded, tour.ageFrom]).toEqual([3, ["drinks", "the way to the pier"], 6]);
     const german = await readShelf(port, "de-AT");
     expect(german.tours[1]!.name).toBe("Fördefahrt mit Fischbrötchen");

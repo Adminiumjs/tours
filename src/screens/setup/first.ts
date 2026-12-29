@@ -42,7 +42,9 @@ export const FIRST_STEPS = ["company", "tour", "days", "pay"] as const;
 export type FirstStep = (typeof FIRST_STEPS)[number];
 
 /** The three tours of the made-up company: nobody's first tour. */
-export const SAMPLE_SLUGS: readonly string[] = ["harbour-walk", "fjord-trip", "cheese-and-cider"];
+export const SAMPLE_SLUGS: readonly string[] = ["harbour-walk", "fjord-trip", "cheese-and-juice"];
+/** The evening with cheese had another address up to 0.1.1, and a company that added the sample then still has it. */
+export const isSampleTour = (slug: string): boolean => SAMPLE_SLUGS.includes(slug) || /^cheese-and-[a-z]+$/.test(slug);
 const APP = "tours";
 const told = <V,>(work: Promise<V>): Promise<V | null> => work.catch(() => null);
 
@@ -87,7 +89,7 @@ export async function readFirst(port: StaffPort): Promise<First> {
   // The made-up company is nobody's "Who you are": what is still its own is asked for, the country too. Its tours are nobody's first.
   const madeUp = port.source !== "sample" && company !== null && isMadeUp(company);
   const settings = madeUp ? { ...company, ...emptied(company), country: null } : company;
-  const own = sample === true || madeUp ? all.filter((p) => !SAMPLE_SLUGS.includes(String(p["slug"]))) : all;
+  const own = sample === true || madeUp ? all.filter((p) => !isSampleTour(String(p["slug"]))) : all;
   // The one that is furthest: a draft made later on is no step back.
   const program = own.find((p) => p["state"] === "on_sale") ?? own[0] ?? null;
   if (program === null) return { settings, program, price: null, lacking: [], slots: [], ahead: null, page, paying, money, mails, texts, sample };
