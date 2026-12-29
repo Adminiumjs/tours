@@ -9,6 +9,9 @@ import { contractProblems, parseContract, screenKindOf, type SkinContract } from
 import { assertAdditive, checkSkin, contractConformance } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
+import { Coffee } from "lucide-react";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { ICONS } from "../components/icons.ts";
 import { LOOKS } from "../data/public/port.ts";
 import { buildManifest, KEY } from "../manifest/build.ts";
@@ -37,6 +40,9 @@ describe("the skin contract", () => {
     for (const id of SLOT_IDS) expect(Object.keys(contract.slots[id]!.props).sort(), id).toEqual([...SLOT_PROPS[id]].sort());
     expect(contract.slots["header"]!.requiredHosts).toEqual(REQUIRED_HOSTS);
     expect(contract.looks?.map((l) => l.id)).toEqual(LOOKS);
+  });
+  it("draws a plain cup for the old name \"wine\", never a wine glass", () => {
+    expect(renderToStaticMarkup(createElement(ICONS.wine))).toBe(renderToStaticMarkup(createElement(Coffee)));
   });
   it("leaves the legal pages the page's own, and a screen it was never told of too", () => {
     expect([...contract.screens.rules, ...FREE_VIEWS].sort()).toEqual([...VIEWS].sort());
