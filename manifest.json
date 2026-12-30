@@ -44781,6 +44781,27 @@
             }
           },
           {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "Too few guests, where the program calls off by itself",
+              "de-DE": "Zu wenige Gäste, wenn das Programm von selbst absagt",
+              "fr-FR": "Trop peu de participants, si le programme s’annule tout seul",
+              "da-DK": "For få gæster, når programmet aflyser af sig selv",
+              "cs-CZ": "Málo hostů, když se program ruší sám",
+              "ar-EG": "قلة الضيوف عند تفعيل الإلغاء التلقائي",
+              "zh-CN": "人数不足，且行程设为自动取消",
+              "zh-TW": "人數不足，且行程設為自動取消"
+            },
+            "condition": {
+              "left": {
+                "field": "undecided"
+              },
+              "op": "is",
+              "right": 1
+            }
+          },
+          {
             "id": "a",
             "kind": "action",
             "title": {
@@ -45079,6 +45100,27 @@
               "ar-EG": "اختيار ضيوف الجولات الملغاة",
               "zh-CN": "已取消场次的客人可以选择",
               "zh-TW": "已取消場次的客人可以選擇"
+            }
+          },
+          {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "Guests of a tour called off may choose",
+              "de-DE": "Gäste einer abgesagten Tour dürfen wählen",
+              "fr-FR": "Les clients d’une sortie annulée peuvent choisir",
+              "da-DK": "Gæster på en aflyst tur må vælge",
+              "cs-CZ": "Hosté zrušeného výletu si můžou vybrat",
+              "ar-EG": "اختيار ضيوف الجولات الملغاة",
+              "zh-CN": "已取消场次的客人可以选择",
+              "zh-TW": "已取消場次的客人可以選擇"
+            },
+            "condition": {
+              "left": {
+                "field": "off_step"
+              },
+              "op": "is",
+              "right": 1
             }
           },
           {
@@ -45394,6 +45436,27 @@
               "ar-EG": "يُسأل المورّدون في الوقت المناسب",
               "zh-CN": "及时询问供应商",
               "zh-TW": "及時詢問供應商"
+            }
+          },
+          {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "Suppliers are asked in time",
+              "de-DE": "Dienstleister werden rechtzeitig angefragt",
+              "fr-FR": "Les prestataires sont interrogés à temps",
+              "da-DK": "Leverandører bliver spurgt i god tid",
+              "cs-CZ": "Dodavatelům jde dotaz včas",
+              "ar-EG": "يُسأل المورّدون في الوقت المناسب",
+              "zh-CN": "及时询问供应商",
+              "zh-TW": "及時詢問供應商"
+            },
+            "condition": {
+              "left": {
+                "field": "unasked"
+              },
+              "op": "is",
+              "right": 1
             }
           },
           {

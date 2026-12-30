@@ -24,6 +24,15 @@ const rule = (key: string, name: string, trigger: Word, title: string, action: W
   trigger,
   graph: { version: 1, nodes: [node("t", "trigger", name), node("a", "action", title, { action })] },
 });
+/**
+ * A rule by the clock that looks again before it acts. Its rows are found at the tick and acted on a moment later: whoever
+ * decided in between (a guest who took the voucher, the office that lets a tour go ahead) is never overruled by it.
+ */
+const stillSo = (key: string, name: string, trigger: Word, again: Word, title: string, action: Word) => {
+  const one = rule(key, name, trigger, title, action);
+  const [first, last] = [one.graph.nodes[0]!, one.graph.nodes[1]!];
+  return { ...one, graph: { version: 1, nodes: [first, node("still", "condition", name, { condition: again }), last] } };
+};
 const set = (values: Word) => ({ kind: "record.update", values });
 /** A number or a mark reads the same in every language, and Adminium wants title and message in the same ones. */
 const inEach = (title: Word, body: string) => ({ ...Object.fromEntries(Object.keys(title).map((tag) => [tag, body])), ...l(body) });
@@ -41,19 +50,20 @@ export const AUTOMATIONS = [
   // ── moves ──
   rule("enough-guests", "Enough guests came together", updated("departures", "enough", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
   rule("enough-at-deciding", "Enough guests on the day of the decision", updated("departures", "state", is("state", "to_decide"), is("enough", 1)), GO, set({ state: "going" })),
-  rule("call-off-by-itself", "Too few guests, where the program calls off by itself", every("5", "departures", false, is("undecided", 1), span("auto_off_at", "within_last", 2, "days")), "Call it off", set({ state: "called_off", off_cause: "too_few", called_off_at: NOW })),
+  stillSo("call-off-by-itself", "Too few guests, where the program calls off by itself", every("5", "departures", false, is("undecided", 1), span("auto_off_at", "within_last", 2, "days")), is("undecided", 1), "Call it off", set({ state: "called_off", off_cause: "too_few", called_off_at: NOW })),
   // Nobody was on it when it was over: it did not run and costs nothing.
   rule("nobody-came", "A tour nobody booked did not run", every("5", "departures", false, is("unused", 1), span("ends_at", "within_last", 60, "days")), "End it as not run", set({ state: "not_run" })),
   // Paid, whoever wrote the money down: booked at once, and once more by the clock where that did not go through.
   rule("book-paid", "The money for a booking is all there", updated("bookings", "pay_step", is("pay_step", 1)), BOOK_IT, set({ state: "booked" })),
   rule("book-paid-later", "A booking that is paid and not booked yet", every("5", "bookings", false, is("pay_step", 1)), BOOK_IT, set({ state: "booked" })),
-  // A second way to every guest, beside the clock's: neither waits for the other.
-  rule("call-off-guests", "Guests of a tour called off may choose", every("5", "bookings", false, is("off_step", 1)), "Let them choose", set({ state: "to_choose" })),
+  // A second way to every guest, beside the clock's: neither waits for the other. The clock's may be first and the guest have
+  // chosen already: asked again then, they would lose the voucher they took.
+  stillSo("call-off-guests", "Guests of a tour called off may choose", every("5", "bookings", false, is("off_step", 1)), is("off_step", 1), "Let them choose", set({ state: "to_choose" })),
   // The voucher instead of the money: at once, and once more by the clock where that did not go through.
   { ...rule("make-voucher", "A guest took a voucher instead of the money", updated("bookings", "state", is("state", "voucher_wanted")), MAKE_IT, set({ state: "voucher" })), module: MAKES_VOUCHERS },
   { ...rule("make-voucher-later", "A voucher that was not made yet", every("5", "bookings", false, is("off_step", 4)), MAKE_IT, set({ state: "voucher" })), module: MAKES_VOUCHERS },
   rule("call-off-resellers", "Resellers of a tour called off are told", every("5", "bookings", true, is("off_step", 2)), "Tell the reseller", set({ reseller_told_at: NOW })),
-  rule("ask-suppliers", "Suppliers are asked in time", every("15", "departure_parts", false, is("unasked", 1), is("departure_on", 1), is("nobody_yet", 0), span("ask_at", "within_last", 60, "days")), "Ask, with today's number", set({ state: "asked", people: "{{record.departure_id.booked}}" })),
+  stillSo("ask-suppliers", "Suppliers are asked in time", every("15", "departure_parts", false, is("unasked", 1), is("departure_on", 1), is("nobody_yet", 0), span("ask_at", "within_last", 60, "days")), is("unasked", 1), "Ask, with today's number", set({ state: "asked", people: "{{record.departure_id.booked}}" })),
   rule("ask-guide", "Another guide is asked first", updated("departures", "guide_id", is("ask_lead", "true"), is("state", "planned")), "Ask the guide", set({ lead_state: "asked" })),
   rule("ask-guide-new", "The guide of a new tour is asked first", created("departures", is("ask_lead", "true")), "Ask the guide", set({ lead_state: "asked" })),
   // ── the parts of a tour count with who is booked, until a supplier is asked ──

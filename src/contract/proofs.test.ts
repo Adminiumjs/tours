@@ -105,6 +105,11 @@ for (const [engine, there] of ENGINES)
       }
       const [issued] = await co.rows("offers/gift_cards");
       expect([issued?.["status"], Number(issued?.["balance"])]).toEqual(["active", 76]);
+      // The rule that lets the guests choose, reaching this one late (its rows are found a moment before): it leaves the choice alone.
+      const { rules } = ok(await co.root.get<{ rules: { id: string; name: string; trigger: Row; graph: Row }[] }>(`/api/v1/automations?connectionId=${co.connection()}`));
+      const choose = rules.find((r) => r.name === "Guests of a tour called off may choose")!;
+      const { trace } = ok(await co.root.post<{ trace: { steps: { kind: string; status: string }[] } }>(`/api/v1/automations/${choose.id}/test`, { trigger: choose.trigger, graph: choose.graph, sampleRecordId: String(guest.id) }));
+      expect(trace.steps.filter((s) => s.kind === "action").map((s) => s.status)).toEqual(["skip"]);
       // Never both: the money is spent on the voucher.
       const both = await guest.page.change(OWN, guest.id, { state: "money_back" });
       expect(both.status).toBeGreaterThanOrEqual(400);
