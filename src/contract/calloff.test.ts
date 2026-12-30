@@ -198,9 +198,11 @@ for (const [engine, there] of ENGINES)
       expect(step!.state).toBe("off");
       for (const p of [stay, stay2]) await reach(p["id"], "to_choose");
       await co.later(co.now() + 2 * MINUTE);
-      const second = await newsOf(ports.office, [id(tour)]);
-      // Each call-off has a mail of its own.
-      for (const p of [stay, stay2]) expect([await mailsOf("called_off", p.id), await mailsOf("link_again", p.id), second[0]!.parties.find((x) => id(x.booking) === id(p))?.how]).toEqual([2, 0, "told"]);
+      // Each call-off has a mail of its own. A mail is written first and sent a moment later: until then the page says "waiting".
+      for (const p of [stay, stay2]) {
+        await co.until(async () => ((await newsOf(ports.office, [id(tour)]))[0]!.parties.find((x) => id(x.booking) === id(p))?.how === "told" ? true : undefined), "the guest to be told again", 200_000, 1_000);
+        expect([await mailsOf("called_off", p.id), await mailsOf("link_again", p.id)]).toEqual([2, 0]);
+      }
       expect((await tourNow(tour))["off_by"]).toBe("office person");
     }, 1_500_000);
 

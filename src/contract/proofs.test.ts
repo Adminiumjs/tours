@@ -95,7 +95,14 @@ for (const [engine, there] of ENGINES)
       ok(await guest.page.change(refOf("own_voucher"), guest.id, { state: "voucher_wanted" }));
       const [card] = await co.rows("offers/gift_cards");
       expect(card?.["status"]).toBe("inactive");
-      await co.until(async () => ((await state(guest.id)) === "voucher" ? true : undefined), "the voucher", 130_000, 1_000);
+      try {
+        await co.until(async () => ((await state(guest.id)) === "voucher" ? true : undefined), "the voucher", 130_000, 1_000);
+      } catch (error) {
+        // Now and then it does not come: what Adminium's rules did says why.
+        const runs = ok(await co.root.get<{ runs: { id: string; ruleName: string }[] }>("/api/v1/automation-runs")).runs.filter((r) => r.ruleName.includes("voucher"));
+        const whole = await Promise.all(runs.slice(0, 5).map(async (r) => (await co.root.get(`/api/v1/automation-runs/${r.id}`)).body));
+        throw new Error(`${String(error)}; the booking is ${String(await state(guest.id))}; its rules: ${JSON.stringify(whole).slice(0, 6_000)}`, { cause: error });
+      }
       const [issued] = await co.rows("offers/gift_cards");
       expect([issued?.["status"], Number(issued?.["balance"])]).toEqual(["active", 76]);
       // Never both: the money is spent on the voucher.
