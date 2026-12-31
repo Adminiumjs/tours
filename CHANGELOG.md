@@ -15,6 +15,9 @@ What changed in each release of Tours, for the company that runs it.
   when nobody is paying: a payment begun before the choice and finished after it is taken, but not written to its booking.
   Adminium then says so under Payments, Activity, and you can give it back there.
 - Until one is chosen, send no payment link from Adminium's own Payments pages: it asks in the currency of the settings.
+- **Does Bookings use the same database, with memberships that run?** Then choose only the currency Adminium already has.
+  The other choice changes Adminium's too, and Bookings' next membership payments would be taken but not written down. If
+  your prices are not in Adminium's, choose neither for now.
 - **Were you affected?** Only if you take online payments and your Adminium is set to another currency than the app's own
   settings, which start with the euro. Open Payments, then Activity, and look at the currency column: what it says there
   was really charged. Settle the difference with the guest, or refund the payment and ask again. Do not print an invoice
