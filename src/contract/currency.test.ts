@@ -90,6 +90,8 @@ for (const [engine, there] of ENGINES) {
     });
     it("is updated in place, and every row stays", async () => {
       const all = async () => Object.fromEntries(await Promise.all(["settings", "bookings", "booking_lines", "payments", "program_prices"].map(async (t) => [t, await co.rows(t)] as const)));
+      // The rule that files a booking under its customer runs a moment later.
+      await co.until(async () => ((await co.rows("bookings")).every((b) => b["customer_id"] !== null) ? true : undefined), "the bookings to be filed", 60_000, 250);
       const rows = await all();
       const app = appBundle(VERSION === LAST!.version ? { version: VERSION.replace(/\d+$/, (x) => String(Number(x) + 1)) } : {});
       expect([200, 201]).toContain((await co.root.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer)).status);
