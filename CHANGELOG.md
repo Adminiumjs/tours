@@ -2,6 +2,24 @@
 
 What changed in each release of Tours, for the company that runs it.
 
+## 0.1.5 (December 2026)
+
+**Needs the same Adminium as 0.1.4.** It updates a 0.1.4 install in place, changes no table and keeps every row.
+
+- On the guests' page, guests are now asked to pay in the currency the page shows. Before, a company whose Adminium is set
+  to another currency than the app's own settings could show a price in pounds and have the card charged the same number in
+  euros.
+- A new company starts in the currency your Adminium is set to.
+- If the two differ in your company, the staff screens now say so on top, and guests cannot pay on the guests' page until
+  the owner has chosen one of the two. Prices, bookings, payments and invoices you already have stay as they are. Choose
+  when nobody is paying: a payment begun before the choice and finished after it is taken, but not written to its booking.
+  Adminium then says so under Payments, Activity, and you can give it back there.
+- Until one is chosen, send no payment link from Adminium's own Payments pages: it asks in the currency of the settings.
+- **Were you affected?** Only if you take online payments and your Adminium is set to another currency than the app's own
+  settings, which start with the euro. Open Payments, then Activity, and look at the currency column: what it says there
+  was really charged. Settle the difference with the guest, or refund the payment and ask again. Do not print an invoice
+  for such a booking, a first one or another, before that is settled.
+
 ## 0.1.4 (December 2026)
 
 **Needs the same Adminium as 0.1.3.** It updates a 0.1.3 install in place, changes no table and keeps every row.
