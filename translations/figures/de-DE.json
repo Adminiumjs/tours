@@ -606,5 +606,12 @@
   "set.holidaysAdded": "Geschlossene Tage eingetragen: {n}",
   "set.holidaysWhole": "Das sind die Tage, die im ganzen Land gelten. Feiertage deiner Region trägst du selbst ein.",
   "set.holidaysNone": "Das Add-on hat für dieses Land keine kommenden Feiertage: {where}",
-  "set.holidaysNowhere": "In den Einstellungen steht noch kein Land, deshalb gibt es hier keine Feiertage."
+  "set.holidaysNowhere": "In den Einstellungen steht noch kein Land, deshalb gibt es hier keine Feiertage.",
+  "cur.title": "Zwei Währungen sind eingestellt",
+  "cur.text": "Deine Preise stehen in {a} da, online würde aber in {b} kassiert. Bis eine gewählt ist, können Gäste nicht online zahlen.",
+  "cur.ask": "In welcher hast du deine Preise eingetragen?",
+  "cur.stays": "Die Zahlen bleiben, wie sie sind, und was schon bezahlt ist, auch.",
+  "cur.whole": "{b} gilt dann für dieses ganze Adminium.",
+  "cur.admin": "Ist es {b}, muss es einstellen, wer euer Adminium betreut.",
+  "cur.owner": "Wem die Firma gehört, kann hier die richtige wählen."
 }

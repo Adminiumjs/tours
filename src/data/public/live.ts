@@ -4,7 +4,7 @@ import type { CustomerConfig } from "@adminiumjs/public-client/config";
 import { frameStore } from "@adminiumjs/public-client/frame";
 
 import { APP_KEY } from "../../surface-nav.ts";
-import { idOf, str, type Row } from "../rows.ts";
+import { codeOf, idOf, type Row } from "../rows.ts";
 import { keyOf, refOf } from "./doors.ts";
 import { LEGAL_KINDS, Refused, SIGNED_OUT, type Door, type DoorQuery, type KeyName, type PublicPort, type Room } from "./port.ts";
 
@@ -111,12 +111,16 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     if (token !== null && config.publicKeys?.[key] !== undefined && !(await open(key, token).catch(() => true))) store.remove(kept(key));
   }
   await client("customer").resume().catch(() => false);
+  /** What this page prints beside every price. */
+  const shown = codeOf(site.currency) ?? codeOf(company["currency"]) ?? "EUR";
+  /** A payment is asked in the currency of the company's settings: where that is another one than the page prints, nothing is paid. */
+  const asksAsShown = (settings: Row | undefined): boolean => (codeOf(settings?.["currency"]) ?? shown) === shown;
 
   return {
     source: "live",
     now: () => Date.now() + offset,
     zone: () => site.timezone,
-    currency: () => site.currency ?? str(company["currency"]) ?? "EUR",
+    currency: () => shown,
     company: () => company,
     rows,
     opens: (door) => configs.get(keyOf(door))?.refs[refOf(door)] !== undefined,
@@ -152,8 +156,12 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
       for (const key of ["link", "supplier", "waiting"] as const) store.remove(kept(key));
     },
     newLink: (booking) => still("my_bookings", (at) => at.newLink(refOf("my_bookings"), booking)),
-    canPay: async () => (await client(clients.has("link") ? "link" : "customer").payments.available().catch(() => ({ online: false }))).online,
-    pay: async (door, id) => (await still(door, (at) => at.payments.start(refOf(door), id))).payUrl,
+    canPay: async () => asksAsShown(company) && (await client(clients.has("link") ? "link" : "customer").payments.available().catch(() => ({ online: false }))).online,
+    pay: async (door, id) => {
+      // Read again: the settings may have changed since this page was opened.
+      if (!asksAsShown((await rows("settings"))[0])) throw new Refused(409, "OTHER_CURRENCY", "Payments are asked in another currency than this page shows.");
+      return (await still(door, (at) => at.payments.start(refOf(door), id))).payUrl;
+    },
     payment: async (door, id) => (await still(door, (at) => at.payments.state(refOf(door), id))).state,
     myData: async () => (await still("me", (at) => at.downloadMyData())).blob,
     forgetMe: async () => void (await still("me", (at) => at.forgetMe())),

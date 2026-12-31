@@ -510,5 +510,12 @@
   "set.holidaysAdded": "已加入 {n} 個公休日",
   "set.holidaysWhole": "這些是全國通行的假日。你所在地區的假日請自行加入。",
   "set.holidaysNone": "外掛裡沒有這個國家接下來的假日：{where}",
-  "set.holidaysNowhere": "設定裡還沒有國家，所以無法顯示假日。"
+  "set.holidaysNowhere": "設定裡還沒有國家，所以無法顯示假日。",
+  "cur.title": "設定了兩種貨幣",
+  "cur.text": "您的價格以{a}顯示，但線上付款會以{b}收取。選定一種之前，客人無法線上付款。",
+  "cur.ask": "您填寫價格時用的是哪一種？",
+  "cur.stays": "數字不變，已付的款項也不變。",
+  "cur.whole": "之後{b}會適用於整個 Adminium。",
+  "cur.admin": "如果是{b}，需要由管理你們 Adminium 的人在那裡設定。",
+  "cur.owner": "業主可以在這裡選擇正確的貨幣。"
 }

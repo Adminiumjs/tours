@@ -405,7 +405,9 @@ export async function saveSettings(port: StaffPort, typed: Row): Promise<Row> {
   const now = await readSettings(port);
   // Whoever types their own company over the made-up one does not keep its account or its tax number.
   const theirs = now !== null && !isMadeUp({ ...now, ...typed }) ? { ...emptied(now), name: now["name"] } : {};
-  const patch = { ...theirs, ...typed, ...("country" in typed ? { no_withdrawal: noWithdrawal(str(typed["country"])) ? "1" : null } : {}) };
+  // Guests pay in the currency of this row. Every price is typed under Adminium's own, so the company's first row takes that one.
+  const first = now === null || (isMadeUp(now) && !isMadeUp({ ...now, ...typed })) ? { currency: port.currency() } : {};
+  const patch = { ...theirs, ...first, ...typed, ...("country" in typed ? { no_withdrawal: noWithdrawal(str(typed["country"])) ? "1" : null } : {}) };
   return handOver(port, now === null ? await port.save("settings", patch) : await port.update("settings", String(now["id"]), patch));
 }
 

@@ -606,5 +606,12 @@
   "set.holidaysAdded": "Closed days added: {n}",
   "set.holidaysWhole": "These are the days the whole country keeps. Add the holidays of your region by hand.",
   "set.holidaysNone": "The add-on has no coming holidays for this country: {where}",
-  "set.holidaysNowhere": "The settings name no country yet, so no holidays can be shown."
+  "set.holidaysNowhere": "The settings name no country yet, so no holidays can be shown.",
+  "cur.title": "Two currencies are set",
+  "cur.text": "Your prices are shown in {a}, but online payments would ask for {b}. Guests cannot pay online until one is chosen.",
+  "cur.ask": "Which one did you type your prices in?",
+  "cur.stays": "The numbers stay as they are, and so does what is already paid.",
+  "cur.whole": "{b} would then hold for all of this Adminium.",
+  "cur.admin": "If it is {b}, whoever looks after your Adminium has to set it there.",
+  "cur.owner": "The owner can choose the right one here."
 }

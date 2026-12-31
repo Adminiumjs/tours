@@ -606,5 +606,12 @@
   "set.holidaysAdded": "Jours de fermeture ajoutés : {n}",
   "set.holidaysWhole": "Ce sont les jours valables dans tout le pays. Ajoutez vous-même ceux de votre région.",
   "set.holidaysNone": "Le module n’a aucun jour férié à venir pour ce pays : {where}",
-  "set.holidaysNowhere": "Les réglages n’indiquent pas encore de pays, aucun jour férié ne peut donc être affiché."
+  "set.holidaysNowhere": "Les réglages n’indiquent pas encore de pays, aucun jour férié ne peut donc être affiché.",
+  "cur.title": "Deux devises sont réglées",
+  "cur.text": "Vos prix sont affichés en {a}, mais le paiement en ligne demanderait {b}. Vos clients ne peuvent pas payer en ligne tant qu’une devise n’est pas choisie.",
+  "cur.ask": "Dans laquelle avez-vous saisi vos prix ?",
+  "cur.stays": "Les chiffres restent les mêmes, ce qui est déjà payé aussi.",
+  "cur.whole": "{b} vaudrait alors pour tout cet Adminium.",
+  "cur.admin": "Si c’est {b}, la personne qui gère votre Adminium doit le régler là-bas.",
+  "cur.owner": "Le propriétaire peut choisir la bonne ici."
 }

@@ -42,6 +42,10 @@ export interface CompanyOptions {
   bare?: boolean;
   /** Paid online on the service that is only rehearsed. */
   online?: boolean;
+  /** Adminium's own currency, where it isn't the euro; the company's own is then whatever its new row was given. */
+  currency?: string;
+  /** The app as it is installed; without it, this checkout's. */
+  app?: Bundle;
 }
 
 // Clocks are moved and mails waited for: thirty seconds are not enough for a whole story.
@@ -297,14 +301,14 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     await root.signIn(ADMIN.email, ADMIN.password);
     await later(NOW);
     connectionId = ok(await root.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
-    ok(await root.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
+    ok(await root.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: options.currency ?? "EUR" }));
     const upload = async (kind: "apps" | "add-ons", b: Bundle) => {
       const reply = await root.post(`/api/v1/${kind}/upload?expectedSha512=${encodeURIComponent(b.integrity)}`, b.buffer);
       expect([200, 201], `${b.key}: ${JSON.stringify(reply.body).slice(0, 1500)}`).toContain(reply.status);
     };
     const beside = (options.addOns ?? []).map(addOnBundle);
     for (const b of beside) await upload("add-ons", b);
-    const app = appBundle();
+    const app = options.app ?? appBundle();
     await upload("apps", app);
     const body = { key: app.key, version: app.version, connectionId };
     const { plan } = ok(await root.post<{ plan: { checksum: string; installable: boolean } }>("/api/v1/apps/plan", body));
@@ -324,7 +328,7 @@ export function companyOn(engine: Engine, file: FileName, options: CompanyOption
     keys = { ...doc.publicKeys, customer: doc.publishableKey };
     for (const who of EVERYBODY) await hire(who);
 
-    const company = { name: "Lotsenweg Touren", street: "Am Kai 4", city: "24103 Kiel", country: "DE", no_withdrawal: "1", currency: "EUR", email: "hallo@day-guests.dev", phone: "0431 0000 42", transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00" };
+    const company = { name: "Lotsenweg Touren", street: "Am Kai 4", city: "24103 Kiel", country: "DE", no_withdrawal: "1", ...(options.currency === undefined ? { currency: "EUR" } : {}), email: "hallo@day-guests.dev", phone: "0431 0000 42", transfer_holder: "Lotsenweg Touren", transfer_iban: "DE00 0000 0000 0000 0000 00" };
     const [found] = await rows("settings");
     at.settings = found === undefined ? await make("settings", company) : await set("settings", found["id"], company);
     const words = (en: string) => ({ "en-US": en });

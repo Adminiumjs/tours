@@ -638,5 +638,12 @@
   "set.holidaysAdded": "Přidané zavřené dny: {n}",
   "set.holidaysWhole": "Toto jsou dny platné v celé zemi. Svátky svého regionu přidejte ručně.",
   "set.holidaysNone": "Doplněk nemá pro tuto zemi žádné nadcházející svátky: {where}",
-  "set.holidaysNowhere": "V nastavení zatím není uvedena země, svátky proto nelze zobrazit."
+  "set.holidaysNowhere": "V nastavení zatím není uvedena země, svátky proto nelze zobrazit.",
+  "cur.title": "Jsou nastavené dvě měny",
+  "cur.text": "Vaše ceny se ukazují v měně {a}, ale platba online by žádala {b}. Dokud jednu nevyberete, hosté nemohou platit online.",
+  "cur.ask": "Ve které jste ceny zapsali?",
+  "cur.stays": "Čísla zůstanou, jak jsou, a co už je zaplacené, také.",
+  "cur.whole": "{b} pak bude platit pro celé toto Adminium.",
+  "cur.admin": "Pokud je to {b}, musí ji tam nastavit ten, kdo se stará o vaše Adminium.",
+  "cur.owner": "Správnou tu může vybrat majitel."
 }

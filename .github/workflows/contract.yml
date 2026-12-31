@@ -99,6 +99,12 @@ jobs:
           mv "$GITHUB_WORKSPACE/.adminium-product" "$RUNNER_TEMP/adminium-product"
           mv "$GITHUB_WORKSPACE/.add-ons" "$RUNNER_TEMP/add-ons"
 
+      # The last release as it was published: the shop with two currencies is updated from it (currency.test.ts).
+      - name: Fetch the last release
+        run: |
+          last=$(node -p "require('./RELEASES.json').releases.filter((r) => r.version !== require('./package.json').version).at(-1).version")
+          curl -fsSL "https://downloads.adminium.dev/apps/tours/tours-${last}.tgz" -o "$RUNNER_TEMP/tours-last.tgz"
+
       - name: Types
         run: npx tsc -b
 
@@ -107,6 +113,7 @@ jobs:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
           ADMINIUM_REQUIRE_CONTRACT: "1"
+          CONTRACT_LAST_TARBALL: ${{ runner.temp }}/tours-last.tgz
           CONTRACT_ENGINES: ${{ matrix.engine }}
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306

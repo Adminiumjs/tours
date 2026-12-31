@@ -3,6 +3,8 @@ export type Row = Record<string, unknown>;
 
 export const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : typeof v === "number" ? String(v) : null);
 export const num = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+/** A currency as Adminium reads it where somebody typed it: " gbp" is GBP. What is none is left as it stands. */
+export const codeOf = (v: unknown): string | null => str(v)?.trim().toUpperCase() ?? null;
 /** A yes: MySQL and SQLite say 1. */
 export const yes = (v: unknown): boolean => v === true || v === 1 || v === "1";
 export const idOf = (v: unknown): string | null => (v === null || v === undefined || v === "" ? null : String(v));

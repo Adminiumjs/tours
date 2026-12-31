@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { bundle, fetchablePorts, type Bundle as Packed, type ContractEngine } from "@adminiumjs/app-kit/testing";
+import { bundle, fetchablePorts, integrityOf, recordedRelease, untar, type Bundle as Packed, type ContractEngine } from "@adminiumjs/app-kit/testing";
 
 import { solve, until } from "@adminiumjs/app-kit/testing";
 export { solve, until };
@@ -108,6 +108,17 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
   }
   if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
   return { ...bundle(files), key: manifest.key, version };
+}
+
+/** The last release as it was published (`CONTRACT_LAST_TARBALL`), refused unless RELEASES.json knows its bytes; null when it is not here. */
+export function lastRelease(): Bundle | null {
+  const path = process.env["CONTRACT_LAST_TARBALL"] ?? "";
+  if (path === "") return null;
+  const buffer = readFileSync(path);
+  const { key, version } = JSON.parse(untar(buffer)["manifest.json"]!.toString("utf8")) as { key: string; version: string };
+  const integrity = integrityOf(buffer);
+  if (recordedRelease(REPO, version)?.integrity !== integrity) throw new Error(`${path} is not the published ${version}`);
+  return { buffer, integrity, key, version };
 }
 
 /** The example skin as a company uploads its own; `edit` changes `skin.json` first, and `key` names it another's. */

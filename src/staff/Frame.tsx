@@ -18,6 +18,7 @@ import { menuOf, underOf, type StaffItem } from "./nav.ts";
 import type { StaffMe } from "./port.ts";
 import { asksSecondFactor } from "./roles.ts";
 import { goStaff, staff, useStaff } from "./state.ts";
+import { TwoCurrencies } from "./TwoCurrencies.tsx";
 
 const Entry = ({ item, here, icon = false }: { item: StaffItem; here: boolean; icon?: boolean }) => {
   const { t } = useI18n();
@@ -128,6 +129,7 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
           </div>
         </div>
       ) : null}
+      <TwoCurrencies />
       {children}
       {embedded || menu.bar.length === 0 ? null : (
         <nav className="tabs" aria-label={t("staff.often")}>

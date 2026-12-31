@@ -510,5 +510,12 @@
   "set.holidaysAdded": "已添加 {n} 个休息日",
   "set.holidaysWhole": "这些是全国通行的假日。你所在地区的假日请自己添加。",
   "set.holidaysNone": "插件里没有这个国家接下来的假日：{where}",
-  "set.holidaysNowhere": "设置里还没有国家，所以无法显示假日。"
+  "set.holidaysNowhere": "设置里还没有国家，所以无法显示假日。",
+  "cur.title": "设置了两种货币",
+  "cur.text": "您的价格以{a}显示，但在线付款会按{b}收取。选定一种之前，客人无法在线付款。",
+  "cur.ask": "您填写价格时用的是哪一种？",
+  "cur.stays": "数字不变，已付的款项也不变。",
+  "cur.whole": "之后{b}将适用于整个 Adminium。",
+  "cur.admin": "如果是{b}，需要由管理你们 Adminium 的人在那里设置。",
+  "cur.owner": "店主可以在这里选择正确的货币。"
 }
