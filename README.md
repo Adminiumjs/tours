@@ -9,6 +9,8 @@ An app for [Adminium](https://adminium.dev) for companies that lead people on da
 
 Payments, vouchers, invoices, earnings and holiday calendars are add-ons it works with and does not need.
 
+With the add-on Invoices & Receipts (1.0.70 or newer) the office writes an invoice for a booking, and the money or the owner mends it with a credit note. Money kept after a cancellation is invoiced at the tour's VAT rate; in many countries such a charge is damages and carries no VAT, and the app offers no choice there.
+
 ## Try it
 
 ```sh

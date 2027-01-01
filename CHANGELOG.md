@@ -2,6 +2,39 @@
 
 What changed in each release of Tours, for the company that runs it.
 
+## 0.1.6 (January 2027)
+
+**Needs Adminium 0.4.33 or newer, and Invoices & Receipts 1.0.70 or newer if you use that add-on.** Update Adminium first,
+then the add-on, then Tours. It updates a 0.1.5 install in place and keeps every row.
+
+**Adminium asks you to allow more for guests.** On their own booking's page they can then also see and change the street,
+postcode, town, country and reference their invoice goes to. Say yes to that, or the update does not run.
+
+With Invoices & Receipts installed:
+
+- An invoice is now written for a booking, by the office, the money or the owner, and has its own number without gaps. You
+  choose the letters before the number and the first number under Settings, Company. Before, the paper was drawn from the
+  booking and carried only the booking's own number.
+- It says whom it is for: a private person or a business, with the address in its parts, the VAT number, and their order
+  number and reference. What the guest typed on their page is filled in already.
+- It is sent to the guest by mail with the paper, unless you switch that message off.
+- An invoice that is out is never changed. The money or the owner takes something off with a credit note, or takes the whole
+  invoice back with a reason; then a new one can be written.
+- If a booking is cancelled, moved or changed after its invoice was written, its page says that the two no longer agree and
+  what to do.
+- From the day you choose in the add-on's settings, an invoice to a business in Germany goes out as an e-invoice when German
+  law asks for one. What is still missing is said before anything is written.
+- Invoices you printed before stay as they are and can be opened on the booking's page. None is drawn that way any more.
+  Before you write an invoice for a booking that has such a paper, the app says so: do not send a guest two.
+
+Good to know:
+
+- Your company's street, postcode, town and country are handed to the add-on, where its settings are still empty.
+- **VAT on money you keep after a cancellation:** the invoice shows it at the tour's rate. In many countries such a charge is
+  damages and carries no VAT. The app offers no choice there.
+- A tour under the margin scheme is invoiced with the words the scheme asks for and no VAT shown.
+- Where a reseller took the money, the app writes no invoice to the guest.
+
 ## 0.1.5 (December 2026)
 
 **Needs the same Adminium as 0.1.4.** It updates a 0.1.4 install in place, changes no table and keeps every row.
