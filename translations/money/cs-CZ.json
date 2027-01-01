@@ -470,6 +470,7 @@
   "pays.inv.under": "Rezervace dělá o {m} víc, než je na faktuře.",
   "pays.inv.otherDay": "Rezervace je teď na jiný den, než je na faktuře.",
   "pays.inv.anew": "Vezměte fakturu zpět a vystavte novou.",
+  "pays.inv.restOff": "Odečtěte i zbytek a pak vystavte novou.",
   "pays.inv.askMoney": "Udělá to účtárna nebo vedení.",
   "pays.inv.takeOff": "Něco odečíst",
   "pays.inv.takeBack": "Vzít fakturu zpět",
@@ -501,7 +502,7 @@
   "pays.inv.offDo": "Vystavit dobropis",
   "pays.inv.offDone": "Dobropis je vystavený.",
   "pays.inv.backTitle": "Vzít zpět {n}",
-  "pays.inv.backSub": "Faktura přestane platit a zůstane v seznamu i s důvodem. Potom jde vystavit novou.",
+  "pays.inv.backSub": "Faktura přestane platit a zůstane v seznamu i s důvodem. Potom jde vystavit novou. Žádný e-mail neodejde: storno dejte hostovi sami.",
   "pays.inv.backDone": "Faktura je vzatá zpět.",
   "pays.inv.why": "Proč",
   "pays.inv.whyHint": "Host si to přečte na dokladu."

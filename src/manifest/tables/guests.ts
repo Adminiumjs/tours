@@ -243,9 +243,9 @@ export const BOOKINGS: Table = table(
     // Half of an odd sum is rounded for the guest, so what is not kept is worked out first.
     worked("not_kept", "Not kept", { div: [{ mul: [zero("total"), { sub: [100, zero("keep_percent")] }] }, 100] }),
     worked("kept_total", "Kept", { sub: [zero("total"), zero("not_kept")] }),
-    // What an invoice is for: nothing where a reseller took the money, and nothing while nobody has agreed to pay.
+    // What an invoice is for: of a cancelled one, what came and is kept; nothing where a reseller took the money, and nothing while nobody has agreed to pay.
     worked("billable", "To be invoiced", {
-      if: [eq("collects", "them"), 0, { if: [among("state", "awaiting_transfer", "booked", "moving", "resold"), zero("total"), { if: [among("state", "cancelled_part", "cancelled_late", "cancelled_by_us"), zero("kept_total"), 0] }] }],
+      if: [eq("collects", "them"), 0, { if: [among("state", "awaiting_transfer", "booked", "moving", "resold"), zero("total"), { if: [among("state", "cancelled_part", "cancelled_late", "cancelled_by_us"), { min: [zero("kept_total"), { max: [0, zero("money_in")] }] }, 0] }] }],
     }),
     // One invoice stands at a time, whoever presses: Adminium refuses the second.
     int("invoices_most", "Invoices at most", { default: 1 }),
@@ -311,7 +311,8 @@ export const BOOKING_LINES: Table = table(
     text("label", 80, "Who", { ...opt, rules: { personal: false, ...copied("price_id", "label") } }),
     { ref: "label_texts", type: "json", nullable: true, label: { "en-US": "Who, in other languages" }, rules: copied("price_id", "label_texts") },
     money("price", "Price", { ...opt, rules: { ...copied("price_id", "price"), validation: { min: 0, max: 100_000 } } }),
-    int("qty", "How many", { rules: { validation: { min: 1, max: 60 } } }),
+    // 0 where nobody of that price comes any more, and an invoice still names the line: it cannot be removed then.
+    int("qty", "How many", { rules: { validation: { min: 0, max: 60 } } }),
     int("seats_each", "Places each", { ...opt, rules: { ...copied("price_id", "seats"), validation: { min: 0, max: 200 } } }),
     int("is_adult", "Adults each", { ...opt, rules: { ...copied("price_id", "is_adult"), validation: { min: 0, max: 200 } } }),
     int("seats", "Places", { default: 0, rules: { formula: { mul: ["qty", zero("seats_each")] } } }),

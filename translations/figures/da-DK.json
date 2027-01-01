@@ -617,6 +617,7 @@
   "set.invoicesSub": "Til fakturaer for bookinger, som skrives på bookingens side.",
   "set.f.invoice_prefix": "Foran fakturanummeret",
   "set.f.credit_prefix": "Foran kreditnotanummeret",
+  "set.samePrefix": "Fakturaer og kreditnotaer skal have forskellige bogstaver, ellers får to papirer samme nummer.",
   "set.f.invoice_first_number": "Første fakturanummer",
   "set.h.invoice_first_number": "Gælder kun, til den første faktura er skrevet. Derefter løber numrene videre uden huller.",
   "set.f.invoice_sent_on": "Faktura",

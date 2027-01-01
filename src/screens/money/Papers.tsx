@@ -74,13 +74,13 @@ function List({ port, booking, papers, theirs, billable }: { port: StaffPort; bo
   const byCredit = (num(now?.["credited"]) ?? 0) > 0;
   let notice: ReactNode = null;
   if (now !== null && apart !== null) {
-    const again = byCredit ? null : t("pays.inv.anew");
-    const back = byCredit ? undefined : fix({ what: "back", invoice: now }, t("pays.inv.takeBack"));
+    const again = t(byCredit ? "pays.inv.restOff" : "pays.inv.anew");
+    const back = byCredit ? fix({ what: "off", invoice: now, much: saysNow(now) }, t("pays.inv.offDo")) : fix({ what: "back", invoice: now }, t("pays.inv.takeBack"));
     if (apart.over > 0 && (billable > 0 || byCredit)) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.over", { m: coins.text(apart.over) })} act={fix({ what: "off", invoice: now, much: apart.over }, t("pays.inv.offDo"))}>{t("pays.inv.overSub")}{askMoney}</Say>;
     else if (apart.over > 0) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.gone")} act={back}>{t("pays.inv.goneSub")}{askMoney}</Say>;
     // A credit note given for something else leaves the booking as it was: that much apart is meant.
-    else if (apart.over < 0 && -apart.over > (num(now["credited"]) ?? 0) + 0.005) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.under", { m: coins.text(-apart.over) })} act={back}>{again}{byCredit ? null : askMoney}</Say>;
-    else if (apart.otherDay) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.otherDay")} act={back}>{again}{byCredit ? null : askMoney}</Say>;
+    else if (apart.over < 0 && -apart.over > (num(now["credited"]) ?? 0) + 0.005) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.under", { m: coins.text(-apart.over) })} act={back}>{again}{askMoney}</Say>;
+    else if (apart.otherDay) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.otherDay")} act={back}>{again}{askMoney}</Say>;
   }
   return (
     <div className="col m-papers">
@@ -107,10 +107,10 @@ function List({ port, booking, papers, theirs, billable }: { port: StaffPort; bo
         </ul>
       )}
       {theirs !== null ? <p className="mut">{rich("pays.inv.theirs", { who: <bdi>{theirs}</bdi> })}</p> : now !== null ? (
-        fixes && notice === null ? (
+        fixes && (notice === null || (apart !== null && apart.over <= 0 && !byCredit)) ? (
           <div className="row wrap">
             {saysNow(now) > 0 ? <Btn icon="minus" onClick={() => setSheet({ what: "off", invoice: now, much: 0 })}>{t("pays.inv.takeOff")}</Btn> : null}
-            {byCredit ? null : <Btn icon="undo-2" onClick={() => setSheet({ what: "back", invoice: now })}>{t("pays.inv.takeBack")}</Btn>}
+            {byCredit || notice !== null ? null : <Btn icon="undo-2" onClick={() => setSheet({ what: "back", invoice: now })}>{t("pays.inv.takeBack")}</Btn>}
           </div>
         ) : null
       ) : billable <= 0 || !writes ? null : ready ? (
@@ -137,6 +137,8 @@ function Write({ port, booking, last, before, onClose }: { port: StaffPort; book
   const company = useStaff((s) => s.company);
   const saving = useSaving();
   const [buyer, setBuyer] = useState<Buyer>(() => { const b = last === undefined ? buyerOf(booking) : buyerFrom(last); return { ...b, country: b.country || (str(company["country"]) ?? "") }; });
+  // It goes on the invoice of a private person too, so it is shown wherever one was given.
+  const [named] = useState(buyer.reference !== "");
   const [key, setKey] = useState(newKey);
   // What the add-on said of it: what is missing stops it, what is only worth a look stops it once.
   const [said, setSaid] = useState<Checked>(NOTHING);
@@ -176,12 +178,13 @@ function Write({ port, booking, last, before, onClose }: { port: StaffPort; book
     <Sheet title={t("pays.inv.write")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" icon="file-text" busy={saving.busy} disabled={lacks} onClick={save}>{t("pays.inv.writeSum", { m: coins.text(num(booking["billable"]) ?? 0) })}</Btn><Btn onClick={onClose}>{t("common.close")}</Btn></div>}>
       {before.length > 0 ? <Say tone="warn" icon="file-text" title={t("pays.inv.already", { d: f.day(new Date(before[0]!.madeAt).toISOString()) })} act={<a className="btn" href={before[0]!.url} target="_blank" rel="noopener noreferrer">{t("pays.inv.open")}</a>}>{t("pays.inv.alreadySub")}</Say> : null}
       {kept ? <p>{t("pays.inv.forKept")}</p> : null}
-      <Choose label={t("pays.inv.who")} value={buyer.business ? "business" : "private"} onPick={(v) => set(v === "business" ? { business: true, name: str(booking["company"]) ?? "" } : { business: false, name: str(booking["buyer_name"]) ?? "" })} list={[{ value: "private", label: t("pays.inv.private") }, { value: "business", label: t("pays.inv.business") }]} />
+      <Choose label={t("pays.inv.who")} value={buyer.business ? "business" : "private"} onPick={(v) => set(v === "business" ? { business: true, name: str(booking["company"]) ?? "", taxId: buyer.taxId || (str(booking["tax_id"]) ?? "") } : { business: false, name: str(booking["buyer_name"]) ?? "" })} list={[{ value: "private", label: t("pays.inv.private") }, { value: "business", label: t("pays.inv.business") }]} />
       {field("name", t(buyer.business ? "pays.inv.company" : "pays.inv.name"), 160)}
       {field("street", t("pays.inv.street"), 160)}
       <div className="m-place">{field("postcode", t("pays.inv.postcode"), 20)}{field("town", t("pays.inv.town"), 120)}</div>
       <CountryField value={buyer.country} onChange={(country) => set({ country })} />
-      {buyer.business ? <>{field("taxId", t("pays.inv.taxId"), 40, t("common.optional"))}{field("order", t("pays.inv.order"), 60, t("common.optional"))}{field("reference", t("pays.inv.reference"), 100, t("pays.inv.referenceHint"))}</> : null}
+      {buyer.business ? <>{field("taxId", t("pays.inv.taxId"), 40, t("common.optional"))}{field("order", t("pays.inv.order"), 60, t("common.optional"))}</> : null}
+      {buyer.business || named ? field("reference", t("pays.inv.reference"), 100, t("pays.inv.referenceHint")) : null}
       <p className="mut">{mail === null ? t("pays.inv.noMail") : on ? rich("pays.inv.mails", { a: <bdi dir="ltr">{mail}</bdi> }) : t("pays.inv.mailOff")} {t("pays.inv.final")}</p>
       <div className="col m-told" ref={told}>
         <Failed saving={saving} onRetry={save}>{tooLate(refusalOf(saving.error)?.code) ? t("pays.quicker") : undefined}</Failed>

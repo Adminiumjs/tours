@@ -452,6 +452,7 @@
   "pays.inv.under": "The booking comes to {m} more than its invoice says.",
   "pays.inv.otherDay": "The booking is on another day now than its invoice says.",
   "pays.inv.anew": "Take the invoice back and write a new one.",
+  "pays.inv.restOff": "Take the rest off as well, then write a new one.",
   "pays.inv.askMoney": "Money or the owner does that.",
   "pays.inv.takeOff": "Take something off",
   "pays.inv.takeBack": "Take the invoice back",
@@ -483,7 +484,7 @@
   "pays.inv.offDo": "Write the credit note",
   "pays.inv.offDone": "The credit note is written.",
   "pays.inv.backTitle": "Take back {n}",
-  "pays.inv.backSub": "The invoice no longer counts, and stays in the list with the reason. Then a new one can be written.",
+  "pays.inv.backSub": "The invoice no longer counts, and stays in the list with the reason. Then a new one can be written. No mail goes out: give the guest the cancellation yourself.",
   "pays.inv.backDone": "The invoice is taken back.",
   "pays.inv.why": "Why",
   "pays.inv.whyHint": "The guest reads it on the paper."

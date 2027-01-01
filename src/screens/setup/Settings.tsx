@@ -108,6 +108,7 @@ function Form({ port, part, row, money }: FormProps) {
     if (text("name").trim() === "") problems["name"] = t("setup.needed");
     if (text("email").trim() !== "" && !MAIL.test(text("email").trim())) problems["email"] = t("setup.badMail");
     if (!/^[A-Za-z]{2}$/.test(text("country"))) problems["country"] = t("setup.needed");
+    if (("invoice_prefix" in draft || "credit_prefix" in draft) && text("invoice_prefix").trim() === text("credit_prefix").trim()) problems["credit_prefix"] = t("set.samePrefix");
   }
   // Whoever agreed did so to the sentence that stood there: a new sentence is a new version.
   if ("ack_text" in patch) patch["ack_version"] = (num(row["ack_version"]) ?? 1) + 1;

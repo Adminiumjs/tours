@@ -16,6 +16,7 @@ import { newKey, refusalOf, saidIn, type StaffPort } from "../staff/port.ts";
 import { saveSettings } from "../staff/ports/figures.ts";
 import { apartFrom, buyerFrom, buyerOf, checkInvoice, keepBuyer, readPapers, saysNow, standing, takeBack, takeOff, tooLate, writeInvoice, type Buyer } from "../staff/ports/invoices.ts";
 import { newSale, sellForReseller } from "../staff/ports/money.ts";
+import { changeParty, readBooking } from "../staff/ports/office.ts";
 import { companyOn, HOUR, ok, why, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -185,6 +186,51 @@ for (const [engine, there] of ENGINES)
       expect(apartFrom(ports.office, await of(booking["id"]), made).over).toBe(-38);
     });
 
+    it("fewer of one price after the invoice: nobody is counted on that line, and the next invoice leaves it out", async () => {
+      const booking = await co.booked(day, { adults: 2, children: 1 });
+      const made = await write(booking);
+      const page = async () => (await readBooking(ports.office, String(booking["id"])))!;
+      const counts = (first: Row[], adults: number, children: number) => new Map(first.map((p) => [String(p["id"]), p["id"] === co.at.adult["id"] ? adults : p["id"] === co.at.child["id"] ? children : 0]));
+      const now = await page();
+      const after = await changeParty(ports.desk, now, counts(now.prices, 3, 0));
+      expect([...sums(after, "seats", "line_seats", "total", "due"), num(after["not_right"])]).toEqual([3, 3, 114, 19, 0]);
+      expect(apartFrom(ports.office, after, made).over).toBe(-19);
+      await takeBack(ports.money, made, "One more adult");
+      const next = await write(booking);
+      expect([num(next["total"]), (await co.rows("invoice_lines")).filter((l) => l["invoice_id"] === next["id"]).length]).toEqual([114, 1]);
+    });
+
+    it("all of it taken off by credit notes: the next one can be written, and a reason is not rewritten", async () => {
+      const booking = await co.booked(day, { adults: 2 });
+      const first = await write(booking, FIRM);
+      await takeOff(ports.money, first, 10, "A cold cabin", newKey());
+      expect(tooLate(await refused(write(booking, FIRM)))).toBe(true);
+      await takeOff(ports.money, await co.row("invoices", first["id"]), 66, "Another day", newKey());
+      expect(standing(await readPapers(ports.office, String(booking["id"])))).toBeNull();
+      const both = await Promise.allSettled([write(booking, FIRM, "office"), write(booking, FIRM, "money")]);
+      expect(both.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      const next = standing(await readPapers(ports.office, String(booking["id"])))!;
+      await takeBack(ports.money, next, "Wrong buyer");
+      for (const who of ["money", "owner"] as const) expect(await refused(ports[who].update("invoices", String(next["id"]), { void_reason: "Something else" })), who).not.toBe("taken");
+    });
+
+    it("a private person's has no number of a firm, what came and is kept is all of a cancelled one, and no day to pay lies behind", async () => {
+      const firm = await co.booked(day, { adults: 1, more: { company: "Moor GmbH", tax_id: "DE123456788", their_ref: "R-7" } });
+      const own = await write(firm, { ...buyerOf(firm), business: false, name: "Ines Falk", order: "PO-7" });
+      expect(own).toMatchObject({ buyer_name: "Ines Falk", buyer_tax_id: null, order_number: null, buyer_reference: "R-7" });
+      // Somebody more came along and has not paid yet.
+      const soon = await co.booked(await co.departure(18, { places: 20 }), { adults: 1 });
+      const grow = (await readBooking(ports.office, String(soon["id"])))!;
+      await changeParty(ports.office, grow, new Map(grow.prices.map((p) => [String(p["id"]), p["id"] === co.at.adult["id"] ? 3 : 0])));
+      await co.set("bookings", soon["id"], { pay_by: co.iso(co.now() - 9 * 24 * HOUR) });
+      const waits = await write(soon);
+      expect(String(waits["due_on"]).slice(0, 10)).toBe("2027-06-18");
+      await takeBack(ports.money, waits, "Cancelled");
+      await co.set("bookings", soon["id"], { state: "cancelled_part", cancelled_by: "office" }, co.staff.office.caller);
+      expect(sums(await of(soon["id"]), "kept_total", "money_in", "billable")).toEqual([57, 38, 38]);
+      expect(num((await write(soon))["total"])).toBe(38);
+    });
+
     it("none for a booking nobody has agreed to pay, and none where a reseller took the money", async () => {
       expect(await refused(write(await co.booking(day, { adults: 1 })))).not.toBe("taken");
       const them = await co.make("resellers", { name: "Harbour Inn", code: "INN", collects: "them", percent: "15.00" });
@@ -277,6 +323,13 @@ for (const [engine, there] of ENGINES)
       await saveSettings(ports.owner, { small_trader: true });
       await enter(ports.owner);
       expect(await addOn({})).toMatchObject({ small_business: true });
+      // The add-on's words name the German law.
+      await saveSettings(ports.owner, { country: "DK" });
+      await enter(ports.owner);
+      expect(await addOn({})).toMatchObject({ small_business: false, seller_country: "DK" });
+      await saveSettings(ports.owner, { country: "DE" });
+      await enter(ports.owner);
+      expect(await addOn({})).toMatchObject({ small_business: true, seller_country: "DE" });
       const none = await co.booked(await co.departure(210, { places: 20 }), { adults: 1 });
       const booking = await of(none["id"]);
       expect((await checkInvoice(ports.office, booking, FIRM)).reasons, JSON.stringify(sums(booking, "tax_rate", "tax"))).toEqual([]);

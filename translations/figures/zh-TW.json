@@ -520,9 +520,10 @@
   "cur.owner": "業主可以在這裡選擇正確的貨幣。",
   "set.invoicesSub": "用於在預訂頁面開立的預訂發票。",
   "set.f.invoice_prefix": "發票編號前綴",
-  "set.f.credit_prefix": "貸記通知單編號前綴",
+  "set.f.credit_prefix": "貸記單編號前綴",
+  "set.samePrefix": "發票和貸記單需要不同的前綴，否則兩張單據會有相同的編號。",
   "set.f.invoice_first_number": "第一個發票編號",
   "set.h.invoice_first_number": "僅在開立第一張發票之前有效，之後編號連續遞增。",
   "set.f.invoice_sent_on": "發票",
-  "set.f.credit_note_on": "貸記通知單"
+  "set.f.credit_note_on": "貸記單"
 }

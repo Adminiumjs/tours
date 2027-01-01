@@ -108,7 +108,7 @@ export async function readBooking(port: PublicPort, picked: string | null): Prom
   const id = String(row["id"]);
   const below = async (door: Door) => (await port.rows(door)).filter((r) => String(r["booking_id"]) === id);
   const [lines, names, payments, refunds] = await Promise.all([below(doors.lines), below(doors.names), below(doors.payments), below(doors.refunds)]);
-  return { row, id, doors, lines, names, payments, refunds };
+  return { row, id, doors, lines: lines.filter((l) => num(l["qty"]) !== 0), names, payments, refunds };
 }
 export const stateOf = (b: Pick<Booking, "row">): string => str(b.row["state"]) ?? "";
 export const at = (b: Pick<Booking, "row">, column: string): number | null => {

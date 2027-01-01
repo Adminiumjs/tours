@@ -62,7 +62,7 @@ const typed = (table: string, but: string[] = []) =>
 /** A till receipt or a voucher at the desk; a transfer is the office's to see on the account. Never "online": only a payment service writes that. */
 const paidBy = (...method: string[]): Limit => ({ creatable: typed("payments", ["voided", "void_reason"]), creatableValues: { method } });
 /** An invoice is never changed: what may be written on one that is out is that it is taken back, and why. */
-const TAKEN_BACK: Limit = { writable: ["state", "void_reason"], writableValues: { state: ["void"] } };
+const TAKEN_BACK: Limit = { writable: ["state", "void_reason"], writableValues: { state: ["void"] }, writableFrom: { state: ["sent"] } };
 const BACK_BY_HAND: Limit = { creatable: ["payment_id", "amount", "method", "reason"] };
 
 // ── desk ─────────────────────────────────────────────────────────────────────

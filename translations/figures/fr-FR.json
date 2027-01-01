@@ -617,6 +617,7 @@
   "set.invoicesSub": "Pour les factures de réservations, établies sur la page d’une réservation.",
   "set.f.invoice_prefix": "Avant le numéro de facture",
   "set.f.credit_prefix": "Avant le numéro d’avoir",
+  "set.samePrefix": "Les factures et les avoirs ont besoin de préfixes différents, sinon deux documents portent le même numéro.",
   "set.f.invoice_first_number": "Premier numéro de facture",
   "set.h.invoice_first_number": "Ne compte que jusqu’à la première facture. Ensuite, les numéros se suivent sans trou.",
   "set.f.invoice_sent_on": "Facture",

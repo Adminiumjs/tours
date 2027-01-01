@@ -452,6 +452,7 @@
   "pays.inv.under": "Bookingen løber op i {m} mere, end fakturaen siger.",
   "pays.inv.otherDay": "Bookingen ligger nu på en anden dag, end fakturaen siger.",
   "pays.inv.anew": "Tag fakturaen tilbage, og skriv en ny.",
+  "pays.inv.restOff": "Træk også resten fra, og skriv så en ny.",
   "pays.inv.askMoney": "Det gør bogholderiet eller ejeren.",
   "pays.inv.takeOff": "Træk noget fra",
   "pays.inv.takeBack": "Tag fakturaen tilbage",
@@ -483,7 +484,7 @@
   "pays.inv.offDo": "Skriv kreditnotaen",
   "pays.inv.offDone": "Kreditnotaen er skrevet.",
   "pays.inv.backTitle": "Tag {n} tilbage",
-  "pays.inv.backSub": "Fakturaen gælder ikke længere og bliver stående på listen med grunden. Så kan der skrives en ny.",
+  "pays.inv.backSub": "Fakturaen gælder ikke længere og bliver stående på listen med grunden. Så kan der skrives en ny. Der sendes ingen mail: Giv selv gæsten annulleringen.",
   "pays.inv.backDone": "Fakturaen er taget tilbage.",
   "pays.inv.why": "Hvorfor",
   "pays.inv.whyHint": "Gæsten læser det på papiret."

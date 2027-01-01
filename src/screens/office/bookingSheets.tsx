@@ -97,7 +97,7 @@ function Party({ port, page, onClose }: Props) {
   const same = prices.every((p) => n(p) === (num(lineOf(p)?.["qty"]) ?? 0));
   const full = seats - was > room;
   return (
-    <Frame title={t("found.party")} label={t("common.save")} can={!same && seats > 0 && adults > 0 && !full} said={t("found.partySaved")} onClose={onClose} run={() => changeParty(port, page, counts)} wrong={() => t("found.noRoom")}>
+    <Frame title={t("found.party")} label={t("common.save")} can={!same && seats > 0 && adults > 0 && !full} said={t("found.partySaved")} onClose={onClose} run={() => changeParty(port, page, counts)} wrong={(code) => (code.startsWith("CAPACITY") ? t("found.noRoom") : undefined)}>
       {prices.map((p) => <PartyCount key={String(p["id"])} label={str(p["label"]) ?? ""} price={priceOf(p)} value={n(p)} onChange={(x) => setCounts(new Map(counts).set(String(p["id"]), x))} />)}
       {full ? <p className="bad" role="alert">{room <= 0 ? t("found.roomNone") : t("found.roomFor", { n: room })}</p> : adults === 0 ? <p className="bad" role="alert">{t("found.needsAdult")}</p> : <p className="mut">{t("found.placesFree", { n: Math.max(0, room - (seats - was)) })}</p>}
       {off ? <p className="mut">{t("found.codeOff")}</p> : <Figures rows={[[t("found.paidWord"), f.money(paidOf(b))], [t("found.newSum"), f.money(sum)], [t(open >= 0 ? "found.stillOpen" : "found.goesBackWord"), f.money(Math.abs(open))]]} />}

@@ -452,6 +452,7 @@
   "pays.inv.under": "La réservation vaut {m} de plus que ce qu’indique sa facture.",
   "pays.inv.otherDay": "La réservation est maintenant à un autre jour que celui de sa facture.",
   "pays.inv.anew": "Reprenez la facture et établissez-en une nouvelle.",
+  "pays.inv.restOff": "Déduisez aussi le reste, puis établissez-en une nouvelle.",
   "pays.inv.askMoney": "C’est l’affaire de la comptabilité ou de la direction.",
   "pays.inv.takeOff": "Déduire quelque chose",
   "pays.inv.takeBack": "Reprendre la facture",
@@ -483,7 +484,7 @@
   "pays.inv.offDo": "Établir l’avoir",
   "pays.inv.offDone": "L’avoir est établi.",
   "pays.inv.backTitle": "Reprendre {n}",
-  "pays.inv.backSub": "La facture ne compte plus et reste dans la liste avec la raison. Une nouvelle peut ensuite être établie.",
+  "pays.inv.backSub": "La facture ne compte plus et reste dans la liste avec la raison. Une nouvelle peut ensuite être établie. Aucun e-mail ne part : remettez vous-même l’annulation au client.",
   "pays.inv.backDone": "La facture est reprise.",
   "pays.inv.why": "Pourquoi",
   "pays.inv.whyHint": "Le client le lit sur le document."

@@ -520,9 +520,10 @@
   "cur.owner": "店主可以在这里选择正确的货币。",
   "set.invoicesSub": "用于在预订页面开具的预订发票。",
   "set.f.invoice_prefix": "发票编号前缀",
-  "set.f.credit_prefix": "贷记通知单编号前缀",
+  "set.f.credit_prefix": "贷记单编号前缀",
+  "set.samePrefix": "发票和贷记单需要不同的前缀，否则两张单据会有相同的编号。",
   "set.f.invoice_first_number": "首个发票编号",
   "set.h.invoice_first_number": "仅在开具第一张发票之前有效，之后编号连续递增。",
   "set.f.invoice_sent_on": "发票",
-  "set.f.credit_note_on": "贷记通知单"
+  "set.f.credit_note_on": "贷记单"
 }

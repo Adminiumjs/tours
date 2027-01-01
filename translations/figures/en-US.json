@@ -617,6 +617,7 @@
   "set.invoicesSub": "For invoices of bookings, written on the page of a booking.",
   "set.f.invoice_prefix": "Before an invoice's number",
   "set.f.credit_prefix": "Before a credit note's number",
+  "set.samePrefix": "Invoices and credit notes need different letters, or two papers carry the same number.",
   "set.f.invoice_first_number": "First invoice number",
   "set.h.invoice_first_number": "Counts only until the first invoice is written. After that the numbers run on without a gap.",
   "set.f.invoice_sent_on": "Invoice",

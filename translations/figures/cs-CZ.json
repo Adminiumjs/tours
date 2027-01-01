@@ -649,6 +649,7 @@
   "set.invoicesSub": "Pro faktury k rezervacím, které se vystavují na stránce rezervace.",
   "set.f.invoice_prefix": "Před číslem faktury",
   "set.f.credit_prefix": "Před číslem dobropisu",
+  "set.samePrefix": "Faktury a dobropisy potřebují různá písmena, jinak ponesou dva doklady stejné číslo.",
   "set.f.invoice_first_number": "První číslo faktury",
   "set.h.invoice_first_number": "Platí jen do první vystavené faktury. Potom čísla běží dál bez mezer.",
   "set.f.invoice_sent_on": "Faktura",

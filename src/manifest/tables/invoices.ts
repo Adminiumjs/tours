@@ -73,8 +73,8 @@ export const INVOICES: Table = table(
     money("creditable", "Left to credit", { default: 0 }),
     // What is paid is the booking's: here is only what was open on the day the invoice was written.
     money("open", "To pay on that day", { ...opt, rules: taken("booking_id", "due") }),
-    // One at a time for a booking: a second one has to wait until the first is taken back.
-    int("stands", "Stands", { default: 1, rules: { formula: { if: [eq("state", "sent"), 1, 0] } } }),
+    // One at a time for a booking: a second one has to wait until the first is taken back, or credit notes took off all of it.
+    int("stands", "Stands", { default: 1, rules: { formula: { if: [{ and: [eq("state", "sent"), { gt: [{ sub: [zero("total"), zero("credited")] }, 0] }] }, 1, 0] } } }),
     text("void_reason", 300, "Why it was taken back", { ...opt, rules: { requiredWhen: { column: "state", in: ["void"] } } }),
     at("voided_at", "Taken back on", { ...opt, rules: stampNow("state", ["void"]) }),
     WHO,

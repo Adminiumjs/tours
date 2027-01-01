@@ -53,7 +53,7 @@ export interface Papers {
   before: { id: string; url: string; madeAt: number }[];
 }
 export const isBack = (invoice: Row): boolean => invoice["state"] === "void";
-export const standing = ({ invoices }: Pick<Papers, "invoices">): Row | null => invoices.find((i) => !isBack(i)) ?? null;
+export const standing = ({ invoices }: Pick<Papers, "invoices">): Row | null => invoices.find((i) => !isBack(i) && saysNow(i) > 0) ?? null;
 /** What an invoice still says: its total, less what was taken off it. */
 export const saysNow = (invoice: Row): number => tidy((num(invoice["total"]) ?? 0) - (num(invoice["credited"]) ?? 0));
 
@@ -79,7 +79,7 @@ async function written(port: StaffPort, booking: Row, buyer: Buyer): Promise<{ v
   const tour = str(booking["tour"]) ?? undefined;
   const margin = booking["tax_way"] === "margin" ? wordsOf(MARGIN_WORDS, language) : undefined;
   const whole = ["awaiting_transfer", "booked", "moving", "resold"].includes(String(booking["state"]));
-  const lines = whole ? await port.rows("booking_lines", { where: [eq("booking_id", booking["id"])], order: "id.asc" }) : [];
+  const lines = whole ? await port.rows("booking_lines", { where: [eq("booking_id", booking["id"])], order: "id.asc" }).then((all) => all.filter((l) => num(l["qty"]) !== 0)) : [];
   const below: Row[] = whole
     ? lines.map((l) => ({ booking_line_id: l["id"], title: wordsIn(l["label_texts"], language) || (str(l["label"]) ?? "–") }))
     : [{ title: wordsOf(KEPT_WORDS, language) }];
@@ -87,12 +87,16 @@ async function written(port: StaffPort, booking: Row, buyer: Buyer): Promise<{ v
   const starts = str(booking["starts_at"]);
   const ends = str(booking["ends_at"]) ?? starts;
   const open = (num(booking["due"]) ?? 0) > 0;
+  // The day of an offer that was paid long ago is not when what is open now is due.
+  const agreed = str(booking["pay_by"]) === null ? "" : dayIn(String(booking["pay_by"]), port.zone());
   return {
     values: clean({
       booking_id: booking["id"], business: buyer.business, buyer_name: said(buyer.name), buyer_street: said(buyer.street), buyer_postcode: said(buyer.postcode), buyer_town: said(buyer.town),
-      buyer_country: said(buyer.country)?.toUpperCase(), buyer_tax_id: said(buyer.taxId), buyer_reference: said(buyer.reference), order_number: said(buyer.order),
+      buyer_country: said(buyer.country)?.toUpperCase(), buyer_reference: said(buyer.reference),
+      // A firm's own numbers are no part of a private person's invoice.
+      ...(buyer.business ? { buyer_tax_id: said(buyer.taxId), order_number: said(buyer.order) } : {}),
       service_from: starts === null ? undefined : dayIn(starts, port.zone()), service_to: ends === null ? undefined : dayIn(ends, port.zone()),
-      ...(open ? { due_on: str(booking["pay_by"]) === null ? addDays(today, 7) : dayIn(String(booking["pay_by"]), port.zone()) } : { terms: wordsOf(PAID_WORDS, language) }),
+      ...(open ? { due_on: agreed >= today ? agreed : addDays(today, 7) } : { terms: wordsOf(PAID_WORDS, language) }),
     }),
     children: { invoice_lines: below.map((l, i) => clean({ ...l, tour, exempt_reason: margin, position: i + 1 })) },
   };
@@ -112,7 +116,7 @@ export async function writeInvoice(port: StaffPort, booking: Row, buyer: Buyer, 
 /** What stood on the invoice stays on the booking too, for whoever opens it next: only what the sheet changed. */
 export async function keepBuyer(port: StaffPort, booking: Row, buyer: Buyer): Promise<void> {
   const typed = (value: string) => str(value.trim());
-  const now = { company: buyer.business ? typed(buyer.name) : null, street: typed(buyer.street), postcode: typed(buyer.postcode), town: typed(buyer.town), country: typed(buyer.country), tax_id: typed(buyer.taxId), their_ref: typed(buyer.reference) };
+  const now = { company: buyer.business ? typed(buyer.name) : null, street: typed(buyer.street), postcode: typed(buyer.postcode), town: typed(buyer.town), country: typed(buyer.country), ...(buyer.business ? { tax_id: typed(buyer.taxId) } : {}), their_ref: typed(buyer.reference) };
   const moved = Object.fromEntries(Object.entries(now).filter(([c, v]) => v !== (str(booking[c]) ?? null)));
   if (Object.keys(moved).length > 0) await port.update("bookings", String(booking["id"]), moved);
 }

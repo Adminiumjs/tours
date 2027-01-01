@@ -15,8 +15,10 @@ export type OnPaper = (typeof ON_PAPER)[number];
 const said = (company: Row, column: string): string => str(company[column])?.trim() ?? "";
 export const lackingOnPaper = (company: Row): OnPaper[] => ON_PAPER.filter((c) => said(company, c) === "");
 const paperText = (company: Row): string => ON_PAPER.map((c) => said(company, c)).join("\n");
+/** The add-on names the German law for a company that charges no VAT, so it is told so of a German one only. */
+const smallInGermany = (company: Row): boolean => yes(company["small_trader"]) && said(company, "country").toUpperCase() === "DE";
 /** All that was handed over: since 0.1.6 the country too, and whether the company charges no VAT. */
-const wholeText = (company: Row): string => [paperText(company), said(company, "country").toUpperCase(), yes(company["small_trader"]) ? "0" : ""].join("\n");
+const wholeText = (company: Row): string => [paperText(company), said(company, "country").toUpperCase(), smallInGermany(company) ? "0" : ""].join("\n");
 /** What an e-invoice asks for in fields of their own, from what was typed once. */
 const seller = (street: string, city: string, country: string, small: boolean): Row => ({ seller_street: street, seller_postcode: townOf(city).postcode, seller_city: townOf(city).town, seller_country: country, small_business: small });
 /**
@@ -26,7 +28,7 @@ const seller = (street: string, city: string, country: string, small: boolean): 
 async function handSeller(port: StaffPort, company: Row, there: Row): Promise<void> {
   const [, street = "", city = "", , country = "", small = ""] = (str(company["paper_as"]) ?? "").split("\n");
   const last = seller(street, city, country, small !== "");
-  const next = seller(said(company, "street"), said(company, "city"), said(company, "country").toUpperCase(), yes(company["small_trader"]));
+  const next = seller(said(company, "street"), said(company, "city"), said(company, "country").toUpperCase(), smallInGermany(company));
   const free = (c: string) => (typeof next[c] === "boolean" ? yes(there[c]) === last[c] : (str(there[c]) ?? "") === "" || there[c] === last[c]);
   const values = Object.fromEntries(Object.entries(next).filter(([c, v]) => free(c) && v !== (typeof v === "boolean" ? yes(there[c]) : (str(there[c]) ?? ""))));
   if (Object.keys(values).length > 0) await port.call("PUT", "/api/v1/add-ons/invoices/settings", { values });

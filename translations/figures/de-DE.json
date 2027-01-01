@@ -616,9 +616,10 @@
   "cur.owner": "Wem die Firma gehört, kann hier die richtige wählen.",
   "set.invoicesSub": "Für Rechnungen zu Buchungen, geschrieben auf der Seite einer Buchung.",
   "set.f.invoice_prefix": "Vor der Rechnungsnummer",
-  "set.f.credit_prefix": "Vor der Gutschriftsnummer",
+  "set.f.credit_prefix": "Vor der Nummer der Rechnungskorrektur",
+  "set.samePrefix": "Rechnungen und Rechnungskorrekturen brauchen verschiedene Kürzel, sonst tragen zwei Papiere dieselbe Nummer.",
   "set.f.invoice_first_number": "Erste Rechnungsnummer",
   "set.h.invoice_first_number": "Zählt nur bis zur ersten Rechnung. Danach laufen die Nummern ohne Lücke weiter.",
   "set.f.invoice_sent_on": "Rechnung",
-  "set.f.credit_note_on": "Gutschrift"
+  "set.f.credit_note_on": "Rechnungskorrektur"
 }

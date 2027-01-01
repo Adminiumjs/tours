@@ -825,13 +825,13 @@
             "maxLength": 12,
             "label": {
               "en-US": "Before a credit note's number",
-              "de-DE": "Vor der Nummer einer Gutschrift",
+              "de-DE": "Vor der Nummer einer Rechnungskorrektur",
               "fr-FR": "Avant le numéro d’un avoir",
               "da-DK": "Foran en kreditnotas nummer",
               "cs-CZ": "Před číslem dobropisu",
               "ar-EG": "قبل رقم الإشعار الدائن",
-              "zh-CN": "贷记通知单编号前缀",
-              "zh-TW": "貸記通知單編號前綴"
+              "zh-CN": "贷记单编号前缀",
+              "zh-TW": "貸記單編號前綴"
             },
             "nullable": true,
             "default": "TC-",
@@ -1470,13 +1470,13 @@
             "default": true,
             "label": {
               "en-US": "Mail: a credit note",
-              "de-DE": "E-Mail: Gutschrift",
+              "de-DE": "E-Mail: Rechnungskorrektur",
               "fr-FR": "E-mail : un avoir",
               "da-DK": "Mail: en kreditnota",
               "cs-CZ": "E-mail: dobropis",
               "ar-EG": "بريد: إشعار دائن",
-              "zh-CN": "邮件：贷记通知单",
-              "zh-TW": "郵件：貸記通知單"
+              "zh-CN": "邮件：贷记单",
+              "zh-TW": "郵件：貸記單"
             }
           },
           {
@@ -15314,9 +15314,24 @@
                             ]
                           },
                           {
-                            "coalesce": [
-                              "kept_total",
-                              0
+                            "min": [
+                              {
+                                "coalesce": [
+                                  "kept_total",
+                                  0
+                                ]
+                              },
+                              {
+                                "max": [
+                                  0,
+                                  {
+                                    "coalesce": [
+                                      "money_in",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
                             ]
                           },
                           0
@@ -16893,7 +16908,7 @@
             },
             "rules": {
               "validation": {
-                "min": 1,
+                "min": 0,
                 "max": 60
               }
             }
@@ -20937,9 +20952,34 @@
               "formula": {
                 "if": [
                   {
-                    "eq": [
-                      "state",
-                      "sent"
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "sent"
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "sub": [
+                              {
+                                "coalesce": [
+                                  "total",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "credited",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      }
                     ]
                   },
                   1,
@@ -21745,23 +21785,23 @@
         "ref": "credits",
         "label": {
           "en-US": "Credit note",
-          "de-DE": "Gutschrift",
+          "de-DE": "Rechnungskorrektur",
           "fr-FR": "Avoir",
           "da-DK": "Kreditnota",
           "cs-CZ": "Dobropis",
           "ar-EG": "إشعار دائن",
-          "zh-CN": "贷记通知单",
-          "zh-TW": "貸記通知單"
+          "zh-CN": "贷记单",
+          "zh-TW": "貸記單"
         },
         "labelPlural": {
           "en-US": "Credit notes",
-          "de-DE": "Gutschriften",
+          "de-DE": "Rechnungskorrekturen",
           "fr-FR": "Avoirs",
           "da-DK": "Kreditnotaer",
           "cs-CZ": "Dobropisy",
           "ar-EG": "إشعارات دائنة",
-          "zh-CN": "贷记通知单",
-          "zh-TW": "貸記通知單"
+          "zh-CN": "贷记单",
+          "zh-TW": "貸記單"
         },
         "columns": [
           {
@@ -23469,13 +23509,13 @@
                   },
                   "credit_note": {
                     "en-US": "A credit note",
-                    "de-DE": "Eine Gutschrift",
+                    "de-DE": "Eine Rechnungskorrektur",
                     "fr-FR": "Un avoir",
                     "da-DK": "En kreditnota",
                     "cs-CZ": "Dobropis",
                     "ar-EG": "إشعار دائن",
-                    "zh-CN": "贷记通知单",
-                    "zh-TW": "貸記通知單"
+                    "zh-CN": "贷记单",
+                    "zh-TW": "貸記單"
                   },
                   "waitlist_joined": {
                     "en-US": "On the waiting list",
@@ -23942,13 +23982,13 @@
             "references": "credits",
             "label": {
               "en-US": "Credit note",
-              "de-DE": "Gutschrift",
+              "de-DE": "Rechnungskorrektur",
               "fr-FR": "Avoir",
               "da-DK": "Kreditnota",
               "cs-CZ": "Dobropis",
               "ar-EG": "إشعار دائن",
-              "zh-CN": "贷记通知单",
-              "zh-TW": "貸記通知單"
+              "zh-CN": "贷记单",
+              "zh-TW": "貸記單"
             },
             "nullable": true
           },
@@ -25108,13 +25148,13 @@
         "fallback": "Credit notes"
       },
       "titles": {
-        "de-DE": "Gutschriften",
+        "de-DE": "Rechnungskorrekturen",
         "fr-FR": "Avoirs",
         "da-DK": "Kreditnotaer",
         "cs-CZ": "Dobropisy",
         "ar-EG": "إشعارات دائنة",
-        "zh-CN": "贷记通知单",
-        "zh-TW": "貸記通知單"
+        "zh-CN": "贷记单",
+        "zh-TW": "貸記單"
       },
       "nav": {
         "group": "money",
@@ -27744,6 +27784,11 @@
               "void"
             ]
           },
+          "writableFrom": {
+            "state": [
+              "sent"
+            ]
+          },
           "creatable": [
             "client_key",
             "booking_id",
@@ -28092,6 +28137,11 @@
           "writableValues": {
             "state": [
               "void"
+            ]
+          },
+          "writableFrom": {
+            "state": [
+              "sent"
             ]
           },
           "creatable": [
@@ -31193,13 +31243,13 @@
       "table": "credits",
       "name": {
         "en-US": "Credit note",
-        "de-DE": "Gutschrift",
+        "de-DE": "Rechnungskorrektur",
         "fr-FR": "Avoir",
         "da-DK": "Kreditnota",
         "cs-CZ": "Dobropis",
         "ar-EG": "إشعار دائن",
-        "zh-CN": "贷记通知单",
-        "zh-TW": "貸記通知單"
+        "zh-CN": "贷记单",
+        "zh-TW": "貸記單"
       },
       "mapping": {
         "customerName": {
@@ -42248,13 +42298,13 @@
       "key": "tours-credit-note",
       "name": {
         "en-US": "A credit note",
-        "de-DE": "Eine Gutschrift",
+        "de-DE": "Eine Rechnungskorrektur",
         "fr-FR": "Un avoir",
         "da-DK": "En kreditnota",
         "cs-CZ": "Dobropis",
         "ar-EG": "إشعار دائن",
-        "zh-CN": "贷记通知单",
-        "zh-TW": "貸記通知單"
+        "zh-CN": "贷记单",
+        "zh-TW": "貸記單"
       },
       "attach": {
         "kind": "credit-note",
@@ -42320,14 +42370,14 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "de-DE": {
-          "subject": "Gutschrift {{credit.number}}",
+          "subject": "Rechnungskorrektur {{credit.number}}",
           "preheader": "{{credit.amount.money}} weniger auf Rechnung {{credit.invoice_number}}",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Ihre Gutschrift"
+                "text": "Ihre Rechnungskorrektur"
               }
             },
             {
@@ -42335,7 +42385,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, wir haben {{credit.amount.money}} von der Rechnung {{credit.invoice_number}} abgezogen. Das ist die Gutschrift dazu."
+                  "Guten Tag {{recipient.name}}, wir haben {{credit.amount.money}} von der Rechnung {{credit.invoice_number}} abgezogen. Das ist die Rechnungskorrektur dazu."
                 ]
               }
             },
@@ -42345,7 +42395,7 @@
               "data": {
                 "lines": [
                   {
-                    "label": "Gutschrift",
+                    "label": "Rechnungskorrektur",
                     "amount": "{{credit.number}}"
                   },
                   {
@@ -42368,7 +42418,7 @@
               "id": "attached",
               "data": {
                 "paras": [
-                  "Die Gutschrift hängt an dieser Mail."
+                  "Die Rechnungskorrektur hängt an dieser Mail."
                 ],
                 "withAttachment": true
               }
@@ -42605,14 +42655,14 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "zh-CN": {
-          "subject": "贷项通知单 {{credit.number}}",
+          "subject": "贷记单 {{credit.number}}",
           "preheader": "发票 {{credit.invoice_number}} 减少 {{credit.amount.money}}",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "您的贷项通知单"
+                "text": "您的贷记单"
               }
             },
             {
@@ -42620,7 +42670,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！我们已从发票 {{credit.invoice_number}} 中扣减 {{credit.amount.money}}。这是相应的贷项通知单。"
+                  "{{recipient.name}}，您好！我们已从发票 {{credit.invoice_number}} 中扣减 {{credit.amount.money}}。这是相应的贷记单。"
                 ]
               }
             },
@@ -42630,7 +42680,7 @@
               "data": {
                 "lines": [
                   {
-                    "label": "贷项通知单",
+                    "label": "贷记单",
                     "amount": "{{credit.number}}"
                   },
                   {
@@ -42653,7 +42703,7 @@
               "id": "attached",
               "data": {
                 "paras": [
-                  "贷项通知单见附件。"
+                  "贷记单见附件。"
                 ],
                 "withAttachment": true
               }
@@ -42662,14 +42712,14 @@
           "footer": "{{practice.mail_foot|}}"
         },
         "zh-TW": {
-          "subject": "貸項通知單 {{credit.number}}",
+          "subject": "貸記單 {{credit.number}}",
           "preheader": "發票 {{credit.invoice_number}} 減少 {{credit.amount.money}}",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "您的貸項通知單"
+                "text": "您的貸記單"
               }
             },
             {
@@ -42677,7 +42727,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}}，您好！我們已從發票 {{credit.invoice_number}} 中扣減 {{credit.amount.money}}。這是相應的貸項通知單。"
+                  "{{recipient.name}}，您好！我們已從發票 {{credit.invoice_number}} 中扣減 {{credit.amount.money}}。這是相應的貸記單。"
                 ]
               }
             },
@@ -42687,7 +42737,7 @@
               "data": {
                 "lines": [
                   {
-                    "label": "貸項通知單",
+                    "label": "貸記單",
                     "amount": "{{credit.number}}"
                   },
                   {
@@ -42710,7 +42760,7 @@
               "id": "attached",
               "data": {
                 "paras": [
-                  "貸項通知單見附件。"
+                  "貸記單見附件。"
                 ],
                 "withAttachment": true
               }

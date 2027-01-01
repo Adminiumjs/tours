@@ -19,7 +19,7 @@ export async function guestList(port: StaffPort, departure: string): Promise<Par
   const bookings = (await port.rows("bookings", { where: [{ column: "departure_id", op: "eq", value: departure }], order: "buyer_name.asc" })).filter((b) => yes(b["guide_sees"]));
   const under = [{ column: "booking_id", op: "in" as const, value: bookings.map((b) => b["id"]) }];
   const [lines, people, ticks] = await Promise.all([port.rows("booking_lines", { where: under }), port.rows("booking_people", { where: under }), port.rows("arrivals", { where: under })]);
-  const [linesOf, peopleOf, ticksOf] = [groupBy(lines, "booking_id"), groupBy(people, "booking_id"), groupBy(ticks.filter((a) => !yes(a["taken_back"])), "booking_id")];
+  const [linesOf, peopleOf, ticksOf] = [groupBy(lines.filter((l) => num(l["qty"]) !== 0), "booking_id"), groupBy(people, "booking_id"), groupBy(ticks.filter((a) => !yes(a["taken_back"])), "booking_id")];
   return bookings.map((booking) => {
     const id = String(booking["id"]);
     return { booking, lines: linesOf.get(id) ?? [], people: peopleOf.get(id) ?? [], here: num(booking["came"]) ?? 0, ticks: ticksOf.get(id) ?? [] };

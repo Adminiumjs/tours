@@ -32,6 +32,11 @@ Good to know:
 - Your company's street, postcode, town and country are handed to the add-on, where its settings are still empty.
 - **VAT on money you keep after a cancellation:** the invoice shows it at the tour's rate. In many countries such a charge is
   damages and carries no VAT. The app offers no choice there.
+- A tour with a VAT rate of 0, outside the margin scheme, by a company that does charge VAT: the app has no field for the
+  reason. An invoice that has to go out as an e-invoice is held back then.
+- Nobody is mailed when an invoice is taken back: give the guest the cancellation yourself.
+- A party that gets smaller after its invoice was written keeps the line of that price with nobody on it, as the invoice
+  names it.
 - A tour under the margin scheme is invoiced with the words the scheme asks for and no VAT shown.
 - Where a reseller took the money, the app writes no invoice to the guest.
 

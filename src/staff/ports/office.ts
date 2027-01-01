@@ -610,6 +610,16 @@ export const chooseFor = (port: StaffPort, booking: string, what: "money_back" |
 export async function moveToChosen(port: StaffPort, booking: Row, departure: string): Promise<Row> {
   return moveBooking(port, String(booking["id"]), departure);
 }
+/** A line an invoice names stays for good: nobody is counted on it any more. */
+async function takeAway(port: StaffPort, line: string): Promise<void> {
+  try {
+    await port.remove("booking_lines", line);
+  } catch (error) {
+    const said = refusalOf(error);
+    if (said?.status !== 409) throw error;
+    await port.update("booking_lines", line, { qty: 0 });
+  }
+}
 /** Another number of people at the prices of the tour. The places are taken first, so a full tour refuses before anything is changed. */
 export async function changeParty(port: StaffPort, page: Pick<BookingPage, "booking" | "lines" | "prices">, counts: ReadonlyMap<string, number>): Promise<Row> {
   const id = String(page.booking["id"]);
@@ -622,7 +632,7 @@ export async function changeParty(port: StaffPort, page: Pick<BookingPage, "book
     if (line === undefined ? qty === 0 : num(line["qty"]) === qty) continue;
     if (line === undefined) await port.save("booking_lines", { booking_id: id, price_id: price["id"], qty });
     else if (qty > 0) await port.update("booking_lines", String(line["id"]), { qty });
-    else await port.remove("booking_lines", String(line["id"]));
+    else await takeAway(port, String(line["id"]));
   }
   if (seats < was) await port.update("bookings", id, { seats });
   return (await port.row("bookings", id))!;
