@@ -184,7 +184,7 @@ function Write({ port, booking, last, before, onClose }: { port: StaffPort; book
       <div className="m-place">{field("postcode", t("pays.inv.postcode"), 20)}{field("town", t("pays.inv.town"), 120)}</div>
       <CountryField value={buyer.country} onChange={(country) => set({ country })} />
       {buyer.business ? <>{field("taxId", t("pays.inv.taxId"), 40, t("common.optional"))}{field("order", t("pays.inv.order"), 60, t("common.optional"))}</> : null}
-      {buyer.business || named ? field("reference", t("pays.inv.reference"), 100, t("pays.inv.referenceHint")) : null}
+      {buyer.business || named || buyer.reference !== "" ? field("reference", t("pays.inv.reference"), 100, t("pays.inv.referenceHint")) : null}
       <p className="mut">{mail === null ? t("pays.inv.noMail") : on ? rich("pays.inv.mails", { a: <bdi dir="ltr">{mail}</bdi> }) : t("pays.inv.mailOff")} {t("pays.inv.final")}</p>
       <div className="col m-told" ref={told}>
         <Failed saving={saving} onRetry={save}>{tooLate(refusalOf(saving.error)?.code) ? t("pays.quicker") : undefined}</Failed>

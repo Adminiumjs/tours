@@ -89,6 +89,20 @@ describe("the invoices of a booking", () => {
     await press(control(papers(page), "Write the invoice"));
     expect(field(dialog(), "Name")).toHaveProperty("value", "Somebody else");
   });
+  it("a reference typed for a firm stays in sight for a private person, as it goes on the invoice", async () => {
+    const id = await firstId("ole");
+    const { page, world } = await openStaff("booking", { as: "ole", rest: id, addOns });
+    await press(control(papers(page), "Write the invoice"));
+    await press(control(dialog(), "A business"));
+    await type(field(dialog(), "Their order number"), "PO-7");
+    await type(field(dialog(), "Their reference"), "R-7");
+    await press(control(dialog(), "A private person"));
+    expect(field(dialog(), "Their reference")).toHaveProperty("value", "R-7");
+    expect(textOf(dialog())).not.toContain("Their order number");
+    await press(control(dialog(), /^Write the invoice: /));
+    expect(rows(world, "invoices")[0]).toMatchObject({ buyer_reference: "R-7", business: false });
+    expect(rows(world, "invoices")[0]!["order_number"] ?? null).toBeNull();
+  });
   it("there are none without the add-on, at the desk, and where a reseller took the money", async () => {
     const id = await firstId("ole");
     expect(papers((await openStaff("booking", { as: "ole", rest: id })).page)).toBeNull();
