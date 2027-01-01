@@ -104,7 +104,7 @@ for (const [engine, there] of ENGINES) {
       expect([200, 201]).toContain((await co.root.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer)).status);
       // Guests may write more of their booking than before: the owner says yes to that.
       const wider = await co.root.post("/api/v1/apps/tours/update", {});
-      expect([wider.status, wider.code], JSON.stringify(wider)).toEqual([422, "PUBLIC_WIDER"]);
+      expect([wider.status, wider.details["reason"]]).toEqual([422, "PUBLIC_WIDER"]);
       expect(ok(await co.root.post<{ from: string; to: string }>("/api/v1/apps/tours/update", { publicWider: true }))).toMatchObject({ from: LAST!.version, to: app.version });
       // With columns it did not have, and every value it had.
       expect(await all()).toMatchObject(rows);

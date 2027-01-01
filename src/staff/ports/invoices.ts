@@ -57,7 +57,7 @@ export const standing = ({ invoices }: Pick<Papers, "invoices">): Row | null => 
 /** What an invoice still says: its total, less what was taken off it. */
 export const saysNow = (invoice: Row): number => tidy((num(invoice["total"]) ?? 0) - (num(invoice["credited"]) ?? 0));
 
-interface Listed { documents: { id: string; createdAt?: number; replaced?: boolean; redacted?: boolean; hasContent?: boolean }[] }
+interface Listed { documents: { id: string; connectionId?: string | null; entityTable?: string | null; createdAt?: number; replaced?: boolean; redacted?: boolean; hasContent?: boolean }[] }
 export async function readPapers(port: StaffPort, booking: string): Promise<Papers> {
   const of = { where: [eq("booking_id", booking)], order: "id.desc" };
   const [invoices, credits, before] = await Promise.all([port.rows("invoices", of), port.rows("credits", of), paperBefore(port, booking)]);
@@ -65,9 +65,11 @@ export async function readPapers(port: StaffPort, booking: string): Promise<Pape
 }
 async function paperBefore(port: StaffPort, booking: string): Promise<Papers["before"]> {
   if (port.source === "sample") return [];
-  const { table } = await port.place("bookings");
-  const { documents } = await port.call<Listed>("GET", `/api/v1/documents?entityTable=${encodeURIComponent(table)}&entityId=${encodeURIComponent(`id=${booking}`)}&limit=20`);
-  return documents.filter((d) => d.redacted !== true && d.replaced !== true && d.hasContent !== false).map((d) => ({ id: d.id, url: `/api/v1/documents/${encodeURIComponent(d.id)}/print`, madeAt: d.createdAt ?? 0 }));
+  const { connectionId, table } = await port.place("bookings");
+  // Asked for by the row's number alone: the register names a table with its schema, which differs from one database to the next.
+  const { documents } = await port.call<Listed>("GET", `/api/v1/documents?entityId=${encodeURIComponent(`id=${booking}`)}&limit=500`);
+  const ours = documents.filter((d) => d.connectionId === connectionId && d.entityTable?.split(".").at(-1) === table);
+  return ours.filter((d) => d.redacted !== true && d.replaced !== true && d.hasContent !== false).map((d) => ({ id: d.id, url: `/api/v1/documents/${encodeURIComponent(d.id)}/print`, madeAt: d.createdAt ?? 0 }));
 }
 
 /** An invoice as it is saved, with its lines: each names its booking's line, and what one says is in the guest's language. */
