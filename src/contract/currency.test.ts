@@ -1,7 +1,8 @@
 /**
  * What a guest is asked to pay stands in the currency their page shows. A payment is asked in the currency of the company's
  * settings, everything is shown in Adminium's own: a new company takes that one, and where the two differ nothing is paid
- * until the owner has said which is right. The shop with two is the last release, installed as published and updated in place.
+ * until the owner has said which is right. A company that began before 0.1.5 may still have two: here it is made so, on the last
+ * release as published, and updated in place.
  */
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -76,16 +77,17 @@ for (const [engine, there] of ENGINES) {
       for (const who of ["owner", "desk", "office", "money"] as const) ports[who] = await portOf(co.staff[who].caller);
       ports.admin = await portOf(co.root);
       day = await co.departure(200);
+      await saveSettings(ports.admin, { currency: "EUR" });
     }, 200_000);
 
-    it("was asked for euros under prices in pounds by the last release", async () => {
+    it("was asked for euros under prices in pounds, before anything looked", async () => {
       expect([(await co.rows("settings"))[0]!["currency"], ports.owner.currency()]).toEqual(["EUR", "GBP"]);
       const sold = await co.booked(day, { adults: 2 });
       paid = sold["id"];
       // As the last release's page drew it: from the booking itself.
       paper = (await ports.owner.call<{ printUrl: string }>("POST", RENDER, asBefore(paid))).printUrl;
       before = await words();
-      // As the last release's page did: it asked without looking.
+      // As the page did before 0.1.5: it asked without looking.
       await co.rehearsed(async (page) => {
         old = await holds(co, page, day);
       });
@@ -102,7 +104,7 @@ for (const [engine, there] of ENGINES) {
       expect([200, 201]).toContain((await co.root.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer)).status);
       // Guests may write more of their booking than before: the owner says yes to that.
       const wider = await co.root.post("/api/v1/apps/tours/update", {});
-      expect([wider.status, wider.code]).toEqual([422, "PUBLIC_WIDER"]);
+      expect([wider.status, wider.code], JSON.stringify(wider)).toEqual([422, "PUBLIC_WIDER"]);
       expect(ok(await co.root.post<{ from: string; to: string }>("/api/v1/apps/tours/update", { publicWider: true }))).toMatchObject({ from: LAST!.version, to: app.version });
       // With columns it did not have, and every value it had.
       expect(await all()).toMatchObject(rows);

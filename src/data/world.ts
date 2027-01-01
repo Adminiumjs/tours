@@ -291,7 +291,7 @@ export class World {
     }
   }
 
-  private insert(who: Who, ref: string, values: Row, children: Children = {}, system = false): Row {
+  private insert(who: Who, ref: string, values: Row, children: Children = {}, system = false, above?: string): Row {
     if (!system) {
       this.need(who, ref, "create");
       this.mayWrite(who, ref, "create", values);
@@ -309,7 +309,7 @@ export class World {
     this.times(t, row);
     for (const [child, below] of Object.entries(children)) {
       const via = this.linkOf(child, ref);
-      for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, system);
+      for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, system, via);
     }
     if (t.fromTemplate !== undefined && !empty(row[t.fromTemplate.column])) {
       const { column, tasks, children: child, copy } = t.fromTemplate;
@@ -324,7 +324,7 @@ export class World {
     }
     this.guarded(t, null, row);
     if (!system) this.agreed(t, row);
-    this.links(t, row, null);
+    this.links(t, row, null, above);
     this.complete(t, row);
     this.takes(who, t, row, null);
     return row;
@@ -391,7 +391,8 @@ export class World {
 
   // ── what Adminium fills in ──
   private start(c: Column): unknown {
-    const from = (c.rules?.["default"] as { from?: { table: string; column: string } } | undefined)?.from;
+    const from = (c.rules?.["default"] as { from?: { table: string; column: string } | "connection.currency" } | undefined)?.from;
+    if (from === "connection.currency") return this.currency;
     if (from !== undefined) return this.rows.get(from.table)?.[0]?.[from.column] ?? null;
     return c.default === undefined || c.default === "now" ? null : c.default;
   }
@@ -404,8 +405,10 @@ export class World {
         const renewed = on !== undefined && before !== null && !alike(before[on.column], row[on.column]) && (on.values === undefined || on.values.includes(row[on.column]));
         if (empty(row[c.ref]) || renewed) row[c.ref] = `${code.prefix ?? ""}${this.code(`${t.ref}.${c.ref}.${String(row["id"])}.${renewed ? String(before[c.ref]) : ""}`, code.length)}`;
       }
-      const sequence = c.rules?.["sequence"] as { start: number } | undefined;
-      if (sequence !== undefined && before === null && empty(row[c.ref])) row[c.ref] = Math.max(sequence.start - 1, ...this.rows.get(t.ref)!.filter((r) => r !== row).map((r) => Number(r[c.ref] ?? 0))) + 1;
+      const sequence = c.rules?.["sequence"] as { start?: number; startSetting?: unknown } | undefined;
+      if (sequence !== undefined && before === null && empty(row[c.ref])) row[c.ref] = Math.max((sequence.start ?? Number(this.setting(sequence.startSetting) ?? 1)) - 1, ...this.rows.get(t.ref)!.filter((r) => r !== row).map((r) => Number(r[c.ref] ?? 0))) + 1;
+      const format = c.rules?.["format"] as { from: string; prefixSetting?: unknown; pad: number } | undefined;
+      if (format !== undefined && before === null) row[c.ref] = `${String(this.setting(format.prefixSetting) ?? "")}${String(row[format.from]).padStart(format.pad, "0")}`;
       const lookup = c.rules?.["lookup"] as { from: string; table: unknown; column: string; where?: Where[] } | undefined;
       if (lookup !== undefined && typeof lookup.table === "string" && !alike(before?.[lookup.from], row[lookup.from])) {
         const found = this.rows.get(lookup.table)!.find((r) => String(r[lookup.column]).toUpperCase() === String(row[lookup.from]).toUpperCase() && (lookup.where ?? []).every((w) => meets(r, w)));
@@ -443,6 +446,7 @@ export class World {
   }
   private stamped(who: Who, set: unknown, row: Row): unknown {
     if (set === "now") return iso(this.now());
+    if (set === "today") return dayIn(iso(this.now()), this.zone);
     if (set === "user-name") return who.name;
     if (set === "user-id") return who.id;
     const [kind, raw] = Object.entries(set as Record<string, Record<string, unknown>>)[0]!;
@@ -468,10 +472,12 @@ export class World {
   }
 
   // ── what Adminium refuses ──
-  private links(t: Table, row: Row, before: Row | null): void {
+  private links(t: Table, row: Row, before: Row | null, above?: string): void {
     for (const c of t.columns) {
       if (c.references === undefined || empty(row[c.ref]) || alike(before?.[c.ref], row[c.ref])) continue;
       const named = this.find(c.references, row[c.ref]) ?? invalid(c.ref, "not-found");
+      // The row it is saved with is judged as it was before the save: with none of its rows yet.
+      if (c.ref === above) continue;
       if (!((c.rules?.["linkable"] as { where?: Where[] } | undefined)?.where ?? []).every((w) => meets(named, w))) invalid(c.ref, "not-allowed");
     }
   }
