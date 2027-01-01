@@ -36,6 +36,12 @@
       "version": "0.1.5",
       "integrity": "sha512-DmIsnsFMnjMjVW0J5qPQUdmkzMbnpkgFxmf2v4KpSMf4IKzPhc4LbzXkpIQKLsulmqkxZgadYHNGyiXeU6pH0Q==",
       "publishedAt": "2027-01-01T02:58:00.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-tours",
+      "version": "0.1.6",
+      "integrity": "sha512-+aYeQkAkQE0yNDbIAXYOBPwGylaeQMiUkzas5qh6Cdz+hWOgiZrGf753XVcMdphiZ/8kDegSQrxataHghaIJxg==",
+      "publishedAt": "2027-01-01T07:08:57.000Z"
     }
   ]
 }
