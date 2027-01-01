@@ -70,6 +70,9 @@ describe("the invoices of a booking", () => {
     // With a part of it taken off, the whole is not taken back as well.
     const third = await openStaff("payments", { as: "frauke", rest: id, addOns, prepare: (w) => write(w, { credited: 20 }) });
     expect(has(papers(third.page), "Take the invoice back")).toBe(false);
+    // Something taken off for another reason is meant: nobody is told that the two no longer agree.
+    const fourth = await openStaff("payments", { as: "frauke", rest: id, addOns, prepare: (w) => write(w, { credited: 27 }) });
+    expect(textOf(papers(fourth.page))).not.toContain("than its invoice says");
   });
   it("is taken back with a reason, and the next one starts with the same buyer", async () => {
     const id = await firstId("frauke");

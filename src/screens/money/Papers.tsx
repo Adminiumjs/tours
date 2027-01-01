@@ -2,7 +2,7 @@
  * The invoices of one booking, on its page and on the page of its money: written once from what was sold, sent and printed,
  * something taken off by a credit note, or taken back whole. The add-on Invoices draws them; without it none is written.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "./shared.css";
 import "./money.css";
@@ -78,8 +78,9 @@ function List({ port, booking, papers, theirs, billable }: { port: StaffPort; bo
     const back = byCredit ? undefined : fix({ what: "back", invoice: now }, t("pays.inv.takeBack"));
     if (apart.over > 0 && (billable > 0 || byCredit)) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.over", { m: coins.text(apart.over) })} act={fix({ what: "off", invoice: now, much: apart.over }, t("pays.inv.offDo"))}>{t("pays.inv.overSub")}{askMoney}</Say>;
     else if (apart.over > 0) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.gone")} act={back}>{t("pays.inv.goneSub")}{askMoney}</Say>;
-    else if (apart.over < 0) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.under", { m: coins.text(-apart.over) })} act={back}>{again}{askMoney}</Say>;
-    else if (apart.otherDay) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.otherDay")} act={back}>{again}{askMoney}</Say>;
+    // A credit note given for something else leaves the booking as it was: that much apart is meant.
+    else if (apart.over < 0 && -apart.over > (num(now["credited"]) ?? 0) + 0.005) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.under", { m: coins.text(-apart.over) })} act={back}>{again}{byCredit ? null : askMoney}</Say>;
+    else if (apart.otherDay) notice = <Say tone="warn" icon="file-text" title={t("pays.inv.otherDay")} act={back}>{again}{byCredit ? null : askMoney}</Say>;
   }
   return (
     <div className="col m-papers">
@@ -93,7 +94,7 @@ function List({ port, booking, papers, theirs, billable }: { port: StaffPort; bo
                 <span className="mut sm"><Day>{f.day(String(i["issued_on"]))}</Day><Comma /><bdi>{str(i["buyer_name"])}</bdi></span>
                 {isBack(i) ? <><br /><span className="mut sm"><bdi>{str(i["void_reason"])}</bdi></span></> : null}
                 {papers.credits.filter((c) => String(c["invoice_id"]) === String(i["id"])).map((c) => (
-                  <span key={String(c["id"])} className="m-credit sm">{rich("pays.inv.credit", { n: <bdi dir="ltr">{str(c["number"])}</bdi>, m: <Amount>{coins.text(-(num(c["amount"]) ?? 0))}</Amount> })} <Btn kind="quiet" icon="file-text" disabled={opening.busy} onClick={() => print("credit-note", "credits", c)}>{t("pays.inv.open")}</Btn></span>
+                  <span key={String(c["id"])} className="m-credit sm"><span>{rich("pays.inv.credit", { n: <bdi dir="ltr">{str(c["number"])}</bdi>, m: <Amount>{coins.text(-(num(c["amount"]) ?? 0))}</Amount> })}</span> <Btn kind="quiet" icon="file-text" disabled={opening.busy} onClick={() => print("credit-note", "credits", c)}>{t("pays.inv.open")}</Btn></span>
                 ))}
               </span>
               <b className={isBack(i) ? "m-much off" : "m-much"}><Amount>{coins.text(num(i["total"]) ?? 0)}</Amount></b>
@@ -167,12 +168,12 @@ function Write({ port, booking, last, before, onClose }: { port: StaffPort; book
     changed();
     onClose();
   });
+  // Beside the button that was pressed: the sheet is longer than most screens.
+  const told = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (saving.failed || said.reasons.length + said.hints.length > 0) told.current?.scrollIntoView({ block: "nearest" }); }, [said, saving.failed]);
   const lacks = buyer.name.trim() === "";
   return (
     <Sheet title={t("pays.inv.write")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" icon="file-text" busy={saving.busy} disabled={lacks} onClick={save}>{t("pays.inv.writeSum", { m: coins.text(num(booking["billable"]) ?? 0) })}</Btn><Btn onClick={onClose}>{t("common.close")}</Btn></div>}>
-      <Failed saving={saving} onRetry={save}>{tooLate(refusalOf(saving.error)?.code) ? t("pays.quicker") : undefined}</Failed>
-      {said.reasons.length > 0 ? <Say tone="danger" icon="circle-x" title={t("refused.heldBack")}><SaidList said={said.reasons} />{said.reasons.some((r) => r.about === "settings") ? t("refused.heldSettings") : null}</Say> : null}
-      {said.hints.length > 0 ? <Say tone="warn" icon="triangle-alert" title={t("pays.inv.look")}><SaidList said={said.hints} />{said.reasons.length > 0 ? null : t("pays.inv.lookSub")}</Say> : null}
       {before.length > 0 ? <Say tone="warn" icon="file-text" title={t("pays.inv.already", { d: f.day(new Date(before[0]!.madeAt).toISOString()) })} act={<a className="btn" href={before[0]!.url} target="_blank" rel="noopener noreferrer">{t("pays.inv.open")}</a>}>{t("pays.inv.alreadySub")}</Say> : null}
       {kept ? <p>{t("pays.inv.forKept")}</p> : null}
       <Choose label={t("pays.inv.who")} value={buyer.business ? "business" : "private"} onPick={(v) => set(v === "business" ? { business: true, name: str(booking["company"]) ?? "" } : { business: false, name: str(booking["buyer_name"]) ?? "" })} list={[{ value: "private", label: t("pays.inv.private") }, { value: "business", label: t("pays.inv.business") }]} />
@@ -182,6 +183,11 @@ function Write({ port, booking, last, before, onClose }: { port: StaffPort; book
       <CountryField value={buyer.country} onChange={(country) => set({ country })} />
       {buyer.business ? <>{field("taxId", t("pays.inv.taxId"), 40, t("common.optional"))}{field("order", t("pays.inv.order"), 60, t("common.optional"))}{field("reference", t("pays.inv.reference"), 100, t("pays.inv.referenceHint"))}</> : null}
       <p className="mut">{mail === null ? t("pays.inv.noMail") : on ? rich("pays.inv.mails", { a: <bdi dir="ltr">{mail}</bdi> }) : t("pays.inv.mailOff")} {t("pays.inv.final")}</p>
+      <div className="col m-told" ref={told}>
+        <Failed saving={saving} onRetry={save}>{tooLate(refusalOf(saving.error)?.code) ? t("pays.quicker") : undefined}</Failed>
+        {said.reasons.length > 0 ? <Say tone="danger" icon="circle-x" title={t("refused.heldBack")}><SaidList said={said.reasons} />{said.reasons.some((r) => r.about === "settings") ? t("refused.heldSettings") : null}</Say> : null}
+        {said.hints.length > 0 ? <Say tone="warn" icon="triangle-alert" title={t("pays.inv.look")}><SaidList said={said.hints} />{said.reasons.length > 0 ? null : t("pays.inv.lookSub")}</Say> : null}
+      </div>
     </Sheet>
   );
 }
