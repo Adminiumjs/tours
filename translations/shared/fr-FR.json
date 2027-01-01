@@ -242,5 +242,8 @@
   "parts.pay": "Payer {sum}",
   "party.noFee": "Sans frais ajoutés.",
   "departures.not_run": "Non effectuée",
-  "desk.noOnline": "Personne ne peut encore payer en ligne, il n’y a donc pas de lien de paiement."
+  "desk.noOnline": "Personne ne peut encore payer en ligne, il n’y a donc pas de lien de paiement.",
+  "refused.heldBack": "Il manque encore quelque chose à la facture électronique",
+  "refused.notDrawn": "Cette facture électronique n’a pas pu être créée",
+  "refused.heldSettings": "La direction le complète sur la page du module Invoices."
 }

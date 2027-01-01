@@ -24,3 +24,7 @@
 @media (max-width: 599px) {
   .ln .m-two { grid-template-columns: minmax(0, 1fr); }
 }
+.ln .m-papers { gap: 14px; }
+.ln .m-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.ln .m-place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+.ln .said-list { margin: 0; padding-inline-start: 18px; list-style: disc; }

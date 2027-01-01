@@ -242,5 +242,8 @@
   "parts.pay": "Pay {sum}",
   "party.noFee": "No fee added.",
   "departures.not_run": "Not run",
-  "desk.noOnline": "Nobody can pay online yet, so there is no pay link."
+  "desk.noOnline": "Nobody can pay online yet, so there is no pay link.",
+  "refused.heldBack": "The e-invoice still lacks something",
+  "refused.notDrawn": "This e-invoice could not be made",
+  "refused.heldSettings": "The owner fills that in on the page of the Invoices add-on."
 }

@@ -2,8 +2,6 @@
  * The desk and the money on a real Adminium, through the calls the screens make and as the people who make them: a queue at
  * the desk, a private tour offered, money that comes twice, late or in parts, money that goes back, a month with a reseller.
  */
-import { readFileSync } from "node:fs";
-
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -12,20 +10,19 @@ import { exact, stepsOf } from "../data/public/booking.ts";
 import { idOf, num } from "../data/rows.ts";
 import { digitsOf, rounded, tidy } from "../i18n/format.ts";
 import { liveStaff } from "../staff/live.ts";
-import { refusalOf, type StaffPort } from "../staff/port.ts";
+import { newKey, refusalOf, type StaffPort } from "../staff/port.ts";
 import { callOff, owedOf as owedOfTour } from "../staff/ports/calloff.ts";
 import {
-  agreeStatement, awaited, codeFor, confirm, declineRequest, drawInvoice, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
+  agreeStatement, awaited, codeFor, confirm, declineRequest, findPayments, giveBack, linksOfToday, linkUntil, lowerKept, mayChangeWay, moneyIsHere, moreTime, newSale, noteTransfer, readDesk, readOwed, readRequest, readStatements, receiptUsed, roomOf,
   saleOfLine, saveReseller, sellAtTill, sellForReseller, sendOffer, sendPayLink, sendStatement, settleStatement, takeBackOffer, voidPayment, writeRequest, type DeskParty, type OfferDraft, type Statement,
 } from "../staff/ports/money.ts";
+import { buyerOf, writeInvoice } from "../staff/ports/invoices.ts";
 import { cancelByUs } from "../staff/ports/office.ts";
 import { companyOn, DAY, HOUR, ok, why, type Row, type StaffKey } from "../testing/company.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 const OWN = refOf("own_booking");
 const sums = (row: Row | null, ...columns: string[]) => columns.map((c) => Number(row?.[c] ?? 0));
-/** Whether the app says how an invoice is filled from a booking: without that the add-on has nothing to draw from. */
-const DRAWN = (JSON.parse(readFileSync(process.env["CONTRACT_MANIFEST"] ?? new URL("../../manifest.json", import.meta.url), "utf8")) as { documents?: unknown[] }).documents !== undefined;
 const lost = () => new TypeError("fetch failed");
 
 for (const [engine, there] of ENGINES)
@@ -426,37 +423,6 @@ for (const [engine, there] of ENGINES)
       expect((await co.row("reseller_statements", all.row!["id"]))["state"]).toBe("settled");
     });
 
-    it.skipIf(!DRAWN)("an invoice asked for afterwards: the address typed, the lines and the sum as they were sold", async () => {
-      const booking = await sellAtTill(ports.desk, family(await departure(88)), receipt(), newSale());
-      await ports.office.update("bookings", String(booking["id"]), { company: "Moor Ltd", address: "Quay Street 1", tax_id: "DE129273398" });
-      for (const who of ["office", "money", "owner"] as const) {
-        const paper = await drawInvoice(ports[who], String(booking["id"]), "en-US");
-        const page = await (await co.staff[who].caller.fetcher()(new URL(paper.printUrl!, co.base).href)).text();
-        for (const words of ["127.00", "Quay Street 1", "20.28", "106.72", "19%", "Fjord trip", new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: ports.desk.zone() }).format(new Date(String((await of(booking["id"]))["starts_at"])))]) expect(page, who).toContain(words);
-        expect(page, who).toMatch(/Paid on [^<]*\d{4}/);
-        expect(page, who).toContain("Till receipt");
-        expect(page, who).not.toContain("How to pay");
-        expect(page, who).not.toContain("Margin scheme");
-      }
-    });
-    it.skipIf(!DRAWN)("under the margin scheme an invoice names the scheme in its own language, and no VAT", async () => {
-      const made = await co.make("programs", { name: "Weekend on the isle", slug: "isle-weekend", kind: "boat", minutes: 180, places: 45, minimum: 4, meeting_point_id: co.at.quay["id"], free_hours: 24, part_hours: 6, tax_way: "margin", tax_rate: "19.00" });
-      await co.make("program_texts", { program_id: made["id"], language: "en-US", title: "Weekend on the isle", short: "Two days, one night." });
-      const price = await co.make("program_prices", { program_id: made["id"], label: "Adult", price: "119.00", seats: 1, is_adult: 1 });
-      await co.set("programs", made["id"], { state: "on_sale" });
-      const tour = await departure(89, { program_id: made["id"] });
-      const words = { "en-US": "Margin scheme for travel agents", "de-DE": "Sonderregelung für Reisebüros", "fr-FR": "Régime particulier des agences de voyages", "zh-TW": "旅行社差額課稅制度" };
-      for (const [language, scheme] of Object.entries(words)) {
-        const booking = await sellAtTill(ports.desk, family(tour, { language, prices: [{ price, qty: 2 }] }), receipt(), newSale());
-        expect(sums(await of(booking["id"]), "total", "tax", "net")).toEqual([238, 0, 238]);
-        const paper = await drawInvoice(ports.desk, String(booking["id"]), language);
-        const page = await (await co.staff.desk.caller.fetcher()(new URL(paper.printUrl!, co.base).href)).text();
-        expect(page, language).toContain(`Weekend on the isle · ${scheme}`);
-        expect(page, language).not.toContain("till");
-        // Neither the rate, nor a row for VAT with nothing in it.
-        expect(page, language).not.toMatch(/19\s?%|>\s*(VAT|Tax|Steuer|MwSt|USt|TVA|Taxe|稅)/);
-      }
-    });
     // A yen has no cents and a dinar has a thousand fils: what a share comes to is rounded to what can be paid.
     it.each([
       { currency: "JPY", price: "4901", back: 2451, kept: 2450, tax: 783, lines: [4166, 4166], share: 735, two: 9802 },
@@ -475,6 +441,9 @@ for (const [engine, there] of ENGINES)
         const near = currency === "JPY" ? 12.4 : 13.4;
         const booking = await sellAtTill(ports.desk, family(await departure(near), one), receipt(), newSale());
         expect(sums(await of(booking["id"]), "total", "paid", "due", "tax")).toEqual([Number(each), Number(each), 0, tax]);
+        // Its invoice comes to the same, to the last place of this currency.
+        const invoice = await co.row("invoices", (await writeInvoice(ports.money, await of(booking["id"]), buyerOf(booking), newKey()))["id"]);
+        expect(sums(invoice, "total", "tax", "missing", "beyond")).toEqual([Number(each), tax, 0, 0]);
         // What the guest reads before they press is what is kept.
         expect(stepsOf({ row: await of(booking["id"]) }, digits).find((s) => s.move === "cancelled_part")).toMatchObject({ back, kept });
         await cancels(booking["id"], "cancelled_part");

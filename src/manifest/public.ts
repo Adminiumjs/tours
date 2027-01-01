@@ -81,7 +81,7 @@ const CHANGES = {
     language: LANGUAGES,
   },
   writableWhen: { state: MAY_MOVE },
-  limits: { plainText: ["buyer_name", "street", "town", "their_ref"] },
+  limits: { plainText: ["buyer_name"] },
 };
 /** A voucher instead of the money: a door of its own, which Adminium shuts while nothing makes one. */
 const A_VOUCHER = {

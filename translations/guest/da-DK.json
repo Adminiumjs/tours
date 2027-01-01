@@ -249,7 +249,6 @@
   "g.invoice": "Jeg skal bruge en faktura",
   "g.invoice.title": "Faktura",
   "g.invoice.company": "Firma",
-  "g.invoice.address": "Adresse",
   "g.invoice.tax": "Cvr- eller momsnummer (hvis du har et)",
   "g.invoice.save": "Gem til min faktura",
   "g.invoice.done": "Gemt",
@@ -482,5 +481,13 @@
   "g.sign.usedSub": "Det virker én gang og ikke længe. Send dig selv et nyt: Det kommer til den adresse, du bookede med.",
   "g.data.prove": "Er det stadig dig?",
   "g.data.proveSub": "Det er lidt siden, du loggede ind. Vi har sendt en ny mail til {a}, så ingen andre ved denne enhed kan gøre det.",
-  "g.data.proveAgain": "Send mailen igen"
+  "g.data.proveAgain": "Send mailen igen",
+  "g.invoice.companySub": "Lad feltet være tomt, hvis fakturaen er til dig selv.",
+  "g.invoice.street": "Gade og nummer",
+  "g.invoice.postcode": "Postnummer",
+  "g.invoice.town": "By",
+  "g.invoice.country": "Land",
+  "g.invoice.pick": "Vælg",
+  "g.invoice.ref": "Dit ordrenummer eller din reference",
+  "g.invoice.refSub": "Kun hvis din virksomhed eller myndighed kræver det."
 }

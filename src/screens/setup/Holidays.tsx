@@ -13,7 +13,7 @@ import { closedOn, closeOn, holidaysAhead, WHOLE } from "../../staff/ports/holid
 import { staysWhenClosed, today, toursBetween } from "../../staff/ports/office.ts";
 import { changed, tell } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { countryName } from "./parts.tsx";
+import { countryName } from "../../i18n/countries.ts";
 
 const AREAS = { "alsace-moselle": "set.area.alsace", "england-and-wales": "set.area.england" } as const;
 async function readAhead(port: StaffPort) {

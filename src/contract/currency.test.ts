@@ -14,7 +14,7 @@ import { VERSION } from "../manifest/build.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, type StaffPort } from "../staff/port.ts";
 import { saveSettings } from "../staff/ports/figures.ts";
-import { drawInvoice } from "../staff/ports/money.ts";
+import { buyerOf, readPapers, writeInvoice } from "../staff/ports/invoices.ts";
 import { chooseCurrency } from "../staff/TwoCurrencies.tsx";
 import { companyOn, ok, why, type Company, type Row, type StaffKey } from "../testing/company.ts";
 import { appBundle, ENGINES, lastRelease, type Caller } from "../testing/contract-harness.ts";
@@ -29,6 +29,8 @@ async function portOf(caller: Caller): Promise<StaffPort> {
 }
 /** What the payment service was asked for, the newest first. */
 const asked = async (co: Company) => ok(await co.root.get<{ data: { rows: { asked: { amount: string; currency: string } }[] } }>("/api/v1/payments/activity")).data.rows.map((r) => r.asked);
+const RENDER = "/api/v1/apps/tours/documents/render";
+const asBefore = (booking: unknown) => ({ ref: "bookings", kind: "invoice", pk: { id: booking }, locale: "en-US" });
 let n = 0;
 /** Two adults at 38.00, held on the guests' page. */
 async function holds(co: Company, page: PublicPort, day: Row): Promise<string> {
@@ -68,9 +70,10 @@ for (const [engine, there] of ENGINES) {
     let paper: string;
     let before: string;
     let old = "";
+    let paid: unknown;
     const words = async () => (await co.root.fetcher()(new URL(paper, co.base).href)).text();
     beforeAll(async () => {
-      for (const who of ["owner", "desk"] as const) ports[who] = await portOf(co.staff[who].caller);
+      for (const who of ["owner", "desk", "office", "money"] as const) ports[who] = await portOf(co.staff[who].caller);
       ports.admin = await portOf(co.root);
       day = await co.departure(200);
     }, 200_000);
@@ -78,7 +81,9 @@ for (const [engine, there] of ENGINES) {
     it("was asked for euros under prices in pounds by the last release", async () => {
       expect([(await co.rows("settings"))[0]!["currency"], ports.owner.currency()]).toEqual(["EUR", "GBP"]);
       const sold = await co.booked(day, { adults: 2 });
-      paper = (await drawInvoice(ports.owner, String(sold["id"]), "en-US")).printUrl!;
+      paid = sold["id"];
+      // As the last release's page drew it: from the booking itself.
+      paper = (await ports.owner.call<{ printUrl: string }>("POST", RENDER, asBefore(paid))).printUrl;
       before = await words();
       // As the last release's page did: it asked without looking.
       await co.rehearsed(async (page) => {
@@ -95,8 +100,12 @@ for (const [engine, there] of ENGINES) {
       const rows = await all();
       const app = appBundle(VERSION === LAST!.version ? { version: VERSION.replace(/\d+$/, (x) => String(Number(x) + 1)) } : {});
       expect([200, 201]).toContain((await co.root.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer)).status);
-      expect(ok(await co.root.post<{ from: string; to: string }>("/api/v1/apps/tours/update", {}))).toMatchObject({ from: LAST!.version, to: app.version });
-      expect(await all()).toEqual(rows);
+      // Guests may write more of their booking than before: the owner says yes to that.
+      const wider = await co.root.post("/api/v1/apps/tours/update", {});
+      expect([wider.status, wider.code]).toEqual([422, "PUBLIC_WIDER"]);
+      expect(ok(await co.root.post<{ from: string; to: string }>("/api/v1/apps/tours/update", { publicWider: true }))).toMatchObject({ from: LAST!.version, to: app.version });
+      // With columns it did not have, and every value it had.
+      expect(await all()).toMatchObject(rows);
     });
     it("asks nobody for money until one is chosen, and holds the places all the same", async () => {
       await co.rehearsed(async (page) => {
@@ -129,8 +138,21 @@ for (const [engine, there] of ENGINES) {
     });
     it("leaves the invoice that was issued, and what was paid, as they were", async () => {
       expect(await words()).toBe(before);
-      const paid = (await co.rows("payments")).filter((p) => String(p["booking_id"]) === old);
-      expect(paid.map((p) => p["currency"])).toEqual(["EUR"]);
+      const came = (await co.rows("payments")).filter((p) => String(p["booking_id"]) === old);
+      expect(came.map((p) => p["currency"])).toEqual(["EUR"]);
+    });
+    it("shows that paper to whoever could open it, draws none that way any more, and writes an invoice with a number", async () => {
+      for (const who of ["office", "money", "owner"] as const) {
+        ports[who] = await portOf(co.staff[who].caller);
+        const { before } = await readPapers(ports[who], String(paid));
+        expect(before, who).toHaveLength(1);
+        expect((await co.staff[who].caller.fetcher()(new URL(before[0]!.url, co.base).href)).status, who).toBe(200);
+      }
+      await expect(ports.owner.call("POST", RENDER, asBefore(old))).rejects.toMatchObject({ code: "DOCUMENT_NOT_FOR_ROW" });
+      const booking = await co.row("bookings", paid);
+      const made = await writeInvoice(ports.office, booking, buyerOf(booking), newKey());
+      expect(made).toMatchObject({ number: "T-0001", state: "sent" });
+      expect(Number(made["total"])).toBe(Number(booking["total"]));
     });
   });
 }

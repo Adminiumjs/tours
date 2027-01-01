@@ -645,5 +645,12 @@
   "cur.stays": "Čísla zůstanou, jak jsou, a co už je zaplacené, také.",
   "cur.whole": "{b} pak bude platit pro celé toto Adminium.",
   "cur.admin": "Pokud je to {b}, musí ji tam nastavit ten, kdo se stará o vaše Adminium.",
-  "cur.owner": "Správnou tu může vybrat majitel."
+  "cur.owner": "Správnou tu může vybrat majitel.",
+  "set.invoicesSub": "Pro faktury k rezervacím, které se vystavují na stránce rezervace.",
+  "set.f.invoice_prefix": "Před číslem faktury",
+  "set.f.credit_prefix": "Před číslem dobropisu",
+  "set.f.invoice_first_number": "První číslo faktury",
+  "set.h.invoice_first_number": "Platí jen do první vystavené faktury. Potom čísla běží dál bez mezer.",
+  "set.f.invoice_sent_on": "Faktura",
+  "set.f.credit_note_on": "Dobropis"
 }

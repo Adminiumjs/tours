@@ -3,6 +3,7 @@
  * draws them, and where the company has switched e-invoices on it says beforehand what one lacks. No sum is sent: Adminium
  * takes every one from the booking's own lines, and the number in the same save.
  */
+import { addressOf } from "../../data/address.ts";
 import { idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { addDays, dayIn, tidy } from "../../i18n/format.ts";
 import { KEPT_WORDS, MARGIN_WORDS, PAID_WORDS } from "../../manifest/tables/programs.ts";
@@ -28,17 +29,21 @@ export interface Buyer {
   /** The number of a business's own order. */
   order: string;
 }
-/** As the guest typed it for their invoice. An address from before, in one piece, stands in the street. */
+/** As the guest typed it for their invoice. */
 export function buyerOf(booking: Row): Buyer {
   const of = (column: string) => str(booking[column])?.trim() ?? "";
-  const parts = ["street", "postcode", "town"].some((c) => of(c) !== "");
   return {
     business: of("company") !== "",
     name: of("company") || of("buyer_name"),
-    street: parts ? of("street") : of("address").split(/\s*\n\s*/).filter((x) => x !== "").join(", "),
-    postcode: of("postcode"), town: of("town"), country: of("country").toUpperCase(), taxId: of("tax_id"), reference: of("their_ref"), order: "",
+    ...addressOf(booking), country: of("country").toUpperCase(), taxId: of("tax_id"), reference: of("their_ref"), order: "",
   };
 }
+
+/** As the last one said it, one taken back too: whoever writes the next seldom starts anew. */
+export const buyerFrom = (invoice: Row): Buyer => {
+  const of = (column: string) => str(invoice[column]) ?? "";
+  return { business: yes(invoice["business"]), name: of("buyer_name"), street: of("buyer_street"), postcode: of("buyer_postcode"), town: of("buyer_town"), country: of("buyer_country"), taxId: of("buyer_tax_id"), reference: of("buyer_reference"), order: of("order_number") };
+};
 
 export interface Papers {
   /** The newest first; one of them stands at most. */
@@ -61,7 +66,7 @@ export async function readPapers(port: StaffPort, booking: string): Promise<Pape
 async function paperBefore(port: StaffPort, booking: string): Promise<Papers["before"]> {
   if (port.source === "sample") return [];
   const { table } = await port.place("bookings");
-  const { documents } = await port.call<Listed>("GET", `/api/v1/documents?entityTable=${encodeURIComponent(table)}&entityId=${encodeURIComponent(booking)}&limit=20`);
+  const { documents } = await port.call<Listed>("GET", `/api/v1/documents?entityTable=${encodeURIComponent(table)}&entityId=${encodeURIComponent(`id=${booking}`)}&limit=20`);
   return documents.filter((d) => d.redacted !== true && d.replaced !== true && d.hasContent !== false).map((d) => ({ id: d.id, url: `/api/v1/documents/${encodeURIComponent(d.id)}/print`, madeAt: d.createdAt ?? 0 }));
 }
 
@@ -112,6 +117,9 @@ export async function keepBuyer(port: StaffPort, booking: Row, buyer: Buyer): Pr
 export const takeBack = (port: StaffPort, invoice: Row, reason: string): Promise<Row> => port.update("invoices", String(invoice["id"]), { state: "void", void_reason: reason.trim() }, undefined, { state: "sent" });
 export const takeOff = (port: StaffPort, invoice: Row, amount: number, reason: string, key: string): Promise<Row> =>
   port.save("credits", { invoice_id: idOf(invoice["id"]), amount: exact(port, amount), reason: reason.trim() }, { clientKey: key });
+
+/** Somebody was quicker: an invoice stands already, or a credit note took what was left. */
+export const tooLate = (code: string | undefined): boolean => code !== undefined && (code === "ROW_CHANGED" || code === "BALANCE_EXCEEDED" || code.startsWith("CAPACITY"));
 
 /** What no longer agrees: the booking is worth less or more than its invoice says, or is on another day. */
 export interface Apart {

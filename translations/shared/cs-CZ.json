@@ -247,5 +247,8 @@
   "parts.pay": "Zaplatit {sum}",
   "party.noFee": "Bez poplatků.",
   "departures.not_run": "Nekonalo se",
-  "desk.noOnline": "Online zatím nikdo platit nemůže, takže není ani odkaz k platbě."
+  "desk.noOnline": "Online zatím nikdo platit nemůže, takže není ani odkaz k platbě.",
+  "refused.heldBack": "Elektronické faktuře ještě něco chybí",
+  "refused.notDrawn": "Tuto elektronickou fakturu se nepodařilo vytvořit",
+  "refused.heldSettings": "Doplní to vedení na stránce doplňku Invoices."
 }

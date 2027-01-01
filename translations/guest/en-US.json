@@ -249,7 +249,6 @@
   "g.invoice": "I need an invoice",
   "g.invoice.title": "Invoice",
   "g.invoice.company": "Company",
-  "g.invoice.address": "Address",
   "g.invoice.tax": "Tax number (if you have one)",
   "g.invoice.save": "Save for my invoice",
   "g.invoice.done": "Saved",
@@ -482,5 +481,13 @@
   "g.sign.usedSub": "It works once, and not for long. Send yourself a new one: it comes to the address you booked with.",
   "g.data.prove": "Is it still you?",
   "g.data.proveSub": "You signed in a while ago. We have sent a new mail to {a}, so that nobody else at this device can do this.",
-  "g.data.proveAgain": "Send the mail again"
+  "g.data.proveAgain": "Send the mail again",
+  "g.invoice.companySub": "Leave it empty if the invoice is for you yourself.",
+  "g.invoice.street": "Street and number",
+  "g.invoice.postcode": "Postcode",
+  "g.invoice.town": "Town",
+  "g.invoice.country": "Country",
+  "g.invoice.pick": "Please choose",
+  "g.invoice.ref": "Your order number or reference",
+  "g.invoice.refSub": "Only if your company or office asks for one."
 }

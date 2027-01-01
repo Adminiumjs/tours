@@ -1455,7 +1455,7 @@
             "default": true,
             "label": {
               "en-US": "Mail: an invoice",
-              "de-DE": "Mail: eine Rechnung",
+              "de-DE": "E-Mail: Rechnung",
               "fr-FR": "E-mail : une facture",
               "da-DK": "Mail: en faktura",
               "cs-CZ": "E-mail: faktura",
@@ -1470,7 +1470,7 @@
             "default": true,
             "label": {
               "en-US": "Mail: a credit note",
-              "de-DE": "Mail: eine Gutschrift",
+              "de-DE": "E-Mail: Gutschrift",
               "fr-FR": "E-mail : un avoir",
               "da-DK": "Mail: en kreditnota",
               "cs-CZ": "E-mail: dobropis",
@@ -19972,6 +19972,9 @@
               "ar-EG": "مفتاح الإجراء",
               "zh-CN": "操作键",
               "zh-TW": "操作鍵"
+            },
+            "rules": {
+              "retryKey": true
             }
           },
           {
@@ -20538,6 +20541,30 @@
             }
           },
           {
+            "ref": "no_vat",
+            "type": "bool",
+            "label": {
+              "en-US": "Charges no VAT",
+              "de-DE": "Berechnet keine MwSt.",
+              "fr-FR": "Ne facture pas de TVA",
+              "da-DK": "Opkræver ikke moms",
+              "cs-CZ": "Neúčtuje DPH",
+              "ar-EG": "لا يحتسب ضريبة القيمة المضافة",
+              "zh-CN": "不收增值税",
+              "zh-TW": "不收營業稅"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "small_trader"
+                }
+              }
+            }
+          },
+          {
             "ref": "rate",
             "type": "decimal",
             "scale": 2,
@@ -20556,9 +20583,20 @@
               "formula": {
                 "div": [
                   {
-                    "coalesce": [
-                      "rate_sold",
-                      0
+                    "if": [
+                      {
+                        "eq": [
+                          "no_vat",
+                          true
+                        ]
+                      },
+                      0,
+                      {
+                        "coalesce": [
+                          "rate_sold",
+                          0
+                        ]
+                      }
                     ]
                   },
                   {
@@ -21032,7 +21070,9 @@
           "children": {
             "invoice_lines": {
               "via": "invoice_id",
-              "lock": true
+              "createIn": [
+                "sent"
+              ]
             },
             "credits": {
               "via": "invoice_id",
@@ -21760,6 +21800,9 @@
               "ar-EG": "مفتاح الإجراء",
               "zh-CN": "操作键",
               "zh-TW": "操作鍵"
+            },
+            "rules": {
+              "retryKey": true
             }
           },
           {
@@ -30168,10 +30211,7 @@
       },
       "limits": {
         "plainText": [
-          "buyer_name",
-          "street",
-          "town",
-          "their_ref"
+          "buyer_name"
         ]
       },
       "agrees": [
@@ -30559,10 +30599,7 @@
       },
       "limits": {
         "plainText": [
-          "buyer_name",
-          "street",
-          "town",
-          "their_ref"
+          "buyer_name"
         ]
       },
       "agrees": [

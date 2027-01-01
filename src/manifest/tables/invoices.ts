@@ -12,8 +12,8 @@ import { TAX_WAYS } from "./programs.ts";
 const AS_IT_WAS = { ...opt, rules: { personal: false } };
 const number = (prefix: string) => text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefixSetting: setting(prefix), pad: 4 } } });
 const WHO = text("made_by", 120, "By", { ...opt, rules: stampWho });
-/** Nothing under the margin scheme, where no rate may be named. */
-const rateOf = (rate: string) => ({ div: [zero(rate), { if: [eq("tax_way", "margin"), 0, 1] }] });
+/** None at all under the margin scheme, where no rate may be named; 0 where the company charges no VAT. */
+const rateSold = { div: [{ if: [eq("no_vat", true), 0, zero("rate_sold")] }, { if: [eq("tax_way", "margin"), 0, 1] }] };
 /** The VAT inside a price. */
 const taxIn = (gross: unknown, rate: string) => ({ div: [{ mul: [gross, zero(rate)] }, { add: [100, zero(rate)] }] });
 
@@ -24,7 +24,7 @@ export const INVOICES: Table = table(
   [
     id,
     createdAt,
-    clientKey,
+    { ...clientKey, rules: { retryKey: true } },
     // Taken as the row is made, inside its save: none twice, none skipped.
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, startSetting: setting("invoice_first_number") } } }),
     number("invoice_prefix"),
@@ -54,7 +54,9 @@ export const INVOICES: Table = table(
     // ── the booking, as it was ──
     choice("tax_way", "Tax", TAX_WAYS, { ...opt, rules: taken("booking_id", "tax_way") }),
     decimal("rate_sold", "VAT of the booking, percent", 2, { ...opt, rules: taken("booking_id", "tax_rate") }),
-    decimal("rate", "VAT, percent", 2, { ...opt, rules: { formula: rateOf("rate_sold") } }),
+    // As the company's settings say on that day, whatever rate its tours still carry.
+    bool("no_vat", "Charges no VAT", null, { nullable: true, rules: { personal: false, default: { from: setting("small_trader") } } }),
+    decimal("rate", "VAT, percent", 2, { ...opt, rules: { formula: rateSold } }),
     money("billable", "To be invoiced", { ...opt, rules: taken("booking_id", "billable") }),
     // Its lines come to exactly that: a cent more leaves the first of these below nothing, a cent less the second, and Adminium refuses both.
     worked("least", "To be invoiced, below nothing", { sub: [0, zero("billable")] }),
@@ -126,7 +128,7 @@ export const CREDITS: Table = table(
   [
     id,
     createdAt,
-    clientKey,
+    { ...clientKey, rules: { retryKey: true } },
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
     number("credit_prefix"),
     fk("invoice_id", "invoices", "Invoice"),

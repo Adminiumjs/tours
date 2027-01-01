@@ -317,7 +317,6 @@
   "g.invoice": "أحتاج إلى فاتورة",
   "g.invoice.title": "الفاتورة",
   "g.invoice.company": "الشركة",
-  "g.invoice.address": "العنوان",
   "g.invoice.tax": "الرقم الضريبي (إن وُجد)",
   "g.invoice.save": "حفظ بيانات الفاتورة",
   "g.invoice.done": "تم الحفظ",
@@ -578,5 +577,13 @@
   "g.sign.usedSub": "يعمل مرة واحدة ولمدة قصيرة. يمكنك طلب رابط جديد يصل إلى العنوان الذي حجزت به.",
   "g.data.prove": "للتأكد من هويتك",
   "g.data.proveSub": "مرّ وقت على تسجيل الدخول. أرسلنا رسالة جديدة إلى {a} حتى لا يتمكن شخص آخر على هذا الجهاز من فعل ذلك.",
-  "g.data.proveAgain": "إعادة إرسال الرسالة"
+  "g.data.proveAgain": "إعادة إرسال الرسالة",
+  "g.invoice.companySub": "يُترك فارغًا إذا كانت الفاتورة لك شخصيًا.",
+  "g.invoice.street": "الشارع والرقم",
+  "g.invoice.postcode": "الرمز البريدي",
+  "g.invoice.town": "المدينة",
+  "g.invoice.country": "البلد",
+  "g.invoice.pick": "يُرجى الاختيار",
+  "g.invoice.ref": "رقم طلبك أو مرجعك",
+  "g.invoice.refSub": "فقط إذا كانت شركتك أو جهتك تطلبه."
 }

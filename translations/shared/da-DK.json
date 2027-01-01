@@ -242,5 +242,8 @@
   "parts.pay": "Betal {sum}",
   "party.noFee": "Ingen gebyrer.",
   "departures.not_run": "Ikke kørt",
-  "desk.noOnline": "Ingen kan betale online endnu, så der er intet betalingslink."
+  "desk.noOnline": "Ingen kan betale online endnu, så der er intet betalingslink.",
+  "refused.heldBack": "E-fakturaen mangler stadig noget",
+  "refused.notDrawn": "Denne e-faktura kunne ikke laves",
+  "refused.heldSettings": "Det udfylder ejeren på siden for tilføjelsen Invoices."
 }

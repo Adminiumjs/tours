@@ -613,5 +613,12 @@
   "cur.stays": "Tallene bliver, som de er, og det samme gør det, der allerede er betalt.",
   "cur.whole": "{b} gælder så for hele dette Adminium.",
   "cur.admin": "Er det {b}, skal den, der passer jeres Adminium, vælge den dér.",
-  "cur.owner": "Ejeren kan vælge den rigtige her."
+  "cur.owner": "Ejeren kan vælge den rigtige her.",
+  "set.invoicesSub": "Til fakturaer for bookinger, som skrives på bookingens side.",
+  "set.f.invoice_prefix": "Foran fakturanummeret",
+  "set.f.credit_prefix": "Foran kreditnotanummeret",
+  "set.f.invoice_first_number": "Første fakturanummer",
+  "set.h.invoice_first_number": "Gælder kun, til den første faktura er skrevet. Derefter løber numrene videre uden huller.",
+  "set.f.invoice_sent_on": "Faktura",
+  "set.f.credit_note_on": "Kreditnota"
 }

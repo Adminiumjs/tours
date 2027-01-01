@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import { useI18n, type T } from "../i18n/index.tsx";
-import { refusalOf, type Refusal } from "../staff/port.ts";
+import { refusalOf, saidIn, type Refusal, type Said } from "../staff/port.ts";
 import { Btn, Icon, Say } from "./ui.tsx";
 
 export function Loading() {
@@ -34,11 +34,18 @@ export function wordsFor(t: T, r: Refusal): string {
   if (r.reason === "taken" || r.code === "UNIQUE_VIOLATION" || r.code === "CONFLICT") return t("refused.taken");
   return t(r.column !== null ? "refused.value" : "refused.other");
 }
+/** What the add-on Invoices says of an e-invoice, in the reader's language. */
+export function SaidList({ said }: { said: readonly Said[] }) {
+  const { locale } = useI18n();
+  return <ul className="said-list">{said.map((one, i) => <li key={`${one.code}${String(i)}`}>{saidIn(one, locale)}</li>)}</ul>;
+}
 /** A save that did not go through: refused by Adminium, or never answered. */
 export function Refused({ error, children, onRetry }: { error: unknown; children?: ReactNode; onRetry?: () => void }) {
   const { t } = useI18n();
   const r = refusalOf(error);
   if (r === null) return <Offline onRetry={onRetry} />;
+  // Issued and not drawn, or not issued at all: what it lacks is said either way.
+  if (r.held.length > 0) return <Say tone="danger" icon="circle-x" title={t(r.code === "DOCUMENT_HELD_BACK" ? "refused.heldBack" : "refused.notDrawn")}><SaidList said={r.held} />{r.held.some((one) => one.about === "settings") ? t("refused.heldSettings") : null}</Say>;
   return <Say tone="danger" icon="circle-x" title={children ?? wordsFor(t, r)} />;
 }
 export function NotRead({ error, onRetry }: { error: unknown; onRetry: () => void }) {

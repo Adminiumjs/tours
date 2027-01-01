@@ -45,7 +45,7 @@ const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says
 /** Written by Adminium: with what an add-on or a payment service says, or by the clock. */
 const ANSWERED: Record<string, string[]> = {
   bookings: ["discount", "customer_proved", "terms_accepted_at", "reseller_told_at", "invoices_most", "invoices_left", "paper_of_booking"],
-  invoices: ["currency", "missing", "beyond", "creditable"],
+  invoices: ["currency", "no_vat", "missing", "beyond", "creditable"],
   booking_lines: ["discount"],
   booking_codes: ["code_id", "voucher_id"],
   payments: ["payment_ref", "provider", "currency", "card_balance_after"],

@@ -613,5 +613,12 @@
   "cur.stays": "Les chiffres restent les mêmes, ce qui est déjà payé aussi.",
   "cur.whole": "{b} vaudrait alors pour tout cet Adminium.",
   "cur.admin": "Si c’est {b}, la personne qui gère votre Adminium doit le régler là-bas.",
-  "cur.owner": "Le propriétaire peut choisir la bonne ici."
+  "cur.owner": "Le propriétaire peut choisir la bonne ici.",
+  "set.invoicesSub": "Pour les factures de réservations, établies sur la page d’une réservation.",
+  "set.f.invoice_prefix": "Avant le numéro de facture",
+  "set.f.credit_prefix": "Avant le numéro d’avoir",
+  "set.f.invoice_first_number": "Premier numéro de facture",
+  "set.h.invoice_first_number": "Ne compte que jusqu’à la première facture. Ensuite, les numéros se suivent sans trou.",
+  "set.f.invoice_sent_on": "Facture",
+  "set.f.credit_note_on": "Avoir"
 }

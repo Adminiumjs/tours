@@ -613,5 +613,12 @@
   "cur.stays": "Die Zahlen bleiben, wie sie sind, und was schon bezahlt ist, auch.",
   "cur.whole": "{b} gilt dann für dieses ganze Adminium.",
   "cur.admin": "Ist es {b}, muss es einstellen, wer euer Adminium betreut.",
-  "cur.owner": "Wem die Firma gehört, kann hier die richtige wählen."
+  "cur.owner": "Wem die Firma gehört, kann hier die richtige wählen.",
+  "set.invoicesSub": "Für Rechnungen zu Buchungen, geschrieben auf der Seite einer Buchung.",
+  "set.f.invoice_prefix": "Vor der Rechnungsnummer",
+  "set.f.credit_prefix": "Vor der Gutschriftsnummer",
+  "set.f.invoice_first_number": "Erste Rechnungsnummer",
+  "set.h.invoice_first_number": "Zählt nur bis zur ersten Rechnung. Danach laufen die Nummern ohne Lücke weiter.",
+  "set.f.invoice_sent_on": "Rechnung",
+  "set.f.credit_note_on": "Gutschrift"
 }

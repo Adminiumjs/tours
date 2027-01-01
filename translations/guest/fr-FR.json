@@ -249,7 +249,6 @@
   "g.invoice": "Il me faut une facture",
   "g.invoice.title": "Facture",
   "g.invoice.company": "Entreprise",
-  "g.invoice.address": "Adresse",
   "g.invoice.tax": "Numéro de TVA (si vous en avez un)",
   "g.invoice.save": "Enregistrer pour ma facture",
   "g.invoice.done": "Enregistré",
@@ -482,5 +481,13 @@
   "g.sign.usedSub": "Il fonctionne une seule fois, et peu de temps. Envoyez-vous-en un nouveau : il arrive à l’adresse de votre réservation.",
   "g.data.prove": "Est-ce toujours vous ?",
   "g.data.proveSub": "Vous vous êtes connecté il y a un moment. Nous avons envoyé un nouvel e-mail à {a}, pour que personne d’autre ne puisse le faire sur cet appareil.",
-  "g.data.proveAgain": "Renvoyer l’e-mail"
+  "g.data.proveAgain": "Renvoyer l’e-mail",
+  "g.invoice.companySub": "Laissez vide si la facture est pour vous-même.",
+  "g.invoice.street": "Rue et numéro",
+  "g.invoice.postcode": "Code postal",
+  "g.invoice.town": "Ville",
+  "g.invoice.country": "Pays",
+  "g.invoice.pick": "À choisir",
+  "g.invoice.ref": "Votre numéro de commande ou référence",
+  "g.invoice.refSub": "Seulement si votre entreprise ou administration en demande une."
 }

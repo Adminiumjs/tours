@@ -198,7 +198,6 @@
   "g.invoice": "我需要发票",
   "g.invoice.title": "发票",
   "g.invoice.company": "公司",
-  "g.invoice.address": "地址",
   "g.invoice.tax": "税号（如有）",
   "g.invoice.save": "保存发票信息",
   "g.invoice.done": "已保存",
@@ -410,5 +409,13 @@
   "g.sign.usedSub": "链接只能用一次，且有效时间不长。请重新发送：新链接会寄到您预订时用的邮箱。",
   "g.data.prove": "还是您本人吗？",
   "g.data.proveSub": "您登录已有一段时间。我们已向 {a} 发送新邮件，以免他人在这台设备上操作。",
-  "g.data.proveAgain": "重新发送邮件"
+  "g.data.proveAgain": "重新发送邮件",
+  "g.invoice.companySub": "如果发票开给您本人，请留空。",
+  "g.invoice.street": "街道和门牌号",
+  "g.invoice.postcode": "邮编",
+  "g.invoice.town": "城市",
+  "g.invoice.country": "国家/地区",
+  "g.invoice.pick": "请选择",
+  "g.invoice.ref": "您的订单号或参考号",
+  "g.invoice.refSub": "仅在您的公司或机构要求时填写。"
 }

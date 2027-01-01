@@ -266,7 +266,6 @@
   "g.invoice": "Potřebuji fakturu",
   "g.invoice.title": "Faktura",
   "g.invoice.company": "Firma",
-  "g.invoice.address": "Adresa",
   "g.invoice.tax": "DIČ (pokud ho máte)",
   "g.invoice.save": "Uložit pro fakturu",
   "g.invoice.done": "Uloženo",
@@ -506,5 +505,13 @@
   "g.sign.usedSub": "Funguje jednou a krátce. Pošlete si nový: přijde na adresu, se kterou jste rezervovali.",
   "g.data.prove": "Jste to stále vy?",
   "g.data.proveSub": "Od vašeho přihlášení už uběhla chvíle. Na {a} jsme poslali nový e-mail, aby to na tomto zařízení nemohl udělat nikdo jiný.",
-  "g.data.proveAgain": "Poslat e-mail znovu"
+  "g.data.proveAgain": "Poslat e-mail znovu",
+  "g.invoice.companySub": "Nechte prázdné, pokud je faktura pro vás osobně.",
+  "g.invoice.street": "Ulice a číslo",
+  "g.invoice.postcode": "PSČ",
+  "g.invoice.town": "Město",
+  "g.invoice.country": "Země",
+  "g.invoice.pick": "Vyberte",
+  "g.invoice.ref": "Vaše číslo objednávky nebo reference",
+  "g.invoice.refSub": "Jen pokud ji vaše firma nebo úřad vyžaduje."
 }

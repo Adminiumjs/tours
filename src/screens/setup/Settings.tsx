@@ -31,7 +31,7 @@ const TIMES = {
 } as const;
 const TEXTS = ["weather_text", "minimum_text", "ack_text"] as const;
 const MAILS = {
-  guests: ["offer", "transfer_how", "transfer_reminder", "lapsed", "payment_received", "day_before", "changed", "choose_reminder", "moved", "money_back", "waitlist_joined", "request_received", "request_declined", "review_ask"],
+  guests: ["offer", "transfer_how", "transfer_reminder", "lapsed", "payment_received", "day_before", "changed", "choose_reminder", "moved", "money_back", "invoice_sent", "credit_note", "waitlist_joined", "request_received", "request_declined", "review_ask"],
   others: ["guide_changed", "guide_tomorrow", "part_ask", "part_off", "reseller_off"],
 } as const;
 
@@ -94,6 +94,10 @@ function Form({ port, part, row, money }: FormProps) {
       const value = whole(String(v), a, b);
       if (value === null) problems[c] = t("set.wholeNumber", { a, b });
       else patch[c] = value;
+    } else if (c === "invoice_first_number") {
+      const value = whole(String(v), 1, 999_999_999);
+      if (value === null) problems[c] = t("set.wholeNumber", { a: 1, b: 999_999_999 });
+      else patch[c] = value;
     } else if (c === "refund_limit") {
       const value = String(v).trim() === "" ? null : coins.read(String(v));
       if (value === null && String(v).trim() !== "") problems[c] = t("fig.badAmount");
@@ -138,6 +142,7 @@ function Form({ port, part, row, money }: FormProps) {
             {field("phone", { type: "tel", max: 40 })}{field("email", { type: "email", max: 254 })}</div>
           <PictureField port={port} label={t("set.f.logo")} value={logo} onChange={setLogo} />
           {tick("small_trader")}
+          {port.addOns().includes("invoices") ? <><div><Sub className="set-sub">{t("pays.inv")}</Sub><p className="mut">{t("set.invoicesSub")}</p></div><div className="set-pair">{field("invoice_prefix", { max: 12, mono: true })}{field("credit_prefix", { max: 12, mono: true })}{field("invoice_first_number", { numeric: true, max: 9, hint: t("set.h.invoice_first_number") })}</div></> : null}
         </>
       );
     },
@@ -160,7 +165,7 @@ function Form({ port, part, row, money }: FormProps) {
     messages: () => (
       <>
         <p className="mut">{t("set.mailsSub")}</p>
-        {(["guests", "others"] as const).map((g) => <fieldset key={g}><legend><Sub className="set-sub">{t(`set.mails.${g}`)}</Sub></legend><div className="set-ticks">{MAILS[g].map((m) => <div key={m}>{tick(`${m}_on`, false)}</div>)}</div></fieldset>)}
+        {(["guests", "others"] as const).map((g) => <fieldset key={g}><legend><Sub className="set-sub">{t(`set.mails.${g}`)}</Sub></legend><div className="set-ticks">{MAILS[g].filter((m) => port.addOns().includes("invoices") || (m !== "invoice_sent" && m !== "credit_note")).map((m) => <div key={m}>{tick(`${m}_on`, false)}</div>)}</div></fieldset>)}
         <fieldset><legend><Sub className="set-sub">{t("set.mails.texts")}</Sub></legend>{tick("texts_on")}</fieldset>
         <Say tone="info" icon="info">{t("set.mailsAlways")}</Say>
       </>

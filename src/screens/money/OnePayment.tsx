@@ -1,26 +1,23 @@
 /** The money of one booking: what it costs, what came, what went back, what is still owed. */
 import { useState } from "react";
 
-import { Failed, useKept, useSaving } from "../../components/saving.tsx";
+import { useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Amount, Day, StateChip } from "../../components/tour.tsx";
-import { hrefOf } from "../../app/address.ts";
-import { Btn, Chip, Empty, Go, Say } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { Btn, Chip, Empty, Say } from "../../components/ui.tsx";
+import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { digitsOf, tidy } from "../../i18n/format.ts";
 import { Colon, Comma, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
-import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { drawInvoice } from "../../staff/ports/money.ts";
-import { isMadeUp } from "../../data/sample/made-up.ts";
-import { lackingOnPaper, paperReady } from "../../staff/ports/paper.ts";
+import type { StaffPort } from "../../staff/port.ts";
 import { partsOwed, PAYING } from "../../staff/ports/owed.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { MoneyHere } from "../desk/Requests.tsx";
 import { Sect } from "../office/parts.tsx";
+import { Papers } from "./Papers.tsx";
 import { useCoins } from "../../i18n/coins.ts";
 import { GiveBack, VoidIt } from "./moneySheets.tsx";
 import { useWhy } from "./why.ts";
@@ -37,13 +34,14 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
     const [booking, payments, refunds] = await Promise.all([port.row("bookings", id), port.rows("payments", { where: of, order: "id.asc" }), port.rows("refunds", { where: of, order: "id.asc" })]);
     if (booking === null) return null;
     const { hand, alone } = partsOwed(booking, payments, refunds, digitsOf(port.currency()));
-    return { booking, payments, refunds, owed: hand, alone };
+    const reseller = idOf(booking["reseller_id"]) === null ? null : await port.row("resellers", String(booking["reseller_id"]));
+    return { booking, payments, refunds, owed: hand, alone, reseller: str(reseller?.["name"]) };
   }, [port, id, version]));
   const back = () => goStaff("payments");
   if (read.status === "error") return <Page title={t("nav.payments")} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;
   if (read.status !== "ready") return <Page title={t("nav.payments")} onBack={back}><Loading /></Page>;
   if (read.value === null) return <Page title={t("nav.payments")} onBack={back}><Empty>{t("found.gone")}</Empty></Page>;
-  const { booking: b, payments, refunds, owed, alone } = read.value;
+  const { booking: b, payments, refunds, owed, alone, reseller } = read.value;
   const n = (column: string) => num(b[column]) ?? 0;
   const [may, state] = [port.me(), String(b["state"])];
   const due = n("due");
@@ -97,38 +95,11 @@ export function OnePayment({ port, id }: { port: StaffPort; id: string }) {
           <div className="row wrap">
             {due > 0 && [...PAYING, "booked", "moving"].includes(state) && may.can("payments", "create") ? <Btn icon="landmark" onClick={() => setSheet("here")}>{t("pays.noteTransfer")}</Btn> : null}
             {mayOpen(may, "booking") ? <Btn icon="ticket" onClick={() => goStaff("booking", id)}>{t("desk.seeBooking")}</Btn> : null}
-            {port.addOns().includes("invoices") && n("total") > 0 ? <Invoice port={port} booking={b} /> : null}
           </div>
+          <Papers port={port} booking={b} who={reseller} />
         </div>
       </div>
       {sheet === "back" ? <GiveBack port={port} owed={{ booking: b, refunds, payments, owed }} onClose={() => setSheet(null)} /> : sheet === "here" ? <MoneyHere port={port} booking={{ ...b, due }} onClose={() => setSheet(null)} /> : sheet === null ? null : <VoidIt port={port} payment={sheet.wrong} onClose={() => setSheet(null)} />}
     </Page>
-  );
-}
-
-/** Drawn by the add-on from the booking as it is, in its guest's language, and opened beside this page. */
-export function Invoice({ port, booking }: { port: StaffPort; booking: Row }) {
-  const { t, locale, list } = useI18n();
-  const saving = useSaving();
-  const [made, setMade] = useState<string | null>(null);
-  const code = refusalOf(saving.error);
-  const company = useStaff((s) => s.company);
-  const lacking = lackingOnPaper(company);
-  const madeUp = isMadeUp(company);
-  const owner = port.me().can("settings", "update");
-  // Without who sends it, it is no invoice.
-  if (port.source === "live" && (lacking.length > 0 || !paperReady(company)))
-    return (
-      <p className="mut m-all">
-        {madeUp ? t("pays.paperSample") : lacking.length > 0 ? t("pays.paperLacks", { what: list(lacking.map((c) => t(`set.f.${c}`))) }) : t("pays.paperOld")}{" "}
-        {owner ? <Go className="o-link" href={hrefOf("settings", "company")} onGo={() => goStaff("settings", "company")}>{t("pays.toCompany")}</Go> : t("pays.paperOwner")}
-      </p>
-    );
-  return (
-    <>
-      <Btn icon="file-text" busy={saving.busy} onClick={() => void saving.run(async () => { const paper = await drawInvoice(port, String(booking["id"]), str(booking["language"]) ?? locale); setMade(paper.contentUrl); })}>{t("pays.invoice")}</Btn>
-      {made === null ? null : <a className="btn" href={made} target="_blank" rel="noreferrer">{t("pays.invoiceOpen")}</a>}
-      <Failed saving={saving}>{code === null ? undefined : t("pays.invoiceNot")}</Failed>
-    </>
   );
 }

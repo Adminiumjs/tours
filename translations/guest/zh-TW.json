@@ -198,7 +198,6 @@
   "g.invoice": "我需要發票",
   "g.invoice.title": "發票",
   "g.invoice.company": "公司",
-  "g.invoice.address": "地址",
   "g.invoice.tax": "統一編號（如有）",
   "g.invoice.save": "儲存發票資料",
   "g.invoice.done": "已儲存",
@@ -410,5 +409,13 @@
   "g.sign.usedSub": "連結只能用一次，且有效時間不長。請重新寄送：新連結會寄到您預訂時用的信箱。",
   "g.data.prove": "還是您本人嗎？",
   "g.data.proveSub": "您登入已有一段時間。我們已寄新郵件到 {a}，以免他人在這台裝置上操作。",
-  "g.data.proveAgain": "重新寄送郵件"
+  "g.data.proveAgain": "重新寄送郵件",
+  "g.invoice.companySub": "如果發票開給您本人，請留空。",
+  "g.invoice.street": "街道和門牌號碼",
+  "g.invoice.postcode": "郵遞區號",
+  "g.invoice.town": "城市",
+  "g.invoice.country": "國家/地區",
+  "g.invoice.pick": "請選擇",
+  "g.invoice.ref": "您的訂單編號或參考編號",
+  "g.invoice.refSub": "僅在您的公司或機構要求時填寫。"
 }

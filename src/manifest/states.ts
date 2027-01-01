@@ -142,8 +142,8 @@ export const STATES: Record<string, Word> = {
     moves: { sent: [to("void", where({ column: "credited", lte: 0 }), { roles: [MONEY, OWNER] })], void: [] },
     create: { requires: where(is("may_be_made", 1)) },
     lock: { when: ["sent", "void"], except: ["void_reason"] },
-    // One save makes the invoice with its lines.
-    children: { invoice_lines: { via: "invoice_id", lock: true }, credits: { via: "invoice_id", createIn: ["sent"] } },
+    // One save makes the invoice with its lines: a line joins only one that has none yet (`linkable`).
+    children: { invoice_lines: { via: "invoice_id", createIn: ["sent"] }, credits: { via: "invoice_id", createIn: ["sent"] } },
     noDelete: { when: "numbered" },
   },
   invoice_lines: { column: "state", initial: "written", moves: { written: [] }, lock: { when: ["written"] }, noDelete: { when: ["written"] } },

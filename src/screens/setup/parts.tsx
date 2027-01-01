@@ -10,6 +10,7 @@ import { Photos } from "../../components/Photos.tsx";
 import { Btn, classes, Field, Icon, SelectField, TextArea } from "../../components/ui.tsx";
 import { str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { countries } from "../../i18n/countries.ts";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { Open, useLang } from "../office/parts.tsx";
@@ -17,16 +18,10 @@ import { Open, useLang } from "../office/parts.tsx";
 /** As much of an address as a typo gives away; Adminium itself looks closer. */
 export const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const CURRENCIES = ["EUR", "GBP", "CHF", "DKK", "SEK", "NOK", "ISK", "PLN", "CZK", "HUF", "RON", "TRY", "USD", "CAD", "MXN", "BRL", "AUD", "NZD", "JPY", "KRW", "CNY", "TWD", "HKD", "SGD", "THB", "IDR", "VND", "INR", "AED", "SAR", "EGP", "MAD", "TND", "ZAR", "KES"] as const;
-const COUNTRIES = ["DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "MC", "IT", "ES", "PT", "IE", "GB", "DK", "SE", "NO", "FI", "IS", "EE", "LV", "LT", "PL", "CZ", "SK", "HU", "SI", "HR", "RO", "BG", "GR", "CY", "MT", "TR", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CO", "CR", "AU", "NZ", "JP", "KR", "CN", "TW", "HK", "SG", "TH", "VN", "ID", "MY", "PH", "IN", "NP", "LK", "AE", "SA", "QA", "JO", "EG", "MA", "TN", "KE", "TZ", "ZA", "NA"] as const;
-export function countryName(locale: string, code: string): string {
-  try { return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code; } catch { return code; }
-}
 /** Where the company is. Nobody guesses it: what guests read of their rights hangs on it. */
 export function CountryField({ value, hint, error, onChange }: { value: string; hint?: string; error?: string; onChange: (code: string) => void }) {
   const { t, locale } = useI18n();
-  const country = (code: string) => countryName(locale, code);
-  const codes = [...new Set([value, ...COUNTRIES])].filter((c) => c !== "").sort((a, b) => country(a).localeCompare(country(b), locale));
-  return <SelectField label={t("set.f.country")} hint={hint} error={error} autoComplete="country" value={value} options={[...(value === "" ? [{ value: "", label: t("setup.pick") }] : []), ...codes.map((c) => ({ value: c, label: country(c) }))]} onChange={(e) => onChange(e.target.value)} />;
+  return <SelectField label={t("set.f.country")} hint={hint} error={error} autoComplete="country" value={value} options={countries(locale, value, t("setup.pick"))} onChange={(e) => onChange(e.target.value)} />;
 }
 /** Something set in Adminium itself, in a tab of its own: this page waits. */
 export const Out = ({ href, children }: { href: string; children: ReactNode }) => <a className="btn" href={href} target="_blank" rel="noopener"><Icon name="external-link" /><span>{children}</span></a>;

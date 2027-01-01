@@ -8,7 +8,9 @@ import type { GuestProps } from "../../app/guestScreens.ts";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Past, StateChip, type Event } from "../../components/tour.tsx";
-import { Btn, Chip, Icon, IconBtn, Say, TextField } from "../../components/ui.tsx";
+import { Btn, Chip, Icon, IconBtn, Say, SelectField, TextField } from "../../components/ui.tsx";
+import { addressOf } from "../../data/address.ts";
+import { countries } from "../../i18n/countries.ts";
 import { at, calledOff, changedFrom, changeSelf, cutsIn, freeUntil, giveBack, givesVouchers, moveUntil, standingOf, stateOf, stepNow, wantsNames, type Standing } from "../../data/public/booking.ts";
 import { framed, frameLink, outside } from "../../data/public/frame.ts";
 import type { PublicPort } from "../../data/public/port.ts";
@@ -407,22 +409,27 @@ function Rename({ port, own, onClose }: { port: PublicPort; own: Own; onClose: (
 }
 /** To whom the invoice goes. The office writes it: this only says for whom. */
 function Invoice({ port, own, onClose }: { port: PublicPort; own: Own; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const saving = useSaving();
   const { row } = own.b;
-  const [v, set] = useState({ company: str(row["company"]) ?? "", address: str(row["address"]) ?? "", tax_id: str(row["tax_id"]) ?? "" });
+  const [v, set] = useState({ company: str(row["company"]) ?? "", ...addressOf(row), country: str(row["country"])?.toUpperCase() ?? "", tax_id: str(row["tax_id"]) ?? "", their_ref: str(row["their_ref"]) ?? "" });
   const [done, setDone] = useState(false);
+  const LABELS = { company: "g.invoice.company", street: "g.invoice.street", postcode: "g.invoice.postcode", town: "g.invoice.town", tax_id: "g.invoice.tax", their_ref: "g.invoice.ref" } as const;
+  const field = (c: keyof typeof LABELS, complete: string, max: number, hint?: string) => <TextField label={t(LABELS[c])} hint={hint} autoComplete={complete} maxLength={max} value={v[c]} onChange={(e) => set({ ...v, [c]: e.target.value })} />;
   const go = () => void saving.run(async () => {
-    await port.change(own.b.doors.booking, own.b.id, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim() === "" ? null : x.trim()])));
+    await port.change(own.b.doors.booking, own.b.id, { ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim() === "" ? null : x.trim()])), address: null });
     own.reload();
     setDone(true);
   });
   if (done) return <Sheet title={t("g.invoice.done")} onClose={onClose} foot={<Btn kind="main" onClick={onClose}>{t("common.close")}</Btn>}><p>{t("g.invoice.doneSub")}</p></Sheet>;
   return (
-    <Sheet title={t("g.invoice.title")} onClose={onClose} foot={<Btn kind="main" busy={saving.busy} disabled={v.company.trim() === "" && v.address.trim() === ""} onClick={go}>{t("g.invoice.save")}</Btn>}>
-      <TextField label={t("g.invoice.company")} autoComplete="organization" value={v.company} onChange={(e) => set({ ...v, company: e.target.value })} />
-      <TextField label={t("g.invoice.address")} autoComplete="street-address" value={v.address} onChange={(e) => set({ ...v, address: e.target.value })} />
-      <TextField label={t("g.invoice.tax")} autoComplete="off" value={v.tax_id} onChange={(e) => set({ ...v, tax_id: e.target.value })} />
+    <Sheet title={t("g.invoice.title")} onClose={onClose} foot={<Btn kind="main" busy={saving.busy} disabled={v.company.trim() === "" && v.street.trim() === ""} onClick={go}>{t("g.invoice.save")}</Btn>}>
+      {field("company", "organization", 160, t("g.invoice.companySub"))}
+      {field("street", "street-address", 160)}
+      <div className="gp-two">{field("postcode", "postal-code", 20)}{field("town", "address-level2", 120)}</div>
+      <SelectField label={t("g.invoice.country")} autoComplete="country" value={v.country} options={countries(locale, v.country, t("g.invoice.pick"))} onChange={(e) => set({ ...v, country: e.target.value })} />
+      {field("tax_id", "off", 40)}
+      {field("their_ref", "off", 100, t("g.invoice.refSub"))}
       <Failed saving={saving} onRetry={go} />
     </Sheet>
   );

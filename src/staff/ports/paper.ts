@@ -3,7 +3,8 @@
  * voucher's mail with its own name and has the address and the tax number at its foot. The company types them here once, and they are handed over whenever they change. The
  * settings keep what was handed over last, so a page knows whether an invoice would carry today's.
  */
-import { str, type Row } from "../../data/rows.ts";
+import { townOf } from "../../data/address.ts";
+import { str, yes, type Row } from "../../data/rows.ts";
 import { isMadeUp } from "../../data/sample/made-up.ts";
 import { KEY } from "../../manifest/build.ts";
 import { refusalOf, type StaffPort } from "../port.ts";
@@ -14,6 +15,22 @@ export type OnPaper = (typeof ON_PAPER)[number];
 const said = (company: Row, column: string): string => str(company[column])?.trim() ?? "";
 export const lackingOnPaper = (company: Row): OnPaper[] => ON_PAPER.filter((c) => said(company, c) === "");
 const paperText = (company: Row): string => ON_PAPER.map((c) => said(company, c)).join("\n");
+/** All that was handed over: since 0.1.6 the country too, and whether the company charges no VAT. */
+const wholeText = (company: Row): string => [paperText(company), said(company, "country").toUpperCase(), yes(company["small_trader"]) ? "0" : ""].join("\n");
+/** What an e-invoice asks for in fields of their own, from what was typed once. */
+const seller = (street: string, city: string, country: string, small: boolean): Row => ({ seller_street: street, seller_postcode: townOf(city).postcode, seller_city: townOf(city).town, seller_country: country, small_business: small });
+/**
+ * Those fields are the add-on's own, and other apps may use it: one is written only while it is empty, or still says what
+ * was handed over last.
+ */
+async function handSeller(port: StaffPort, company: Row, there: Row): Promise<void> {
+  const [, street = "", city = "", , country = "", small = ""] = (str(company["paper_as"]) ?? "").split("\n");
+  const last = seller(street, city, country, small !== "");
+  const next = seller(said(company, "street"), said(company, "city"), said(company, "country").toUpperCase(), yes(company["small_trader"]));
+  const free = (c: string) => (typeof next[c] === "boolean" ? yes(there[c]) === last[c] : (str(there[c]) ?? "") === "" || there[c] === last[c]);
+  const values = Object.fromEntries(Object.entries(next).filter(([c, v]) => free(c) && v !== (typeof v === "boolean" ? yes(there[c]) : (str(there[c]) ?? ""))));
+  if (Object.keys(values).length > 0) await port.call("PUT", "/api/v1/add-ons/invoices/settings", { values });
+}
 /** What Offers was handed last: its name, and once what stands at the foot of its vouchers. */
 const VAT_WORDS: Record<string, string> = { DE: "USt-IdNr.", AT: "UID-Nr.", CH: "MWST-Nr.", FR: "N° TVA", BE: "N° TVA", DK: "CVR-nr.", CZ: "DIČ" };
 /** The word before the number, up to 40 characters: a German tax number is no VAT number. */
@@ -38,7 +55,7 @@ async function nameVouchers(port: StaffPort, company: Row): Promise<boolean> {
   return true;
 }
 /** An invoice made now carries what the settings say now. */
-export const paperReady = (company: Row): boolean => lackingOnPaper(company).length === 0 && str(company["paper_as"]) === paperText(company);
+export const paperReady = (company: Row): boolean => lackingOnPaper(company).length === 0 && (str(company["paper_as"]) ?? "").split("\n").slice(0, ON_PAPER.length).join("\n") === paperText(company);
 
 /** The made-up company is loaded; null when Adminium does not say so to this person. */
 export const readSample = async (port: StaffPort): Promise<boolean | null> =>
@@ -50,14 +67,15 @@ export const readSample = async (port: StaffPort): Promise<boolean | null> =>
  */
 export async function handOver(port: StaffPort, company: Row): Promise<Row> {
   if (port.source === "sample" || str(company["id"]) === null || !port.me().can("settings", "update") || isMadeUp(company)) return company;
-  const invoices = port.addOns().includes("invoices") && lackingOnPaper(company).length === 0 && !paperReady(company);
+  const invoices = port.addOns().includes("invoices") && lackingOnPaper(company).length === 0 && str(company["paper_as"]) !== wholeText(company);
   const offers = port.addOns().includes("offers") && said(company, "name") !== "" && str(company["voucher_as"]) !== voucherText(company);
   if ((!invoices && !offers) || (await readSample(port)) === true) return company;
   const patch: Row = {};
   if (invoices)
     await port
       .call("PUT", "/api/v1/add-ons/invoices/settings", { values: { business_name: said(company, "name"), business_lines: [said(company, "street"), said(company, "city")], tax_number: said(company, "tax_id") } })
-      .then(() => (patch["paper_as"] = paperText(company)), () => undefined);
+      .then((now) => handSeller(port, company, (now as { values?: Row }).values ?? {}))
+      .then(() => (patch["paper_as"] = wholeText(company)), () => undefined);
   if (offers)
     await nameVouchers(port, company).then((there) => (there ? (patch["voucher_as"] = voucherText(company)) : undefined), () => undefined);
   return Object.keys(patch).length === 0 ? company : port.update("settings", String(company["id"]), patch);

@@ -6,6 +6,7 @@ import { Failed, useEvery, useKept, useSaving } from "../../components/saving.ts
 import { Loading, NotRead } from "../../components/States.tsx";
 import { StateChip, MailLink, PhoneLink } from "../../components/tour.tsx";
 import { Btn, Go, Say } from "../../components/ui.tsx";
+import { addressOf } from "../../data/address.ts";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { Comma, Run, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -14,6 +15,7 @@ import type { StaffPort } from "../../staff/port.ts";
 import { cancelStep, linkAgain, mayMove, readBooking, type BookingPage } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { Papers } from "../money/Papers.tsx";
 import { BookingSheet, type SheetName } from "./bookingSheets.tsx";
 import { ChosenChip } from "./bookingList.tsx";
 import { Day, Dot, Facts, Sect, Time, useLang } from "./parts.tsx";
@@ -86,6 +88,7 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
   const may = me.can("bookings", "create");
   const office = me.roles.some((r) => r === "office" || r === "owner");
   const [name, phone, mail, starts] = [str(b["buyer_name"]), str(b["phone"]), str(b["email"]), str(b["starts_at"])];
+  const home = addressOf(b);
   const live = state === "booked" && cancelStep(b, port.now()) !== null;
   const story = useStory(page);
   const m = (column: string) => f.money(num(b[column]) ?? 0);
@@ -118,7 +121,7 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
               people.length === 0 ? null : [t("found.names"), <bdi>{list(people.map((p) => str(p["name"]) ?? ""))}</bdi>],
               phone === null ? null : [t("guides.phone"), <PhoneLink phone={phone} />],
               mail === null ? null : [t("guides.mail"), <MailLink mail={mail} />],
-              str(b["company"]) === null ? null : [t("found.company"), <bdi className="o-pre">{[str(b["company"]), str(b["address"])].filter((x) => x !== null).join("\n")}</bdi>],
+              str(b["company"]) === null ? null : [t("found.company"), <bdi className="o-pre">{[str(b["company"]), home.street, [home.postcode, home.town].join(" ").trim()].filter((x) => x !== null && x !== "").join("\n")}</bdi>],
               [t("common.language"), str(b["language"]) === null ? t("common.notSaid") : lang(b["language"])],
               [t("dep.bookedBy"), <>{str(reseller?.["name"]) ?? t(`bookedBy.${String(b["way"])}` as "bookedBy.desk")}{str(b["reseller_ref"]) === null ? null : <><Comma /><bdi dir="ltr">{str(b["reseller_ref"])}</bdi></>}</>],
             ]}
@@ -131,6 +134,7 @@ function Body({ port, page, heading }: { port: StaffPort; page: BookingPage; hea
           <p className={str(b["note"]) === null ? "mut o-none" : "o-none o-pre"}><bdi>{str(b["note"]) ?? t("found.noNote")}</bdi></p>
         </Sect>
       )}
+      {me.can("invoices", "create") ? <Papers port={port} booking={b} who={str(reseller?.["name"])} /> : null}
       {sheet === null ? null : <BookingSheet name={sheet} port={port} page={page} office={office} onOpen={setSheet} onClose={() => setSheet(null)} />}
     </div>
   );

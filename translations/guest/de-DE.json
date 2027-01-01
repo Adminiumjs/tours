@@ -249,7 +249,6 @@
   "g.invoice": "Ich brauche eine Rechnung",
   "g.invoice.title": "Rechnung",
   "g.invoice.company": "Firma",
-  "g.invoice.address": "Anschrift",
   "g.invoice.tax": "Steuernummer (falls vorhanden)",
   "g.invoice.save": "Für meine Rechnung speichern",
   "g.invoice.done": "Gespeichert",
@@ -482,5 +481,13 @@
   "g.sign.usedSub": "Er funktioniert einmal und nicht lange. Schicken Sie sich einen neuen: Er kommt an die Adresse, mit der Sie gebucht haben.",
   "g.data.prove": "Sind das noch Sie?",
   "g.data.proveSub": "Ihre Anmeldung ist schon etwas her. Wir haben eine neue E-Mail an {a} geschickt, damit das niemand anderes an diesem Gerät tun kann.",
-  "g.data.proveAgain": "E-Mail noch einmal schicken"
+  "g.data.proveAgain": "E-Mail noch einmal schicken",
+  "g.invoice.companySub": "Leer lassen, wenn die Rechnung für Sie selbst ist.",
+  "g.invoice.street": "Straße und Hausnummer",
+  "g.invoice.postcode": "Postleitzahl",
+  "g.invoice.town": "Ort",
+  "g.invoice.country": "Land",
+  "g.invoice.pick": "Bitte wählen",
+  "g.invoice.ref": "Ihre Bestellnummer oder Referenz",
+  "g.invoice.refSub": "Nur, wenn Ihre Firma oder Behörde eine verlangt."
 }

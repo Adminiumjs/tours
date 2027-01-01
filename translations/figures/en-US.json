@@ -613,5 +613,12 @@
   "cur.stays": "The numbers stay as they are, and so does what is already paid.",
   "cur.whole": "{b} would then hold for all of this Adminium.",
   "cur.admin": "If it is {b}, whoever looks after your Adminium has to set it there.",
-  "cur.owner": "The owner can choose the right one here."
+  "cur.owner": "The owner can choose the right one here.",
+  "set.invoicesSub": "For invoices of bookings, written on the page of a booking.",
+  "set.f.invoice_prefix": "Before an invoice's number",
+  "set.f.credit_prefix": "Before a credit note's number",
+  "set.f.invoice_first_number": "First invoice number",
+  "set.h.invoice_first_number": "Counts only until the first invoice is written. After that the numbers run on without a gap.",
+  "set.f.invoice_sent_on": "Invoice",
+  "set.f.credit_note_on": "Credit note"
 }

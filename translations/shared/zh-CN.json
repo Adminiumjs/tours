@@ -227,5 +227,8 @@
   "parts.pay": "支付 {sum}",
   "party.noFee": "无附加费用。",
   "departures.not_run": "未出团",
-  "desk.noOnline": "目前还不能在线付款，所以没有付款链接。"
+  "desk.noOnline": "目前还不能在线付款，所以没有付款链接。",
+  "refused.heldBack": "电子发票还缺少内容",
+  "refused.notDrawn": "无法生成此电子发票",
+  "refused.heldSettings": "由老板在 Invoices 插件页面填写。"
 }

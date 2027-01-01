@@ -242,5 +242,8 @@
   "parts.pay": "{sum} bezahlen",
   "party.noFee": "Ohne Gebühren.",
   "departures.not_run": "Nicht gelaufen",
-  "desk.noOnline": "Online kann noch niemand bezahlen, also gibt es keinen Link zum Bezahlen."
+  "desk.noOnline": "Online kann noch niemand bezahlen, also gibt es keinen Link zum Bezahlen.",
+  "refused.heldBack": "Der E-Rechnung fehlt noch etwas",
+  "refused.notDrawn": "Diese E-Rechnung ließ sich nicht erstellen",
+  "refused.heldSettings": "Das trägt der Inhaber auf der Seite des Add-ons Invoices ein."
 }

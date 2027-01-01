@@ -227,5 +227,8 @@
   "parts.pay": "支付 {sum}",
   "party.noFee": "無附加費用。",
   "departures.not_run": "未出團",
-  "desk.noOnline": "目前還不能線上付款，所以沒有付款連結。"
+  "desk.noOnline": "目前還不能線上付款，所以沒有付款連結。",
+  "refused.heldBack": "電子發票還缺少內容",
+  "refused.notDrawn": "無法產生此電子發票",
+  "refused.heldSettings": "由老闆在 Invoices 外掛程式頁面填寫。"
 }
