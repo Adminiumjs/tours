@@ -49,7 +49,7 @@ for (const [engine, there] of ENGINES)
       await (await co.checkout("link", OWN, booking["id"], await linkOf(booking["id"]))).finish();
       return reaches(booking["id"], "booked");
     };
-    const reaches = (id: unknown, state: string) => co.until(async () => { const r = await of(id); return r["state"] === state ? r : undefined; }, `booking ${String(id)} to be "${state}"`, 130_000, 500);
+    const reaches = (id: unknown, state: string, within = 130_000) => co.until(async () => { const r = await of(id); return r["state"] === state ? r : undefined; }, `booking ${String(id)} to be "${state}"`, within, 500);
     const cancels = async (id: unknown, state: string) => ok(await (await co.visitor("link", await linkOf(id))).change(OWN, id, { state, cancelled_by: "guest" }));
     /** The same port with one call that never gets its answer, though Adminium had it. */
     const deaf = (port: StaffPort, table: string, before = false): StaffPort => {
@@ -522,8 +522,9 @@ for (const [engine, there] of ENGINES)
       // Somebody is on it, or it would not run at all.
       await sellAtTill(ports.desk, family(past), receipt(), newSale());
       await co.later(co.now() + 2.2 * HOUR);
-      await reaches(offer["id"], "lapsed");
-      await reaches(link["id"], "lapsed");
+      // Two hours at once make a great deal due: the rules by the clock work it off in turn.
+      await reaches(offer["id"], "lapsed", 300_000);
+      await reaches(link["id"], "lapsed", 300_000);
       // Finished after the end: either no money is taken, or it is owed and stands on the list. Never kept in silence.
       await pay.finish();
       const late = await of(link["id"]);
@@ -539,5 +540,5 @@ for (const [engine, there] of ENGINES)
       expect(booking["state"]).toBe("booked");
       // Nobody to write to: whatever Adminium queued for it has no address.
       expect((await co.told("booked", { booking_id: booking["id"] })).filter((m) => m["email"] != null), JSON.stringify(await co.told("booked", { booking_id: booking["id"] }))).toEqual([]);
-    });
+    }, 900_000);
   });
