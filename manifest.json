@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "tours",
   "name": "Tours",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.17",
+    "minAdminiumVersion": "0.4.33",
     "engines": [
       "sqlite",
       "postgres",
@@ -220,17 +220,17 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.59",
+        "range": "^1.0.70",
         "checked": false,
         "reason": {
-          "en-US": "Invoices for bookings",
-          "de-DE": "Rechnungen für Buchungen",
-          "fr-FR": "Factures pour les réservations",
-          "da-DK": "Fakturaer til bookinger",
-          "cs-CZ": "Faktury k rezervacím",
-          "ar-EG": "فواتير الحجوزات",
-          "zh-CN": "预订的发票",
-          "zh-TW": "預訂的發票"
+          "en-US": "Invoices for bookings, also as e-invoices",
+          "de-DE": "Rechnungen zu Buchungen, auch als E-Rechnung",
+          "fr-FR": "Factures pour les réservations, aussi au format électronique",
+          "da-DK": "Fakturaer til bookinger, også som e-fakturaer",
+          "cs-CZ": "Faktury k rezervacím, i elektronické",
+          "ar-EG": "فواتير للحجوزات، وأيضًا كفواتير إلكترونية",
+          "zh-CN": "为预订开具发票，也可开电子发票",
+          "zh-TW": "為預訂開立發票，也可開電子發票"
         }
       },
       {
@@ -796,6 +796,67 @@
                     "zh-TW": "海報"
                   }
                 }
+              }
+            }
+          },
+          {
+            "ref": "invoice_prefix",
+            "type": "text",
+            "maxLength": 12,
+            "label": {
+              "en-US": "Before an invoice's number",
+              "de-DE": "Vor der Nummer einer Rechnung",
+              "fr-FR": "Avant le numéro d’une facture",
+              "da-DK": "Foran en fakturas nummer",
+              "cs-CZ": "Před číslem faktury",
+              "ar-EG": "قبل رقم الفاتورة",
+              "zh-CN": "发票编号前缀",
+              "zh-TW": "發票編號前綴"
+            },
+            "nullable": true,
+            "default": "T-",
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "credit_prefix",
+            "type": "text",
+            "maxLength": 12,
+            "label": {
+              "en-US": "Before a credit note's number",
+              "de-DE": "Vor der Nummer einer Gutschrift",
+              "fr-FR": "Avant le numéro d’un avoir",
+              "da-DK": "Foran en kreditnotas nummer",
+              "cs-CZ": "Před číslem dobropisu",
+              "ar-EG": "قبل رقم الإشعار الدائن",
+              "zh-CN": "贷记通知单编号前缀",
+              "zh-TW": "貸記通知單編號前綴"
+            },
+            "nullable": true,
+            "default": "TC-",
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "invoice_first_number",
+            "type": "int",
+            "label": {
+              "en-US": "First invoice number",
+              "de-DE": "Erste Rechnungsnummer",
+              "fr-FR": "Premier numéro de facture",
+              "da-DK": "Første fakturanummer",
+              "cs-CZ": "První číslo faktury",
+              "ar-EG": "أول رقم فاتورة",
+              "zh-CN": "首个发票编号",
+              "zh-TW": "第一個發票編號"
+            },
+            "default": 1,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 999999999
               }
             }
           },
@@ -1386,6 +1447,36 @@
               "ar-EG": "بريد: رد المبلغ",
               "zh-CN": "邮件：退款",
               "zh-TW": "郵件：退款"
+            }
+          },
+          {
+            "ref": "invoice_sent_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: an invoice",
+              "de-DE": "Mail: eine Rechnung",
+              "fr-FR": "E-mail : une facture",
+              "da-DK": "Mail: en faktura",
+              "cs-CZ": "E-mail: faktura",
+              "ar-EG": "بريد: فاتورة",
+              "zh-CN": "邮件：发票",
+              "zh-TW": "郵件：發票"
+            }
+          },
+          {
+            "ref": "credit_note_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: a credit note",
+              "de-DE": "Mail: eine Gutschrift",
+              "fr-FR": "E-mail : un avoir",
+              "da-DK": "Mail: en kreditnota",
+              "cs-CZ": "E-mail: dobropis",
+              "ar-EG": "بريد: إشعار دائن",
+              "zh-CN": "邮件：贷记通知单",
+              "zh-TW": "郵件：貸記通知單"
             }
           },
           {
@@ -11731,6 +11822,101 @@
             }
           },
           {
+            "ref": "street",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Street",
+              "de-DE": "Straße",
+              "fr-FR": "Rue",
+              "da-DK": "Vej",
+              "cs-CZ": "Ulice",
+              "ar-EG": "الشارع",
+              "zh-CN": "街道地址",
+              "zh-TW": "街道地址"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "postcode",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Postcode",
+              "de-DE": "Postleitzahl",
+              "fr-FR": "Code postal",
+              "da-DK": "Postnummer",
+              "cs-CZ": "PSČ",
+              "ar-EG": "الرمز البريدي",
+              "zh-CN": "邮编",
+              "zh-TW": "郵遞區號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "town",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Town",
+              "de-DE": "Ort",
+              "fr-FR": "Ville",
+              "da-DK": "By",
+              "cs-CZ": "Město",
+              "ar-EG": "المدينة",
+              "zh-CN": "城市",
+              "zh-TW": "城市"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Country",
+              "de-DE": "Land",
+              "fr-FR": "Pays",
+              "da-DK": "Land",
+              "cs-CZ": "Země",
+              "ar-EG": "البلد",
+              "zh-CN": "国家或地区",
+              "zh-TW": "國家或地區"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "their_ref",
+            "type": "text",
+            "maxLength": 100,
+            "label": {
+              "en-US": "Reference for the invoice",
+              "de-DE": "Referenz für die Rechnung",
+              "fr-FR": "Référence pour la facture",
+              "da-DK": "Reference til fakturaen",
+              "cs-CZ": "Reference na fakturu",
+              "ar-EG": "مرجع للفاتورة",
+              "zh-CN": "发票参考号",
+              "zh-TW": "發票參考編號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
             "ref": "language",
             "type": "text",
             "maxLength": 16,
@@ -15041,6 +15227,178 @@
                 ]
               }
             }
+          },
+          {
+            "ref": "billable",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "To be invoiced",
+              "de-DE": "In Rechnung zu stellen",
+              "fr-FR": "À facturer",
+              "da-DK": "Skal faktureres",
+              "cs-CZ": "K fakturaci",
+              "ar-EG": "المطلوب فوترته",
+              "zh-CN": "应开票金额",
+              "zh-TW": "應開票金額"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "collects",
+                      "them"
+                    ]
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "awaiting_transfer"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "booked"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "moving"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "resold"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "total",
+                          0
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "state",
+                                  "cancelled_part"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "cancelled_late"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "cancelled_by_us"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "kept_total",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "invoices_most",
+            "type": "int",
+            "label": {
+              "en-US": "Invoices at most",
+              "de-DE": "Rechnungen höchstens",
+              "fr-FR": "Factures au maximum",
+              "da-DK": "Fakturaer højst",
+              "cs-CZ": "Faktur nejvýše",
+              "ar-EG": "الحد الأقصى للفواتير",
+              "zh-CN": "发票数上限",
+              "zh-TW": "發票數上限"
+            },
+            "default": 1
+          },
+          {
+            "ref": "invoices_out",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Invoices that stand",
+              "de-DE": "Gültige Rechnungen",
+              "fr-FR": "Factures en vigueur",
+              "da-DK": "Gældende fakturaer",
+              "cs-CZ": "Platné faktury",
+              "ar-EG": "الفواتير السارية",
+              "zh-CN": "有效发票数",
+              "zh-TW": "有效發票數"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoices",
+                "via": "booking_id",
+                "sum": "stands",
+                "cap": true,
+                "balance": {
+                  "column": "invoices_left",
+                  "of": "invoices_most"
+                }
+              }
+            }
+          },
+          {
+            "ref": "invoices_left",
+            "type": "int",
+            "label": {
+              "en-US": "Invoices still possible",
+              "de-DE": "Noch mögliche Rechnungen",
+              "fr-FR": "Factures encore possibles",
+              "da-DK": "Fakturaer, der stadig kan laves",
+              "cs-CZ": "Ještě možné faktury",
+              "ar-EG": "الفواتير التي ما زالت ممكنة",
+              "zh-CN": "还可开具的发票数",
+              "zh-TW": "尚可開立的發票數"
+            },
+            "default": 1
+          },
+          {
+            "ref": "paper_of_booking",
+            "type": "int",
+            "label": {
+              "en-US": "Invoice drawn from the booking",
+              "de-DE": "Rechnung aus der Buchung erstellt",
+              "fr-FR": "Facture établie depuis la réservation",
+              "da-DK": "Faktura lavet ud fra bookingen",
+              "cs-CZ": "Faktura vytvořená z rezervace",
+              "ar-EG": "فاتورة منشأة من الحجز",
+              "zh-CN": "由预订直接开具的发票",
+              "zh-TW": "由預訂直接開立的發票"
+            },
+            "default": 0
           },
           {
             "ref": "earned",
@@ -19556,6 +19914,2323 @@
         }
       },
       {
+        "ref": "invoices",
+        "label": {
+          "en-US": "Invoice",
+          "de-DE": "Rechnung",
+          "fr-FR": "Facture",
+          "da-DK": "Faktura",
+          "cs-CZ": "Faktura",
+          "ar-EG": "فاتورة",
+          "zh-CN": "发票",
+          "zh-TW": "發票"
+        },
+        "labelPlural": {
+          "en-US": "Invoices",
+          "de-DE": "Rechnungen",
+          "fr-FR": "Factures",
+          "da-DK": "Fakturaer",
+          "cs-CZ": "Faktury",
+          "ar-EG": "الفواتير",
+          "zh-CN": "发票",
+          "zh-TW": "發票"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion",
+              "fr-FR": "Clé de l’action",
+              "da-DK": "Handlingens nøgle",
+              "cs-CZ": "Klíč akce",
+              "ar-EG": "مفتاح الإجراء",
+              "zh-CN": "操作键",
+              "zh-TW": "操作鍵"
+            }
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "label": {
+              "en-US": "Running number",
+              "de-DE": "Laufende Nummer",
+              "fr-FR": "Numéro d’ordre",
+              "da-DK": "Løbenummer",
+              "cs-CZ": "Pořadové číslo",
+              "ar-EG": "الرقم التسلسلي",
+              "zh-CN": "流水号",
+              "zh-TW": "流水號"
+            },
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "startSetting": {
+                  "table": "settings",
+                  "column": "invoice_first_number"
+                }
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 24,
+            "label": {
+              "en-US": "Number",
+              "de-DE": "Nummer",
+              "fr-FR": "Numéro",
+              "da-DK": "Nummer",
+              "cs-CZ": "Číslo",
+              "ar-EG": "الرقم",
+              "zh-CN": "编号",
+              "zh-TW": "編號"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "personal": false,
+              "format": {
+                "from": "number_seq",
+                "prefixSetting": {
+                  "table": "settings",
+                  "column": "invoice_prefix"
+                },
+                "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "booking_id",
+            "type": "fk",
+            "references": "bookings",
+            "label": {
+              "en-US": "Booking",
+              "de-DE": "Buchung",
+              "fr-FR": "Réservation",
+              "da-DK": "Booking",
+              "cs-CZ": "Rezervace",
+              "ar-EG": "الحجز",
+              "zh-CN": "预订",
+              "zh-TW": "預訂"
+            }
+          },
+          {
+            "ref": "customer_id",
+            "type": "fk",
+            "references": "customers",
+            "label": {
+              "en-US": "Guest",
+              "de-DE": "Gast",
+              "fr-FR": "Client",
+              "da-DK": "Gæst",
+              "cs-CZ": "Host",
+              "ar-EG": "الضيف",
+              "zh-CN": "客人",
+              "zh-TW": "客人"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "customer_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "booking_ref",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Booking's number",
+              "de-DE": "Buchungsnummer",
+              "fr-FR": "Numéro de réservation",
+              "da-DK": "Bookingens nummer",
+              "cs-CZ": "Číslo rezervace",
+              "ar-EG": "رقم الحجز",
+              "zh-CN": "预订编号",
+              "zh-TW": "預訂編號"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "ref",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "sent",
+              "void"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand",
+              "fr-FR": "État",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "default": "sent",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "sent": {
+                    "en-US": "Issued",
+                    "de-DE": "Ausgestellt",
+                    "fr-FR": "Émise le",
+                    "da-DK": "Udstedt",
+                    "cs-CZ": "Vystaveno",
+                    "ar-EG": "تاريخ الإصدار",
+                    "zh-CN": "开具日期",
+                    "zh-TW": "開立日期"
+                  },
+                  "void": {
+                    "en-US": "Taken back",
+                    "de-DE": "Zurückgenommen",
+                    "fr-FR": "Repris",
+                    "da-DK": "Taget tilbage",
+                    "cs-CZ": "Vzato zpět",
+                    "ar-EG": "سُحب",
+                    "zh-CN": "已撤回",
+                    "zh-TW": "已收回"
+                  }
+                },
+                "tones": {
+                  "sent": "info",
+                  "void": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "issued_on",
+            "type": "date",
+            "label": {
+              "en-US": "Date",
+              "de-DE": "Datum",
+              "fr-FR": "Date",
+              "da-DK": "Dato",
+              "cs-CZ": "Datum",
+              "ar-EG": "التاريخ",
+              "zh-CN": "日期",
+              "zh-TW": "日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "today",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "due_on",
+            "type": "date",
+            "label": {
+              "en-US": "Due",
+              "de-DE": "Fällig",
+              "fr-FR": "Échéance",
+              "da-DK": "Forfalder",
+              "cs-CZ": "Splatnost",
+              "ar-EG": "تاريخ الاستحقاق",
+              "zh-CN": "到期日",
+              "zh-TW": "到期日"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "terms",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Payment",
+              "de-DE": "Zahlung",
+              "fr-FR": "Paiement",
+              "da-DK": "Betaling",
+              "cs-CZ": "Platba",
+              "ar-EG": "دفعة",
+              "zh-CN": "付款",
+              "zh-TW": "付款"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "service_from",
+            "type": "date",
+            "label": {
+              "en-US": "Tour on",
+              "de-DE": "Tour am",
+              "fr-FR": "Sortie du",
+              "da-DK": "Tur den",
+              "cs-CZ": "Výlet dne",
+              "ar-EG": "الجولة في",
+              "zh-CN": "行程日期",
+              "zh-TW": "行程日期"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "service_to",
+            "type": "date",
+            "label": {
+              "en-US": "Tour until",
+              "de-DE": "Tour bis",
+              "fr-FR": "Sortie jusqu’au",
+              "da-DK": "Tur til",
+              "cs-CZ": "Výlet do",
+              "ar-EG": "الجولة حتى",
+              "zh-CN": "行程结束",
+              "zh-TW": "行程結束"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "business",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Business customer",
+              "de-DE": "Geschäftskunde",
+              "fr-FR": "Client professionnel",
+              "da-DK": "Erhvervskunde",
+              "cs-CZ": "Firemní zákazník",
+              "ar-EG": "عميل تجاري",
+              "zh-CN": "企业客户",
+              "zh-TW": "企業客戶"
+            }
+          },
+          {
+            "ref": "buyer_private",
+            "type": "int",
+            "label": {
+              "en-US": "Private customer",
+              "de-DE": "Privatkunde",
+              "fr-FR": "Client particulier",
+              "da-DK": "Privatkunde",
+              "cs-CZ": "Soukromý zákazník",
+              "ar-EG": "عميل فرد",
+              "zh-CN": "个人客户",
+              "zh-TW": "個人客戶"
+            },
+            "default": 1,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "business",
+                      true
+                    ]
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "buyer_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Buyer",
+              "de-DE": "Käufer",
+              "fr-FR": "Acheteur",
+              "da-DK": "Køber",
+              "cs-CZ": "Kupující",
+              "ar-EG": "المشتري",
+              "zh-CN": "购买方",
+              "zh-TW": "購買方"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_street",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Buyer's street",
+              "de-DE": "Straße des Käufers",
+              "fr-FR": "Rue de l’acheteur",
+              "da-DK": "Købers gade",
+              "cs-CZ": "Ulice kupujícího",
+              "ar-EG": "شارع المشتري",
+              "zh-CN": "购买方街道",
+              "zh-TW": "購買方街道"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_postcode",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Buyer's postcode",
+              "de-DE": "Postleitzahl des Käufers",
+              "fr-FR": "Code postal de l’acheteur",
+              "da-DK": "Købers postnummer",
+              "cs-CZ": "PSČ kupujícího",
+              "ar-EG": "الرمز البريدي للمشتري",
+              "zh-CN": "购买方邮编",
+              "zh-TW": "購買方郵遞區號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_town",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Buyer's town",
+              "de-DE": "Ort des Käufers",
+              "fr-FR": "Ville de l’acheteur",
+              "da-DK": "Købers by",
+              "cs-CZ": "Město kupujícího",
+              "ar-EG": "مدينة المشتري",
+              "zh-CN": "购买方城市",
+              "zh-TW": "購買方城市"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Buyer's country",
+              "de-DE": "Land des Käufers",
+              "fr-FR": "Pays de l’acheteur",
+              "da-DK": "Købers land",
+              "cs-CZ": "Země kupujícího",
+              "ar-EG": "بلد المشتري",
+              "zh-CN": "购买方国家/地区",
+              "zh-TW": "購買方國家/地區"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_tax_id",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Buyer's tax number",
+              "de-DE": "Steuernummer des Käufers",
+              "fr-FR": "Numéro fiscal de l’acheteur",
+              "da-DK": "Købers skattenummer",
+              "cs-CZ": "Daňové číslo kupujícího",
+              "ar-EG": "الرقم الضريبي للمشتري",
+              "zh-CN": "购买方税号",
+              "zh-TW": "購買方稅號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_reference",
+            "type": "text",
+            "maxLength": 100,
+            "label": {
+              "en-US": "Buyer's reference",
+              "de-DE": "Referenz des Käufers",
+              "fr-FR": "Référence de l’acheteur",
+              "da-DK": "Købers reference",
+              "cs-CZ": "Reference kupujícího",
+              "ar-EG": "مرجع المشتري",
+              "zh-CN": "购买方参考号",
+              "zh-TW": "購買方參考編號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "order_number",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Buyer's order number",
+              "de-DE": "Bestellnummer des Käufers",
+              "fr-FR": "Numéro de commande de l’acheteur",
+              "da-DK": "Købers ordrenummer",
+              "cs-CZ": "Číslo objednávky kupujícího",
+              "ar-EG": "رقم طلب المشتري",
+              "zh-CN": "购买方订单号",
+              "zh-TW": "購買方訂單編號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "Buyer's mail",
+              "de-DE": "E-Mail des Käufers",
+              "fr-FR": "E-mail de l’acheteur",
+              "da-DK": "Købers e-mail",
+              "cs-CZ": "E-mail kupujícího",
+              "ar-EG": "بريد المشتري الإلكتروني",
+              "zh-CN": "购买方邮箱",
+              "zh-TW": "購買方電子郵件"
+            },
+            "nullable": true,
+            "semantic": "email",
+            "rules": {
+              "personal": true,
+              "copy": {
+                "via": "booking_id",
+                "from": "email",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "貨幣"
+            },
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": "connection.currency"
+              }
+            }
+          },
+          {
+            "ref": "tax_way",
+            "type": "enum",
+            "enum": [
+              "normal",
+              "margin"
+            ],
+            "label": {
+              "en-US": "Tax",
+              "de-DE": "Steuer",
+              "fr-FR": "Taxe",
+              "da-DK": "Moms",
+              "cs-CZ": "Daň",
+              "ar-EG": "الضريبة",
+              "zh-CN": "税",
+              "zh-TW": "稅"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "tax_way",
+                "mode": "always"
+              },
+              "enumLabels": {
+                "labels": {
+                  "normal": {
+                    "en-US": "Normal VAT",
+                    "de-DE": "Normale MwSt.",
+                    "fr-FR": "TVA normale",
+                    "da-DK": "Almindelig moms",
+                    "cs-CZ": "Běžná DPH",
+                    "ar-EG": "ضريبة قيمة مضافة عادية",
+                    "zh-CN": "一般增值税",
+                    "zh-TW": "一般營業稅"
+                  },
+                  "margin": {
+                    "en-US": "Margin scheme",
+                    "de-DE": "Margenbesteuerung",
+                    "fr-FR": "Régime de la marge",
+                    "da-DK": "Fortjenstmargenordning",
+                    "cs-CZ": "Zvláštní režim",
+                    "ar-EG": "نظام هامش الربح",
+                    "zh-CN": "差额征税",
+                    "zh-TW": "差額課稅"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "rate_sold",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT of the booking, percent",
+              "de-DE": "MwSt. der Buchung, Prozent",
+              "fr-FR": "TVA de la réservation, pour cent",
+              "da-DK": "Bookingens moms, procent",
+              "cs-CZ": "DPH rezervace, procenta",
+              "ar-EG": "ضريبة الحجز، بالمئة",
+              "zh-CN": "预订税率，百分比",
+              "zh-TW": "預訂稅率，百分比"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "tax_rate",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT, percent",
+              "de-DE": "MwSt., Prozent",
+              "fr-FR": "TVA, pour cent",
+              "da-DK": "Moms, procent",
+              "cs-CZ": "DPH, procent",
+              "ar-EG": "الضريبة، بالمئة",
+              "zh-CN": "增值税（%）",
+              "zh-TW": "營業稅（%）"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  {
+                    "coalesce": [
+                      "rate_sold",
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "tax_way",
+                          "margin"
+                        ]
+                      },
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "billable",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "To be invoiced",
+              "de-DE": "In Rechnung zu stellen",
+              "fr-FR": "À facturer",
+              "da-DK": "Skal faktureres",
+              "cs-CZ": "K fakturaci",
+              "ar-EG": "المطلوب فوترته",
+              "zh-CN": "应开票金额",
+              "zh-TW": "應開票金額"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "billable",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "least",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "To be invoiced, below nothing",
+              "de-DE": "In Rechnung zu stellen, unter null",
+              "fr-FR": "À facturer, en dessous de zéro",
+              "da-DK": "Skal faktureres, under nul",
+              "cs-CZ": "K fakturaci, pod nulou",
+              "ar-EG": "المطلوب فوترته، أقل من الصفر",
+              "zh-CN": "应开票金额，低于零",
+              "zh-TW": "應開票金額，低於零"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  0,
+                  {
+                    "coalesce": [
+                      "billable",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "total",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Total",
+              "de-DE": "Summe",
+              "fr-FR": "Total",
+              "da-DK": "I alt",
+              "cs-CZ": "Celkem",
+              "ar-EG": "الإجمالي",
+              "zh-CN": "总额",
+              "zh-TW": "總額"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "gross",
+                "cap": true,
+                "balance": {
+                  "column": "missing",
+                  "of": "billable"
+                }
+              }
+            }
+          },
+          {
+            "ref": "below",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Total, below nothing",
+              "de-DE": "Summe, unter null",
+              "fr-FR": "Total, en dessous de zéro",
+              "da-DK": "I alt, under nul",
+              "cs-CZ": "Celkem, pod nulou",
+              "ar-EG": "الإجمالي، أقل من الصفر",
+              "zh-CN": "合计，低于零",
+              "zh-TW": "合計，低於零"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "below",
+                "cap": true,
+                "balance": {
+                  "column": "beyond",
+                  "of": "least"
+                }
+              }
+            }
+          },
+          {
+            "ref": "missing",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Not yet on it",
+              "de-DE": "Noch nicht darauf",
+              "fr-FR": "Pas encore dessus",
+              "da-DK": "Endnu ikke på den",
+              "cs-CZ": "Zatím na ní chybí",
+              "ar-EG": "غير مدرج بعد",
+              "zh-CN": "尚未列入",
+              "zh-TW": "尚未列入"
+            },
+            "default": 0
+          },
+          {
+            "ref": "beyond",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "More than is to be invoiced",
+              "de-DE": "Mehr als in Rechnung zu stellen ist",
+              "fr-FR": "Au-delà du montant à facturer",
+              "da-DK": "Mere end der skal faktureres",
+              "cs-CZ": "Nad částku k fakturaci",
+              "ar-EG": "أكثر مما يجب فوترته",
+              "zh-CN": "超出应开票金额",
+              "zh-TW": "超出應開票金額"
+            },
+            "default": 0
+          },
+          {
+            "ref": "may_be_made",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "May be written",
+              "de-DE": "Darf geschrieben werden",
+              "fr-FR": "Peut être établie",
+              "da-DK": "Må skrives",
+              "cs-CZ": "Smí se vystavit",
+              "ar-EG": "يمكن إصدارها",
+              "zh-CN": "可以开具",
+              "zh-TW": "可以開立"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      "billable",
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "lines_count",
+            "type": "int",
+            "label": {
+              "en-US": "Lines",
+              "de-DE": "Zeilen",
+              "fr-FR": "Lignes",
+              "da-DK": "Linjer",
+              "cs-CZ": "Řádky",
+              "ar-EG": "البنود",
+              "zh-CN": "行数",
+              "zh-TW": "明細數"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "count": true
+              }
+            }
+          },
+          {
+            "ref": "net",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Net",
+              "de-DE": "Netto",
+              "fr-FR": "Hors taxe",
+              "da-DK": "Netto",
+              "cs-CZ": "Bez daně",
+              "ar-EG": "الصافي",
+              "zh-CN": "净额",
+              "zh-TW": "淨額"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "net"
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "VAT",
+              "de-DE": "MwSt.",
+              "fr-FR": "TVA",
+              "da-DK": "Moms",
+              "cs-CZ": "DPH",
+              "ar-EG": "ضريبة القيمة المضافة",
+              "zh-CN": "增值税",
+              "zh-TW": "營業稅"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "tax"
+              }
+            }
+          },
+          {
+            "ref": "credited",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Credited",
+              "de-DE": "Gutgeschrieben",
+              "fr-FR": "Crédité",
+              "da-DK": "Krediteret",
+              "cs-CZ": "Dobropisováno",
+              "ar-EG": "مخصوم بإشعار دائن",
+              "zh-CN": "已贷记",
+              "zh-TW": "已貸記"
+            },
+            "rules": {
+              "rollup": {
+                "from": "credits",
+                "via": "invoice_id",
+                "sum": "amount",
+                "cap": true,
+                "balance": {
+                  "column": "creditable",
+                  "of": "total"
+                }
+              }
+            }
+          },
+          {
+            "ref": "creditable",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Left to credit",
+              "de-DE": "Noch gutzuschreiben",
+              "fr-FR": "Reste à créditer",
+              "da-DK": "Kan endnu krediteres",
+              "cs-CZ": "Zbývá k dobropisu",
+              "ar-EG": "المتبقي القابل للخصم",
+              "zh-CN": "尚可贷记",
+              "zh-TW": "尚可貸記"
+            },
+            "default": 0
+          },
+          {
+            "ref": "open",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "To pay on that day",
+              "de-DE": "An dem Tag zu zahlen",
+              "fr-FR": "À payer ce jour-là",
+              "da-DK": "At betale den dag",
+              "cs-CZ": "K zaplacení v ten den",
+              "ar-EG": "المطلوب دفعه في ذلك اليوم",
+              "zh-CN": "当日应付",
+              "zh-TW": "當日應付"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "due",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "stands",
+            "type": "int",
+            "label": {
+              "en-US": "Stands",
+              "de-DE": "Gilt",
+              "fr-FR": "En vigueur",
+              "da-DK": "Gælder",
+              "cs-CZ": "Platí",
+              "ar-EG": "سارية",
+              "zh-CN": "有效",
+              "zh-TW": "有效"
+            },
+            "default": 1,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "state",
+                      "sent"
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "void_reason",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why it was taken back",
+              "de-DE": "Warum sie zurückgenommen wurde",
+              "fr-FR": "Pourquoi elle a été reprise",
+              "da-DK": "Hvorfor den blev taget tilbage",
+              "cs-CZ": "Proč byla vzata zpět",
+              "ar-EG": "سبب السحب",
+              "zh-CN": "撤回原因",
+              "zh-TW": "撤回原因"
+            },
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "state",
+                "in": [
+                  "void"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "voided_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Taken back on",
+              "de-DE": "Zurückgenommen am",
+              "fr-FR": "Reprise le",
+              "da-DK": "Taget tilbage den",
+              "cs-CZ": "Vzato zpět dne",
+              "ar-EG": "تاريخ السحب",
+              "zh-CN": "撤回日期",
+              "zh-TW": "撤回日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "void"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "made_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "By",
+              "de-DE": "Von",
+              "fr-FR": "Par",
+              "da-DK": "Af",
+              "cs-CZ": "Kdo",
+              "ar-EG": "بواسطة",
+              "zh-CN": "操作人",
+              "zh-TW": "操作者"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              }
+            }
+          }
+        ],
+        "keyField": "number",
+        "keep": {
+          "law": "tax"
+        },
+        "states": {
+          "column": "state",
+          "initial": "sent",
+          "moves": {
+            "sent": [
+              {
+                "to": "void",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "credited",
+                      "lte": 0
+                    }
+                  ]
+                },
+                "roles": [
+                  "money",
+                  "owner"
+                ]
+              }
+            ],
+            "void": []
+          },
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "may_be_made",
+                  "eq": 1
+                }
+              ]
+            }
+          },
+          "lock": {
+            "when": [
+              "sent",
+              "void"
+            ],
+            "except": [
+              "void_reason"
+            ]
+          },
+          "children": {
+            "invoice_lines": {
+              "via": "invoice_id",
+              "lock": true
+            },
+            "credits": {
+              "via": "invoice_id",
+              "createIn": [
+                "sent"
+              ]
+            }
+          },
+          "noDelete": {
+            "when": "numbered"
+          }
+        }
+      },
+      {
+        "ref": "invoice_lines",
+        "label": {
+          "en-US": "Line of an invoice",
+          "de-DE": "Rechnungszeile",
+          "fr-FR": "Ligne de facture",
+          "da-DK": "Fakturalinje",
+          "cs-CZ": "Řádek faktury",
+          "ar-EG": "بند فاتورة",
+          "zh-CN": "发票行",
+          "zh-TW": "發票明細"
+        },
+        "labelPlural": {
+          "en-US": "Lines of invoices",
+          "de-DE": "Rechnungszeilen",
+          "fr-FR": "Lignes de facture",
+          "da-DK": "Fakturalinjer",
+          "cs-CZ": "Řádky faktur",
+          "ar-EG": "بنود الفواتير",
+          "zh-CN": "发票行",
+          "zh-TW": "發票明細"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "invoice_id",
+            "type": "fk",
+            "references": "invoices",
+            "label": {
+              "en-US": "Invoice",
+              "de-DE": "Rechnung",
+              "fr-FR": "Facture",
+              "da-DK": "Faktura",
+              "cs-CZ": "Faktura",
+              "ar-EG": "فاتورة",
+              "zh-CN": "发票",
+              "zh-TW": "發票"
+            },
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "lines_count",
+                    "lte": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "booking_id",
+            "type": "fk",
+            "references": "bookings",
+            "label": {
+              "en-US": "Booking",
+              "de-DE": "Buchung",
+              "fr-FR": "Réservation",
+              "da-DK": "Booking",
+              "cs-CZ": "Rezervace",
+              "ar-EG": "الحجز",
+              "zh-CN": "预订",
+              "zh-TW": "預訂"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "booking_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "customer_id",
+            "type": "fk",
+            "references": "customers",
+            "label": {
+              "en-US": "Guest",
+              "de-DE": "Gast",
+              "fr-FR": "Client",
+              "da-DK": "Gæst",
+              "cs-CZ": "Host",
+              "ar-EG": "الضيف",
+              "zh-CN": "客人",
+              "zh-TW": "客人"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "customer_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand",
+              "fr-FR": "État",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben",
+                    "fr-FR": "Établie",
+                    "da-DK": "Skrevet",
+                    "cs-CZ": "Vystaveno",
+                    "ar-EG": "أُصدرت",
+                    "zh-CN": "已开具",
+                    "zh-TW": "已開立"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Position",
+              "de-DE": "Position",
+              "fr-FR": "Position",
+              "da-DK": "Position",
+              "cs-CZ": "Pořadí",
+              "ar-EG": "الترتيب",
+              "zh-CN": "顺序",
+              "zh-TW": "順序"
+            },
+            "default": 0
+          },
+          {
+            "ref": "booking_line_id",
+            "type": "fk",
+            "references": "booking_lines",
+            "label": {
+              "en-US": "Line of the booking",
+              "de-DE": "Zeile der Buchung",
+              "fr-FR": "Ligne de la réservation",
+              "da-DK": "Linje i bookingen",
+              "cs-CZ": "Řádek rezervace",
+              "ar-EG": "بند الحجز",
+              "zh-CN": "预订行",
+              "zh-TW": "預訂明細"
+            },
+            "nullable": true,
+            "rules": {
+              "linkable": {
+                "same": [
+                  {
+                    "column": "booking_id",
+                    "as": "invoice_id.booking_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Text",
+              "de-DE": "Text",
+              "fr-FR": "Texte",
+              "da-DK": "Tekst",
+              "cs-CZ": "Text",
+              "ar-EG": "النص",
+              "zh-CN": "文字",
+              "zh-TW": "文字"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "tour",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Tour",
+              "de-DE": "Tour",
+              "fr-FR": "Sortie",
+              "da-DK": "Tur",
+              "cs-CZ": "Výlet",
+              "ar-EG": "الجولة",
+              "zh-CN": "场次",
+              "zh-TW": "場次"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "quantity",
+            "type": "int",
+            "label": {
+              "en-US": "How many",
+              "de-DE": "Wie viele",
+              "fr-FR": "Combien",
+              "da-DK": "Hvor mange",
+              "cs-CZ": "Kolik",
+              "ar-EG": "العدد",
+              "zh-CN": "数量",
+              "zh-TW": "數量"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_line_id",
+                "from": "qty",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "pieces",
+            "type": "int",
+            "label": {
+              "en-US": "How many on paper",
+              "de-DE": "Menge auf dem Papier",
+              "fr-FR": "Quantité sur le document",
+              "da-DK": "Antal på papiret",
+              "cs-CZ": "Počet na dokladu",
+              "ar-EG": "الكمية على المستند",
+              "zh-CN": "单据上的数量",
+              "zh-TW": "單據上的數量"
+            },
+            "default": 1,
+            "rules": {
+              "formula": {
+                "coalesce": [
+                  "quantity",
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "sold",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Sold for",
+              "de-DE": "Verkauft für",
+              "fr-FR": "Vendu pour",
+              "da-DK": "Solgt for",
+              "cs-CZ": "Prodáno za",
+              "ar-EG": "بيع مقابل",
+              "zh-CN": "售价",
+              "zh-TW": "售價"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_line_id",
+                "from": "amount",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "discount",
+            "type": "decimal",
+            "scale": "currency",
+            "label": {
+              "en-US": "Discount",
+              "de-DE": "Rabatt",
+              "fr-FR": "Remise",
+              "da-DK": "Rabat",
+              "cs-CZ": "Sleva",
+              "ar-EG": "الخصم",
+              "zh-CN": "折扣",
+              "zh-TW": "折扣"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_line_id",
+                "from": "discount",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "kept",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Kept of the booking",
+              "de-DE": "Von der Buchung einbehalten",
+              "fr-FR": "Retenu sur la réservation",
+              "da-DK": "Beholdt af bookingen",
+              "cs-CZ": "Ponecháno z rezervace",
+              "ar-EG": "المحتفظ به من الحجز",
+              "zh-CN": "预订中保留的金额",
+              "zh-TW": "預訂中保留的金額"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "billable",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "gross",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "With VAT",
+              "de-DE": "Mit MwSt.",
+              "fr-FR": "TTC",
+              "da-DK": "Med moms",
+              "cs-CZ": "S DPH",
+              "ar-EG": "شامل الضريبة",
+              "zh-CN": "含税",
+              "zh-TW": "含稅"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "booking_line_id"
+                  },
+                  {
+                    "coalesce": [
+                      "kept",
+                      0
+                    ]
+                  },
+                  {
+                    "sub": [
+                      {
+                        "coalesce": [
+                          "sold",
+                          0
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "discount",
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "below",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "With VAT, below nothing",
+              "de-DE": "Mit MwSt., unter null",
+              "fr-FR": "TTC, en dessous de zéro",
+              "da-DK": "Med moms, under nul",
+              "cs-CZ": "S DPH, pod nulou",
+              "ar-EG": "شامل الضريبة، أقل من الصفر",
+              "zh-CN": "含税，低于零",
+              "zh-TW": "含稅，低於零"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  0,
+                  "gross"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tax_way",
+            "type": "enum",
+            "enum": [
+              "normal",
+              "margin"
+            ],
+            "label": {
+              "en-US": "Tax",
+              "de-DE": "Steuer",
+              "fr-FR": "Taxe",
+              "da-DK": "Moms",
+              "cs-CZ": "Daň",
+              "ar-EG": "الضريبة",
+              "zh-CN": "税",
+              "zh-TW": "稅"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "tax_way",
+                "mode": "always"
+              },
+              "enumLabels": {
+                "labels": {
+                  "normal": {
+                    "en-US": "Normal VAT",
+                    "de-DE": "Normale MwSt.",
+                    "fr-FR": "TVA normale",
+                    "da-DK": "Almindelig moms",
+                    "cs-CZ": "Běžná DPH",
+                    "ar-EG": "ضريبة قيمة مضافة عادية",
+                    "zh-CN": "一般增值税",
+                    "zh-TW": "一般營業稅"
+                  },
+                  "margin": {
+                    "en-US": "Margin scheme",
+                    "de-DE": "Margenbesteuerung",
+                    "fr-FR": "Régime de la marge",
+                    "da-DK": "Fortjenstmargenordning",
+                    "cs-CZ": "Zvláštní režim",
+                    "ar-EG": "نظام هامش الربح",
+                    "zh-CN": "差额征税",
+                    "zh-TW": "差額課稅"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT, percent",
+              "de-DE": "MwSt., Prozent",
+              "fr-FR": "TVA, pour cent",
+              "da-DK": "Moms, procent",
+              "cs-CZ": "DPH, procent",
+              "ar-EG": "الضريبة، بالمئة",
+              "zh-CN": "增值税（%）",
+              "zh-TW": "營業稅（%）"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "rate",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "VAT",
+              "de-DE": "MwSt.",
+              "fr-FR": "TVA",
+              "da-DK": "Moms",
+              "cs-CZ": "DPH",
+              "ar-EG": "ضريبة القيمة المضافة",
+              "zh-CN": "增值税",
+              "zh-TW": "營業稅"
+            },
+            "rules": {
+              "formula": {
+                "div": [
+                  {
+                    "mul": [
+                      "gross",
+                      {
+                        "coalesce": [
+                          "rate",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      100,
+                      {
+                        "coalesce": [
+                          "rate",
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Net",
+              "de-DE": "Netto",
+              "fr-FR": "Hors taxe",
+              "da-DK": "Netto",
+              "cs-CZ": "Bez daně",
+              "ar-EG": "الصافي",
+              "zh-CN": "净额",
+              "zh-TW": "淨額"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  "gross",
+                  "tax"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net_price",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Price of one without VAT",
+              "de-DE": "Einzelpreis ohne MwSt.",
+              "fr-FR": "Prix unitaire hors TVA",
+              "da-DK": "Stykpris uden moms",
+              "cs-CZ": "Cena za kus bez DPH",
+              "ar-EG": "سعر الوحدة دون ضريبة",
+              "zh-CN": "不含税单价",
+              "zh-TW": "未稅單價"
+            },
+            "rules": {
+              "formula": {
+                "div": [
+                  "net",
+                  "pieces"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net_unit",
+            "type": "decimal",
+            "scale": 4,
+            "label": {
+              "en-US": "Exact price of one without VAT",
+              "de-DE": "Genauer Einzelpreis ohne MwSt.",
+              "fr-FR": "Prix unitaire exact hors TVA",
+              "da-DK": "Nøjagtig stykpris uden moms",
+              "cs-CZ": "Přesná cena za kus bez DPH",
+              "ar-EG": "السعر الدقيق للوحدة دون ضريبة",
+              "zh-CN": "不含税精确单价",
+              "zh-TW": "未稅精確單價"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "round": [
+                  {
+                    "div": [
+                      "net",
+                      "pieces"
+                    ]
+                  },
+                  4
+                ]
+              }
+            }
+          },
+          {
+            "ref": "exempt_reason",
+            "type": "text",
+            "maxLength": 240,
+            "label": {
+              "en-US": "Why no VAT is named",
+              "de-DE": "Warum keine MwSt. genannt ist",
+              "fr-FR": "Pourquoi aucune TVA n’est indiquée",
+              "da-DK": "Hvorfor ingen moms er nævnt",
+              "cs-CZ": "Proč není uvedena DPH",
+              "ar-EG": "سبب عدم ذكر الضريبة",
+              "zh-CN": "未列税额的原因",
+              "zh-TW": "未列稅額的原因"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "requiredWhen": {
+                "column": "tax_way",
+                "in": [
+                  "margin"
+                ]
+              }
+            }
+          }
+        ],
+        "keyField": "title",
+        "keep": {
+          "law": "tax"
+        },
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": []
+          },
+          "lock": {
+            "when": [
+              "written"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written"
+            ]
+          }
+        }
+      },
+      {
+        "ref": "credits",
+        "label": {
+          "en-US": "Credit note",
+          "de-DE": "Gutschrift",
+          "fr-FR": "Avoir",
+          "da-DK": "Kreditnota",
+          "cs-CZ": "Dobropis",
+          "ar-EG": "إشعار دائن",
+          "zh-CN": "贷记通知单",
+          "zh-TW": "貸記通知單"
+        },
+        "labelPlural": {
+          "en-US": "Credit notes",
+          "de-DE": "Gutschriften",
+          "fr-FR": "Avoirs",
+          "da-DK": "Kreditnotaer",
+          "cs-CZ": "Dobropisy",
+          "ar-EG": "إشعارات دائنة",
+          "zh-CN": "贷记通知单",
+          "zh-TW": "貸記通知單"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion",
+              "fr-FR": "Clé de l’action",
+              "da-DK": "Handlingens nøgle",
+              "cs-CZ": "Klíč akce",
+              "ar-EG": "مفتاح الإجراء",
+              "zh-CN": "操作键",
+              "zh-TW": "操作鍵"
+            }
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "label": {
+              "en-US": "Running number",
+              "de-DE": "Laufende Nummer",
+              "fr-FR": "Numéro d’ordre",
+              "da-DK": "Løbenummer",
+              "cs-CZ": "Pořadové číslo",
+              "ar-EG": "الرقم التسلسلي",
+              "zh-CN": "流水号",
+              "zh-TW": "流水號"
+            },
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "start": 1
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 24,
+            "label": {
+              "en-US": "Number",
+              "de-DE": "Nummer",
+              "fr-FR": "Numéro",
+              "da-DK": "Nummer",
+              "cs-CZ": "Číslo",
+              "ar-EG": "الرقم",
+              "zh-CN": "编号",
+              "zh-TW": "編號"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "personal": false,
+              "format": {
+                "from": "number_seq",
+                "prefixSetting": {
+                  "table": "settings",
+                  "column": "credit_prefix"
+                },
+                "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "invoice_id",
+            "type": "fk",
+            "references": "invoices",
+            "label": {
+              "en-US": "Invoice",
+              "de-DE": "Rechnung",
+              "fr-FR": "Facture",
+              "da-DK": "Faktura",
+              "cs-CZ": "Faktura",
+              "ar-EG": "فاتورة",
+              "zh-CN": "发票",
+              "zh-TW": "發票"
+            }
+          },
+          {
+            "ref": "invoice_number",
+            "type": "text",
+            "maxLength": 24,
+            "label": {
+              "en-US": "Number of the invoice",
+              "de-DE": "Nummer der Rechnung",
+              "fr-FR": "Numéro de la facture",
+              "da-DK": "Fakturaens nummer",
+              "cs-CZ": "Číslo faktury",
+              "ar-EG": "رقم الفاتورة",
+              "zh-CN": "发票编号",
+              "zh-TW": "發票編號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "invoice_id",
+                "from": "number",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "booking_id",
+            "type": "fk",
+            "references": "bookings",
+            "label": {
+              "en-US": "Booking",
+              "de-DE": "Buchung",
+              "fr-FR": "Réservation",
+              "da-DK": "Booking",
+              "cs-CZ": "Rezervace",
+              "ar-EG": "الحجز",
+              "zh-CN": "预订",
+              "zh-TW": "預訂"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "booking_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "customer_id",
+            "type": "fk",
+            "references": "customers",
+            "label": {
+              "en-US": "Guest",
+              "de-DE": "Gast",
+              "fr-FR": "Client",
+              "da-DK": "Gæst",
+              "cs-CZ": "Host",
+              "ar-EG": "الضيف",
+              "zh-CN": "客人",
+              "zh-TW": "客人"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "customer_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand",
+              "fr-FR": "État",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben",
+                    "fr-FR": "Établie",
+                    "da-DK": "Skrevet",
+                    "cs-CZ": "Vystaveno",
+                    "ar-EG": "أُصدرت",
+                    "zh-CN": "已开具",
+                    "zh-TW": "已開立"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "credited_on",
+            "type": "date",
+            "label": {
+              "en-US": "Date",
+              "de-DE": "Datum",
+              "fr-FR": "Date",
+              "da-DK": "Dato",
+              "cs-CZ": "Datum",
+              "ar-EG": "التاريخ",
+              "zh-CN": "日期",
+              "zh-TW": "日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "today",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "amount",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Amount",
+              "de-DE": "Betrag",
+              "fr-FR": "Montant",
+              "da-DK": "Beløb",
+              "cs-CZ": "Částka",
+              "ar-EG": "المبلغ",
+              "zh-CN": "金额",
+              "zh-TW": "金額"
+            },
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 100000000
+              }
+            }
+          },
+          {
+            "ref": "more_than_nothing",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Takes something off",
+              "de-DE": "Zieht etwas ab",
+              "fr-FR": "Déduit quelque chose",
+              "da-DK": "Trækker noget fra",
+              "cs-CZ": "Něco odečítá",
+              "ar-EG": "يخصم شيئًا",
+              "zh-CN": "有所扣减",
+              "zh-TW": "有所扣減"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      "amount",
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "reason",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Reason",
+              "de-DE": "Grund",
+              "fr-FR": "Motif",
+              "da-DK": "Grund",
+              "cs-CZ": "Důvod",
+              "ar-EG": "السبب",
+              "zh-CN": "原因",
+              "zh-TW": "原因"
+            }
+          },
+          {
+            "ref": "rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT, percent",
+              "de-DE": "MwSt., Prozent",
+              "fr-FR": "TVA, pour cent",
+              "da-DK": "Moms, procent",
+              "cs-CZ": "DPH, procent",
+              "ar-EG": "الضريبة، بالمئة",
+              "zh-CN": "增值税（%）",
+              "zh-TW": "營業稅（%）"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "rate",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "invoiced",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Invoiced",
+              "de-DE": "In Rechnung gestellt",
+              "fr-FR": "Facturé",
+              "da-DK": "Faktureret",
+              "cs-CZ": "Fakturováno",
+              "ar-EG": "المفوتر",
+              "zh-CN": "已开票金额",
+              "zh-TW": "已開票金額"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "total",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "invoiced_tax",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "VAT invoiced",
+              "de-DE": "MwSt. in Rechnung gestellt",
+              "fr-FR": "TVA facturée",
+              "da-DK": "Faktureret moms",
+              "cs-CZ": "Fakturovaná DPH",
+              "ar-EG": "الضريبة المفوترة",
+              "zh-CN": "已开票税额",
+              "zh-TW": "已開票稅額"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "tax",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "VAT",
+              "de-DE": "MwSt.",
+              "fr-FR": "TVA",
+              "da-DK": "Moms",
+              "cs-CZ": "DPH",
+              "ar-EG": "ضريبة القيمة المضافة",
+              "zh-CN": "增值税",
+              "zh-TW": "營業稅"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      "amount",
+                      {
+                        "coalesce": [
+                          "invoiced",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "invoiced_tax",
+                      0
+                    ]
+                  },
+                  {
+                    "div": [
+                      {
+                        "mul": [
+                          "amount",
+                          {
+                            "coalesce": [
+                              "rate",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "add": [
+                          100,
+                          {
+                            "coalesce": [
+                              "rate",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net",
+            "type": "money",
+            "scale": "currency",
+            "default": 0,
+            "label": {
+              "en-US": "Net",
+              "de-DE": "Netto",
+              "fr-FR": "Hors taxe",
+              "da-DK": "Netto",
+              "cs-CZ": "Bez daně",
+              "ar-EG": "الصافي",
+              "zh-CN": "净额",
+              "zh-TW": "淨額"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  "amount",
+                  "tax"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "made_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "By",
+              "de-DE": "Von",
+              "fr-FR": "Par",
+              "da-DK": "Af",
+              "cs-CZ": "Kdo",
+              "ar-EG": "بواسطة",
+              "zh-CN": "操作人",
+              "zh-TW": "操作者"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              }
+            }
+          }
+        ],
+        "keyField": "number",
+        "keep": {
+          "law": "tax"
+        },
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": []
+          },
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "more_than_nothing",
+                  "eq": 1
+                }
+              ]
+            }
+          },
+          "lock": {
+            "when": [
+              "written"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written"
+            ]
+          }
+        }
+      },
+      {
         "ref": "reseller_statements",
         "label": {
           "en-US": "Statement",
@@ -20572,6 +23247,8 @@
               "moved",
               "cancelled",
               "money_back",
+              "invoice_sent",
+              "credit_note",
               "waitlist_joined",
               "request_received",
               "request_declined",
@@ -20736,6 +23413,26 @@
                     "ar-EG": "رد المبلغ",
                     "zh-CN": "退款",
                     "zh-TW": "退款"
+                  },
+                  "invoice_sent": {
+                    "en-US": "An invoice",
+                    "de-DE": "Eine Rechnung",
+                    "fr-FR": "Une facture",
+                    "da-DK": "En faktura",
+                    "cs-CZ": "Faktura",
+                    "ar-EG": "فاتورة",
+                    "zh-CN": "发票",
+                    "zh-TW": "發票"
+                  },
+                  "credit_note": {
+                    "en-US": "A credit note",
+                    "de-DE": "Eine Gutschrift",
+                    "fr-FR": "Un avoir",
+                    "da-DK": "En kreditnota",
+                    "cs-CZ": "Dobropis",
+                    "ar-EG": "إشعار دائن",
+                    "zh-CN": "贷记通知单",
+                    "zh-TW": "貸記通知單"
                   },
                   "waitlist_joined": {
                     "en-US": "On the waiting list",
@@ -21177,6 +23874,38 @@
               "ar-EG": "مبلغ مردود",
               "zh-CN": "退款",
               "zh-TW": "退款"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "invoice_id",
+            "type": "fk",
+            "references": "invoices",
+            "label": {
+              "en-US": "Invoice",
+              "de-DE": "Rechnung",
+              "fr-FR": "Facture",
+              "da-DK": "Faktura",
+              "cs-CZ": "Faktura",
+              "ar-EG": "فاتورة",
+              "zh-CN": "发票",
+              "zh-TW": "發票"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "credit_id",
+            "type": "fk",
+            "references": "credits",
+            "label": {
+              "en-US": "Credit note",
+              "de-DE": "Gutschrift",
+              "fr-FR": "Avoir",
+              "da-DK": "Kreditnota",
+              "cs-CZ": "Dobropis",
+              "ar-EG": "إشعار دائن",
+              "zh-CN": "贷记通知单",
+              "zh-TW": "貸記通知單"
             },
             "nullable": true
           },
@@ -22257,6 +24986,128 @@
       }
     },
     {
+      "ref": "tours-invoices",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.tours.invoices",
+        "fallback": "Invoices"
+      },
+      "titles": {
+        "de-DE": "Rechnungen",
+        "fr-FR": "Factures",
+        "da-DK": "Fakturaer",
+        "cs-CZ": "Faktury",
+        "ar-EG": "الفواتير",
+        "zh-CN": "发票",
+        "zh-TW": "發票"
+      },
+      "nav": {
+        "group": "money",
+        "icon": "receipt",
+        "order": 3
+      },
+      "bindings": {
+        "rows": "invoices"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "booking_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "buyer_name"
+                },
+                {
+                  "column": "buyer_street"
+                },
+                {
+                  "column": "buyer_postcode"
+                },
+                {
+                  "column": "buyer_town"
+                },
+                {
+                  "column": "buyer_country"
+                },
+                {
+                  "column": "buyer_tax_id"
+                },
+                {
+                  "column": "due_on",
+                  "control": "date"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "void_reason",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "tours-credit-notes",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.tours.credit.notes",
+        "fallback": "Credit notes"
+      },
+      "titles": {
+        "de-DE": "Gutschriften",
+        "fr-FR": "Avoirs",
+        "da-DK": "Kreditnotaer",
+        "cs-CZ": "Dobropisy",
+        "ar-EG": "إشعارات دائنة",
+        "zh-CN": "贷记通知单",
+        "zh-TW": "貸記通知單"
+      },
+      "nav": {
+        "group": "money",
+        "icon": "receipt-text",
+        "order": 4
+      },
+      "bindings": {
+        "rows": "credits"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "invoice_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "amount",
+                  "control": "currency"
+                },
+                {
+                  "column": "reason",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "ref": "tours-resellers",
       "template": "page-crud",
       "title": {
@@ -22275,7 +25126,7 @@
       "nav": {
         "group": "money",
         "icon": "store",
-        "order": 3
+        "order": 5
       },
       "bindings": {
         "rows": "resellers"
@@ -22344,7 +25195,7 @@
       "nav": {
         "group": "money",
         "icon": "file-text",
-        "order": 4
+        "order": 6
       },
       "bindings": {
         "rows": "reseller_statements"
@@ -22762,6 +25613,9 @@
             "currency",
             "small_trader",
             "page_look",
+            "invoice_prefix",
+            "credit_prefix",
+            "invoice_first_number",
             "transfer_ready",
             "transfer_days",
             "weeks_ahead",
@@ -22790,6 +25644,8 @@
             "choose_reminder_on",
             "moved_on",
             "money_back_on",
+            "invoice_sent_on",
+            "credit_note_on",
             "waitlist_joined_on",
             "request_received_on",
             "request_declined_on",
@@ -22888,6 +25744,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "note",
             "news",
@@ -22980,6 +25841,11 @@
             "keep_percent",
             "not_kept",
             "kept_total",
+            "billable",
+            "invoices_most",
+            "invoices_out",
+            "invoices_left",
+            "paper_of_booking",
             "earned",
             "give_back",
             "back_sum",
@@ -23003,6 +25869,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "note",
             "news",
@@ -23054,6 +25925,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "note",
             "news",
@@ -23585,6 +26461,9 @@
         "table:@arrivals:read",
         "table:@payments:read",
         "table:@refunds:read",
+        "table:@invoices:read",
+        "table:@invoice_lines:read",
+        "table:@credits:read",
         "table:@reseller_statements:read",
         "table:@statement_lines:read",
         "table:@broadcasts:read",
@@ -23597,6 +26476,7 @@
         "table:@waitlist:read_pii",
         "table:@bookings:read_pii",
         "table:@booking_people:read_pii",
+        "table:@invoices:read_pii",
         "table:@messages:read_pii",
         "table:@programs:create",
         "table:@programs:update",
@@ -23660,6 +26540,8 @@
         "table:@payments:create",
         "table:@refunds:create",
         "table:@broadcasts:create",
+        "table:@invoices:create",
+        "table:@invoice_lines:create",
         "table:@slot_refusals:update",
         "texts:@:read",
         "texts:@:reply",
@@ -23676,6 +26558,8 @@
         "page:@tours-messages:view",
         "page:@tours-payments:view",
         "page:@tours-refunds:view",
+        "page:@tours-invoices:view",
+        "page:@tours-credit-notes:view",
         "page:@tours-suppliers:view",
         "page:@tours-vehicles:view",
         "page:@tours-meeting-points:view",
@@ -24329,6 +27213,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "note",
             "news",
@@ -24365,6 +27254,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "note",
             "news",
@@ -24451,6 +27345,38 @@
             "taken_back"
           ]
         },
+        "invoices": {
+          "creatable": [
+            "client_key",
+            "booking_id",
+            "state",
+            "due_on",
+            "terms",
+            "service_from",
+            "service_to",
+            "business",
+            "buyer_name",
+            "buyer_street",
+            "buyer_postcode",
+            "buyer_town",
+            "buyer_country",
+            "buyer_tax_id",
+            "buyer_reference",
+            "order_number",
+            "void_reason"
+          ]
+        },
+        "invoice_lines": {
+          "creatable": [
+            "invoice_id",
+            "state",
+            "position",
+            "booking_line_id",
+            "title",
+            "tour",
+            "exempt_reason"
+          ]
+        },
         "broadcasts": {
           "creatable": [
             "departure_id",
@@ -24503,11 +27429,15 @@
         "table:@booking_codes:read",
         "table:@payments:read",
         "table:@refunds:read",
+        "table:@invoices:read",
+        "table:@invoice_lines:read",
+        "table:@credits:read",
         "table:@reseller_statements:read",
         "table:@statement_lines:read",
         "table:@messages:read",
         "table:@customers:read_pii",
         "table:@bookings:read_pii",
+        "table:@invoices:read_pii",
         "table:@messages:read_pii",
         "table:@suppliers:read_pii",
         "table:@guides:read_pii",
@@ -24521,8 +27451,12 @@
         "table:@payments:create",
         "table:@refunds:create",
         "table:@departure_parts:create",
+        "table:@invoices:create",
+        "table:@invoice_lines:create",
+        "table:@credits:create",
         "table:@payments:update",
         "table:@bookings:update",
+        "table:@invoices:update",
         "table:@guides:update",
         "table:@departure_guides:update",
         "table:@departures:update",
@@ -24531,6 +27465,8 @@
         "page:@tours-bookings:view",
         "page:@tours-payments:view",
         "page:@tours-refunds:view",
+        "page:@tours-invoices:view",
+        "page:@tours-credit-notes:view",
         "page:@tours-resellers:view",
         "page:@tours-statements:view"
       ],
@@ -24556,6 +27492,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "news",
             "seats",
@@ -24644,6 +27585,11 @@
             "keep_percent",
             "not_kept",
             "kept_total",
+            "billable",
+            "invoices_most",
+            "invoices_out",
+            "invoices_left",
+            "paper_of_booking",
             "earned",
             "give_back",
             "back_sum",
@@ -24745,6 +27691,36 @@
             "reason"
           ]
         },
+        "invoices": {
+          "writable": [
+            "state",
+            "void_reason"
+          ],
+          "writableValues": {
+            "state": [
+              "void"
+            ]
+          },
+          "creatable": [
+            "client_key",
+            "booking_id",
+            "state",
+            "due_on",
+            "terms",
+            "service_from",
+            "service_to",
+            "business",
+            "buyer_name",
+            "buyer_street",
+            "buyer_postcode",
+            "buyer_town",
+            "buyer_country",
+            "buyer_tax_id",
+            "buyer_reference",
+            "order_number",
+            "void_reason"
+          ]
+        },
         "resellers": {
           "creatable": [
             "name",
@@ -24769,6 +27745,26 @@
             "percent",
             "payee_code",
             "active"
+          ]
+        },
+        "invoice_lines": {
+          "creatable": [
+            "invoice_id",
+            "state",
+            "position",
+            "booking_line_id",
+            "title",
+            "tour",
+            "exempt_reason"
+          ]
+        },
+        "credits": {
+          "creatable": [
+            "client_key",
+            "invoice_id",
+            "state",
+            "amount",
+            "reason"
           ]
         },
         "reseller_statements": {
@@ -24887,6 +27883,12 @@
         "table:@payments:export",
         "table:@refunds:read",
         "table:@refunds:export",
+        "table:@invoices:read",
+        "table:@invoices:export",
+        "table:@invoice_lines:read",
+        "table:@invoice_lines:export",
+        "table:@credits:read",
+        "table:@credits:export",
         "table:@reseller_statements:read",
         "table:@reseller_statements:export",
         "table:@statement_lines:read",
@@ -24903,6 +27905,7 @@
         "table:@waitlist:read_pii",
         "table:@bookings:read_pii",
         "table:@booking_people:read_pii",
+        "table:@invoices:read_pii",
         "table:@messages:read_pii",
         "table:@settings:create",
         "table:@meeting_points:create",
@@ -24932,6 +27935,9 @@
         "table:@arrivals:create",
         "table:@payments:create",
         "table:@refunds:create",
+        "table:@invoices:create",
+        "table:@invoice_lines:create",
+        "table:@credits:create",
         "table:@reseller_statements:create",
         "table:@statement_lines:create",
         "table:@broadcasts:create",
@@ -24963,6 +27969,7 @@
         "table:@booking_codes:update",
         "table:@arrivals:update",
         "table:@payments:update",
+        "table:@invoices:update",
         "table:@reseller_statements:update",
         "table:@statement_lines:update",
         "table:@program_texts:delete",
@@ -24994,6 +28001,8 @@
         "page:@tours-messages:view",
         "page:@tours-payments:view",
         "page:@tours-refunds:view",
+        "page:@tours-invoices:view",
+        "page:@tours-credit-notes:view",
         "page:@tours-resellers:view",
         "page:@tours-statements:view",
         "page:@tours-suppliers:view",
@@ -25032,6 +28041,36 @@
             "reason"
           ]
         },
+        "invoices": {
+          "writable": [
+            "state",
+            "void_reason"
+          ],
+          "writableValues": {
+            "state": [
+              "void"
+            ]
+          },
+          "creatable": [
+            "client_key",
+            "booking_id",
+            "state",
+            "due_on",
+            "terms",
+            "service_from",
+            "service_to",
+            "business",
+            "buyer_name",
+            "buyer_street",
+            "buyer_postcode",
+            "buyer_town",
+            "buyer_country",
+            "buyer_tax_id",
+            "buyer_reference",
+            "order_number",
+            "void_reason"
+          ]
+        },
         "settings": {
           "creatable": [
             "name",
@@ -25048,6 +28087,9 @@
             "currency",
             "small_trader",
             "page_look",
+            "invoice_prefix",
+            "credit_prefix",
+            "invoice_first_number",
             "transfer_holder",
             "transfer_iban",
             "transfer_bic",
@@ -25079,6 +28121,8 @@
             "choose_reminder_on",
             "moved_on",
             "money_back_on",
+            "invoice_sent_on",
+            "credit_note_on",
             "waitlist_joined_on",
             "request_received_on",
             "request_declined_on",
@@ -25105,6 +28149,9 @@
             "currency",
             "small_trader",
             "page_look",
+            "invoice_prefix",
+            "credit_prefix",
+            "invoice_first_number",
             "transfer_holder",
             "transfer_iban",
             "transfer_bic",
@@ -25136,6 +28183,8 @@
             "choose_reminder_on",
             "moved_on",
             "money_back_on",
+            "invoice_sent_on",
+            "credit_note_on",
             "waitlist_joined_on",
             "request_received_on",
             "request_declined_on",
@@ -25721,6 +28770,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "note",
             "news",
@@ -25757,6 +28811,11 @@
             "company",
             "address",
             "tax_id",
+            "street",
+            "postcode",
+            "town",
+            "country",
+            "their_ref",
             "language",
             "note",
             "news",
@@ -25841,6 +28900,26 @@
             "client_key",
             "came_at",
             "taken_back"
+          ]
+        },
+        "invoice_lines": {
+          "creatable": [
+            "invoice_id",
+            "state",
+            "position",
+            "booking_line_id",
+            "title",
+            "tour",
+            "exempt_reason"
+          ]
+        },
+        "credits": {
+          "creatable": [
+            "client_key",
+            "invoice_id",
+            "state",
+            "amount",
+            "reason"
           ]
         },
         "reseller_statements": {
@@ -25974,6 +29053,48 @@
           "table": "bookings",
           "column": "tax_id",
           "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "bookings",
+          "column": "street",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "bookings",
+          "column": "postcode",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "bookings",
+          "column": "town",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "bookings",
+          "column": "country",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "bookings",
+          "column": "their_ref",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "invoices",
+          "column": "buyer_name",
+          "holds": "name",
+          "via": "customer_id"
+        },
+        {
+          "table": "invoices",
+          "column": "buyer_email",
+          "holds": "email",
           "via": "customer_id"
         },
         {
@@ -26119,7 +29240,10 @@
         "booking_codes",
         "arrivals",
         "payments",
-        "refunds"
+        "refunds",
+        "invoices",
+        "invoice_lines",
+        "credits"
       ],
       "keep": {
         "n": 9,
@@ -26136,7 +29260,10 @@
         "booking_codes": "customer_id",
         "arrivals": "customer_id",
         "payments": "customer_id",
-        "refunds": "customer_id"
+        "refunds": "customer_id",
+        "invoices": "customer_id",
+        "invoice_lines": "customer_id",
+        "credits": "customer_id"
       }
     },
     {
@@ -26942,7 +30069,12 @@
         "given_back",
         "company",
         "address",
+        "street",
+        "postcode",
+        "town",
+        "country",
         "tax_id",
+        "their_ref",
         "language",
         "seats",
         "came",
@@ -26987,7 +30119,12 @@
         "phone_shown",
         "company",
         "address",
+        "street",
+        "postcode",
+        "town",
+        "country",
         "tax_id",
+        "their_ref",
         "language"
       ],
       "writableValues": {
@@ -27031,7 +30168,10 @@
       },
       "limits": {
         "plainText": [
-          "buyer_name"
+          "buyer_name",
+          "street",
+          "town",
+          "their_ref"
         ]
       },
       "agrees": [
@@ -27320,7 +30460,12 @@
         "given_back",
         "company",
         "address",
+        "street",
+        "postcode",
+        "town",
+        "country",
         "tax_id",
+        "their_ref",
         "language",
         "seats",
         "came",
@@ -27365,7 +30510,12 @@
         "phone_shown",
         "company",
         "address",
+        "street",
+        "postcode",
+        "town",
+        "country",
         "tax_id",
+        "their_ref",
         "language"
       ],
       "writableValues": {
@@ -27409,7 +30559,10 @@
       },
       "limits": {
         "plainText": [
-          "buyer_name"
+          "buyer_name",
+          "street",
+          "town",
+          "their_ref"
         ]
       },
       "agrees": [
@@ -27859,9 +31012,13 @@
   },
   "documents": [
     {
-      "kind": "invoice",
       "addOn": "invoices",
-      "table": "bookings",
+      "feature": "invoices",
+      "issuedTo": {
+        "column": "customer_id"
+      },
+      "kind": "invoice",
+      "table": "invoices",
       "name": {
         "en-US": "Invoice",
         "de-DE": "Rechnung",
@@ -27872,7 +31029,363 @@
         "zh-CN": "发票",
         "zh-TW": "發票"
       },
+      "mapping": {
+        "customerName": {
+          "column": "buyer_name"
+        },
+        "customerLines": {
+          "column": "buyer_street"
+        },
+        "customerPostcode": {
+          "column": "buyer_postcode"
+        },
+        "customerCity": {
+          "column": "buyer_town"
+        },
+        "customerCountry": {
+          "column": "buyer_country"
+        },
+        "customerPrivate": {
+          "column": "buyer_private"
+        },
+        "customerEmail": {
+          "column": "buyer_email"
+        },
+        "customerTaxNumber": {
+          "column": "buyer_tax_id"
+        },
+        "buyerReference": {
+          "column": "buyer_reference"
+        },
+        "serviceFrom": {
+          "column": "service_from"
+        },
+        "serviceTo": {
+          "column": "service_to"
+        },
+        "currency": {
+          "column": "currency"
+        },
+        "subtotal": {
+          "column": "net"
+        },
+        "tax": {
+          "column": "tax"
+        },
+        "total": {
+          "column": "total"
+        },
+        "number": {
+          "column": "number"
+        },
+        "issuedAt": {
+          "column": "issued_on"
+        },
+        "dueAt": {
+          "column": "due_on"
+        },
+        "terms": {
+          "column": "terms"
+        },
+        "poNumber": {
+          "column": "order_number"
+        },
+        "status": {
+          "column": "state"
+        },
+        "voidedOn": {
+          "column": "voided_at"
+        },
+        "credited": {
+          "column": "credited"
+        },
+        "items": {
+          "collection": {
+            "table": "invoice_lines",
+            "via": "invoice_id",
+            "orderBy": "position",
+            "columns": {
+              "desc": "title",
+              "options": "tour",
+              "qty": "pieces",
+              "rate": "net_price",
+              "price": "net_unit",
+              "amount": "net",
+              "taxRate": "rate",
+              "tax": "tax",
+              "exemptReason": "exempt_reason"
+            }
+          }
+        },
+        "credits": {
+          "collection": {
+            "table": "credits",
+            "via": "invoice_id",
+            "orderBy": "number_seq",
+            "columns": {
+              "number": "number",
+              "issuedOn": "credited_on",
+              "amount": "amount",
+              "reason": "reason"
+            }
+          }
+        },
+        "payments": {
+          "collection": {
+            "table": "payments",
+            "via": "booking_id",
+            "of": "booking_id",
+            "orderBy": "id",
+            "columns": {
+              "paidOn": "paid_at",
+              "amount": "amount",
+              "method": "on_paper"
+            },
+            "unless": "voided"
+          }
+        }
+      }
+    },
+    {
+      "addOn": "invoices",
       "feature": "invoices",
+      "issuedTo": {
+        "column": "customer_id"
+      },
+      "kind": "credit-note",
+      "table": "credits",
+      "name": {
+        "en-US": "Credit note",
+        "de-DE": "Gutschrift",
+        "fr-FR": "Avoir",
+        "da-DK": "Kreditnota",
+        "cs-CZ": "Dobropis",
+        "ar-EG": "إشعار دائن",
+        "zh-CN": "贷记通知单",
+        "zh-TW": "貸記通知單"
+      },
+      "mapping": {
+        "customerName": {
+          "via": "invoice_id",
+          "column": "buyer_name"
+        },
+        "customerLines": {
+          "via": "invoice_id",
+          "column": "buyer_street"
+        },
+        "customerPostcode": {
+          "via": "invoice_id",
+          "column": "buyer_postcode"
+        },
+        "customerCity": {
+          "via": "invoice_id",
+          "column": "buyer_town"
+        },
+        "customerCountry": {
+          "via": "invoice_id",
+          "column": "buyer_country"
+        },
+        "customerPrivate": {
+          "via": "invoice_id",
+          "column": "buyer_private"
+        },
+        "customerEmail": {
+          "via": "invoice_id",
+          "column": "buyer_email"
+        },
+        "customerTaxNumber": {
+          "via": "invoice_id",
+          "column": "buyer_tax_id"
+        },
+        "buyerReference": {
+          "via": "invoice_id",
+          "column": "buyer_reference"
+        },
+        "serviceFrom": {
+          "via": "invoice_id",
+          "column": "service_from"
+        },
+        "serviceTo": {
+          "via": "invoice_id",
+          "column": "service_to"
+        },
+        "currency": {
+          "via": "invoice_id",
+          "column": "currency"
+        },
+        "number": {
+          "column": "number"
+        },
+        "issuedAt": {
+          "column": "credited_on"
+        },
+        "references": {
+          "via": "invoice_id",
+          "column": "number"
+        },
+        "referenceDate": {
+          "via": "invoice_id",
+          "column": "issued_on"
+        },
+        "amount": {
+          "column": "amount"
+        },
+        "reason": {
+          "column": "reason"
+        },
+        "net1": {
+          "column": "net"
+        },
+        "tax1": {
+          "column": "tax"
+        },
+        "taxRate1": {
+          "column": "rate"
+        },
+        "items": {
+          "collection": {
+            "table": "invoice_lines",
+            "via": "invoice_id",
+            "orderBy": "position",
+            "columns": {
+              "desc": "title",
+              "options": "tour",
+              "qty": "pieces",
+              "rate": "net_price",
+              "price": "net_unit",
+              "amount": "net",
+              "taxRate": "rate",
+              "tax": "tax",
+              "exemptReason": "exempt_reason"
+            },
+            "of": "invoice_id"
+          }
+        }
+      }
+    },
+    {
+      "addOn": "invoices",
+      "feature": "invoices",
+      "issuedTo": {
+        "column": "customer_id"
+      },
+      "kind": "credit-note",
+      "table": "invoices",
+      "name": {
+        "en-US": "Cancellation",
+        "de-DE": "Storno",
+        "fr-FR": "Annulation",
+        "da-DK": "Annullering",
+        "cs-CZ": "Storno",
+        "ar-EG": "إلغاء",
+        "zh-CN": "作废",
+        "zh-TW": "作廢"
+      },
+      "where": {
+        "column": "state",
+        "in": [
+          "void"
+        ]
+      },
+      "mapping": {
+        "customerName": {
+          "column": "buyer_name"
+        },
+        "customerLines": {
+          "column": "buyer_street"
+        },
+        "customerPostcode": {
+          "column": "buyer_postcode"
+        },
+        "customerCity": {
+          "column": "buyer_town"
+        },
+        "customerCountry": {
+          "column": "buyer_country"
+        },
+        "customerPrivate": {
+          "column": "buyer_private"
+        },
+        "customerEmail": {
+          "column": "buyer_email"
+        },
+        "customerTaxNumber": {
+          "column": "buyer_tax_id"
+        },
+        "buyerReference": {
+          "column": "buyer_reference"
+        },
+        "serviceFrom": {
+          "column": "service_from"
+        },
+        "serviceTo": {
+          "column": "service_to"
+        },
+        "currency": {
+          "column": "currency"
+        },
+        "subtotal": {
+          "column": "net"
+        },
+        "tax": {
+          "column": "tax"
+        },
+        "total": {
+          "column": "total"
+        },
+        "issuedAt": {
+          "column": "voided_at"
+        },
+        "references": {
+          "column": "number"
+        },
+        "referenceDate": {
+          "column": "issued_on"
+        },
+        "reason": {
+          "column": "void_reason"
+        },
+        "items": {
+          "collection": {
+            "table": "invoice_lines",
+            "via": "invoice_id",
+            "orderBy": "position",
+            "columns": {
+              "desc": "title",
+              "options": "tour",
+              "qty": "pieces",
+              "rate": "net_price",
+              "price": "net_unit",
+              "amount": "net",
+              "taxRate": "rate",
+              "tax": "tax",
+              "exemptReason": "exempt_reason"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "invoice",
+      "addOn": "invoices",
+      "table": "bookings",
+      "name": {
+        "en-US": "Invoice as it was drawn before",
+        "de-DE": "Rechnung, wie sie früher erstellt wurde",
+        "fr-FR": "Facture telle qu’établie auparavant",
+        "da-DK": "Faktura, som den blev lavet før",
+        "cs-CZ": "Faktura, jak se dříve vytvářela",
+        "ar-EG": "الفاتورة كما كانت تُنشأ سابقًا",
+        "zh-CN": "以前方式开具的发票",
+        "zh-TW": "以往方式開立的發票"
+      },
+      "feature": "invoices",
+      "where": {
+        "column": "paper_of_booking",
+        "in": [
+          1
+        ]
+      },
       "mapping": {
         "reference": {
           "column": "ref"
@@ -27933,6 +31446,45 @@
       }
     }
   ],
+  "books": {
+    "invoices": {
+      "table": "invoices",
+      "document": {
+        "number": "number",
+        "day": "issued_on",
+        "due": "due_on",
+        "currency": "currency",
+        "when": {
+          "column": "state",
+          "in": [
+            "sent"
+          ]
+        },
+        "void": {
+          "column": "state",
+          "in": [
+            "void"
+          ]
+        },
+        "net": "net",
+        "tax": "tax",
+        "total": "total",
+        "lines": {
+          "part": "invoice_lines",
+          "net": "net",
+          "tax": "tax",
+          "rate": "rate",
+          "exempt": "exempt_reason"
+        }
+      },
+      "credits": {
+        "part": "credits",
+        "number": "number",
+        "day": "credited_on",
+        "amount": "amount"
+      }
+    }
+  },
   "issues": [
     {
       "key": "kept-places",
@@ -28514,6 +32066,8 @@
       "waiting": "waitlist_id",
       "payment": "payment_id",
       "refund": "refund_id",
+      "invoice": "invoice_id",
+      "credit": "credit_id",
       "statement": "statement_id",
       "broadcast": "broadcast_id"
     },
@@ -28556,6 +32110,8 @@
       "moved": "tours-moved",
       "cancelled": "tours-cancelled",
       "money_back": "tours-money-back",
+      "invoice_sent": "tours-invoice-sent",
+      "credit_note": "tours-credit-note",
       "waitlist_joined": "tours-waitlist-joined",
       "request_received": "tours-request-received",
       "request_declined": "tours-request-declined",
@@ -28600,6 +32156,8 @@
       "moved": "service",
       "cancelled": "service",
       "money_back": "service",
+      "invoice_sent": "service",
+      "credit_note": "service",
       "waitlist_joined": "service",
       "request_received": "service",
       "request_declined": "service",
@@ -29029,6 +32587,41 @@
         "onCreate": {
           "table": "refunds"
         }
+      },
+      {
+        "kind": "invoice_sent",
+        "link": "invoice_id",
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "invoice_sent_on"
+          }
+        },
+        "onCreate": {
+          "table": "invoices"
+        },
+        "holdSeconds": 30,
+        "dropWhen": [
+          {
+            "column": "state",
+            "eq": "void",
+            "reason": "void"
+          }
+        ]
+      },
+      {
+        "kind": "credit_note",
+        "link": "credit_id",
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "credit_note_on"
+          }
+        },
+        "onCreate": {
+          "table": "credits"
+        },
+        "holdSeconds": 30
       },
       {
         "kind": "link_again",
@@ -38083,6 +41676,1006 @@
                     "amount": "{{refund.amount.money}}"
                   }
                 ]
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        }
+      }
+    },
+    {
+      "key": "tours-invoice-sent",
+      "name": {
+        "en-US": "An invoice",
+        "de-DE": "Eine Rechnung",
+        "fr-FR": "Une facture",
+        "da-DK": "En faktura",
+        "cs-CZ": "Faktura",
+        "ar-EG": "فاتورة",
+        "zh-CN": "发票",
+        "zh-TW": "發票"
+      },
+      "attach": {
+        "kind": "invoice",
+        "link": "invoice",
+        "optional": true
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Your invoice {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}, for booking {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your invoice"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hello {{recipient.name}}, this is the invoice for your booking {{invoice.booking_ref}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Invoice",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "Booking",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "{{invoice.open.money}} is still to be paid by {{invoice.due_on}}. Please give the number {{invoice.number}}."
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "The invoice is attached."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "de-DE": {
+          "subject": "Ihre Rechnung {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}, zur Buchung {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihre Rechnung"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Guten Tag {{recipient.name}}, das ist die Rechnung zu Ihrer Buchung {{invoice.booking_ref}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Rechnung",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "Buchung",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "Gesamt",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "Noch zu zahlen sind {{invoice.open.money}}, bitte bis {{invoice.due_on}} und mit der Nummer {{invoice.number}} als Verwendungszweck."
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Die Rechnung hängt an dieser Mail."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "fr-FR": {
+          "subject": "Votre facture {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}, pour la réservation {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Votre facture"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Bonjour {{recipient.name}}, voici la facture de votre réservation {{invoice.booking_ref}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Facture",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "Réservation",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "Il reste {{invoice.open.money}} à payer avant le {{invoice.due_on}}. Merci d’indiquer le numéro {{invoice.number}}."
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "La facture est jointe à cet e-mail."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "da-DK": {
+          "subject": "Din faktura {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}, for booking {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Din faktura"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hej {{recipient.name}}, her er fakturaen for din booking {{invoice.booking_ref}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Faktura",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "Booking",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "I alt",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "Der mangler at blive betalt {{invoice.open.money}} senest {{invoice.due_on}}. Angiv venligst nummeret {{invoice.number}}."
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Fakturaen er vedhæftet."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "cs-CZ": {
+          "subject": "Vaše faktura {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}, k rezervaci {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vaše faktura"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dobrý den, {{recipient.name}}, posíláme fakturu k Vaší rezervaci {{invoice.booking_ref}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Faktura",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "Rezervace",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "Celkem",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "Zbývá uhradit {{invoice.open.money}} do {{invoice.due_on}}. Uveďte prosím číslo {{invoice.number}}."
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Faktura je v příloze."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "ar-EG": {
+          "subject": "فاتورتك {{invoice.number}}",
+          "preheader": "{{invoice.total.money}} للحجز {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "فاتورتك"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "مرحبًا {{recipient.name}}، هذه فاتورة حجزك {{invoice.booking_ref}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "الفاتورة",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "الحجز",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "الإجمالي",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "المتبقي للدفع {{invoice.open.money}} حتى {{invoice.due_on}}. يُرجى ذكر الرقم {{invoice.number}}."
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "الفاتورة مرفقة بهذه الرسالة."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "zh-CN": {
+          "subject": "您的发票 {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}，预订 {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您的发票"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{recipient.name}}，您好！这是您的预订 {{invoice.booking_ref}} 的发票。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "发票",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "预订",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "合计",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "尚需支付 {{invoice.open.money}}，请在 {{invoice.due_on}} 前付款，并注明编号 {{invoice.number}}。"
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "发票见附件。"
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "zh-TW": {
+          "subject": "您的發票 {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}，預訂 {{invoice.booking_ref}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您的發票"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{recipient.name}}，您好！這是您的預訂 {{invoice.booking_ref}} 的發票。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "發票",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "預訂",
+                    "amount": "{{invoice.booking_ref}}"
+                  },
+                  {
+                    "label": "合計",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "open",
+              "data": {
+                "paras": [
+                  "尚需支付 {{invoice.open.money}}，請在 {{invoice.due_on}} 前付款，並註明編號 {{invoice.number}}。"
+                ],
+                "onlyWith": "invoice.due_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "發票見附件。"
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        }
+      }
+    },
+    {
+      "key": "tours-credit-note",
+      "name": {
+        "en-US": "A credit note",
+        "de-DE": "Eine Gutschrift",
+        "fr-FR": "Un avoir",
+        "da-DK": "En kreditnota",
+        "cs-CZ": "Dobropis",
+        "ar-EG": "إشعار دائن",
+        "zh-CN": "贷记通知单",
+        "zh-TW": "貸記通知單"
+      },
+      "attach": {
+        "kind": "credit-note",
+        "link": "credit",
+        "optional": true
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Credit note {{credit.number}}",
+          "preheader": "{{credit.amount.money}} off invoice {{credit.invoice_number}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your credit note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hello {{recipient.name}}, we have taken {{credit.amount.money}} off invoice {{credit.invoice_number}}. This is the credit note for it."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Credit note",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Invoice",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "Amount",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "Why",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "The credit note is attached."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "de-DE": {
+          "subject": "Gutschrift {{credit.number}}",
+          "preheader": "{{credit.amount.money}} weniger auf Rechnung {{credit.invoice_number}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihre Gutschrift"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Guten Tag {{recipient.name}}, wir haben {{credit.amount.money}} von der Rechnung {{credit.invoice_number}} abgezogen. Das ist die Gutschrift dazu."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Gutschrift",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Rechnung",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "Betrag",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "Grund",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Die Gutschrift hängt an dieser Mail."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "fr-FR": {
+          "subject": "Avoir {{credit.number}}",
+          "preheader": "{{credit.amount.money}} en moins sur la facture {{credit.invoice_number}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Votre avoir"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Bonjour {{recipient.name}}, nous avons déduit {{credit.amount.money}} de la facture {{credit.invoice_number}}. Voici l’avoir correspondant."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Avoir",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Facture",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "Montant",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "Motif",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "L’avoir est joint à cet e-mail."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "da-DK": {
+          "subject": "Kreditnota {{credit.number}}",
+          "preheader": "{{credit.amount.money}} trukket fra faktura {{credit.invoice_number}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Din kreditnota"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hej {{recipient.name}}, vi har trukket {{credit.amount.money}} fra faktura {{credit.invoice_number}}. Her er kreditnotaen for det."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Kreditnota",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Faktura",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "Beløb",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "Grund",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Kreditnotaen er vedhæftet."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "cs-CZ": {
+          "subject": "Dobropis {{credit.number}}",
+          "preheader": "{{credit.amount.money}} odečteno z faktury {{credit.invoice_number}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Váš dobropis"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dobrý den, {{recipient.name}}, z faktury {{credit.invoice_number}} jsme odečetli {{credit.amount.money}}. Toto je příslušný dobropis."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Dobropis",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Faktura",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "Částka",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "Důvod",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Dobropis je v příloze."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "ar-EG": {
+          "subject": "إشعار دائن {{credit.number}}",
+          "preheader": "خُصم {{credit.amount.money}} من الفاتورة {{credit.invoice_number}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "إشعارك الدائن"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "مرحبًا {{recipient.name}}، خصمنا {{credit.amount.money}} من الفاتورة {{credit.invoice_number}}. هذا هو الإشعار الدائن الخاص بذلك."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "إشعار دائن",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "الفاتورة",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "المبلغ",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "السبب",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "الإشعار الدائن مرفق بهذه الرسالة."
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "zh-CN": {
+          "subject": "贷项通知单 {{credit.number}}",
+          "preheader": "发票 {{credit.invoice_number}} 减少 {{credit.amount.money}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您的贷项通知单"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{recipient.name}}，您好！我们已从发票 {{credit.invoice_number}} 中扣减 {{credit.amount.money}}。这是相应的贷项通知单。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "贷项通知单",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "发票",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "金额",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "原因",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "贷项通知单见附件。"
+                ],
+                "withAttachment": true
+              }
+            }
+          ],
+          "footer": "{{practice.mail_foot|}}"
+        },
+        "zh-TW": {
+          "subject": "貸項通知單 {{credit.number}}",
+          "preheader": "發票 {{credit.invoice_number}} 減少 {{credit.amount.money}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您的貸項通知單"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{recipient.name}}，您好！我們已從發票 {{credit.invoice_number}} 中扣減 {{credit.amount.money}}。這是相應的貸項通知單。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "貸項通知單",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "發票",
+                    "amount": "{{credit.invoice_number}}"
+                  },
+                  {
+                    "label": "金額",
+                    "amount": "{{credit.amount.money}}"
+                  },
+                  {
+                    "label": "原因",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "貸項通知單見附件。"
+                ],
+                "withAttachment": true
               }
             }
           ],

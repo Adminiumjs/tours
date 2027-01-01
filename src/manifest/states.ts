@@ -3,7 +3,7 @@
  * itself when a moment has passed. A page only offers what stands here; it decides nothing.
  */
 import { setting } from "./columns.ts";
-import { OFFICE, OWNER } from "./role-keys.ts";
+import { MONEY, OFFICE, OWNER } from "./role-keys.ts";
 import { ON, PART_STATES } from "./tables/departures.ts";
 import { OVER } from "./tables/guests.ts";
 
@@ -135,6 +135,19 @@ export const STATES: Record<string, Word> = {
     initial: "new",
     moves: { new: ["offered", "declined"], offered: ["booked", "lapsed", "declined"], booked: [], declined: [], lapsed: ["offered"] },
   },
+  invoices: {
+    column: "state",
+    initial: "sent",
+    // One with a credit note on it is not taken back whole as well: a part of it would go back twice.
+    moves: { sent: [to("void", where({ column: "credited", lte: 0 }), { roles: [MONEY, OWNER] })], void: [] },
+    create: { requires: where(is("may_be_made", 1)) },
+    lock: { when: ["sent", "void"], except: ["void_reason"] },
+    // One save makes the invoice with its lines.
+    children: { invoice_lines: { via: "invoice_id", lock: true }, credits: { via: "invoice_id", createIn: ["sent"] } },
+    noDelete: { when: "numbered" },
+  },
+  invoice_lines: { column: "state", initial: "written", moves: { written: [] }, lock: { when: ["written"] }, noDelete: { when: ["written"] } },
+  credits: { column: "state", initial: "written", moves: { written: [] }, create: { requires: where(is("more_than_nothing", 1)) }, lock: { when: ["written"] }, noDelete: { when: ["written"] } },
   reseller_statements: {
     column: "state",
     initial: "draft",

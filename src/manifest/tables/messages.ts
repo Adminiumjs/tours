@@ -37,6 +37,8 @@ export const MESSAGES: Table = table("messages", "Message", "Messages", [
   fk("waitlist_id", "waitlist", "Waiting", true),
   fk("payment_id", "payments", "Payment", true),
   fk("refund_id", "refunds", "Money given back", true),
+  fk("invoice_id", "invoices", "Invoice", true),
+  fk("credit_id", "credits", "Credit note", true),
   fk("statement_id", "reseller_statements", "Statement", true),
   fk("broadcast_id", "broadcasts", "Message to a tour", true),
   text("to_address", 254, "Sent to", { ...opt, rules: personal }),

@@ -65,14 +65,14 @@ const SHELF: Word[] = [
 /** What a guest reads of a booking of theirs. */
 const BOOKING_SELECT = [
   "id", "ref", "state", "way", "program_id", "departure_id", "tour", "starts_at", "ends_at", "tour_language", "meeting_point_id", "departure_state", "off_cause", "off_text", "called_off_at", "least", "decide_at", "choose_until", "changed_at", "was_starts_at", "was_point_id", "change_text",
-  "buyer_name", "mail_shown", "phone_shown", "acknowledged", "given_back", "company", "address", "tax_id", "language", "seats", "came", "wants_names", "subtotal", "discount", "total", "paid", "refunded", "money_in", "pay_step", "due", "not_right", "tax_way", "tax_rate",
+  "buyer_name", "mail_shown", "phone_shown", "acknowledged", "given_back", "company", "address", "street", "postcode", "town", "country", "tax_id", "their_ref", "language", "seats", "came", "wants_names", "subtotal", "discount", "total", "paid", "refunded", "money_in", "pay_step", "due", "not_right", "tax_way", "tax_rate",
   "free_until", "part_until", "free_again_until", "move_until", "part_keep", "late_keep", "held_until", "offer_until", "pay_by", "transfer_ok", "give_back", "voucher_amount", "kept_total", "cancelled_at", "cancelled_text", "code",
 ];
 /** The ticket's code only once the booking stands. */
 const NO_CODE_YET = { withhold: { columns: ["code"], when: { where: [{ column: "code_open", eq: 0 }] } } };
 const MAY_MOVE = ["held", "offered", "booked", "moving", "to_choose"];
 const CHANGES = {
-  writable: ["state", "departure_id", "cancelled_by", "leave_reason", "acknowledged", "given_back", "buyer_name", "phone", "phone_shown", "company", "address", "tax_id", "language"],
+  writable: ["state", "departure_id", "cancelled_by", "leave_reason", "acknowledged", "given_back", "buyer_name", "phone", "phone_shown", "company", "address", "street", "postcode", "town", "country", "tax_id", "their_ref", "language"],
   writableValues: {
     state: ["moving", "booked", "cancelled", "cancelled_part", "cancelled_late", "money_back", "awaiting_transfer"],
     acknowledged: [true],
@@ -81,7 +81,7 @@ const CHANGES = {
     language: LANGUAGES,
   },
   writableWhen: { state: MAY_MOVE },
-  limits: { plainText: ["buyer_name"] },
+  limits: { plainText: ["buyer_name", "street", "town", "their_ref"] },
 };
 /** A voucher instead of the money: a door of its own, which Adminium shuts while nothing makes one. */
 const A_VOUCHER = {

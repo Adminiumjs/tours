@@ -82,6 +82,12 @@ export const BOOKINGS: Table = table(
     text("company", 160, "Company", { ...opt, rules: personal }),
     text("address", 300, "Address", { ...opt, rules: personal }),
     text("tax_id", 40, "Tax number", { ...opt, rules: personal }),
+    // The same address in its parts, as an invoice asks for it. `address` is from before, in one piece.
+    text("street", 160, "Street", { ...opt, rules: personal }),
+    text("postcode", 20, "Postcode", { ...opt, rules: personal }),
+    text("town", 120, "Town", { ...opt, rules: personal }),
+    text("country", 2, "Country", { ...opt, rules: personal }),
+    text("their_ref", 100, "Reference for the invoice", { ...opt, rules: personal }),
     text("language", 16, "Language", opt),
     text("note", 500, "Note", { ...opt, rules: { ...personal, plainText: { digits: 20, max: 500 } } }),
     bool("news", "Wants news", false),
@@ -237,6 +243,16 @@ export const BOOKINGS: Table = table(
     // Half of an odd sum is rounded for the guest, so what is not kept is worked out first.
     worked("not_kept", "Not kept", { div: [{ mul: [zero("total"), { sub: [100, zero("keep_percent")] }] }, 100] }),
     worked("kept_total", "Kept", { sub: [zero("total"), zero("not_kept")] }),
+    // What an invoice is for: nothing where a reseller took the money, and nothing while nobody has agreed to pay.
+    worked("billable", "To be invoiced", {
+      if: [eq("collects", "them"), 0, { if: [among("state", "awaiting_transfer", "booked", "moving", "resold"), zero("total"), { if: [among("state", "cancelled_part", "cancelled_late", "cancelled_by_us"), zero("kept_total"), 0] }] }],
+    }),
+    // One invoice stands at a time, whoever presses: Adminium refuses the second.
+    int("invoices_most", "Invoices at most", { default: 1 }),
+    sum("invoices_out", "Invoices that stand", "invoices", "booking_id", "stands", { cap: true, balance: { column: "invoices_left", of: "invoices_most" } }, "int"),
+    int("invoices_left", "Invoices still possible", { default: 1 }),
+    // Until this version the paper was drawn from the booking itself. Nobody writes this: none is drawn so any more, and the old ones stay readable.
+    int("paper_of_booking", "Invoice drawn from the booking", { default: 0 }),
     // What we earn on it. A tour called off earns nothing, whatever its booking still says.
     worked("earned", "Earned", { if: [{ and: [among("state", ...COMING), eq("departure_state", "called_off")] }, 0, zero("kept_total")] }),
     worked("give_back", "To give back", {

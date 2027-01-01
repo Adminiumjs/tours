@@ -36,6 +36,10 @@ export const SETTINGS: Table = table(
     text("currency", 3, "Currency", { default: "EUR" }),
     bool("small_trader", "Charges no VAT", false),
     choice("page_look", "Look of the guests' page", { line: "Line", soft: "Soft", poster: "Poster" }, { default: "line" }),
+    // ── invoices: a row of numbers of their own, beside the add-on's ──
+    text("invoice_prefix", 12, "Before an invoice's number", { ...opt, default: "T-", rules: { personal: false } }),
+    text("credit_prefix", 12, "Before a credit note's number", { ...opt, default: "TC-", rules: { personal: false } }),
+    int("invoice_first_number", "First invoice number", { default: 1, rules: { validation: { min: 1, max: 999_999_999 } } }),
     // ── a transfer goes here ──
     text("transfer_holder", 120, "Account holder", { ...opt, rules: { personal: false } }),
     text("transfer_iban", 40, "IBAN", { ...opt, rules: { personal: false } }),
@@ -74,6 +78,8 @@ export const SETTINGS: Table = table(
     on("choose_reminder", "Mail: still to choose"),
     on("moved", "Mail: another day"),
     on("money_back", "Mail: money back"),
+    on("invoice_sent", "Mail: an invoice"),
+    on("credit_note", "Mail: a credit note"),
     on("waitlist_joined", "Mail: on the waiting list"),
     on("request_received", "Mail: request received"),
     on("request_declined", "Mail: request declined"),

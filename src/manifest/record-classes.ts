@@ -8,7 +8,7 @@ type Unit = "days" | "months" | "years";
 const cls = (key: string, label: string, tables: string[], n: number, unit: Unit, from: string[], more: Record<string, unknown> = {}) => ({ key, label: l(label), tables, keep: { n, unit, from }, then: "delete", ...more });
 const ofGuest = (tables: string[]) => ({ person: Object.fromEntries(tables.map((table) => [table, "customer_id"])) });
 
-const BOOKED = ["bookings", "booking_lines", "booking_codes", "arrivals", "payments", "refunds"];
+const BOOKED = ["bookings", "booking_lines", "booking_codes", "arrivals", "payments", "refunds", "invoices", "invoice_lines", "credits"];
 
 export const RECORD_CLASSES = [
   // Nine years from the day cover eight whole ones, whenever the year ends.

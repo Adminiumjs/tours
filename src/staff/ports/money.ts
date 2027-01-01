@@ -499,9 +499,6 @@ export function saleOfLine({ booking, amount }: StatementLine, digits: number): 
 }
 
 // ── a bill ──
-/** Drawn by the add-on Invoices from the booking as it is, in the language of `locale`: its guest's; asked for again, it is the same paper while nothing has changed. */
-export const drawInvoice = (port: StaffPort, booking: string, locale: string): Promise<{ id: string; contentUrl: string; printUrl?: string | null }> =>
-  port.call("POST", "/api/v1/apps/tours/documents/render", { ref: "bookings", kind: "invoice", pk: { id: booking }, locale });
 /**
  * Whether who collects the money may still change: not while a booking of theirs is open, as the sums of both ways would
  * then stand on one statement.

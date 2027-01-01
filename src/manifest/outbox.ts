@@ -66,6 +66,9 @@ export const PRODUCERS: Producer[] = [
   { kind: "choose_reminder_text", link: "booking_id", repeatBy: "called_off_at", ...TEXTED, ...bookingTo("to_choose"), ...TO_CHOOSE },
   { kind: "cancelled", link: "booking_id", ...bookingTo(["cancelled", "cancelled_part", "cancelled_late", "cancelled_by_us"]) },
   { kind: "money_back", link: "refund_id", ...gate("money_back"), onCreate: { table: "refunds" } },
+  // Whoever finds the mistake at once takes it back before it is sent.
+  { kind: "invoice_sent", link: "invoice_id", ...gate("invoice_sent"), onCreate: { table: "invoices" }, holdSeconds: 30, dropWhen: [{ column: "state", eq: "void", reason: "void" }] },
+  { kind: "credit_note", link: "credit_id", ...gate("credit_note"), onCreate: { table: "credits" }, holdSeconds: 30 },
   { kind: "link_again", link: "booking_id", repeat: true, onChange: { table: "bookings", columns: ["link_again_at"], changed: true, where: { column: "link_again_at", isNull: false } } },
   { kind: "review_ask", link: "booking_id", gate: { feature: REVIEWS, setting: setting("review_ask_on") }, onCreate: { table: "arrivals", via: "booking_id" }, due: { date: "ends_at", days: 1, at: "10:00" }, dropWhen: [{ column: "came", lte: 0, reason: "no-longer-needed" }] },
   // ── the waiting list and requests ──
@@ -100,7 +103,7 @@ export const OUTBOX = {
   columns: { kind: "kind", status: "state", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", error: "error", skipReason: "skip_reason", subjectOverride: "subject_override", bodyOverride: "body_override", repeatKey: "repeat_key", was: "was", textReason: "text_reason" },
   links: {
     customer: "customer_id", booking: "booking_id", departure: "departure_id", part: "departure_part_id", helper: "departure_guide_id", request: "request_id",
-    waiting: "waitlist_id", payment: "payment_id", refund: "refund_id", statement: "statement_id", broadcast: "broadcast_id",
+    waiting: "waitlist_id", payment: "payment_id", refund: "refund_id", invoice: "invoice_id", credit: "credit_id", statement: "statement_id", broadcast: "broadcast_id",
   },
   recipient: {
     via: "customer_id", table: "customers", email: "email", name: "name", language: "language", phone: "phone",

@@ -1,7 +1,7 @@
 {
   "name": "tours",
   "private": true,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "type": "module",
   "description": "Tours: departures, bookings and payment online, guides, boats and suppliers, call-offs and what each tour leaves over, for companies that lead people on day tours, on your own database, for Adminium.",
   "license": "MIT",
@@ -25,9 +25,9 @@
     "sample": "vite-node scripts/write-sample.ts"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "0.4.17",
-    "@adminiumjs/public-client": "0.4.17",
-    "@adminiumjs/skin-kit": "0.4.17",
+    "@adminiumjs/legal-kit": "0.4.33",
+    "@adminiumjs/public-client": "0.4.33",
+    "@adminiumjs/skin-kit": "0.4.33",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.462.0",
     "qrcode-generator": "2.0.4",
@@ -35,8 +35,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@adminiumjs/app-kit": "0.4.17",
-    "@adminiumjs/manifest": "0.4.17",
+    "@adminiumjs/app-kit": "0.4.33",
+    "@adminiumjs/manifest": "0.4.33",
     "@axe-core/playwright": "4.13.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.62.1",

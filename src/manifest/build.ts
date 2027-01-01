@@ -8,7 +8,7 @@ import { emailTemplates } from "../manifest-words/emails.ts";
 import { textTemplates } from "../manifest-words/texts.ts";
 import { ADD_ONS, MODULES } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
-import { DOCUMENTS } from "./documents.ts";
+import { BOOKS, DOCUMENTS } from "./documents.ts";
 import { ISSUES } from "./issues.ts";
 import { l, unwritten } from "./labels.ts";
 import { OUTBOX } from "./outbox.ts";
@@ -22,9 +22,9 @@ import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 export const KEY = "tours";
-export const VERSION = "0.1.5";
+export const VERSION = "0.1.6";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
-export const MIN_ADMINIUM = "0.4.17";
+export const MIN_ADMINIUM = "0.4.33";
 /** What a company's own skin package is written for: `public/skin-contract.json`, served beside the guest page. */
 export const SKIN_CONTRACT = "1.0";
 
@@ -69,6 +69,7 @@ export function buildManifest(): Record<string, unknown> {
     publicAccess: PUBLIC_ACCESS,
     payments: PAYMENTS,
     documents: DOCUMENTS,
+    books: BOOKS,
     issues: ISSUES,
     legal: LEGAL,
     points: POINTS,

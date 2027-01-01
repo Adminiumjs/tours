@@ -11,6 +11,8 @@
 import { l } from "./labels.ts";
 
 export const RANGE = "^1.0.59";
+/** The one that prints a credit note's own figures and says why a line names no VAT. */
+const INVOICES_RANGE = "^1.0.70";
 export const OFFERS = "offers";
 export const EARNINGS = "earnings";
 /** Parts of the app that switch on with an add-on. */
@@ -29,7 +31,7 @@ export const ADD_ONS = {
     { key: "payments-paypal", range: RANGE, checked: false, reason: l("Bookings paid online through PayPal") },
     { key: OFFERS, range: RANGE, checked: true, reason: l("Vouchers and discount codes") },
     { key: EARNINGS, range: RANGE, checked: false, reason: l("What guides and resellers are owed") },
-    { key: "invoices", range: RANGE, checked: false, reason: l("Invoices for bookings") },
+    { key: "invoices", range: INVOICES_RANGE, checked: false, reason: l("Invoices for bookings, also as e-invoices") },
     { key: "forms", range: RANGE, checked: false, reason: l("Reviews after a tour") },
     { key: "holiday-calendars", range: RANGE, checked: false, reason: l("Public holidays to close on") },
   ],

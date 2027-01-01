@@ -30,6 +30,8 @@ interface Layout {
   link?: { url: string; label: string };
   /** What stands between the facts and the button. */
   more?: (w: Words) => Block[];
+  /** The paper the add-on Invoices draws for it: attached where the company has that add-on. */
+  paper?: { kind: string; link: string };
 }
 
 const text = (id: string, para: string, when?: string): Block => ({ block: "email.text", id, data: { paras: [para], ...(when === undefined ? {} : { onlyWith: when }) } });
@@ -102,6 +104,17 @@ export const LAYOUTS: Record<string, Layout> = {
   moved: { ...ON_TOUR, more: (w) => [...meeting(w), ...steps(w)] },
   cancelled: { marks: OF_BOOKING, facts: [...BOOKED, ["paid", "{{booking.paid.money}}"], ["kept", "{{booking.kept_total.money}}"], ["back", "{{booking.back_sum.money}}"]], more: () => [text("words", "{{booking.cancelled_text}}", "booking.cancelled_text")], link: own() },
   money_back: { marks: { "{N}": "{{refund.booking_ref}}", "{AMOUNT}": "{{refund.amount.money}}" }, facts: [["booking", "{N}"], ["amount", "{AMOUNT}"]] },
+  invoice_sent: {
+    marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{OPEN}": "{{invoice.open.money}}", "{UNTIL}": "{{invoice.due_on}}", "{REF}": "{{invoice.booking_ref}}" },
+    facts: [["invoice", "{N}"], ["booking", "{REF}"], ["total", "{TOTAL}"]],
+    more: ({ say }) => [text("open", say("open"), "invoice.due_on")],
+    paper: { kind: "invoice", link: "invoice" },
+  },
+  credit_note: {
+    marks: { "{N}": "{{credit.number}}", "{INVOICE}": "{{credit.invoice_number}}", "{AMOUNT}": "{{credit.amount.money}}" },
+    facts: [["credit", "{N}"], ["invoice", "{INVOICE}"], ["amount", "{AMOUNT}"], ["why", "{{credit.reason}}"]],
+    paper: { kind: "credit-note", link: "credit" },
+  },
   waitlist_joined: { marks: { "{TOUR}": "{{waiting.tour}}", "{WHEN}": day("waiting.starts_at"), "{SEATS}": "{{waiting.seats}}" }, facts: [["tour", "{TOUR}"], ["when", "{WHEN}"], ["seats", "{SEATS}"]], link: { url: "{{booking_url}}waiting#{{waiting.link_token}}", label: "leave" } },
   request_received: { marks: { "{TOUR}": "{{request.tour}}", "{SEATS}": "{{request.people}}" }, facts: [["tour", "{TOUR}"], ["people", "{SEATS}"]] },
   request_declined: { marks: { "{TOUR}": "{{request.tour}}" }, more: () => [text("words", "{{request.answer_text}}", "request.answer_text")] },
@@ -139,6 +152,7 @@ function letter(kind: string, tag: Tag) {
   if (layout.body !== undefined) blocks.push({ block: "email.text", id: "words", data: { paras: [layout.body] } });
   if (layout.facts !== undefined) blocks.push(facts("facts", layout.facts.map(([key, value]) => [label(key), fill(value, layout.marks, tag)])));
   if (layout.more !== undefined) blocks.push(...layout.more({ label, say, common }));
+  if (layout.paper !== undefined) blocks.push({ block: "email.text", id: "attached", data: { paras: [say("attached")], withAttachment: true } });
   if (layout.link !== undefined) blocks.push({ block: "email.button", id: "page", data: { label: label(layout.link.label), url: layout.link.url } });
   return joined(tag, { subject: say("subject"), preheader: say("preheader"), blocks, footer: "{{practice.mail_foot|}}" });
 }
@@ -146,4 +160,4 @@ function letter(kind: string, tag: Tag) {
 const writtenIn = (kind: string) => LOCALES.filter((tag) => ["subject", "preheader", "heading", "body"].every((part) => MAIL_WORDS[tag][`${kind}.${part}`] !== undefined));
 
 export const emailTemplates = (l: (label: string) => Labels) =>
-  MAIL_KINDS.map(({ kind, name }) => ({ key: templateKey(kind), name: l(name), locales: Object.fromEntries(writtenIn(kind).map((tag) => [tag, letter(kind, tag)])) }));
+  MAIL_KINDS.map(({ kind, name }) => ({ key: templateKey(kind), name: l(name), ...(LAYOUTS[kind]!.paper === undefined ? {} : { attach: { ...LAYOUTS[kind]!.paper, optional: true } }), locales: Object.fromEntries(writtenIn(kind).map((tag) => [tag, letter(kind, tag)])) }));

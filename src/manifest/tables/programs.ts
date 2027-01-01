@@ -18,6 +18,28 @@ export const MARGIN_WORDS = {
   "zh-CN": "旅行社差额征税制度",
   "zh-TW": "旅行社差額課稅制度",
 };
+/** On the line of an invoice for what is kept of a cancelled booking. */
+export const KEPT_WORDS = {
+  "en-US": "Kept after the cancellation",
+  "de-DE": "Einbehalten nach der Stornierung",
+  "fr-FR": "Montant retenu après l’annulation",
+  "da-DK": "Beholdt efter afbestillingen",
+  "cs-CZ": "Ponecháno po zrušení",
+  "ar-EG": "مبلغ محتفظ به بعد الإلغاء",
+  "zh-CN": "取消后保留的金额",
+  "zh-TW": "取消後保留的金額",
+};
+/** On an invoice with nothing left to pay. */
+export const PAID_WORDS = {
+  "en-US": "Paid in full. There is nothing left to pay.",
+  "de-DE": "Vollständig bezahlt. Es ist nichts mehr zu zahlen.",
+  "fr-FR": "Entièrement payée. Il ne reste rien à payer.",
+  "da-DK": "Betalt fuldt ud. Der er ikke mere at betale.",
+  "cs-CZ": "Plně uhrazeno. Nezbývá nic k zaplacení.",
+  "ar-EG": "مدفوعة بالكامل. لا يوجد مبلغ متبقٍ للدفع.",
+  "zh-CN": "已全额付清，无需再付款。",
+  "zh-TW": "已全額付清，無需再付款。",
+};
 export const TAX_WAYS = { normal: "Normal VAT", margin: "Margin scheme" };
 export const PART_KINDS = { guide: "Guide", transport: "Transport", entry: "Entry", food: "Food and drink", other: "Other" };
 export const SOURCES = { ours: "Ours", supplier: "From a supplier" };

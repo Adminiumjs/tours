@@ -44,7 +44,8 @@ const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkB
 const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says]) => WORKED_OUT.has(rule) && !(rule === "copy" && (says as { mode?: string }).mode === undefined));
 /** Written by Adminium: with what an add-on or a payment service says, or by the clock. */
 const ANSWERED: Record<string, string[]> = {
-  bookings: ["discount", "customer_proved", "terms_accepted_at", "reseller_told_at"],
+  bookings: ["discount", "customer_proved", "terms_accepted_at", "reseller_told_at", "invoices_most", "invoices_left", "paper_of_booking"],
+  invoices: ["currency", "missing", "beyond", "creditable"],
   booking_lines: ["discount"],
   booking_codes: ["code_id", "voucher_id"],
   payments: ["payment_ref", "provider", "currency", "card_balance_after"],
@@ -60,6 +61,8 @@ const typed = (table: string, but: string[] = []) =>
 
 /** A till receipt or a voucher at the desk; a transfer is the office's to see on the account. Never "online": only a payment service writes that. */
 const paidBy = (...method: string[]): Limit => ({ creatable: typed("payments", ["voided", "void_reason"]), creatableValues: { method } });
+/** An invoice is never changed: what may be written on one that is out is that it is taken back, and why. */
+const TAKEN_BACK: Limit = { writable: ["state", "void_reason"], writableValues: { state: ["void"] } };
 const BACK_BY_HAND: Limit = { creatable: ["payment_id", "amount", "method", "reason"] };
 
 // ── desk ─────────────────────────────────────────────────────────────────────
@@ -139,7 +142,7 @@ const OFFICE_PERMISSIONS = [
   ...grant(PERSONAL, "read_pii"),
   ...grant([...PLANNED, ...SOLD], "create", "update"),
   ...grant(["program_texts", "program_prices", "program_parts", "program_guides", "guide_absences", "closures", "departure_parts", "departure_guides", "departure_notes", "booking_lines", "booking_people"], "delete"),
-  ...grant(["payments", "refunds", "broadcasts"], "create"),
+  ...grant(["payments", "refunds", "broadcasts", "invoices", "invoice_lines"], "create"),
   ...grant(["slot_refusals"], "update"),
   "texts:@:read",
   "texts:@:reply",
@@ -158,13 +161,13 @@ const MONEY_PERMISSIONS = [
   "app:@:staff",
   "payments:@:refund",
   ...grant(EVERYTHING.filter((t) => !["requests", "waitlist", "booking_people", "departure_notes", "broadcasts", "arrivals"].includes(t)), "read"),
-  ...grant(["customers", "bookings", "messages", "suppliers", "guides"], "read_pii"),
+  ...grant(["customers", "bookings", "invoices", "messages", "suppliers", "guides"], "read_pii"),
   ...grant(["resellers", "reseller_statements", "statement_lines"], "create", "update"),
   ...grant(["statement_lines"], "delete"),
-  ...grant(["payments", "refunds", "departure_parts"], "create"),
-  ...grant(["payments", "bookings"], "update"),
+  ...grant(["payments", "refunds", "departure_parts", "invoices", "invoice_lines", "credits"], "create"),
+  ...grant(["payments", "bookings", "invoices"], "update"),
   ...grant(["guides", "departure_guides", "departures", "departure_parts"], "update"),
-  ...pagesFor(["payments", "refunds", "resellers", "reseller_statements", "bookings", "departures"]),
+  ...pagesFor(["payments", "refunds", "invoices", "credits", "resellers", "reseller_statements", "bookings", "departures"]),
 ];
 const MONEY_LIMITS: Record<string, Limit> = {
   // A guest's own words and number are no part of the books. One move alone: the money is all here, so the booking stands.
@@ -177,6 +180,7 @@ const MONEY_LIMITS: Record<string, Limit> = {
   departure_parts: { writable: ["cost", "confirmed_cost", "confirmed_basis"], creatable: ["departure_id", "title", "kind", "source", "cost_basis", "cost"] },
   payments: { ...paidBy("till", "voucher", "bank"), writable: ["voided", "void_reason"] },
   refunds: BACK_BY_HAND,
+  invoices: TAKEN_BACK,
 };
 const EARNINGS_WHOLE = [
   // Earnings lets no app put somebody on file: that is done on its own pages.
@@ -196,7 +200,7 @@ const OWNER_PERMISSIONS = [
   ...grant(EVERYTHING, "read", "export"),
   ...grant(PERSONAL, "read_pii"),
   ...grant(EVERYTHING.filter((t) => !NEVER_BY_HAND.includes(t)), "create"),
-  ...grant(EVERYTHING.filter((t) => !["messages", "refunds", "broadcasts"].includes(t)), "update"),
+  ...grant(EVERYTHING.filter((t) => !["messages", "refunds", "broadcasts", "invoice_lines", "credits"].includes(t)), "update"),
   ...grant(["program_texts", "program_prices", "program_parts", "program_guides", "guide_absences", "closures", "meeting_points", "vehicles", "departure_parts", "departure_guides", "departure_notes", "booking_lines", "booking_people", "statement_lines"], "delete"),
   "texts:@:read",
   "texts:@:reply",
@@ -207,6 +211,7 @@ const OFFERS_NAME = { addOn: OFFERS, table: "settings", actions: ["read", "updat
 const OWNER_LIMITS: Record<string, Limit> = {
   payments: { ...paidBy("till", "voucher", "bank"), writable: ["voided", "void_reason"] },
   refunds: BACK_BY_HAND,
+  invoices: TAKEN_BACK,
 };
 
 /** The public holidays to close on, where that add-on is there. */

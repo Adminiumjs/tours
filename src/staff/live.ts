@@ -1,6 +1,7 @@
 /** The staff port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
 import { createSessionTransport, rateLimitWait, SessionPortError, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
+import { refusalOf, type Checked } from "./port.ts";
 import type { ChildRows, Condition, Row, RowsQuery, StaffMe, StaffPort, TableAction } from "./port.ts";
 import { rolesOf } from "./roles.ts";
 
@@ -13,6 +14,8 @@ const DEADLINE = 20_000;
 /** A save Adminium was too busy to take is sent again this often, after the wait it asks for (at most this long). */
 const BUSY_TRIES = 2;
 const BUSY_WAIT = 30_000;
+/** An original is made as its invoice goes out and is there a few seconds later: asked for again so often. */
+const MADE_TRIES = 12;
 /** The wait Adminium asked for, or null when the save was refused for another reason. Sent again are only two that left nothing behind: "too many requests" ran nothing, and two saves at one moment had one of them taken back whole by the database. */
 const busyFor = (error: unknown): number | null => {
   const e = error as { status?: unknown; retryAfterMs?: unknown; code?: unknown; details?: { retry?: unknown } } | null;
@@ -151,6 +154,23 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const said = (await reply.json().catch(() => null)) as (T & { error?: { code?: string; message?: string; details?: Record<string, unknown> } }) | null;
       if (!reply.ok) throw new SessionPortError(said?.error?.message ?? "", reply.status, said?.error?.code ?? "UNKNOWN", said?.error?.details ?? {});
       return said as T;
+    },
+    check: async (kind, table, values, children) => {
+      const { reasons, hints } = await send<Partial<Checked>>("/api/v1/apps/tours/documents/check", "POST", { kind, ref: table, values, children: below(children) });
+      return { reasons: reasons ?? [], hints: hints ?? [] };
+    },
+    paper: async (kind, table, id, locale) => {
+      for (let tries = 0; ; tries += 1) {
+        try {
+          return (await send<{ printUrl: string }>("/api/v1/apps/tours/documents/render", "POST", { kind, ref: table, pk: { id: Number(id) }, locale })).printUrl;
+        } catch (error) {
+          const code = refusalOf(error)?.code;
+          if (code === "DOCUMENT_BEING_MADE" && tries < MADE_TRIES) await new Promise((resolve) => setTimeout(resolve, Math.min(tries + 1, 5) * 1_000));
+          // The add-on is switched off, or draws nothing for this row.
+          else if (code === "FEATURE_OFF" || code === "DOCUMENT_NOT_FOR_ROW") return null;
+          else throw error;
+        }
+      }
     },
     place: async (table) => ({ connectionId: await transport.connection(), installId: config.installId, table: tables[table] ?? table }),
     signOut: async () => {

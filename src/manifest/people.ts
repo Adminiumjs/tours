@@ -18,6 +18,9 @@ export const PEOPLE = [
       copy("bookings", "company", "details"),
       copy("bookings", "address", "details"),
       copy("bookings", "tax_id", "details"),
+      ...["street", "postcode", "town", "country", "their_ref"].map((column) => copy("bookings", column, "details")),
+      copy("invoices", "buyer_name", "name"),
+      copy("invoices", "buyer_email", "email"),
       // A wish typed with a booking is no part of the books.
       copy("bookings", "note", "details", { evenIfKept: true }),
       copy("bookings", "cancelled_text", "details", { evenIfKept: true }),

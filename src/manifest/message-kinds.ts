@@ -19,6 +19,8 @@ export const GUEST_MAILS: Kind[] = [
   kind("moved", "Another day"),
   kind("cancelled", "Cancelled"),
   kind("money_back", "Money back"),
+  kind("invoice_sent", "An invoice"),
+  kind("credit_note", "A credit note"),
   kind("waitlist_joined", "On the waiting list"),
   kind("request_received", "Request received"),
   kind("request_declined", "Request declined"),
