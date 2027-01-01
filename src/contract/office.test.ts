@@ -354,7 +354,8 @@ for (const [engine, there] of ENGINES)
     it("closes on public holidays from the calendar: none twice, and a tour planned on one stays", async () => {
       const ahead = (who: StaffKey) => holidaysAhead(ports[who], "de", day(1));
       expect([hasCalendar(ports.office), [...(await ahead("office")).keys()]]).toEqual([true, [WHOLE]]);
-      const days = (await ahead("owner")).get(WHOLE)!;
+      // This year's: the add-on brings the next one's as well, once they are known.
+      const days = (await ahead("owner")).get(WHOLE)!.filter((d) => d.day.startsWith("2027"));
       expect(days.map((d) => d.name)).toEqual(["Tag der Deutschen Einheit", "Erster Weihnachtstag", "Zweiter Weihnachtstag"]);
       const [first, second] = [days[0]!, days[1]!];
       const tour = await co.departure((Date.parse(`${first.day}T10:00:00Z`) - co.now()) / HOUR);

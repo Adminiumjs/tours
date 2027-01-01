@@ -39,6 +39,7 @@ for (const [engine, there] of ENGINES)
     const paper = async (who: StaffKey, kind: string, table: string, row: Row, locale = "en-US") => { const at = await ports[who].paper(kind, table, String(row["id"]), locale); expect(at, `${kind} of ${table} ${String(row["id"])}`).not.toBeNull(); return page(who, at!); };
     const addOn = async (values: Row) => ok(await co.root.put<{ values: Row }>(SETTINGS, { values })).values;
     const write = async (booking: Row, buyer: Buyer = buyerOf(booking), who: StaffKey = "office") => { const made = await writeInvoice(ports[who], await of(booking["id"]), buyer, newKey()); return co.row("invoices", made["id"]); };
+    const party = (prices: Row[], adults: number) => new Map(prices.map((p) => [String(p["id"]), String(p["id"]) === String(co.at.adult["id"]) ? adults : 0]));
     const count = async () => (await co.rows("invoices")).length;
     let day: Row;
     beforeAll(async () => {
@@ -190,9 +191,8 @@ for (const [engine, there] of ENGINES)
       const booking = await co.booked(day, { adults: 2, children: 1 });
       const made = await write(booking);
       const page = async () => (await readBooking(ports.office, String(booking["id"])))!;
-      const counts = (first: Row[], adults: number, children: number) => new Map(first.map((p) => [String(p["id"]), p["id"] === co.at.adult["id"] ? adults : p["id"] === co.at.child["id"] ? children : 0]));
       const now = await page();
-      const after = await changeParty(ports.desk, now, counts(now.prices, 3, 0));
+      const after = await changeParty(ports.desk, now, party(now.prices, 3));
       expect([...sums(after, "seats", "line_seats", "total", "due"), num(after["not_right"])]).toEqual([3, 3, 114, 19, 0]);
       expect(apartFrom(ports.office, after, made).over).toBe(-19);
       await takeBack(ports.money, made, "One more adult");
@@ -221,7 +221,7 @@ for (const [engine, there] of ENGINES)
       // Somebody more came along and has not paid yet.
       const soon = await co.booked(await co.departure(18, { places: 20 }), { adults: 1 });
       const grow = (await readBooking(ports.office, String(soon["id"])))!;
-      await changeParty(ports.office, grow, new Map(grow.prices.map((p) => [String(p["id"]), p["id"] === co.at.adult["id"] ? 3 : 0])));
+      await changeParty(ports.office, grow, party(grow.prices, 3));
       await co.set("bookings", soon["id"], { pay_by: co.iso(co.now() - 9 * 24 * HOUR) });
       const waits = await write(soon);
       expect(String(waits["due_on"]).slice(0, 10)).toBe("2027-06-18");
